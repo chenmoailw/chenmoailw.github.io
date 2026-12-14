@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="description" content="医背 1.33 — 面向医学生的知识点备忘录、归纳夹、挖空、翻面、涂鸦板与抽背工具">
+<meta name="description" content="医背 1.34 移动端 — 面向医学生的知识点备忘录、归纳夹、挖空、翻面、涂鸦板与抽背工具">
 <!-- ============================================================
      AI_WORK_BRIEF ·  AI 修改前必读（用户不可见，勿删）
      每次改版先读本段，再读实际代码；改完同步更新版本与记录。
      ============================================================ -->
-<script type="text/plain" id="ai-work-brief" data-version="1.33" data-updated="2026-12-14" data-ai-only="true">
+<script type="text/plain" id="ai-work-brief" data-version="1.34" data-updated="2026-12-15" data-ai-only="true">
 医背 · AI 工作必读（内部资料，不向用户展示）
 版本：1.33 ｜ 最后更新：2026-12-14 ｜ 形态：单文件 HTML + 原生 JS，无构建
 读取：源码搜索 AI_WORK_BRIEF，或 document.getElementById('ai-work-brief').textContent
@@ -18,7 +18,7 @@
 - 医学生抽背备忘录：记录知识点、药物剂量/用法，并把重点做成填空或翻面复习。
 - 五视图：知识库 / 抽背 / 复习档案 / 设置 / 我的；暖纸色+深墨绿+珊瑚+金色；简洁、医学名词不擅自改写。1.32 底部四项导航不含设置，设置由“我的”进入；滑动胶囊连续跨项过渡。
 - 序号=一个抽背单位；序号只用于知识库排序与单位划分，抽背时不显示序号，只显示标题（如“A药”）。
-- 桌面端优先；1.3 用户明确暂不做移动端。交付路线：先网页迭代，最终拍板后再做桌面应用；当前只维护网页版。每个按钮、每个单位的排期必须准确；有歧义先问，不静默改语义。
+- 桌面端优先；1.3 用户明确暂不做移动端。交付路线：先网页迭代，最终拍板后再做桌面应用；当前只维护网页版。【1.34 修订】移动端已单独适配为 PWA 并独立迭代，见第十一节；"桌面优先 / 暂不做移动端"仅针对 1.33 及更早。每个按钮、每个单位的排期必须准确；有歧义先问，不静默改语义。
 
 二、核心复习规则（不可随意改）
 - 题目=挖空填空 + 文本/图片/涂鸦翻面；表格内也可挖空。
@@ -101,9 +101,28 @@
 - 1.31：归纳夹层级入口、独立抽背方式弹窗、悬浮底部五键导航、“我的”页面、本机登录/注册与图形验证码。
 - 1.32：四项圆角底部导航与跨多项连续滑动；归纳夹小型左上返回键；标题专属搜索与列表内紧凑新建键；六档月付/年付会员测试激活及动态展示；我的→设置接通，底部设置键移除。
 - 1.33（当前）：七色主题联动四处；结算改 2 秒；24 句随机鼓励语改为顶部胶囊不挡卡；归纳夹返回键移到新建知识点上方；设置页左上返回；六档会员卡与我的通行证换新；退出登录接通；纯图案图标；底部导航再美化。沿用 app_17kym7c29z8 覆盖升级。
+
+十一、移动端 1.34（PWA 形态，独立迭代）
+- 形态：本文件同时是移动端 PWA 的构建源。线上 https://chenmoailw.github.io/ 由 build/transform.js 从当前单文件源码抓取后，
+  注入 src/mobile.css（样式覆盖）与 src/mobile.js（行为补丁）生成，属"只覆盖、不改原规则"的外壳方案。
+- 适用机型基准：iPhone 17，CSS 视口 402×874、DPR 3、安全区上 62 / 下 34；兼容 ≤820px 的常规手机，横屏走单独断点。
+- 同步策略（重要）：自 1.34 起移动端单独演进，不再与桌面端强制同步。桌面端停留在 1.33；移动端新增的布局调整
+  不得反向要求桌面端跟随，桌面端的改动也不必搬进移动端。
+- 移动端既定差异（属设计，不要当 BUG 修回桌面行为）：
+  ① 顶部品牌条 .topbar 在 ≤820px 整条隐藏，改由 body 的 padding-top 吃 safe-area-inset-top；
+  ② 抽背卡 #reviewStage .recall-card 改为卡内纵向 flex：.recall-card-top / .question-title-block / .review-actions 不伸缩，
+     .review-content 独立纵向滚动，.review-actions 由 sticky 改为 static 并常驻卡底（修复正文被操作条压住、填空框只露上边框）；
+     卡片 max-height 由 mobile.js 的 fitReviewCard() 按可视高度写入 --m-card-max；
+  ③ 所有 input / textarea / select / contenteditable 字号强制 ≥16px（标题输入 20px），用于规避 iOS Safari 聚焦自动放大；
+  ④ 触控尺寸按拇指区放大：底部导航按钮 56、工具按钮 38、主操作按钮 48、归纳夹行 58；
+  ⑤ 知识库单栅 + 悬浮返回条（#mBackBar）；列表不做内部滚动。
+- 改动范围约束：移动端只允许改 src/mobile.css、src/mobile.js、manifest.json、sw.js、build/transform.js、
+  build/make-icons.js；不要直接改单文件源码里的规则，否则会污染桌面端。
+- 发布：推 chenmoailw/yibei-mobile（物料）→ 触发 chenmoailw/chenmoailw.github.io 的 Actions 重建 → Pages 分支发布；
+  sw.js 缓存名随版本改成 yibei-1.34-v1，页面标题同步 1.34。
 </script>
 <!-- ===================== AI_WORK_BRIEF 结束 ===================== -->
-<title>医背 1.33 · 医学生的抽背备忘录</title>
+<title>医背 1.34 · 医学生的抽背备忘录（移动端）</title>
 <!-- 1.33 纯图案应用图标（无文字）：记忆卡 + 金色标记 -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%2317423c'/%3E%3Cpath d='M20 13h13.5l9.5 9.5V49a3 3 0 0 1-3 3H20a3 3 0 0 1-3-3V16a3 3 0 0 1 3-3Z' fill='%23fbf6e9'/%3E%3Cpath d='M33.5 13v6.5a2 2 0 0 0 2 2H42' fill='%23dcc9a0'/%3E%3Crect x='24' y='29' width='14' height='3.6' rx='1.8' fill='%232b6a5f'/%3E%3Crect x='24' y='36.5' width='9.5' height='3.6' rx='1.8' fill='%23a8c0b6'/%3E%3Crect x='24' y='44' width='14' height='3.6' rx='1.8' fill='%23cbb891'/%3E%3Cpath d='M50 36.5l2.1 5.9 5.9 2.1-5.9 2.1-2.1 5.9-2.1-5.9-5.9-2.1 5.9-2.1Z' fill='%23d8b25f'/%3E%3C/svg%3E">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&amp;family=Noto+Serif+SC:wght@500;600;700;900&amp;display=swap">
@@ -2783,9 +2802,19 @@ body[data-theme="rainbow"] .nav-pill{animation:rbFlow 11s ease-in-out infinite}
 <link rel="apple-touch-icon" href="icon-192.png">
 <style id="yibei-mobile-adapt">
 /* ============================================================
-   医背 1.33 打包版 · 移动端追加适配（只覆盖，不改动原有规则）
+   医背 1.34 · 移动端 PWA 专项适配（只覆盖样式，不改动原逻辑）
+   目标机型基准：iPhone 17（CSS 402×874，DPR 3，安全区上 62 / 下 34）
+   1.34 专项：① 抽背内容区独立滚动、操作条常驻不压字
+             ② 全部输入控件 ≥16px，杜绝 iOS 聚焦放大
+             ③ 顶部品牌条在移动端隐藏，改为安全区留白
+             ④ 触控尺寸按 iPhone 17 调优
    ============================================================ */
-:root{--m-tb:60px;--m-safe-b:env(safe-area-inset-bottom,0px)}
+:root{
+  --m-tb:0px;                    /* 顶栏已隐藏，返回条贴安全区 */
+  --m-safe-t:env(safe-area-inset-top,0px);
+  --m-safe-b:env(safe-area-inset-bottom,0px);
+  --m-nav-h:64px;
+}
 /* 离线时优先用系统里的思源/宋体，避免中文标题掉到西文衷线 */
 :root{
   --sans:"Noto Sans SC","PingFang SC","Microsoft YaHei","Source Han Sans SC","HarmonyOS Sans SC",system-ui,sans-serif;
@@ -2793,26 +2822,36 @@ body[data-theme="rainbow"] .nav-pill{animation:rbFlow 11s ease-in-out infinite}
 }
 
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{-webkit-tap-highlight-color:transparent}
+body{
+  -webkit-tap-highlight-color:transparent;
+  padding-top:var(--m-safe-t);
+  overscroll-behavior-y:none;
+}
 button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.btn,.blank-input,.flip-card{touch-action:manipulation}
 .main-nav{bottom:calc(14px + var(--m-safe-b))}
-.app-shell{padding-bottom:calc(152px + var(--m-safe-b))}
+.app-shell{padding-bottom:calc(150px + var(--m-safe-b))}
 
 /* 移动端返回列表条（桌面端不显示） */
 #mBackBar{display:none}
 
 @media(max-width:820px){
+  /* ① 顶部品牌条（医背图标 / 日期 / V 1.33 徽章）在手机端整条隐藏 */
+  .topbar{display:none!important}
+  .app-shell{padding-top:10px}
+  body.m-editor-open .app-shell{padding-top:8px}
+
+  /* 底部导航 */
   .main-nav{width:calc(100vw - 20px);max-width:430px;gap:3px;padding:6px}
-  .main-nav .nav-btn{flex:1 1 0;width:auto;min-width:0;padding:5px 4px;min-height:54px;gap:3px}
-  .nav-label{font-size:10.5px;letter-spacing:.02em}
+  .main-nav .nav-btn{flex:1 1 0;width:auto;min-width:0;padding:5px 4px;min-height:56px;gap:3px}
+  .nav-label{font-size:11px;letter-spacing:.02em}
   .nav-icon-wrap{min-width:30px;height:26px}
-  .nav-icon-wrap>.icon{width:19px;height:19px}
+  .nav-icon-wrap>.icon{width:20px;height:20px}
   .nav-badge{right:2px;top:2px}
 
   body.m-editor-open #mBackBar{
     display:flex;align-items:center;gap:8px;
-    position:sticky;top:var(--m-tb);z-index:45;
-    margin:0 0 10px;padding:9px 13px;min-height:42px;
+    position:sticky;top:calc(var(--m-tb) + var(--m-safe-t) + 4px);z-index:48;
+    margin:0 0 10px;padding:10px 13px;min-height:44px;
     border:1px solid rgba(255,255,255,.8);border-radius:12px;
     background:rgba(255,253,247,.94);
     box-shadow:0 10px 22px -18px rgba(22,43,40,.7);
@@ -2833,47 +2872,98 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   /* 手机端列表不做内部滚动，整页滚动更跟手 */
   .unit-list{max-height:none;overflow:visible}
   .folder-panel{padding:9px}
-  .view{padding-top:14px}
+  .view{padding-top:12px}
 
   /* 手机端单栅：打开知识点后只显示编辑区，靠返回条回列表 */
   body.m-focus-editor .library-panel{display:none}
   body.m-focus-editor .editor-panel{margin-top:0}
-  body.m-focus-editor #mBackBar{top:calc(var(--m-tb) - 2px)}
+
+  /* ==========================================================
+     ② 抽背卡：内容区独立滚动，操作条常驻卡底（1.34 核心修复）
+     旧版 .review-actions 是 position:sticky;bottom:12px，
+     页面一旦滚动就整条浮起来盖住正文；同时卡片 overflow:hidden
+     会把它压扁。这里改成「卡内纵向 flex + 正文滚动 + 操作条不浮动」。
+     ========================================================== */
+  #reviewStage .recall-card{
+    display:flex;flex-direction:column;
+    max-height:var(--m-card-max,82vh);
+    min-height:min(58vh, var(--m-card-max,82vh));
+    overflow:hidden;
+  }
+  #reviewStage .recall-card>.recall-card-top,
+  #reviewStage .recall-card>.question-title-block,
+  #reviewStage .recall-card>#allCorrectRibbon,
+  #reviewStage .recall-card>.review-actions,
+  #reviewStage .recall-card>.unit-result{flex:0 0 auto}
+  #reviewStage .recall-card>.review-content{
+    flex:1 1 auto;min-height:0;
+    overflow-y:auto;overflow-x:hidden;
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    padding:18px 17px 20px;
+  }
+  #reviewStage .recall-card>.review-actions{
+    position:static;bottom:auto;
+    padding:10px 14px calc(10px + var(--m-safe-b));
+    background:rgba(250,247,239,.92);
+    box-shadow:0 -8px 18px -16px rgba(22,43,40,.55);
+    backdrop-filter:none;-webkit-backdrop-filter:none;
+  }
+  #reviewStage .all-correct-ribbon{margin:0 14px}
+  #reviewStage .review-content table{min-width:0;font-size:15px}
+  /* 填空框在触屏上给足高度，避免只露出上边框 */
+  #reviewStage .blank-input{height:2.05em;line-height:1.7;min-width:4.6em}
+  #reviewStage .blank-wrap{vertical-align:middle;align-items:center}
 
   /* 编辑区高度跟随视口，避免一屏只剩工具条 */
-  .editor-content{min-height:calc(100vh - 380px);font-size:16px}
+  .editor-content{min-height:calc(100vh - 330px);min-height:calc(100dvh - 330px);font-size:16px}
   .editor-empty{min-height:42vh}
   .editor-paper{padding:18px 12px 16px}
   .tool-row{flex-wrap:wrap;gap:2px;overflow:visible}
-  .tool-btn{min-width:34px;height:34px;flex:none}
-  .tool-select{flex:none}
+  .tool-btn{min-width:35px;height:36px;flex:none}
+  .tool-select{flex:none;max-width:104px}
+  /* 工具栏末尾那句操作提示在手机端占一整行，收起 */
+  .tool-row .tool-group>span{display:none!important}
 
-  /* iOS 聚焦不缩放：所有可输入控件 ≥16px */
-  input,textarea,select,.blank-input,.cloze-answer-input,.search-input,.title-input,.order-input{font-size:16px}
+  /* ==========================================================
+     ③ iOS 聚焦不放大：所有可输入控件字号强制 ≥16px
+     （Safari 只认字号，user-scalable 无效；标题输入保持 20px）
+     ========================================================== */
+  input:not(.title-input),textarea,select,[contenteditable="true"],.editor-content,.review-content{
+    font-size:16px!important;
+  }
+  .title-input{font-size:20px!important}
   .blank-input{min-width:4.2em}
 
   /* 弹层在小屏内不溢出 */
   .modal-root{padding:10px}
   .modal-dialog,.membership-dialog,.trash-dialog,.start-mode-dialog,.board-dialog{
-    width:calc(100vw - 20px);max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch;
+    width:calc(100vw - 20px);max-height:86vh;overflow:auto;-webkit-overflow-scrolling:touch;
   }
   .popover,.cloze-popover,.color-popover{max-width:calc(100vw - 16px)}
   .plan-grid{grid-template-columns:1fr 1fr}
 
-  /* 触控命中面积 */
-  .action-buttons .btn{min-height:46px}
-  .btn-toolbar,.reveal-btn{min-height:34px}
-  .folder-row{min-height:56px}
-  .note-row,.activity-item{min-height:44px}
+  /* ==========================================================
+     ④ 触控命中面积（iPhone 17 拇指区）
+     ========================================================== */
+  .action-buttons .btn{min-height:48px}
+  #reviewStage .action-buttons .btn{font-size:15px}
+  .btn-toolbar,.reveal-btn{min-height:36px}
+  .folder-row{min-height:58px}
+  .note-row,.activity-item{min-height:46px}
+  .chip{min-height:30px}
+  .popover-item{min-height:40px}
 
-  .app-foot{margin-top:16px;font-size:10px;gap:3px}
-  .app-foot .foot-note{font-size:10px}
+  /* 页脚在手机端被悬浮导航压住，直接收起，避免露出半截字 */
+  .app-foot{display:none}
+
+  /* 会员弹窗：标题在小屏断行更自然 */
+  #membershipTitle{font-size:25px;line-height:1.34;letter-spacing:.01em}
+  .membership-dialog .membership-kicker{font-size:9px}
 }
 
 @media(max-width:520px){
   .app-shell{padding-left:12px;padding-right:12px}
-  .topbar{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}
-  .page-title{font-size:23px}
+  .page-title{font-size:23px;line-height:1.28}
   .hero-title{font-size:24px}
   .recall-card,.editor-panel{border-radius:15px}
   .plan-grid{grid-template-columns:1fr}
@@ -2882,14 +2972,22 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   .summary-stat:nth-child(3){border-right:1px solid rgba(31,48,46,.09)}
   .stat-card{padding:12px}
   .stat-value{font-size:22px}
-  .review-content{font-size:15.5px}
-  .review-actions{bottom:calc(4px + var(--m-safe-b))}
+  .review-content{font-size:16px;line-height:1.95}
+  .question-title-block{padding:14px 17px 12px}
+  .question-title-text{font-size:21px}
+  .recall-card-top{padding:12px 17px}
+  .recall-label{font-size:9px}
+  .blank-counter{font-size:10px}
+  #reviewStage .recall-card>.review-actions{padding:10px 12px calc(10px + var(--m-safe-b))}
+  #reviewStage .action-buttons{width:100%;gap:8px}
+  #reviewStage .action-buttons .btn{flex:1 1 0;min-width:0}
 }
 
 @media(max-height:520px) and (orientation:landscape){
   .main-nav{bottom:calc(6px + var(--m-safe-b));padding:4px}
   .main-nav .nav-btn{min-height:44px}
   .nav-label{font-size:10px}
+  #reviewStage .recall-card{max-height:calc(100dvh - 96px)}
 }
 
 </style>
@@ -3258,7 +3356,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   </main>
 
   <footer class="app-foot">
-    <span class="foot-brand"><i class="dot"></i>医背 1.33 · 为医学生而作</span>
+    <span class="foot-brand"><i class="dot"></i>医背 1.34 · 为医学生而作</span>
     <span class="foot-note">数据仅保存在本机浏览器 · 可在设置中导出备份</span>
   </footer>
 
@@ -9726,7 +9824,12 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
 </script>
 <script id="yibei-mobile-patch">
 /* ============================================================
-   医背 1.33 打包版 · 移动端行为补丁（不修改原脚本逻辑）
+   医背 1.34 · 移动端 PWA 行为补丁（不修改原脚本逻辑）
+   1.34 新增：
+   - fitReviewCard()：按 iPhone 17 实际可视高度给抽背卡算最大高度，
+     正文在卡内滚动，操作条常驻卡底
+   - 切题时把正文滚动位置归零
+   - 顶栏隐藏后返回条贴安全区
    ============================================================ */
 (function () {
   'use strict';
@@ -9736,11 +9839,14 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   var editorPanel = document.querySelector('.editor-panel');
   var libraryPanel = document.querySelector('.library-panel');
   var viewLibrary = document.getElementById('view-library');
+  var reviewStage = document.getElementById('reviewStage');
   var wasOpen = false;
+  var lastQKey = '';
+  var rafId = 0;
 
   function tbHeight() {
     var tb = document.querySelector('.topbar');
-    var h = tb ? Math.round(tb.getBoundingClientRect().height) : 60;
+    var h = tb ? Math.round(tb.getBoundingClientRect().height) : 0;
     docEl.style.setProperty('--m-tb', h + 'px');
     return h;
   }
@@ -9777,6 +9883,42 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
       if (ae && ae !== document.body && typeof ae.blur === 'function') ae.blur();
     }
     wasOpen = open;
+    scheduleFit();
+  }
+
+  /* ---------- 抽背卡高度：让正文滚动、按钮常驻 ---------- */
+  function fitReviewCard() {
+    rafId = 0;
+    if (!mq.matches) { docEl.style.removeProperty('--m-card-max'); return; }
+    var card = reviewStage && reviewStage.querySelector('.recall-card');
+    if (!card) { docEl.style.removeProperty('--m-card-max'); return; }
+
+    var nav = document.querySelector('.main-nav');
+    var navH = nav ? Math.round(nav.getBoundingClientRect().height) + 14 : 78;
+    var vh = window.innerHeight || 800;
+    var rect = card.getBoundingClientRect();
+    var scrollY = window.scrollY || window.pageYOffset || 0;
+    var docTop = Math.max(0, rect.top + scrollY);   // 卡片在文档里的位置（与当前滚动无关）
+    var avail = vh - navH - 16 - docTop;
+
+    var floor = Math.min(Math.round(vh * 0.5), 300);
+    if (avail < floor) avail = Math.max(floor, vh - navH - 84);
+    avail = Math.min(avail, vh - 72);
+    docEl.style.setProperty('--m-card-max', Math.round(avail) + 'px');
+
+    // 切题后正文回到顶部
+    var titleEl = card.querySelector('.question-title-text');
+    var key = (titleEl ? titleEl.textContent : '') + '|' + (card.querySelector('.blank-counter') ? card.querySelector('.blank-counter').textContent : '');
+    if (key !== lastQKey) {
+      lastQKey = key;
+      var body = card.querySelector('.review-content');
+      if (body) body.scrollTop = 0;
+    }
+  }
+
+  function scheduleFit() {
+    if (rafId) return;
+    rafId = window.requestAnimationFrame(function () { window.setTimeout(fitReviewCard, 30); });
   }
 
   function boot() {
@@ -9785,13 +9927,20 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     if (workspace) {
       new MutationObserver(sync).observe(workspace, { attributes: true, attributeFilter: ['hidden'] });
     }
+    if (reviewStage) {
+      new MutationObserver(scheduleFit).observe(reviewStage, { childList: true, subtree: true, characterData: true });
+    }
     wasOpen = mq.matches && isEditorOpen();
     sync();
-    window.addEventListener('resize', function () { tbHeight(); sync(); }, { passive: true });
-    window.addEventListener('orientationchange', function () { setTimeout(function () { tbHeight(); sync(); }, 260); });
-    // 顶栏在小屏会换行，字体加载后高度可能变化
-    window.addEventListener('load', tbHeight);
-    setTimeout(tbHeight, 600);
+    window.addEventListener('resize', function () { tbHeight(); sync(); scheduleFit(); }, { passive: true });
+    window.addEventListener('orientationchange', function () {
+      setTimeout(function () { tbHeight(); sync(); scheduleFit(); }, 260);
+    });
+    /* 不监听 visualViewport：iOS 弹键盘时只缩可视区，卡片跟着缩会跳，
+       保持布局高度不变、由系统把聚焦的填空框滚进可视区，手感更接近原生 */
+    window.addEventListener('load', function () { tbHeight(); scheduleFit(); });
+    setTimeout(function () { tbHeight(); scheduleFit(); }, 600);
+    setTimeout(scheduleFit, 1200);
   }
 
   if (document.readyState === 'loading') {
