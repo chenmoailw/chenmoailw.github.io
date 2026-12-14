@@ -1,4 +1,4 @@
-name: 构建并发布医背 PWA
+name: 构建医背 PWA
 
 on:
   push:
@@ -7,20 +7,15 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: build
+  cancel-in-progress: true
 
 jobs:
   build:
     if: github.actor != 'github-actions'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -41,19 +36,10 @@ jobs:
           rm -rf _builder
           touch .nojekyll
 
-      - name: 提交回仓库，保证直接部署时也是最新版
+      - name: 提交回 main，由 Pages 分支构建发布
         run: |
           git config user.name 'yibei-builder'
           git config user.email 'builder@users.noreply.github.com'
           git add -A index.html sw.js manifest.json icon-192.png icon-512.png .nojekyll
           git diff --cached --quiet || git commit -m "构建 1.33 移动版 PWA [skip ci]"
           git push
-
-      - uses: actions/configure-pages@v5
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: .
-
-      - id: deployment
-        uses: actions/deploy-pages@v4
