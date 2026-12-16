@@ -2,13 +2,13 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="description" content="医背 1.36 移动端 — 面向医学生的知识点备忘录、归纳夹、挖空、翻面、涂鸦板与抽背工具">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="医背 1.37 移动端 — 面向医学生的知识点备忘录、归纳夹、挖空、翻面、涂鸦板与抽背工具">
 <!-- ============================================================
      AI_WORK_BRIEF ·  AI 修改前必读（用户不可见，勿删）
      每次改版先读本段，再读实际代码；改完同步更新版本与记录。
      ============================================================ -->
-<script type="text/plain" id="ai-work-brief" data-version="1.36" data-updated="2026-12-16" data-ai-only="true">
+<script type="text/plain" id="ai-work-brief" data-version="1.37" data-updated="2026-12-16" data-ai-only="true">
 医背 · AI 工作必读（内部资料，不向用户展示）
 版本：1.33 ｜ 最后更新：2026-12-14 ｜ 形态：单文件 HTML + 原生 JS，无构建
 读取：源码搜索 AI_WORK_BRIEF，或 document.getElementById('ai-work-brief').textContent
@@ -103,11 +103,14 @@
 - 1.33（当前）：七色主题联动四处；结算改 2 秒；24 句随机鼓励语改为顶部胶囊不挡卡；归纳夹返回键移到新建知识点上方；设置页左上返回；六档会员卡与我的通行证换新；退出登录接通；纯图案图标；底部导航再美化。沿用 app_17kym7c29z8 覆盖升级。
 - 1.34（移动端）：抽背卡改为卡内滚动 + 操作条常驻，修掉正文被压住、填空框只露上边框，操作条上方加渐隐；全部输入控件字号 ≥16px，修掉 iOS 聚焦整页放大；隐藏手机端顶部品牌条，改吃安全区；按 iPhone 17（402×874）调优触控尺寸与间距；移动端自此独立迭代，桌面端停在 1.33。
 - 1.35（移动端）：登录/注册弹窗改单列铺满、只纵向滚动；知识库改为归纳夹逐层浏览（进应用先落在全部归纳夹，点夹只下钻、点知识点才进编辑）；会员弹窗测试激活条固定在弹窗底部；未来 14 天柱状图改横向滑动，柱子不再挤成一团。
-- 1.36（当前，移动端）：归纳夹返回与编辑页返回合并为知识库左上角悬浮绿色圆钮（全部归纳夹根层不显示）；新建知识点改为导航栏左上方悬浮绿色加号圆钮（仅在归纳夹内显示，点击直接在当前归纳夹新建并进编辑）；修复点知识点删除键会误进编辑页、须退出再删的 BUG；底部导航下移并收窄；订阅会员六档与「我的」会员卡按等级逐级递进视觉（free 素纸 → go 蓝 → plus 杏金 → pro 暮紫 → max 砖红 → ultra 七彩＋香槟金）；主题改为会员权限（免费仅苔绿，go+深海蓝、plus+杏黄、pro+暮紫、max+砖红、ultra+香槟金与七彩）；注册新增昵称栏并用于「我的」名片显示。
+- 1.36（移动端）：归纳夹返回与编辑页返回合并为知识库左上角悬浮绿色圆钮（全部归纳夹根层不显示，1.37 已删）；新建知识点改为左下悬浮加号圆钮；修复点知识点删除键会误进编辑页；底部导航下移并收窄；订阅会员六档与「我的」会员卡按等级逐级递进视觉；主题改为会员权限；注册新增昵称栏并用于「我的」名片显示。
+- 1.37（当前，移动端）：禁止放大（viewport 锁死 + 手势/多指/双击/Ctrl 滚轮与快捷键拦截）；搜索扩大到全部知识点标题与全部归纳夹；新建知识点未编辑（为空）不生成、直接清除不进回收站；取消知识库内的返回按钮，改为点底部导航「知识库」键返回（仅子归纳夹内与知识点编辑页把该键图标换成返回箭头）；子归纳夹右侧「打开 →」改为「删除」，夹内有内容则提示先清空、空的连点两次删除且不进回收站；多选新增「转移」，可把勾选的归纳夹与知识点转到任意上级/下级归纳夹或最外层；当前归纳夹信息更醒目（名字 20px 加粗、标签带主题色圆点）；悬浮加号右移放大且加号颜色随主题色；游客只能使用免费功能，选订阅会员须先登录，退出登录后主题同步切回免费苔绿。
 
-十一、移动端 1.34 / 1.35 / 1.36（PWA 形态，独立迭代）
+十一、移动端 1.34 / 1.35 / 1.36 / 1.37（PWA 形态，独立迭代）
 - 形态：本文件同时是移动端 PWA 的构建源。线上 https://chenmoailw.github.io/ 由 build/transform.js 从当前单文件源码抓取后，
-  注入 src/mobile.css（样式覆盖）与 src/mobile.js（行为补丁）生成，属"只覆盖、不改原规则"的外壳方案。
+  注入 src/mobile.css（样式覆盖）与 src/mobile.js（行为补丁）生成；1.37 起 build/transform.js 的 patchMobile() 还会在
+  「构建输出的移动端 HTML」里做少量定点改写（搜索范围、空知识点草稿、删夹、转移、游客会员门禁等，见 1.37 节），
+  原始 医背1.33.html 与桌面端 1.33 不受影响，属"只覆盖、只在移动端产物上改写"的外壳方案。
 - 适用机型基准：iPhone 17，CSS 视口 402×874、DPR 3、安全区上 62 / 下 34；兼容 ≤820px 的常规手机，横屏走单独断点。
 - 同步策略（重要）：自 1.34 起移动端单独演进，不再与桌面端强制同步。桌面端停留在 1.33；移动端新增的布局调整
   不得反向要求桌面端跟随，桌面端的改动也不必搬进移动端。
@@ -118,8 +121,8 @@
      操作条上方有 18px 渐隐提示；卡片 max-height 由 mobile.js 的 fitReviewCard() 写入 --m-card-max；
   ③ 所有 input / textarea / select / contenteditable 字号强制 ≥16px（标题输入 20px），用于规避 iOS Safari 聚焦自动放大；
   ④ 触控尺寸按拇指区放大：底部导航按钮 56、工具按钮 36、主操作按钮 48、归纳夹行 58；
-  ⑤ 知识库单栅（见 1.35 第 2 条）；列表不做内部滚动。1.35 的悬浮返回条 #mBackBar 已在 1.36 移除，
-     改为知识库左上角悬浮绿色圆钮 #mFloatBack 与左下角悬浮绿色加号 #mFloatAdd（见下）。
+  ⑤ 知识库单栅（见 1.35 第 2 条）；列表不做内部滚动。1.35 的悬浮返回条 #mBackBar、1.36 的左上角返回圆钮 #mFloatBack
+     均已在 1.37 移除：返回改为点底部导航「知识库」键（见 1.37 第 4 条）；左下角悬浮加号 #mFloatAdd 保留。
 - 1.35 移动端四条专项（勿回退）：
   1) 登录/注册弹窗 .auth-dialog 在手机上改成 display:block 单列铺满（品牌侧栏隐藏），max-height 用 100dvh 减安全区，
      只允许纵向滚动、overflow-x:hidden、touch-action:pan-y，禁止整页左右拖动；输入框 46 高、16px 字号。
@@ -131,18 +134,15 @@
      .membership-foot（测试激活条）固定在弹窗底部不随内容滚动。
   4) 未来 14 天柱状图 .bar-chart 在手机上允许横向滚动（列宽固定 38px），不再挤压成一条；点柱查看/提前抽背的
      [data-chart-date] 委托逻辑不变，不要在滚动容器上拦截点击。
-- 1.36 移动端七条专项（勿回退）：
-  1) 返回键：去掉行内「← 返回上一级」整行（#folderBackSlot / .folder-back-row 在 ≤820px 隐藏）与编辑页旧返回条，
-     改为 body 末尾 #mFloatBack 绿色圆形悬浮键（position:fixed 左上，top:calc(safe-t + 10px)，left:12px）。
-     mobile.js updateFloating() 按 body.m-has-back 控制显隐：在知识库视图且（处于某归纳夹内 或 编辑态）才显示；
-     「全部归纳夹」根层且非编辑态时不显示。编辑态点它 = 回当前归纳夹列表；归纳夹内点它 = 触发隐藏的
-     #folderBackSlot [data-folder-back].click() 回上一级。
-  2) 新建知识点：列表内 #newUnitBtn 行在手机上隐藏，改为 #mFloatAdd 绿色圆形「+」悬浮键
-     （position:fixed 左下，bottom:calc(safe-b + 80px)，left:16px），body.m-has-add 控制：知识库视图 + 某归纳夹内 +
+- 1.36 移动端七条专项（勿回退，返回键见 1.37 第 4 条已改）：
+  1) 返回键：行内「← 返回上一级」整行（#folderBackSlot / .folder-back-row 在 ≤820px 隐藏）与编辑页旧返回条不再出现；
+     1.36 曾用左上角绿色悬浮圆钮 #mFloatBack，1.37 已整体删除。
+  2) 新建知识点：列表内 #newUnitBtn 行在手机上隐藏，改为 #mFloatAdd 圆形「+」悬浮键
+     （1.37 起：left:28px、56px 大、纸白底 + 主题色加号图标），body.m-has-add 控制：知识库视图 + 某归纳夹内 +
      非编辑态 + 非多选才显示（全部归纳夹根层不显示）；点击 = document.getElementById('newUnitBtn').click()，
      即复用 createUnit() 在当前归纳夹新建并进入编辑态。
-  3) 删除 bug 修复：onDocumentClick 捕获阶段对 [data-delete-id] / .unit-delete 直接 return，不改变 suppressEditor，
-     点行内删除键只走 armOrDeleteUnit 的两次点击确认，不会同时把编辑页打开（也不再需要退出编辑再删第二次）。
+  3) 删除 bug 修复：onDocumentClick 捕获阶段对 [data-delete-id] / .unit-delete / [data-folder-del] 直接 return，
+     不改变 suppressEditor，点行内删除键只走 armOrDeleteUnit / armOrDeleteFolder 的两次点击确认，不会误进编辑页。
   4) 底部导航 .main-nav 下移并收窄：bottom:calc(4px + safe-b)、width:calc(100vw - 34px)、max-width:374px、
      padding 5、.nav-btn min-height 50、.nav-pill top/bottom 5、.nav-label 10.5px；.app-shell padding-bottom 128。
   5) 会员分级视觉（CSS 见 mobile.css 1.36 段）：.plan-card[data-tier=free|go|plus|pro|max|ultra] 与
@@ -150,21 +150,52 @@
      pro 暮紫渐变描边+呼吸光晕；max 砖红 2px 渐变边+内发光+快呼吸；ultra 七彩流动边+香槟金辉+虹彩光晕+星点+虹彩徽章环。
      mobile.js decoratePlanCards() 在每档 .plan-feats 末尾补一行「主题：…」。
   6) 主题会员门禁：THEME_TIER = green:free / blue:go / yellow:plus / purple:pro / red:max / gold:ultra / rainbow:ultra；
-     会员档位读 localStorage yibei_v132_memberships[ yibei_v131_session.userId || 'guest' ].tier（缺省 free）。
+     会员档位读 localStorage yibei_v132_memberships[ yibei_v131_session.userId ].tier（游客一律 free，见 1.37 第 8 条）。
      mobile.js 捕获阶段拦 [data-theme-id] 点击（不允许则 preventDefault+stopPropagation+toast），
      decorateThemeGrid() 给未解锁项加 .m-locked 与「需 XX」小标（#themeGrid 观察+900ms tick），
      enforceTheme() 兜底：已存主题越权则写回 green 并把 body.dataset.theme 设回 green。
   7) 注册昵称：mobile.js injectNickField() 在 #registerForm 密码区前插入 #registerNickname（1–16 字、必填，
      空/超长则 preventDefault+stopPropagation 并写 #registerError）；提交合法后轮询 8s 找到新用户 id 写回
      user.nickname → yibei_v131_users；applyProfilePatch() 把 .profile-name 文本换成 nickname（无则回退 username），
-     头像首字同步，版本号显示改 V 1.36，主题行跟随当前主题名。
+     头像首字同步，版本号显示改 V 1.37，主题行跟随当前主题名。
+- 1.37 移动端九条专项（勿回退）：
+  1) 禁止放大：viewport 加 maximum-scale=1.0, minimum-scale=1.0, user-scalable=no；mobile.js lockZoom() 拦截
+     gesturestart/gesturechange/gestureend、多指 touchstart/touchmove、dblclick、Ctrl/⌘+滚轮、Ctrl/⌘ + +/-/0；
+     mobile.css 给 html,body 设 touch-action:manipulation 与 -webkit-text-size-adjust:100%。程序内不放大任何界面。
+  2) 搜索全局化（transform.js 改写 renderSidebar / visibleUnitIds / visibleFolderIds）：有关键词时
+     visible = 全部知识点里标题匹配（deriveTitle 包含 query），childFolders = state.folders 里名称匹配（不限当前夹）；
+     结果里知识点行多显示一段所属夹路径 .m-search-path；点搜索结果里的归纳夹/面包屑会先清空 #searchInput 再下钻。
+  3) 空知识点不生成：createUnit 新建的 unit 带 draft:true（normalizeUnit 负责保留该字段）；commitCurrentUnit 发现
+     标题或正文有内容就 delete unit.draft；仍为空草稿时，在 selectUnit / createUnit / navigateFolder / switchView / boot
+     里调用 purgeDraftUnits() 直接从 state.units 移除（不进回收站、不残留），trashUnitsNow 也跳过空草稿。
+     mobile.js 从编辑页点导航「知识库」返回时调 window.__yb137.purgeDraft(null)。
+  4) 返回键改到导航栏：删除 #mFloatBack 与相关样式（原 panel-heading padding-left:54px / 编辑区 padding-top:54px 同步去掉）。
+     mobile.js updateFloating() 在「知识库视图且（编辑态 或 在某个归纳夹内）」时把 .nav-btn[data-view="library"] 里
+     use 的 href 从 #i-book 换成 #i-arrow-left（图标之外不改导航样式与文字 知识库）；捕获阶段拦截该键点击：
+     编辑态 → purgeDraft + suppressEditor=true 回列表；夹内 → 先退出多选（若有）再点 #folderBackSlot [data-folder-back] 回上级；
+     根层/其它视图不拦截，仍是切换知识库视图。
+  5) 归纳夹删除：renderSidebar 的 .folder-row-arrow「打开 →」改为 button.folder-row-del[data-folder-del]（图标 i-trash + 文字 删除；
+     多选态不渲染）。#unitList 点击委托先判 [data-folder-del] → armOrDeleteFolder()：夹内（含子级）有知识点或子归纳夹 →
+     toast「…里还有 N 个知识点 / N 个子归纳夹，无法删除，请先将内部内容清空后再试」；空的 → 连点两次确认（armed/delete-armed），
+     第二次直接删 state.folders（不进回收站，无 confirmDialog）。
+  6) 多选转移：mobile.js 在 #bulkBar 里注入 .m-bulk-move「转移」按钮，点开底部弹层 #mMoveSheet（叠加在页面上的树形列表：
+     最外层 + 全部归纳夹按父子缩进；所选归纳夹自身及其子级/后代置灰不可选）。选中目标调 window.__yb137.moveSelection(id)：
+     知识点改 folderId、归纳夹改 parentId（可上可下任意层级、含最外层），成功后退出多选并 toast。
+  7) 当前归纳夹增强（mobile.css 1.37 段）：.folder-current 更高更厚、图标 42px、.folder-current-label 带主题色圆点加粗，
+     .folder-current-name 20px 加粗，右侧数量做成胶囊。
+  8) 游客会员门禁：transform.js 改写 currentMembership（未登录直接返回 free）与 openMembershipModal / activateMembership
+     （未登录 toast「请先登录 / 注册，登录后才能选择订阅会员」并打开 openAuthModal('login')）；mobile.js currentTier()
+     游客恒为 free、boot 清掉 memberships.guest、我的页会员行游客显示「需登录」、退出登录/登录后 enforceTheme 立刻
+     把主题同步回苔绿（免费主题）或新账号可用主题。
+  9) 悬浮加号：#mFloatAdd 移到 left:28px、56px、纸白底 + var(--accent) 主题色加号图标 + 主题色描边投影（彩虹主题单独配色）。
 - 改动范围约束：移动端只允许改 src/mobile.css、src/mobile.js、manifest.json、sw.js、build/transform.js、
-  build/make-icons.js；不要直接改单文件源码里的规则，否则会污染桌面端。
+  build/make-icons.js（1.37 起可在 build/transform.js 的 patchMobile() 里对移动端输出 HTML 做定点改写）；不要直接改
+  单文件源码 医背1.33.html，否则会污染桌面端。
 - 发布：推 chenmoailw/yibei-mobile（物料）→ 触发 chenmoailw/chenmoailw.github.io 的 Actions 重建 → Pages 分支发布；
-  sw.js 缓存名随版本改成 yibei-1.36-v1，页面标题同步 1.36。
+  sw.js 缓存名随版本改成 yibei-1.37-v1，页面标题同步 1.37。
 </script>
 <!-- ===================== AI_WORK_BRIEF 结束 ===================== -->
-<title>医背 1.36 · 医学生的抽背备忘录（移动端）</title>
+<title>医背 1.37 · 医学生的抽背备忘录（移动端）</title>
 <!-- 1.33 纯图案应用图标（无文字）：记忆卡 + 金色标记 -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%2317423c'/%3E%3Cpath d='M20 13h13.5l9.5 9.5V49a3 3 0 0 1-3 3H20a3 3 0 0 1-3-3V16a3 3 0 0 1 3-3Z' fill='%23fbf6e9'/%3E%3Cpath d='M33.5 13v6.5a2 2 0 0 0 2 2H42' fill='%23dcc9a0'/%3E%3Crect x='24' y='29' width='14' height='3.6' rx='1.8' fill='%232b6a5f'/%3E%3Crect x='24' y='36.5' width='9.5' height='3.6' rx='1.8' fill='%23a8c0b6'/%3E%3Crect x='24' y='44' width='14' height='3.6' rx='1.8' fill='%23cbb891'/%3E%3Cpath d='M50 36.5l2.1 5.9 5.9 2.1-5.9 2.1-2.1 5.9-2.1-5.9-5.9-2.1 5.9-2.1Z' fill='%23d8b25f'/%3E%3C/svg%3E">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&amp;family=Noto+Serif+SC:wght@500;600;700;900&amp;display=swap">
@@ -2844,7 +2875,7 @@ body[data-theme="rainbow"] .nav-pill{animation:rbFlow 11s ease-in-out infinite}
 <link rel="apple-touch-icon" href="icon-192.png">
 <style id="yibei-mobile-adapt">
 /* ============================================================
-   医背 1.36 · 移动端 PWA 专项适配（只覆盖样式，不改动原逻辑）
+   医背 1.37 · 移动端 PWA 专项适配（只覆盖样式，不改动原逻辑）
    目标机型基准：iPhone 17（CSS 402×874，DPR 3，安全区上 62 / 下 34）
    1.34 专项：① 抽背内容区独立滚动、操作条常驻不压字
              ② 全部输入控件 ≥16px，杜绝 iOS 聚焦放大
@@ -3126,8 +3157,8 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
 }
 
 
-/* 1.36 悬浮圆钮：桌面端（>820px）不显示 */
-#mFloatBack,#mFloatAdd{display:none}
+/* 1.36 悬浮加号：桌面端（>820px）不显示（1.37 起返回圆钮已删除） */
+#mFloatAdd{display:none}
 
 /* ============================================================
    1.36 · 移动端专项
@@ -3139,8 +3170,8 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
    ⑥ 注册弹窗新增昵称栏
    ============================================================ */
 @media(max-width:820px){
-  /* ---------- ①② 悬浮圆钮 ---------- */
-  #mFloatBack,#mFloatAdd{
+  /* ---------- ①② 悬浮加号（1.37 起返回键改到导航栏，位置/大小/配色见 1.37 段） ---------- */
+  #mFloatAdd{
     position:fixed;z-index:62;display:none;align-items:center;justify-content:center;
     width:46px;height:46px;padding:0;border-radius:50%;
     border:1px solid rgba(255,255,255,.34);
@@ -3150,19 +3181,13 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     -webkit-tap-highlight-color:transparent;
     transition:transform .16s ease,box-shadow .16s ease;
   }
-  #mFloatBack .icon,#mFloatAdd .icon{width:22px;height:22px;stroke-width:2.3}
-  #mFloatBack:active,#mFloatAdd:active{transform:scale(.93)}
-  body.m-has-back #mFloatBack{display:flex}
+  #mFloatAdd .icon{width:22px;height:22px;stroke-width:2.3}
+  #mFloatAdd:active{transform:scale(.93)}
   body.m-has-add #mFloatAdd{display:flex}
-  #mFloatBack{left:12px;top:calc(var(--m-safe-t) + 10px)}
   #mFloatAdd{left:16px;bottom:calc(var(--m-safe-b) + 80px)}
 
-  /* 原来的行内返回条 / 行内新建条在手机端收起，由悬浮圆钮承担 */
+  /* 原来的行内返回条 / 行内新建条在手机端收起，由悬浮加号承担 */
   #folderBackSlot,.folder-back-row,#newUnitBtn,#mBackBar{display:none!important}
-
-  /* 给左上角圆钮让位：列表态挪开标题，编辑态下压内容 */
-  body.m-has-back:not(.m-focus-editor) #view-library .library-panel .panel-heading{padding-left:54px;min-height:44px}
-  body.m-has-back.m-focus-editor #view-library .editor-panel{padding-top:54px}
 
   /* ---------- ③ 底部导航下移 + 收窄 ---------- */
   .main-nav{
@@ -3362,6 +3387,151 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   .plan-card[data-tier="ultra"] .plan-name,.plan-card[data-tier="ultra"] .plan-aura{animation:none}
 }
 
+/* ============================================================
+   1.37 · 移动端专项（九条）
+   ① 禁止放大：手势/双击/多指/滚轮快捷键锁死，界面不提供任何放大入口
+   ② 悬浮加号右移放大，加号图标颜色跟随主题色
+   ③ 当前归纳夹信息增强（夹名加大加粗、「当前归纳夹」标签带主题色圆点）
+   ④ 子归纳夹行右侧「打开 →」改为「删除」按钮（两击确认；空夹才可删）
+   ⑤ 搜索结果里的知识点补显示所属归纳夹路径
+   ⑥ 多选新增「转移」按钮 + 底部树形选择弹层
+   ⑦ 游客在「我的」页会员行标记「需登录」
+   ============================================================ */
+@media(max-width:820px){
+  /* ---------- ① 禁止放大 ---------- */
+  html,body{touch-action:manipulation}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+
+  /* ---------- ② 悬浮加号：右移 + 放大 + 主题色图标 ---------- */
+  #mFloatAdd{
+    left:28px;bottom:calc(var(--m-safe-b) + 82px);
+    width:56px;height:56px;
+    border:1.5px solid color-mix(in srgb,var(--accent,#2f7d58) 46%,#ded5c5);
+    background:rgba(255,253,247,.97);
+    color:var(--accent,#2f7d58);
+    box-shadow:0 14px 28px -12px color-mix(in srgb,var(--accent,#2f7d58) 62%,transparent),0 4px 10px rgba(14,48,42,.16),inset 0 1px 0 rgba(255,255,255,.95);
+  }
+  #mFloatAdd .icon{width:27px;height:27px;stroke-width:2.6}
+  body[data-theme="rainbow"] #mFloatAdd{
+    border-color:transparent;
+    background:linear-gradient(#fffdf7,#fffdf7) padding-box,conic-gradient(from 210deg,#5fae8e,#3b78c4,#8a6ab3,#c2564d,#cf9a24,#5fae8e) border-box;
+    color:#543d80;
+  }
+
+  /* ---------- ③ 当前归纳夹信息增强 ---------- */
+  .folder-current{
+    min-height:66px;padding:12px 13px;gap:11px;border-width:1.5px;
+    box-shadow:0 12px 24px -20px color-mix(in srgb,var(--current-folder,#1d6e64) 75%,transparent);
+  }
+  .folder-current-icon{width:44px;height:44px;border-radius:13px}
+  .folder-current-icon .icon{width:23px;height:23px}
+  .folder-current-copy{display:flex;flex-direction:column;gap:3px}
+  .folder-current-label{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:11px;font-weight:700;letter-spacing:.08em;
+    color:var(--current-folder,#1d6e64);
+  }
+  .folder-current-label::before{
+    content:"";width:6px;height:6px;border-radius:50%;flex:none;
+    background:var(--current-folder,#1d6e64);
+    box-shadow:0 0 0 3px color-mix(in srgb,var(--current-folder,#1d6e64) 18%,transparent);
+  }
+  .folder-current-name{margin-top:0;font-size:20px;font-weight:800;line-height:1.3;letter-spacing:.01em}
+  .folder-current-count{
+    padding:3px 8px;border-radius:99px;font-size:10px;
+    background:rgba(255,253,247,.78);
+    border:1px solid color-mix(in srgb,var(--current-folder,#1d6e64) 26%,#ded5c5);
+  }
+
+  /* ---------- ④ 归纳夹行：右侧删除键 ---------- */
+  .folder-row-del{
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;
+    min-height:34px;padding:5px 9px;border-radius:9px;
+    border:1px solid rgba(210,107,77,.26);background:rgba(253,241,236,.92);
+    color:var(--coral-deep,#9c4a35);font-size:11px;font-weight:650;line-height:1;
+    -webkit-tap-highlight-color:transparent;
+    transition:background .16s,border-color .16s,color .16s,transform .12s;
+  }
+  .folder-row-del .icon{width:13px;height:13px;flex:none}
+  .folder-row-del .delete-copy{display:inline-block;white-space:nowrap;overflow:hidden;max-width:44px;transition:max-width .16s}
+  .folder-row-del:active{transform:scale(.95)}
+  .folder-row-del.armed{gap:4px;background:var(--coral-deep,#b04832);border-color:var(--coral-deep,#b04832);color:#fff}
+  .folder-row-del.armed .icon{animation:trash-wiggle .26s ease both}
+  .folder-row.delete-armed{
+    border-color:rgba(210,107,77,.55)!important;
+    background:linear-gradient(135deg,rgba(253,236,230,.95),rgba(255,253,247,.8))!important;
+    box-shadow:inset 0 0 0 1.5px rgba(210,107,77,.26)!important;
+  }
+  .folder-row.delete-armed .folder-row-name{color:var(--coral-deep,#9c4a35)}
+  .folder-row.delete-armed .folder-row-del{background:var(--coral-deep,#b04832);border-color:var(--coral-deep,#b04832);color:#fff}
+
+  /* ---------- ⑤ 搜索结果：所属归纳夹路径 ---------- */
+  .m-search-path{
+    display:inline-flex;align-items:center;gap:3px;min-width:0;max-width:100%;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    color:var(--accent-deep,#1b5439);font-weight:650;
+  }
+  .m-search-path .icon{width:11px;height:11px;flex:none}
+
+  /* ---------- ⑥ 多选转移 ---------- */
+  .bulk-bar{gap:5px}
+  .bulk-bar .bulk-btn{min-height:30px;padding:4px 9px;font-size:11px}
+  .bulk-btn.m-bulk-move{
+    background:var(--accent-soft,#e8f4ec);
+    border-color:color-mix(in srgb,var(--accent,#2f7d58) 34%,var(--line,#ded5c5));
+    color:var(--accent-deep,#1b5439);font-weight:650;
+  }
+  .bulk-btn.m-bulk-move:disabled{opacity:.42}
+
+  #mMoveSheet{position:fixed;inset:0;z-index:95;display:flex;align-items:flex-end;justify-content:center}
+  #mMoveSheet[hidden]{display:none}
+  .m-sheet-mask{position:absolute;inset:0;background:rgba(15,34,30,.44);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+  .m-sheet{
+    position:relative;width:100%;max-width:430px;max-height:76dvh;display:flex;flex-direction:column;
+    background:var(--paper,#fffdf7);border-radius:22px 22px 0 0;border:1px solid rgba(255,255,255,.72);
+    box-shadow:0 -18px 40px -22px rgba(14,42,36,.7);padding-bottom:var(--m-safe-b);
+    animation:m-sheet-up .24s cubic-bezier(.22,.9,.3,1) both;
+  }
+  @keyframes m-sheet-up{from{transform:translateY(26px);opacity:.6}to{transform:translateY(0);opacity:1}}
+  .m-sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:16px 16px 10px;border-bottom:1px dashed rgba(31,48,46,.12)}
+  .m-sheet-kicker{margin:0;font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--ink-3,#6a746f)}
+  .m-sheet-head h3{margin:3px 0 0;font-family:var(--serif);font-size:20px;font-weight:800;color:var(--ink,#1f302e);line-height:1.3}
+  .m-sheet-sub{margin:4px 0 0;font-size:11.5px;color:var(--ink-2,#42514d)}
+  .m-sheet-x{
+    width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:50%;
+    border:1px solid var(--line,#ded5c5);background:rgba(255,253,247,.92);color:var(--ink-2,#42514d);
+  }
+  .m-sheet-x .icon{width:16px;height:16px}
+  .m-sheet-list{
+    flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    padding:9px 12px 14px;display:flex;flex-direction:column;gap:6px;
+  }
+  .m-move-opt{
+    --m-depth:0;display:flex;align-items:center;gap:9px;width:100%;min-height:48px;
+    padding:8px 11px;padding-left:calc(11px + var(--m-depth) * 17px);
+    border:1px solid color-mix(in srgb,var(--line,#ded5c5) 88%,transparent);border-radius:12px;
+    background:#fffdf7;color:var(--ink,#1f302e);text-align:left;font-size:14px;font-weight:600;line-height:1.35;
+  }
+  .m-move-opt:active{transform:scale(.99)}
+  .m-move-opt .m-move-ic{
+    width:28px;height:28px;flex:none;display:grid;place-items:center;border-radius:8px;
+    background:var(--accent-soft,#e8f4ec);color:var(--accent-deep,#1b5439);
+  }
+  .m-move-opt .m-move-ic .icon{width:15px;height:15px}
+  .m-move-opt .m-move-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .m-move-opt .m-move-tag{
+    flex:none;font-size:9.5px;font-weight:600;color:var(--ink-3,#6a746f);
+    padding:2px 6px;border-radius:99px;background:rgba(31,48,46,.06);
+  }
+  .m-move-opt.m-move-root{border-style:dashed;background:linear-gradient(135deg,rgba(255,253,247,.96),var(--accent-mist,#f2f9f4))}
+  .m-move-opt:disabled{opacity:.46;filter:grayscale(.4)}
+
+  /* ---------- ⑦ 游客：会员行标注需登录 ---------- */
+  .profile-menu-row.m-guest-locked .profile-menu-value{color:var(--ink-3,#6a746f)}
+  .profile-menu-row.m-guest-locked .profile-menu-icon.gold{filter:grayscale(.55);opacity:.8}
+}
+
 </style>
 </head>
 <body>
@@ -3454,7 +3624,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
           </div>
           <div class="search-wrap">
             <svg class="icon"><use href="#i-search"></use></svg>
-            <input class="search-input" id="searchInput" type="search" autocomplete="off" placeholder="搜索知识点标题…" aria-label="搜索知识点标题">
+            <input class="search-input" id="searchInput" type="search" autocomplete="off" placeholder="搜索全部知识点 / 归纳夹…" aria-label="搜索全部知识点标题或归纳夹名称">
           </div>
           <div class="folder-panel" id="folderPanel">
             <div class="folder-head">
@@ -3728,7 +3898,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   </main>
 
   <footer class="app-foot">
-    <span class="foot-brand"><i class="dot"></i>医背 1.36 · 为医学生而作</span>
+    <span class="foot-brand"><i class="dot"></i>医背 1.37 · 为医学生而作</span>
     <span class="foot-note">数据仅保存在本机浏览器 · 可在设置中导出备份</span>
   </footer>
 
@@ -4550,7 +4720,8 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
         blanks: clamp(parseInt(unit.lastResult.blanks, 10) || 0, 0, 5000),
         flips: clamp(parseInt(unit.lastResult.flips, 10) || 0, 0, 5000)
       } : null,
-      blankStats: cleanStats(unit.blankStats)
+      blankStats: cleanStats(unit.blankStats),
+      ...(unit.draft === true ? { draft: true } : {})
     };
   }
 
@@ -4859,6 +5030,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
       }
       commitCurrentUnit({ silent: true });
     }
+    if (typeof purgeDraftUnits === 'function') purgeDraftUnits(null);
     currentView = view;
     activateNav(view);
     ['library', 'review', 'stats', 'settings', 'profile'].forEach((name) => {
@@ -4958,7 +5130,9 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   function navigateFolder(nextFolderId) {
     const normalized = nextFolderId || null;
     if (normalized && !getFolder(normalized)) return;
+    const si = $('#searchInput'); if (si && si.value) si.value = '';
     commitCurrentUnit({ silent: true });
+    if (typeof purgeDraftUnits === 'function') purgeDraftUnits(null);
     activeFolderId = normalized;
     activeUnitId = sortedUnits().find((u) => (u.folderId || null) === (activeFolderId || null))?.id || null;
     disarmQuickDelete();
@@ -4995,7 +5169,8 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   }
 
   function visibleFolderIds() {
-    if (($('#searchInput')?.value || '').trim()) return [];
+    const q = ($('#searchInput')?.value || '').trim().toLowerCase();
+    if (q) return state.folders.filter((f) => String(f.name || '').toLowerCase().includes(q)).map((f) => f.id);
     return folderChildren(activeFolderId).map((f) => f.id);
   }
 
@@ -5009,10 +5184,11 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     renderFolderPanel();
     updateNewUnitAvailability();
     let visible = unitsForActiveFolder();
+    let childFolders = folderChildren(activeFolderId);
     if (query) {
-      visible = visible.filter((unit) => deriveTitle(unit).toLowerCase().includes(query));
+      visible = units.filter((unit) => deriveTitle(unit).toLowerCase().includes(query));
+      childFolders = state.folders.filter((folder) => String(folder.name || '').toLowerCase().includes(query));
     }
-    const childFolders = query ? [] : folderChildren(activeFolderId);
     updateListTools(visible, childFolders);
     const folderHtml = childFolders.map((folder) => {
       const selected = selectedFolderIds.has(folder.id);
@@ -5029,7 +5205,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
             <span class="folder-row-name">${escapeHtml(folder.name)}</span>
             <span class="folder-row-meta"><b>${unitCount}</b> 个知识点${childCount ? ` · ${childCount} 个子夹` : ''}</span>
           </span>
-          <span class="folder-row-arrow"><span>打开</span><svg class="icon"><use href="#i-arrow-right"></use></svg></span>
+          ${multiSelect ? '' : `<button class="folder-row-del" type="button" data-folder-del="${escapeAttr(folder.id)}" title="删除归纳夹：连续点击两次" aria-label="删除归纳夹：${escapeAttr(folder.name)}"><svg class="icon"><use href="#i-trash"></use></svg><span class="delete-copy">删除</span></button>`}
         </div>`;
     }).join('');
     const unitHtml = visible.map((unit) => {
@@ -5049,7 +5225,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
           <span class="unit-index">${String(unit.order).padStart(2, '0')}</span>
           <span class="unit-body">
             <span class="unit-name">${folder ? `<i class="unit-folder-dot" title="${escapeAttr(folder.name)}"></i>` : ''}${escapeHtml(deriveTitle(unit))}</span>
-            <span class="unit-sub"><span>${escapeHtml(unitItemSummary(unit))}</span><span>·</span><span>${escapeHtml(scheduleText(unit))}</span></span>
+            <span class="unit-sub">${query && folder ? `<span class="m-search-path"><svg class="icon"><use href="#i-folder"></use></svg>${escapeHtml(folderPath(unit.folderId).map((p) => p.name).join(' / '))}</span><span>·</span>` : ''}<span>${escapeHtml(unitItemSummary(unit))}</span><span>·</span><span>${escapeHtml(scheduleText(unit))}</span></span>
           </span>
           <span class="unit-actions">
             ${multiSelect
@@ -5073,7 +5249,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
       list.innerHTML = `
         <div class="unit-empty">
           <svg class="icon"><use href="${query ? '#i-search' : '#i-folder'}"></use></svg>
-          <div>${query ? '没有找到匹配的知识点。<br>换一个关键词试试。' : (!activeFolderId ? '这里还没有归纳夹。<br>看不到想找的知识点？先建一个归纳夹。' : '这个归纳夹还是空的。<br>可直接在这里新建知识点。')}</div>
+          <div>${query ? '没有找到匹配的知识点或归纳夹。<br>换一个关键词试试。' : (!activeFolderId ? '这里还没有归纳夹。<br>看不到想找的知识点？先建一个归纳夹。' : '这个归纳夹还是空的。<br>可直接在这里新建知识点。')}</div>
         </div>`;
       return;
     }
@@ -5084,7 +5260,8 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     }
     if (unitHtml) {
       if (folderHtml) parts.push('<div class="list-gap"></div>');
-      if (!activeFolderId) parts.push('<div class="list-section-label list-section-muted">未归类知识点 · 可在编辑区归入归纳夹</div>');
+      if (query) parts.push('<div class="list-section-label list-section-muted">全库匹配的知识点 · 不限当前归纳夹</div>');
+      else if (!activeFolderId) parts.push('<div class="list-section-label list-section-muted">未归类知识点 · 可在编辑区归入归纳夹</div>');
       parts.push(unitHtml);
     }
     if (!unitHtml && !query) {
@@ -5989,6 +6166,10 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     unit.title = title;
     unit.html = html;
     unit.blankStats = stats;
+    if (unit.draft) {
+      const plainDraft = String(html || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').trim();
+      if (title || plainDraft || /<img|<table|<canvas|<svg|data-cloze|data-flip|data-image|board/i.test(String(html || ''))) delete unit.draft;
+    }
     unit.updatedAt = new Date().toISOString();
     if (!unit.nextReview) unit.nextReview = todayKey();
     currentEditorDirty = false;
@@ -6008,6 +6189,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     disarmQuickDelete();
     if (id === activeUnitId) return;
     if (id !== null) commitCurrentUnit({ silent: true });
+    if (typeof purgeDraftUnits === 'function') purgeDraftUnits(id);
     if (id !== null && !getUnit(id)) return;
     activeUnitId = id;
     renderSidebar();
@@ -6035,8 +6217,10 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
       lastReviewed: null,
       nextReview: todayKey(),
       lastResult: null,
-      blankStats: {}
+      blankStats: {},
+      draft: true
     };
+    if (typeof purgeDraftUnits === 'function') purgeDraftUnits(null);
     state.units.push(unit);
     normalizeOrder(state.units);
     activeUnitId = unit.id;
@@ -6050,9 +6234,8 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
 
   function visibleUnitIds() {
     const query = ($('#searchInput')?.value || '').trim().toLowerCase();
-    return unitsForActiveFolder()
-      .filter((unit) => !query || deriveTitle(unit).toLowerCase().includes(query))
-      .map((unit) => unit.id);
+    if (query) return sortedUnits().filter((unit) => deriveTitle(unit).toLowerCase().includes(query)).map((unit) => unit.id);
+    return unitsForActiveFolder().map((unit) => unit.id);
   }
 
   function toggleMultiSelect(force = null) {
@@ -6128,7 +6311,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
         prevId: before[index - 1]?.id || null,
         nextId: before[index + 1]?.id || null
       };
-      entries.push(entry);
+      if (!(unit.draft && typeof draftUnitIsEmpty === 'function' && draftUnitIsEmpty(unit))) entries.push(entry);
     });
     state.units = state.units.filter((u) => !requested.includes(u.id));
     normalizeOrder(state.units);
@@ -6174,6 +6357,10 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   async function deleteActiveUnit() {
     const unit = getUnit(activeUnitId);
     if (!unit) return;
+    if (unit.draft && typeof draftUnitIsEmpty === 'function' && draftUnitIsEmpty(unit)) {
+      if (typeof purgeDraftUnits === 'function') purgeDraftUnits(null);
+      return;
+    }
     const ok = await confirmDialog({
       title: '把这条知识点移入回收站？',
       message: `「${deriveTitle(unit)}」会从备忘录和抽背计划中移除，但仍可在回收站恢复。`,
@@ -7201,6 +7388,13 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
       else if (btn.dataset.bulk === 'cancel') toggleMultiSelect(false);
     });
     $('#unitList').addEventListener('click', (event) => {
+      const folderDelBtn = event.target.closest('[data-folder-del]');
+      if (folderDelBtn) {
+        event.preventDefault();
+        event.stopPropagation();
+        armOrDeleteFolder(folderDelBtn.dataset.folderDel, folderDelBtn);
+        return;
+      }
       const folderRow = event.target.closest('[data-folder-row]');
       if (folderRow) {
         const folderId = folderRow.dataset.folderRow;
@@ -7208,6 +7402,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
         if (multiSelect) {
           toggleSelectFolder(folderId);
         } else {
+          const si = $('#searchInput'); if (si && si.value) si.value = '';
           commitCurrentUnit({ silent: true });
           activeFolderId = folderId;
           activeUnitId = sortedUnits().find((u) => (u.folderId || null) === folderId)?.id || null;
@@ -7238,6 +7433,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
           if (!getFolder(folderId)) return;
           if (multiSelect) toggleSelectFolder(folderId);
           else {
+            const si = $('#searchInput'); if (si && si.value) si.value = '';
             commitCurrentUnit({ silent: true });
             activeFolderId = folderId;
             activeUnitId = sortedUnits().find((u) => (u.folderId || null) === folderId)?.id || null;
@@ -9718,6 +9914,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   }
 
   function currentMembership() {
+    if (!currentLocalUser()) return { tier: 'free', billing: 'monthly', activatedAt: null };
     const saved = readMembershipStore()[membershipOwnerKey()] || {};
     return {
       tier: getMembershipPlan(saved.tier).id,
@@ -9769,6 +9966,11 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   }
 
   function openMembershipModal() {
+    if (!currentLocalUser()) {
+      showToast('请先登录 / 注册，登录后才能选择订阅会员', 'info', 3000);
+      openAuthModal('login');
+      return;
+    }
     const root = $('#membershipModalRoot');
     if (!root) return;
     const current = currentMembership();
@@ -9795,6 +9997,12 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   }
 
   function activateMembership() {
+    if (!currentLocalUser()) {
+      closeMembershipModal();
+      showToast('请先登录 / 注册，登录后才能选择订阅会员', 'info', 3000);
+      openAuthModal('login');
+      return;
+    }
     const plan = getMembershipPlan(membershipSelectedTier);
     const store = readMembershipStore();
     store[membershipOwnerKey()] = {
@@ -10170,6 +10378,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   function boot() {
     applyTheme(currentTheme().id, { render: false });
     state = loadState();
+    if (typeof purgeDraftUnits === 'function') purgeDraftUnits(null, { skipRender: true });
     activeUnitId = sortedUnits()[0]?.id || null;
     activeFolderId = activeUnitId ? (getUnit(activeUnitId)?.folderId || null) : null;
     setupLibrary();
@@ -10191,21 +10400,202 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     syncNavPill(false);
   }
 
+
+  /* ========== 1.37 移动端外壳钩子（由 build/transform.js 注入；桌面端 1.33 不含） ========== */
+  let folderDeleteArmId = null;
+  let folderDeleteArmTimer = 0;
+
+  function draftUnitIsEmpty(u) {
+    if (!u) return false;
+    const html = String(u.html || '');
+    const plain = html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').trim();
+    if (String(u.title || '').trim() || plain) return false;
+    if (/<img|<table|<canvas|<svg|data-cloze|data-flip|data-image|board/i.test(html)) return false;
+    return true;
+  }
+
+  function purgeDraftUnits(exceptId = null, opts = {}) {
+    if (isLoadingEditor) return false;
+    let removed = false;
+    const keep = [];
+    state.units.forEach((u) => {
+      if (u && u.draft && u.id !== exceptId && draftUnitIsEmpty(u)) {
+        removed = true;
+        if (activeUnitId === u.id) activeUnitId = null;
+      } else {
+        keep.push(u);
+      }
+    });
+    if (!removed) return false;
+    state.units = keep;
+    normalizeOrder(state.units);
+    if (!activeUnitId || !getUnit(activeUnitId)) {
+      activeUnitId = sortedUnits().find((u) => (u.folderId || null) === (activeFolderId || null))?.id || null;
+    }
+    saveState();
+    if (!opts.skipRender) {
+      renderSidebar();
+      renderEditor();
+      updateHeader();
+    }
+    return true;
+  }
+
+  function disarmFolderDelete() {
+    window.clearTimeout(folderDeleteArmTimer);
+    folderDeleteArmTimer = 0;
+    folderDeleteArmId = null;
+    $$('.folder-row-del.armed').forEach((btn) => {
+      btn.classList.remove('armed');
+      btn.setAttribute('aria-label', '删除归纳夹：连续点击两次');
+      const copy = btn.querySelector('.delete-copy');
+      if (copy) copy.textContent = '删除';
+    });
+    $$('.folder-row.delete-armed').forEach((row) => row.classList.remove('delete-armed'));
+  }
+
+  function folderBlockReason(folderId) {
+    const kids = folderChildren(folderId).length;
+    const units = countUnitsInFolder(folderId, true);
+    if (!kids && !units) return '';
+    return (kids ? kids + ' 个子归纳夹' : '') + (kids && units ? '、' : '') + (units ? units + ' 个知识点' : '');
+  }
+
+  function deleteEmptyFolderNow(id) {
+    const folder = getFolder(id);
+    if (!folder) return false;
+    const blocked = folderBlockReason(id);
+    if (blocked) {
+      showToast('「' + folder.name + '」里还有 ' + blocked + '，无法删除，请先将内部内容清空后再试', 'info', 3200);
+      return false;
+    }
+    state.folders = state.folders.filter((f) => f.id !== id);
+    normalizeOrder(state.folders);
+    if (activeFolderId === id) {
+      const parent = folder.parentId || null;
+      activeFolderId = parent && getFolder(parent) ? parent : null;
+    }
+    if (activeUnitId && !getUnit(activeUnitId)) activeUnitId = null;
+    saveState();
+    renderSidebar();
+    renderEditor();
+    updateHeader();
+    showToast('已删除归纳夹「' + folder.name + '」', 'success', 2200);
+    return true;
+  }
+
+  function armOrDeleteFolder(id, button) {
+    if (multiSelect) return;
+    const folder = getFolder(id);
+    if (!folder) return;
+    const blocked = folderBlockReason(id);
+    if (blocked) {
+      disarmFolderDelete();
+      showToast('「' + folder.name + '」里还有 ' + blocked + '，无法删除，请先将内部内容清空后再试', 'info', 3200);
+      return;
+    }
+    if (folderDeleteArmId !== id) {
+      disarmFolderDelete();
+      folderDeleteArmId = id;
+      if (button) {
+        button.classList.add('armed');
+        const row = button.closest('.folder-row');
+        if (row) row.classList.add('delete-armed');
+        button.setAttribute('aria-label', '再次点击确认删除归纳夹');
+        const copy = button.querySelector('.delete-copy');
+        if (copy) copy.textContent = '再点删除';
+      }
+      folderDeleteArmTimer = window.setTimeout(disarmFolderDelete, 3200);
+      return;
+    }
+    disarmFolderDelete();
+    const btn = button || document.querySelector('.folder-row-del[data-folder-del="' + id + '"]');
+    const row = btn ? btn.closest('.folder-row') : null;
+    if (row) row.classList.add('deleting');
+    window.setTimeout(() => { deleteEmptyFolderNow(id); }, 320);
+  }
+
+  function folderDescendantIds(rootId) {
+    const out = new Set();
+    const walk = (pid, guard = 0) => {
+      if (guard > 30) return;
+      folderChildren(pid).forEach((f) => {
+        if (out.has(f.id)) return;
+        out.add(f.id);
+        walk(f.id, guard + 1);
+      });
+    };
+    walk(rootId);
+    return out;
+  }
+
+  function moveSelectedTo(targetFolderId) {
+    const targetId = targetFolderId || null;
+    if (targetId && !getFolder(targetId)) return { ok: false, error: '目标归纳夹不存在' };
+    const unitIds = Array.from(selectedIds).filter((id) => getUnit(id));
+    const folderIds = Array.from(selectedFolderIds).filter((id) => getFolder(id));
+    if (!unitIds.length && !folderIds.length) return { ok: false, error: '还没有勾选要转移的内容' };
+    for (let i = 0; i < folderIds.length; i += 1) {
+      const fid = folderIds[i];
+      if (targetId && fid === targetId) return { ok: false, error: '不能把归纳夹转移到它自己里面' };
+      if (targetId && folderDescendantIds(fid).has(targetId)) return { ok: false, error: '不能把归纳夹转移到它自己的子归纳夹里' };
+    }
+    commitCurrentUnit({ silent: true });
+    let moved = 0;
+    unitIds.forEach((id) => {
+      const u = getUnit(id);
+      if (!u) return;
+      if ((u.folderId || null) !== targetId) { u.folderId = targetId; u.updatedAt = new Date().toISOString(); moved += 1; }
+    });
+    folderIds.forEach((id) => {
+      const f = getFolder(id);
+      if (!f) return;
+      if ((f.parentId || null) !== targetId) { f.parentId = targetId; moved += 1; }
+    });
+    if (!moved) return { ok: false, error: '所选内容已经在目标位置了' };
+    normalizeOrder(state.units);
+    normalizeOrder(state.folders);
+    saveState();
+    multiSelect = false;
+    selectedIds.clear();
+    selectedFolderIds.clear();
+    disarmQuickDelete();
+    disarmFolderDelete();
+    renderFolderSelect(getUnit(activeUnitId)?.folderId || '');
+    renderSidebar();
+    renderEditor();
+    updateHeader();
+    return { ok: true, moved, targetName: targetId ? getFolder(targetId).name : '最外层' };
+  }
+
+  window.__yb137 = {
+    commit: () => commitCurrentUnit({ silent: true }),
+    purgeDraft: purgeDraftUnits,
+    moveSelection: moveSelectedTo,
+    folders: () => state.folders.map((f) => ({ id: f.id, name: f.name, parentId: f.parentId || null })),
+    selection: () => ({ units: Array.from(selectedIds), folders: Array.from(selectedFolderIds) })
+  };
+
   boot();
 })();
 </script>
 <script id="yibei-mobile-patch">
 /* ============================================================
-   医背 1.36 · 移动端 PWA 行为补丁（不修改原脚本逻辑）
+   医背 1.37 · 移动端 PWA 行为补丁（不修改原脚本规则；1.37 的新能力由
+   build/transform.js 在移动端构建产物里注入的 window.__yb137 钩子配合完成）
    1.34：fitReviewCard 让抽背正文卡内滚动、操作条常驻；切题归零
    1.35：知识库「文件管理器」式逐层浏览（进应用落在全部归纳夹，点夹只下钻、点知识点才进编辑）
-   1.36：
-   - 左上角悬浮绿色返回圆钮（归纳夹内 / 编辑页显示；全部归纳夹根层与其它视图不显示）
-   - 左下角悬浮绿色「+」圆钮（仅在某归纳夹内、列表态显示；在当前归纳夹新建知识点并进入编辑）
-   - 点知识点行内「删除」不再误进编辑页
-   - 主题按会员等级解锁：free 苔绿 / go +深海蓝 / plus +杏黄 / pro +暮紫 / max +砖红 / ultra +香槟金 +七彩
-   - 订阅会员弹窗各档标注可解锁主题；我的会员卡片视觉分级
-   - 注册新增「昵称」，我的名片显示昵称
+   1.36：左下角悬浮加号；点行内删除不再误进编辑页；主题按会员等级解锁；会员卡分级；注册昵称
+   1.37：
+   - 禁止放大：手势 / 多指 / 双击 / Ctrl 滚轮与快捷键全部拦截，界面不提供任何放大入口
+   - 搜索扩大到全部知识点标题 + 全部归纳夹（由 __yb137 所在源码改写承担）
+   - 新建知识点未编辑（为空）不生成：离开编辑页 / 切页 / 启动时清理空草稿，不进回收站
+   - 取消知识库内的返回按钮；改为点底部导航「知识库」键返回（仅子归纳夹内与编辑页时，该键图标换成返回箭头）
+   - 子归纳夹行右侧「打开 →」改为「删除」（两击确认；夹内有内容则提示先清空；删除不进回收站）
+   - 多选新增「转移」：底部弹层选择任意父级 / 子级归纳夹或最外层
+   - 当前归纳夹信息增强（样式）
+   - 悬浮加号右移、放大，加号颜色跟随主题色
+   - 游客只能使用免费功能：订阅会员须先登录；退出登录后主题同步切回免费苔绿
    ============================================================ */
 (function () {
   'use strict';
@@ -10250,6 +10640,9 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   }
   function writeJSON(key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* ignore */ }
+  }
+  function escHtml(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
   function toast(message, type, duration) {
@@ -10296,28 +10689,31 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     return v || null;
   }
 
-  /* ---------- 1.36 悬浮圆钮：返回 / 新建知识点 ---------- */
-  function makeFloating() {
-    if (!viewLibrary || document.getElementById('mFloatBack')) return;
-    var back = document.createElement('button');
-    back.id = 'mFloatBack';
-    back.type = 'button';
-    back.setAttribute('aria-label', '返回上一级');
-    back.innerHTML = '<svg class="icon"><use href="#i-arrow-left"></use></svg>';
-    back.addEventListener('click', function () {
-      if (document.body.classList.contains('m-focus-editor')) {
-        /* 编辑页：回到当前归纳夹的知识点列表 */
-        suppressEditor = true;
-        sync();
-        window.scrollTo({ top: 0, behavior: 'auto' });
-        return;
-      }
-      /* 归纳夹内：回到上一级归纳夹（沿用原有的 data-folder-back 按钮逻辑） */
-      var btn = document.querySelector('#folderBackSlot [data-folder-back]');
-      if (btn) btn.click();
+  /* ---------- 1.37 禁止放大 ---------- */
+  function lockZoom() {
+    var block = function (e) { if (e.cancelable !== false) e.preventDefault(); };
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (name) {
+      document.addEventListener(name, block, { capture: true, passive: false });
     });
-    document.body.appendChild(back);
+    var multi = function (e) {
+      if (e.touches && e.touches.length > 1 && e.cancelable) e.preventDefault();
+    };
+    document.addEventListener('touchstart', multi, { capture: true, passive: false });
+    document.addEventListener('touchmove', multi, { capture: true, passive: false });
+    document.addEventListener('dblclick', block, { capture: true, passive: false });
+    window.addEventListener('wheel', function (e) {
+      if (e.ctrlKey || e.metaKey) e.preventDefault();
+    }, { capture: true, passive: false });
+    document.addEventListener('keydown', function (e) {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      var k = e.key;
+      if (k === '+' || k === '=' || k === '-' || k === '_' || k === '0') e.preventDefault();
+    }, true);
+  }
 
+  /* ---------- 1.37 悬浮加号（返回键改到导航栏，见 updateFloating） ---------- */
+  function makeFloating() {
+    if (!viewLibrary || document.getElementById('mFloatAdd')) return;
     var add = document.createElement('button');
     add.id = 'mFloatAdd';
     add.type = 'button';
@@ -10331,17 +10727,22 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     document.body.appendChild(add);
   }
 
+  /* 导航栏「知识库」键：在知识库的子归纳夹内或知识点编辑页时，图标换为返回箭头（其余样式与文字不动） */
   function updateFloating() {
-    if (!mq.matches) {
-      document.body.classList.remove('m-has-back', 'm-has-add');
-      return;
-    }
     var lib = inLibraryView();
     var editing = document.body.classList.contains('m-focus-editor');
     var folder = activeFolderId();
-    var showBack = lib && (editing || !!folder);
-    var showAdd = lib && !editing && !!folder && !isMultiSelect();
-    document.body.classList.toggle('m-has-back', showBack);
+    var canBack = mq.matches && lib && (editing || !!folder);
+    document.body.classList.toggle('m-nav-back', canBack);
+    var navBtn = document.querySelector('.nav-btn[data-view="library"]');
+    if (navBtn) {
+      var use = navBtn.querySelector('.nav-icon-wrap > .icon use') || navBtn.querySelector('use');
+      if (use) {
+        var want = canBack ? '#i-arrow-left' : '#i-book';
+        if ((use.getAttribute('href') || '') !== want) use.setAttribute('href', want);
+      }
+    }
+    var showAdd = mq.matches && lib && !editing && !!folder && !isMultiSelect();
     document.body.classList.toggle('m-has-add', showAdd);
   }
 
@@ -10359,13 +10760,29 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     scheduleFit();
   }
 
+  /* 编辑页 → 当前归纳夹列表：若草稿仍为空，顺手清掉（不生成、不进回收站） */
+  function leaveEditorToList() {
+    var hook = window.__yb137;
+    if (hook && hook.commit) {
+      try { hook.commit(); } catch (e) { /* ignore */ }
+    }
+    if (hook && hook.purgeDraft) {
+      try { hook.purgeDraft(null); } catch (e) { /* ignore */ }
+    }
+    suppressEditor = true;
+    sync();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
   /* ---------- 会员 / 主题等级 ---------- */
   function ownerKey() {
     var session = readJSON(SESSION_KEY, null);
     return (session && session.userId) || 'guest';
   }
 
+  /* 游客（未登录）一律按免费版处理：只能使用免费功能（苔绿主题） */
   function currentTier() {
+    if (!currentUser()) return 'free';
     var store = readJSON(MEMBERSHIP_KEY, {});
     var rec = store && store[ownerKey()];
     var tier = rec && rec.tier;
@@ -10375,6 +10792,14 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   function themeAllowed(id) {
     var need = THEME_TIER[id] || 'free';
     return TIER_ORDER[need] <= TIER_ORDER[currentTier()];
+  }
+
+  function clearGuestMembership() {
+    var store = readJSON(MEMBERSHIP_KEY, null);
+    if (store && typeof store === 'object' && Object.prototype.hasOwnProperty.call(store, 'guest')) {
+      delete store.guest;
+      writeJSON(MEMBERSHIP_KEY, store);
+    }
   }
 
   var lastReverted = '';
@@ -10389,7 +10814,8 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     document.body.dataset.theme = 'green';
     if (lastReverted !== saved) {
       lastReverted = saved;
-      toast('「' + (THEME_TITLES[saved] || saved) + '」主题需 ' + TIER_LABEL[THEME_TIER[saved] || 'free'] + ' 及以上会员，已切回苔绿', 'info', 2800);
+      if (!currentUser()) toast('已回到游客模式，主题同步切回免费版「苔绿」', 'info', 2800);
+      else toast('「' + (THEME_TITLES[saved] || saved) + '」主题需 ' + TIER_LABEL[THEME_TIER[saved] || 'free'] + ' 及以上会员，已切回苔绿', 'info', 2800);
       applyProfilePatch();
       decorateThemeGrid();
     }
@@ -10429,8 +10855,13 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
       }
     }
     if (note) {
-      var unlocked = Object.keys(THEME_TIER).filter(function (id) { return TIER_ORDER[THEME_TIER[id]] <= TIER_ORDER[tier]; }).length;
-      var text = '当前会员 ' + TIER_LABEL[tier] + ' · 已解锁 ' + unlocked + ' / 7 套主题；升级会员可解锁更多配色。';
+      var text;
+      if (!currentUser()) {
+        text = '游客模式：仅开放免费版（苔绿主题）。登录 / 注册后可选择订阅会员，解锁更多主题。';
+      } else {
+        var unlocked = Object.keys(THEME_TIER).filter(function (id) { return TIER_ORDER[THEME_TIER[id]] <= TIER_ORDER[tier]; }).length;
+        text = '当前会员 ' + TIER_LABEL[tier] + ' · 已解锁 ' + unlocked + ' / 7 套主题；升级会员可解锁更多配色。';
+      }
       if (note.textContent !== text) note.textContent = text;
     }
   }
@@ -10505,7 +10936,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
       }
     }
     $('.profile-menu-value', stage).forEach(function (el) {
-      if (/V\s*1\.33/.test(el.textContent)) el.textContent = el.textContent.replace(/V\s*1\.33/, 'V 1.36');
+      if (/V\s*1\.(33|36)/.test(el.textContent)) el.textContent = el.textContent.replace(/V\s*1\.(33|36)/, 'V 1.37');
     });
     var themeRow = stage.querySelector('[data-profile-action="theme"] .profile-menu-value');
     if (themeRow) {
@@ -10516,6 +10947,15 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
         if (themeRow.textContent !== label) themeRow.textContent = label;
       }
     }
+    /* 游客：订阅会员行标注「需登录」 */
+    var memberRow = stage.querySelector('[data-profile-action="membership"]');
+    if (memberRow) {
+      memberRow.classList.toggle('m-guest-locked', !user);
+      var mval = memberRow.querySelector('.profile-menu-value');
+      if (mval && !user && mval.textContent !== '需登录') mval.textContent = '需登录';
+    }
+    /* 登录 / 退出登录后即时同步主题权限（退出 → 游客 → 切回苔绿） */
+    enforceTheme();
   }
 
   function watchNick() {
@@ -10553,6 +10993,117 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     }, 120);
   }
 
+  /* ---------- 1.37 多选「转移」 ---------- */
+  function injectBulkMove() {
+    var bar = document.getElementById('bulkBar');
+    if (!bar || document.getElementById('mBulkMoveBtn')) return;
+    var btn = document.createElement('button');
+    btn.id = 'mBulkMoveBtn';
+    btn.className = 'bulk-btn m-bulk-move';
+    btn.type = 'button';
+    btn.textContent = '转移';
+    btn.disabled = true;
+    btn.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      openMoveSheet();
+    });
+    var delBtn = bar.querySelector('#bulkDeleteBtn');
+    if (delBtn && delBtn.parentNode === bar) bar.insertBefore(btn, delBtn);
+    else bar.appendChild(btn);
+    var cnt = bar.querySelector('#bulkCount');
+    function refresh() {
+      var n = parseInt((cnt && cnt.textContent) || '0', 10) || 0;
+      btn.disabled = n <= 0;
+    }
+    if (cnt) new MutationObserver(refresh).observe(cnt, { childList: true, characterData: true, subtree: true });
+    refresh();
+  }
+
+  function closeMoveSheet() {
+    var root = document.getElementById('mMoveSheet');
+    if (root) root.remove();
+  }
+
+  function openMoveSheet() {
+    var hook = window.__yb137;
+    if (!hook) { toast('当前版本暂不支持转移', 'error', 2200); return; }
+    var sel = hook.selection();
+    if (!sel.units.length && !sel.folders.length) { toast('请先勾选要转移的知识点或归纳夹', 'info', 2200); return; }
+    var folders = hook.folders();
+    var kids = {};
+    folders.forEach(function (f) {
+      var k = f.parentId || '__root__';
+      if (!kids[k]) kids[k] = [];
+      kids[k].push(f);
+    });
+    /* 被勾选的归纳夹自身及其全部后代都不能作为目标（会成环） */
+    var blocked = {};
+    var seen = {};
+    sel.folders.forEach(function (fid) { blocked[fid] = 'self'; });
+    var walkMark = function (pid) {
+      if (seen[pid]) return;
+      seen[pid] = true;
+      (kids[pid] || []).forEach(function (f) {
+        if (!blocked[f.id]) blocked[f.id] = 'desc';
+        walkMark(f.id);
+      });
+    };
+    sel.folders.forEach(function (fid) { walkMark(fid); });
+    var parts = [];
+    parts.push('<button class="m-move-opt m-move-root" type="button" data-move-target="">' +
+      '<span class="m-move-ic"><svg class="icon"><use href="#i-layers"></use></svg></span>' +
+      '<span class="m-move-name">最外层（全部归纳夹）</span>' +
+      (sel.units.length && !sel.folders.length ? '<span class="m-move-tag">未归类</span>' : '') +
+      '</button>');
+    (function walk(pid, depth) {
+      (kids[pid] || []).forEach(function (f) {
+        var self = sel.folders.indexOf(f.id) >= 0;
+        var dis = !!blocked[f.id];
+        parts.push('<button class="m-move-opt' + (dis ? ' m-move-disabled' : '') + '" type="button" data-move-target="' + escHtml(f.id) + '" style="--m-depth:' + depth + '"' + (dis ? ' disabled' : '') + '>' +
+          '<span class="m-move-ic"><svg class="icon"><use href="#i-folder"></use></svg></span>' +
+          '<span class="m-move-name">' + escHtml(f.name) + '</span>' +
+          (self ? '<span class="m-move-tag">自身 · 不可选</span>' : (dis ? '<span class="m-move-tag">其子级 · 不可选</span>' : '')) +
+          '</button>');
+        walk(f.id, depth + 1);
+      });
+    })('__root__', 0);
+    var subBits = [];
+    if (sel.units.length) subBits.push(sel.units.length + ' 个知识点');
+    if (sel.folders.length) subBits.push(sel.folders.length + ' 个归纳夹');
+    var root = document.getElementById('mMoveSheet');
+    if (root) root.remove();
+    root = document.createElement('div');
+    root.id = 'mMoveSheet';
+    root.setAttribute('role', 'dialog');
+    root.setAttribute('aria-modal', 'true');
+    root.setAttribute('aria-label', '转移到归纳夹');
+    root.innerHTML = '<div class="m-sheet-mask" data-move-close></div>' +
+      '<div class="m-sheet">' +
+        '<div class="m-sheet-head">' +
+          '<div><p class="m-sheet-kicker">MOVE TO FOLDER</p><h3>转移到归纳夹</h3>' +
+          '<p class="m-sheet-sub">已选 ' + subBits.join(' · ') + '，选一个上级或下级的归纳夹</p></div>' +
+          '<button class="m-sheet-x" type="button" data-move-close aria-label="关闭"><svg class="icon"><use href="#i-x"></use></svg></button>' +
+        '</div>' +
+        '<div class="m-sheet-list" id="mMoveList">' + parts.join('') + '</div>' +
+      '</div>';
+    document.body.appendChild(root);
+    root.addEventListener('click', function (event) {
+      if (event.target.closest('[data-move-close]')) { closeMoveSheet(); return; }
+      var opt = event.target.closest('.m-move-opt');
+      if (!opt || opt.disabled) return;
+      event.preventDefault();
+      var target = opt.getAttribute('data-move-target') || null;
+      var res = hook.moveSelection(target);
+      if (res && res.ok) {
+        closeMoveSheet();
+        toast('已转移 ' + res.moved + ' 项到「' + (res.targetName || '最外层') + '」', 'success', 2400);
+      } else {
+        toast((res && res.error) || '转移失败，请重试', 'info', 2400);
+      }
+    });
+  }
+
   /* ---------- 主点击拦截（捕获阶段） ---------- */
   function chosen(node, selector) {
     return node && node.closest ? node.closest(selector) : null;
@@ -10562,7 +11113,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     if (!mq.matches) return;
     var t = event.target;
 
-    /* 1) 主题：按会员等级解锁 */
+    /* 1) 主题：按会员等级解锁（游客只有 free） */
     var swatch = chosen(t, '[data-theme-id]');
     if (swatch) {
       event.preventDefault();
@@ -10576,15 +11127,40 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
       return;
     }
 
-    /* 2) 行内删除键：只走删除（两次点击确认），不切换编辑态 */
-    if (chosen(t, '[data-delete-id]') || chosen(t, '.unit-delete')) return;
+    /* 2) 行内删除键（知识点 / 归纳夹）：只走删除（两次点击确认），不切换编辑态、不误开夹 */
+    if (chosen(t, '[data-delete-id]') || chosen(t, '.unit-delete') || chosen(t, '.folder-row-del') || chosen(t, '[data-folder-del]')) return;
 
-    /* 3) 逐层浏览：点归纳夹 / 面包屑 / 返回 = 浏览态；点知识点 / 新建 = 编辑态 */
+    /* 3) 底部导航「知识库」键：在子归纳夹内或知识点编辑页时充当返回键 */
+    var navLib = chosen(t, '.nav-btn[data-view="library"]');
+    if (navLib && inLibraryView()) {
+      var editingNow = document.body.classList.contains('m-focus-editor');
+      var folderNow = activeFolderId();
+      if (editingNow || folderNow) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+        if (editingNow) {
+          leaveEditorToList();
+          return;
+        }
+        if (isMultiSelect()) {
+          var cancel = document.querySelector('#bulkBar [data-bulk="cancel"]');
+          if (cancel) cancel.click();
+        }
+        var backBtn = document.querySelector('#folderBackSlot [data-folder-back]');
+        if (backBtn) backBtn.click();
+        suppressEditor = true;
+        window.setTimeout(sync, 0);
+        return;
+      }
+      /* 根层（全部归纳夹）或其他页面：不拦截，仍是原来的知识库按键 */
+      return;
+    }
+
+    /* 4) 逐层浏览：点归纳夹 / 面包屑 / 返回 = 浏览态；点知识点 / 新建 = 编辑态 */
     var toBrowse = chosen(t, '#unitList [data-folder-row]') ||
       chosen(t, '#folderCrumbs [data-folder-nav]') ||
-      chosen(t, '[data-folder-back]') ||
-      chosen(t, '.nav-btn[data-view="library"]') ||
-      chosen(t, '#mFloatBack');
+      chosen(t, '[data-folder-back]');
     var toEditor = chosen(t, '#newUnitBtn') || chosen(t, '#emptyNewBtn') ||
       (chosen(t, '#unitList [data-unit-id]') && !isMultiSelect());
     if (!toBrowse && !toEditor) return;
@@ -10674,8 +11250,11 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   }
 
   function boot() {
+    lockZoom();
+    clearGuestMembership();
     makeFloating();
     injectNickField();
+    injectBulkMove();
     tbHeight();
     if (workspace) {
       new MutationObserver(sync).observe(workspace, { attributes: true, attributeFilter: ['hidden'] });
