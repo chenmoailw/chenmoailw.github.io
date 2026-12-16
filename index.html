@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="description" content="医背 1.35 移动端 — 面向医学生的知识点备忘录、归纳夹、挖空、翻面、涂鸦板与抽背工具">
+<meta name="description" content="医背 1.36 移动端 — 面向医学生的知识点备忘录、归纳夹、挖空、翻面、涂鸦板与抽背工具">
 <!-- ============================================================
      AI_WORK_BRIEF ·  AI 修改前必读（用户不可见，勿删）
      每次改版先读本段，再读实际代码；改完同步更新版本与记录。
      ============================================================ -->
-<script type="text/plain" id="ai-work-brief" data-version="1.35" data-updated="2026-12-15" data-ai-only="true">
+<script type="text/plain" id="ai-work-brief" data-version="1.36" data-updated="2026-12-16" data-ai-only="true">
 医背 · AI 工作必读（内部资料，不向用户展示）
 版本：1.33 ｜ 最后更新：2026-12-14 ｜ 形态：单文件 HTML + 原生 JS，无构建
 读取：源码搜索 AI_WORK_BRIEF，或 document.getElementById('ai-work-brief').textContent
@@ -102,9 +102,10 @@
 - 1.32：四项圆角底部导航与跨多项连续滑动；归纳夹小型左上返回键；标题专属搜索与列表内紧凑新建键；六档月付/年付会员测试激活及动态展示；我的→设置接通，底部设置键移除。
 - 1.33（当前）：七色主题联动四处；结算改 2 秒；24 句随机鼓励语改为顶部胶囊不挡卡；归纳夹返回键移到新建知识点上方；设置页左上返回；六档会员卡与我的通行证换新；退出登录接通；纯图案图标；底部导航再美化。沿用 app_17kym7c29z8 覆盖升级。
 - 1.34（移动端）：抽背卡改为卡内滚动 + 操作条常驻，修掉正文被压住、填空框只露上边框，操作条上方加渐隐；全部输入控件字号 ≥16px，修掉 iOS 聚焦整页放大；隐藏手机端顶部品牌条，改吃安全区；按 iPhone 17（402×874）调优触控尺寸与间距；移动端自此独立迭代，桌面端停在 1.33。
-- 1.35（当前，移动端）：登录/注册弹窗改单列铺满、只纵向滚动；知识库改为归纳夹逐层浏览（进应用先落在全部归纳夹，点夹只下钻、点知识点才进编辑）；会员弹窗测试激活条固定在弹窗底部；未来 14 天柱状图改横向滑动，柱子不再挤成一团。
+- 1.35（移动端）：登录/注册弹窗改单列铺满、只纵向滚动；知识库改为归纳夹逐层浏览（进应用先落在全部归纳夹，点夹只下钻、点知识点才进编辑）；会员弹窗测试激活条固定在弹窗底部；未来 14 天柱状图改横向滑动，柱子不再挤成一团。
+- 1.36（当前，移动端）：归纳夹返回与编辑页返回合并为知识库左上角悬浮绿色圆钮（全部归纳夹根层不显示）；新建知识点改为导航栏左上方悬浮绿色加号圆钮（仅在归纳夹内显示，点击直接在当前归纳夹新建并进编辑）；修复点知识点删除键会误进编辑页、须退出再删的 BUG；底部导航下移并收窄；订阅会员六档与「我的」会员卡按等级逐级递进视觉（free 素纸 → go 蓝 → plus 杏金 → pro 暮紫 → max 砖红 → ultra 七彩＋香槟金）；主题改为会员权限（免费仅苔绿，go+深海蓝、plus+杏黄、pro+暮紫、max+砖红、ultra+香槟金与七彩）；注册新增昵称栏并用于「我的」名片显示。
 
-十一、移动端 1.34 / 1.35（PWA 形态，独立迭代）
+十一、移动端 1.34 / 1.35 / 1.36（PWA 形态，独立迭代）
 - 形态：本文件同时是移动端 PWA 的构建源。线上 https://chenmoailw.github.io/ 由 build/transform.js 从当前单文件源码抓取后，
   注入 src/mobile.css（样式覆盖）与 src/mobile.js（行为补丁）生成，属"只覆盖、不改原规则"的外壳方案。
 - 适用机型基准：iPhone 17，CSS 视口 402×874、DPR 3、安全区上 62 / 下 34；兼容 ≤820px 的常规手机，横屏走单独断点。
@@ -117,7 +118,8 @@
      操作条上方有 18px 渐隐提示；卡片 max-height 由 mobile.js 的 fitReviewCard() 写入 --m-card-max；
   ③ 所有 input / textarea / select / contenteditable 字号强制 ≥16px（标题输入 20px），用于规避 iOS Safari 聚焦自动放大；
   ④ 触控尺寸按拇指区放大：底部导航按钮 56、工具按钮 36、主操作按钮 48、归纳夹行 58；
-  ⑤ 知识库单栅（见 1.35 第 2 条）+ 悬浮返回条（#mBackBar）；列表不做内部滚动。
+  ⑤ 知识库单栅（见 1.35 第 2 条）；列表不做内部滚动。1.35 的悬浮返回条 #mBackBar 已在 1.36 移除，
+     改为知识库左上角悬浮绿色圆钮 #mFloatBack 与左下角悬浮绿色加号 #mFloatAdd（见下）。
 - 1.35 移动端四条专项（勿回退）：
   1) 登录/注册弹窗 .auth-dialog 在手机上改成 display:block 单列铺满（品牌侧栏隐藏），max-height 用 100dvh 减安全区，
      只允许纵向滚动、overflow-x:hidden、touch-action:pan-y，禁止整页左右拖动；输入框 46 高、16px 字号。
@@ -129,13 +131,40 @@
      .membership-foot（测试激活条）固定在弹窗底部不随内容滚动。
   4) 未来 14 天柱状图 .bar-chart 在手机上允许横向滚动（列宽固定 38px），不再挤压成一条；点柱查看/提前抽背的
      [data-chart-date] 委托逻辑不变，不要在滚动容器上拦截点击。
+- 1.36 移动端七条专项（勿回退）：
+  1) 返回键：去掉行内「← 返回上一级」整行（#folderBackSlot / .folder-back-row 在 ≤820px 隐藏）与编辑页旧返回条，
+     改为 body 末尾 #mFloatBack 绿色圆形悬浮键（position:fixed 左上，top:calc(safe-t + 10px)，left:12px）。
+     mobile.js updateFloating() 按 body.m-has-back 控制显隐：在知识库视图且（处于某归纳夹内 或 编辑态）才显示；
+     「全部归纳夹」根层且非编辑态时不显示。编辑态点它 = 回当前归纳夹列表；归纳夹内点它 = 触发隐藏的
+     #folderBackSlot [data-folder-back].click() 回上一级。
+  2) 新建知识点：列表内 #newUnitBtn 行在手机上隐藏，改为 #mFloatAdd 绿色圆形「+」悬浮键
+     （position:fixed 左下，bottom:calc(safe-b + 80px)，left:16px），body.m-has-add 控制：知识库视图 + 某归纳夹内 +
+     非编辑态 + 非多选才显示（全部归纳夹根层不显示）；点击 = document.getElementById('newUnitBtn').click()，
+     即复用 createUnit() 在当前归纳夹新建并进入编辑态。
+  3) 删除 bug 修复：onDocumentClick 捕获阶段对 [data-delete-id] / .unit-delete 直接 return，不改变 suppressEditor，
+     点行内删除键只走 armOrDeleteUnit 的两次点击确认，不会同时把编辑页打开（也不再需要退出编辑再删第二次）。
+  4) 底部导航 .main-nav 下移并收窄：bottom:calc(4px + safe-b)、width:calc(100vw - 34px)、max-width:374px、
+     padding 5、.nav-btn min-height 50、.nav-pill top/bottom 5、.nav-label 10.5px；.app-shell padding-bottom 128。
+  5) 会员分级视觉（CSS 见 mobile.css 1.36 段）：.plan-card[data-tier=free|go|plus|pro|max|ultra] 与
+     .profile-member.tier-* 逐级递进——free 素纸无光晕；go 蓝细描边+淡蓝底；plus 杏金描边+旋转徽章环+流光；
+     pro 暮紫渐变描边+呼吸光晕；max 砖红 2px 渐变边+内发光+快呼吸；ultra 七彩流动边+香槟金辉+虹彩光晕+星点+虹彩徽章环。
+     mobile.js decoratePlanCards() 在每档 .plan-feats 末尾补一行「主题：…」。
+  6) 主题会员门禁：THEME_TIER = green:free / blue:go / yellow:plus / purple:pro / red:max / gold:ultra / rainbow:ultra；
+     会员档位读 localStorage yibei_v132_memberships[ yibei_v131_session.userId || 'guest' ].tier（缺省 free）。
+     mobile.js 捕获阶段拦 [data-theme-id] 点击（不允许则 preventDefault+stopPropagation+toast），
+     decorateThemeGrid() 给未解锁项加 .m-locked 与「需 XX」小标（#themeGrid 观察+900ms tick），
+     enforceTheme() 兜底：已存主题越权则写回 green 并把 body.dataset.theme 设回 green。
+  7) 注册昵称：mobile.js injectNickField() 在 #registerForm 密码区前插入 #registerNickname（1–16 字、必填，
+     空/超长则 preventDefault+stopPropagation 并写 #registerError）；提交合法后轮询 8s 找到新用户 id 写回
+     user.nickname → yibei_v131_users；applyProfilePatch() 把 .profile-name 文本换成 nickname（无则回退 username），
+     头像首字同步，版本号显示改 V 1.36，主题行跟随当前主题名。
 - 改动范围约束：移动端只允许改 src/mobile.css、src/mobile.js、manifest.json、sw.js、build/transform.js、
   build/make-icons.js；不要直接改单文件源码里的规则，否则会污染桌面端。
 - 发布：推 chenmoailw/yibei-mobile（物料）→ 触发 chenmoailw/chenmoailw.github.io 的 Actions 重建 → Pages 分支发布；
-  sw.js 缓存名随版本改成 yibei-1.35-v1，页面标题同步 1.35。
+  sw.js 缓存名随版本改成 yibei-1.36-v1，页面标题同步 1.36。
 </script>
 <!-- ===================== AI_WORK_BRIEF 结束 ===================== -->
-<title>医背 1.35 · 医学生的抽背备忘录（移动端）</title>
+<title>医背 1.36 · 医学生的抽背备忘录（移动端）</title>
 <!-- 1.33 纯图案应用图标（无文字）：记忆卡 + 金色标记 -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%2317423c'/%3E%3Cpath d='M20 13h13.5l9.5 9.5V49a3 3 0 0 1-3 3H20a3 3 0 0 1-3-3V16a3 3 0 0 1 3-3Z' fill='%23fbf6e9'/%3E%3Cpath d='M33.5 13v6.5a2 2 0 0 0 2 2H42' fill='%23dcc9a0'/%3E%3Crect x='24' y='29' width='14' height='3.6' rx='1.8' fill='%232b6a5f'/%3E%3Crect x='24' y='36.5' width='9.5' height='3.6' rx='1.8' fill='%23a8c0b6'/%3E%3Crect x='24' y='44' width='14' height='3.6' rx='1.8' fill='%23cbb891'/%3E%3Cpath d='M50 36.5l2.1 5.9 5.9 2.1-5.9 2.1-2.1 5.9-2.1-5.9-5.9-2.1 5.9-2.1Z' fill='%23d8b25f'/%3E%3C/svg%3E">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&amp;family=Noto+Serif+SC:wght@500;600;700;900&amp;display=swap">
@@ -2815,7 +2844,7 @@ body[data-theme="rainbow"] .nav-pill{animation:rbFlow 11s ease-in-out infinite}
 <link rel="apple-touch-icon" href="icon-192.png">
 <style id="yibei-mobile-adapt">
 /* ============================================================
-   医背 1.35 · 移动端 PWA 专项适配（只覆盖样式，不改动原逻辑）
+   医背 1.36 · 移动端 PWA 专项适配（只覆盖样式，不改动原逻辑）
    目标机型基准：iPhone 17（CSS 402×874，DPR 3，安全区上 62 / 下 34）
    1.34 专项：① 抽背内容区独立滚动、操作条常驻不压字
              ② 全部输入控件 ≥16px，杜绝 iOS 聚焦放大
@@ -3094,6 +3123,243 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   .bar-chart .bar-label{font-size:9.5px}
   .chart-legend{flex-wrap:wrap;gap:10px 12px}
   .chart-legend .legend-item:last-child{margin-left:0!important}
+}
+
+
+/* 1.36 悬浮圆钮：桌面端（>820px）不显示 */
+#mFloatBack,#mFloatAdd{display:none}
+
+/* ============================================================
+   1.36 · 移动端专项
+   ① 知识库左上角悬浮绿色返回圆钮（归纳夹内 / 编辑页；全部归纳夹根层不显示）
+   ② 左下角悬浮绿色「+」圆钮（仅在某归纳夹内、列表态显示；新建并直接进编辑）
+   ③ 底部导航整体下移 + 收窄
+   ④ 会员分级视觉：订阅弹窗 free→ultra 逐级递进；我的会员卡片同步分级
+   ⑤ 主题按会员等级锁定（锁定态样式）
+   ⑥ 注册弹窗新增昵称栏
+   ============================================================ */
+@media(max-width:820px){
+  /* ---------- ①② 悬浮圆钮 ---------- */
+  #mFloatBack,#mFloatAdd{
+    position:fixed;z-index:62;display:none;align-items:center;justify-content:center;
+    width:46px;height:46px;padding:0;border-radius:50%;
+    border:1px solid rgba(255,255,255,.34);
+    background:linear-gradient(152deg,#35a583 0%,#1f7a6a 56%,#145149 100%);
+    color:#fff;
+    box-shadow:0 12px 24px -10px rgba(18,74,63,.72),0 3px 8px rgba(14,48,42,.22),inset 0 1px 0 rgba(255,255,255,.28);
+    -webkit-tap-highlight-color:transparent;
+    transition:transform .16s ease,box-shadow .16s ease;
+  }
+  #mFloatBack .icon,#mFloatAdd .icon{width:22px;height:22px;stroke-width:2.3}
+  #mFloatBack:active,#mFloatAdd:active{transform:scale(.93)}
+  body.m-has-back #mFloatBack{display:flex}
+  body.m-has-add #mFloatAdd{display:flex}
+  #mFloatBack{left:12px;top:calc(var(--m-safe-t) + 10px)}
+  #mFloatAdd{left:16px;bottom:calc(var(--m-safe-b) + 80px)}
+
+  /* 原来的行内返回条 / 行内新建条在手机端收起，由悬浮圆钮承担 */
+  #folderBackSlot,.folder-back-row,#newUnitBtn,#mBackBar{display:none!important}
+
+  /* 给左上角圆钮让位：列表态挪开标题，编辑态下压内容 */
+  body.m-has-back:not(.m-focus-editor) #view-library .library-panel .panel-heading{padding-left:54px;min-height:44px}
+  body.m-has-back.m-focus-editor #view-library .editor-panel{padding-top:54px}
+
+  /* ---------- ③ 底部导航下移 + 收窄 ---------- */
+  .main-nav{
+    bottom:calc(4px + var(--m-safe-b));
+    width:calc(100vw - 34px);max-width:374px;
+    padding:5px;gap:2px;border-radius:24px;
+  }
+  .nav-pill{top:5px;bottom:5px;border-radius:19px}
+  .main-nav .nav-btn{min-height:50px;padding:4px 4px;gap:2px;border-radius:19px}
+  .nav-icon-wrap{min-width:28px;height:24px}
+  .nav-icon-wrap>.icon{width:19px;height:19px}
+  .nav-label{font-size:10.5px}
+  .app-shell{padding-bottom:calc(128px + var(--m-safe-b))}
+
+  /* ---------- ④ 会员分级：订阅弹窗 ---------- */
+  .plan-card[data-tier="go"]::before,
+  .plan-card[data-tier="plus"]::before,
+  .plan-card[data-tier="pro"]::before{
+    content:"";position:absolute;left:0;right:0;top:0;height:3px;
+    background:linear-gradient(90deg,transparent,var(--plan-color),transparent);opacity:.85;
+  }
+  /* FREE · 素纸：无光晕、无描边、灰调 */
+  .plan-card[data-tier="free"]{border-color:#ded4c1;background:#fffdf7;box-shadow:none}
+  .plan-card[data-tier="free"] .plan-aura{display:none}
+  .plan-card[data-tier="free"] .plan-rank{color:rgba(31,48,46,.05)}
+  .plan-card[data-tier="free"] .plan-medal{background:#ece4d4;color:#8b9792;box-shadow:none}
+  .plan-card[data-tier="free"] .plan-name{color:#4a5652}
+  /* GO · 一抹蓝光：细描边 + 淡蓝底 + 轻投影 + 顶部细线 */
+  .plan-card[data-tier="go"]{
+    border-color:rgba(59,130,196,.42);
+    background:linear-gradient(158deg,#e9f3fd 0%,#fffdf7 58%);
+    box-shadow:0 12px 24px -22px rgba(36,81,141,.9);
+  }
+  .plan-card[data-tier="go"] .plan-aura{opacity:.6}
+  .plan-card[data-tier="go"] .plan-rank{color:rgba(59,130,196,.09)}
+  .plan-card[data-tier="go"] .plan-medal{background:linear-gradient(150deg,#84b9ea,#3b82c4 56%,#24518d);box-shadow:0 9px 16px -12px #24518d}
+  .plan-card[data-tier="go"] .plan-name{background:linear-gradient(100deg,#3b82c4,#24518d);-webkit-background-clip:text;background-clip:text;color:transparent}
+  /* PLUS · 杏金：金边 + 旋转徽章环 + 巡游流光 */
+  .plan-card[data-tier="plus"]{
+    border-color:rgba(193,152,69,.62);
+    background:linear-gradient(158deg,#fdf2d4 0%,#fffdf7 58%);
+    box-shadow:0 14px 26px -22px rgba(138,103,32,.95);
+  }
+  .plan-card[data-tier="plus"] .plan-aura{opacity:.8}
+  .plan-card[data-tier="plus"] .plan-rank{color:rgba(193,152,69,.14)}
+  .plan-card[data-tier="plus"] .plan-medal{background:linear-gradient(150deg,#f6dc98,#c19845 56%,#8a6720);box-shadow:0 10px 18px -12px #8a6720}
+  .plan-card[data-tier="plus"] .plan-medal::after{content:"";position:absolute;inset:-5px;border-radius:16px;border:1.5px dashed rgba(193,152,69,.8);animation:plan-spin 12s linear infinite}
+  .plan-card[data-tier="plus"] .plan-name{background:linear-gradient(100deg,#c19845,#8a6720);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .plan-card[data-tier="plus"]::after{opacity:.5;animation:plan-sweep 5.8s ease-in-out infinite}
+  /* PRO · 暮紫：渐变描边 + 呼吸光晕 */
+  .plan-card[data-tier="pro"]{
+    border:1.5px solid transparent;
+    background:linear-gradient(158deg,#f4edfb 0%,#fffdf7 58%) padding-box,
+               linear-gradient(135deg,#cdb8ea,#8a63b8 46%,#5c3f84) border-box;
+    box-shadow:0 16px 30px -22px rgba(92,63,132,.9);
+  }
+  .plan-card[data-tier="pro"]::before{background:linear-gradient(90deg,#cdb8ea,#8a63b8,#5c3f84)}
+  .plan-card[data-tier="pro"] .plan-aura{opacity:.95;animation:plan-pulse 5.8s ease-in-out infinite}
+  .plan-card[data-tier="pro"] .plan-rank{color:rgba(138,99,184,.18)}
+  .plan-card[data-tier="pro"] .plan-medal{background:linear-gradient(150deg,#c6b0e8,#8a63b8 55%,#5c3f84);box-shadow:0 10px 18px -12px #5c3f84}
+  .plan-card[data-tier="pro"] .plan-name{background:linear-gradient(100deg,#8a63b8,#5c3f84);-webkit-background-clip:text;background-clip:text;color:transparent}
+  /* MAX · 砖红：双线渐变边 + 内发光 + 快呼吸 */
+  .plan-card[data-tier="max"]{
+    border:2px solid transparent;
+    background:linear-gradient(158deg,#fdeeea 0%,#fffdf7 56%) padding-box,
+               linear-gradient(135deg,#f2a593,#c85e52 42%,#8b332b) border-box;
+    box-shadow:0 18px 34px -22px rgba(139,51,43,.95),inset 0 -22px 34px -30px rgba(200,94,82,.85);
+  }
+  .plan-card[data-tier="max"] .plan-aura{opacity:1;background:radial-gradient(circle,rgba(200,94,82,.42),transparent 68%);animation:plan-pulse 3.2s ease-in-out infinite}
+  .plan-card[data-tier="max"] .plan-rank{color:rgba(200,94,82,.22)}
+  .plan-card[data-tier="max"] .plan-medal{background:linear-gradient(150deg,#f0a794,#c85e52 55%,#8b332b);box-shadow:0 12px 20px -12px #8b332b,0 0 0 3px rgba(200,94,82,.14)}
+  .plan-card[data-tier="max"] .plan-name{background:linear-gradient(100deg,#e08b7c,#c85e52 46%,#8b332b);-webkit-background-clip:text;background-clip:text;color:transparent}
+  /* ULTRA · 香槟金 + 七彩：流动虹彩边 + 金辉光晕 + 星点闪烁 + 虹彩徽章环 */
+  .plan-card[data-tier="ultra"]{
+    border:2px solid transparent;
+    background:linear-gradient(158deg,#fffaf2 0%,#fffdf7 56%) padding-box,
+               linear-gradient(120deg,#5fae8e,#3b78c4,#8a6ab3,#c2564d,#cf9a24,#5fae8e) border-box;
+    background-size:auto,240% 240%;
+    animation:plan-rainbow 7s linear infinite;
+    box-shadow:0 20px 42px -24px rgba(123,98,173,.9),0 0 0 3px rgba(207,154,36,.16);
+  }
+  .plan-card[data-tier="ultra"] .plan-aura{
+    width:230px;height:230px;right:-62px;top:-72px;opacity:1;
+    background:conic-gradient(from 210deg,rgba(95,174,142,.4),rgba(59,120,196,.34),rgba(138,106,179,.4),rgba(194,86,77,.32),rgba(207,154,36,.4),rgba(95,174,142,.4));
+    filter:blur(7px);animation:plan-pulse 4.2s ease-in-out infinite;
+  }
+  .plan-card[data-tier="ultra"] .plan-rank{color:rgba(154,104,173,.2)}
+  .plan-card[data-tier="ultra"] .plan-medal{background:linear-gradient(140deg,#5fae8e,#3b78c4 34%,#8a6ab3 60%,#c2564d 82%,#cf9a24);box-shadow:0 12px 22px -12px #6b4d8a,inset 0 0 0 2px rgba(255,255,255,.5)}
+  .plan-card[data-tier="ultra"] .plan-medal::after{content:"";position:absolute;inset:-5px;border-radius:17px;border:1.5px solid transparent;background:linear-gradient(#fffdf7,#fffdf7) padding-box,conic-gradient(from 0deg,#5fae8e,#3b78c4,#8a6ab3,#c2564d,#cf9a24,#5fae8e) border-box;animation:plan-spin 7s linear infinite}
+  .plan-card[data-tier="ultra"] .plan-name{background:linear-gradient(100deg,#2f7d58,#3b78c4 24%,#7b62ad 50%,#c2564d 74%,#c99a2a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:plan-rainbow-text 6s ease-in-out infinite alternate}
+  .plan-card[data-tier="ultra"]::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#5fae8e,#3b78c4,#8a6ab3,#c2564d,#cf9a24,#5fae8e);opacity:1}
+  .plan-card[data-tier="ultra"] .plan-spark{width:9px;height:9px;box-shadow:0 0 8px rgba(255,255,255,.9)}
+  .plan-card[data-tier="ultra"]::after{opacity:.42;animation:plan-sweep 6.2s ease-in-out infinite}
+
+  /* 选中态：保持各档底色的同时加一圈强调环（覆盖分级里的 box-shadow） */
+  .plan-card.selected{box-shadow:0 0 0 2.5px color-mix(in srgb,var(--plan-color) 30%,transparent),0 20px 34px -26px var(--plan-color)!important}
+  .plan-card.selected[data-tier="free"],.plan-card.selected[data-tier="go"],.plan-card.selected[data-tier="plus"]{border-color:var(--plan-color)!important}
+
+  /* 会员卡内「主题」权益行（由 mobile.js 注入） */
+  .plan-feats li.m-plan-theme-li{color:var(--plan-deep);font-weight:600}
+  .plan-feats li.m-plan-theme-li .icon{color:var(--plan-color)}
+
+  /* ---------- ④b 我的：会员通行证分级（与订阅弹窗呼应） ---------- */
+  .profile-member.tier-free{border-color:#e2d9c8;background:#fffdf7;box-shadow:none}
+  .profile-member.tier-free::before{background:#d9cfbd}
+  .profile-member.tier-free .profile-member-glow{display:none}
+  .profile-member.tier-free .profile-member-icon{background:#ece4d4;color:#8b9792;box-shadow:none}
+  .profile-member.tier-free .profile-member-tier{color:#8b9792}
+  .profile-member.tier-free .profile-member-badge{color:#77837d;border-color:#dcd2c0;background:#f7f2e7}
+
+  .profile-member.tier-go{border-color:rgba(59,130,196,.42);background:linear-gradient(115deg,#e9f3fd,#fffdf7 64%);box-shadow:0 14px 28px -24px rgba(36,81,141,.9)}
+  .profile-member.tier-go::before{background:linear-gradient(180deg,#84b9ea,#24518d)}
+  .profile-member.tier-go .profile-member-glow{opacity:.75;background:radial-gradient(circle,rgba(59,130,196,.3),transparent 70%)}
+  .profile-member.tier-go .profile-member-icon{background:linear-gradient(150deg,#84b9ea,#3b82c4 56%,#24518d);box-shadow:0 10px 18px -12px #24518d}
+  .profile-member.tier-go .profile-member-tier{color:#24518d}
+  .profile-member.tier-go .profile-member-copy strong{background:linear-gradient(100deg,#3b82c4,#24518d);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .profile-member.tier-go .profile-member-badge{color:#24518d;border-color:rgba(59,130,196,.36);background:rgba(59,130,196,.08)}
+
+  .profile-member.tier-plus{border-color:rgba(193,152,69,.62);background:linear-gradient(115deg,#fdf2d4,#fffdf7 62%);box-shadow:0 14px 28px -24px rgba(138,103,32,.95)}
+  .profile-member.tier-plus::before{background:linear-gradient(180deg,#f6dc98,#8a6720)}
+  .profile-member.tier-plus .profile-member-glow{opacity:.85;background:radial-gradient(circle,rgba(193,152,69,.34),transparent 70%)}
+  .profile-member.tier-plus .profile-member-icon{background:linear-gradient(150deg,#f6dc98,#c19845 56%,#8a6720);box-shadow:0 10px 18px -12px #8a6720,0 0 0 3px rgba(193,152,69,.16)}
+  .profile-member.tier-plus .profile-member-icon::after{content:"";position:absolute;inset:-5px;border-radius:15px;border:1.5px dashed rgba(193,152,69,.8);animation:plan-spin 12s linear infinite}
+  .profile-member.tier-plus .profile-member-tier{color:#8a6720}
+  .profile-member.tier-plus .profile-member-copy strong{background:linear-gradient(100deg,#c19845,#8a6720);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .profile-member.tier-plus .profile-member-badge{color:#8a6720;border-color:rgba(193,152,69,.4);background:rgba(193,152,69,.1)}
+  .profile-member.tier-plus::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;background:linear-gradient(108deg,transparent 36%,rgba(255,255,255,.55) 48%,transparent 60%);transform:translateX(-130%);animation:plan-sweep 5.6s ease-in-out infinite}
+
+  .profile-member.tier-pro{
+    border:1.5px solid transparent;
+    background:linear-gradient(115deg,#f4edfb,#fffdf7 62%) padding-box,linear-gradient(130deg,#cdb8ea,#8a63b8 46%,#5c3f84) border-box;
+    box-shadow:0 16px 30px -24px rgba(92,63,132,.9);
+  }
+  .profile-member.tier-pro::before{background:linear-gradient(180deg,#cdb8ea,#5c3f84)}
+  .profile-member.tier-pro .profile-member-glow{opacity:.95;background:radial-gradient(circle,rgba(138,99,184,.34),transparent 70%);animation:member-pulse 5.6s ease-in-out infinite}
+  .profile-member.tier-pro .profile-member-icon{background:linear-gradient(150deg,#c6b0e8,#8a63b8 55%,#5c3f84);box-shadow:0 10px 18px -12px #5c3f84,0 0 0 3px rgba(138,99,184,.14)}
+  .profile-member.tier-pro .profile-member-tier{color:#5c3f84}
+  .profile-member.tier-pro .profile-member-copy strong{background:linear-gradient(100deg,#8a63b8,#5c3f84);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .profile-member.tier-pro .profile-member-badge{color:#5c3f84;border-color:rgba(138,99,184,.4);background:rgba(138,99,184,.1)}
+
+  .profile-member.tier-max{
+    border:1.5px solid transparent;
+    background:linear-gradient(115deg,#fdeeea,#fffdf7 60%) padding-box,linear-gradient(130deg,#f2a593,#c85e52 44%,#8b332b) border-box;
+    box-shadow:0 18px 32px -24px rgba(139,51,43,.95),inset 0 -18px 30px -28px rgba(200,94,82,.8);
+  }
+  .profile-member.tier-max::before{background:linear-gradient(180deg,#f0a794,#8b332b)}
+  .profile-member.tier-max .profile-member-glow{opacity:1;background:radial-gradient(circle,rgba(200,94,82,.4),transparent 70%);animation:member-pulse 3.4s ease-in-out infinite}
+  .profile-member.tier-max .profile-member-icon{background:linear-gradient(150deg,#f0a794,#c85e52 55%,#8b332b);box-shadow:0 12px 20px -12px #8b332b,0 0 0 3px rgba(200,94,82,.14)}
+  .profile-member.tier-max .profile-member-tier{color:#8b332b}
+  .profile-member.tier-max .profile-member-copy strong{background:linear-gradient(100deg,#e08b7c,#c85e52 46%,#8b332b);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .profile-member.tier-max .profile-member-badge{color:#8b332b;border-color:rgba(200,94,82,.42);background:rgba(200,94,82,.1)}
+
+  .profile-member.tier-ultra{
+    border:2px solid transparent;
+    background:linear-gradient(115deg,#fffaf2,#fffdf7 60%) padding-box,linear-gradient(120deg,#5fae8e,#3b78c4,#8a6ab3,#c2564d,#cf9a24,#5fae8e) border-box;
+    background-size:auto,240% 240%;
+    animation:plan-rainbow 7s linear infinite;
+    box-shadow:0 18px 34px -24px rgba(107,77,138,.9),0 0 0 3px rgba(207,154,36,.16);
+  }
+  .profile-member.tier-ultra::before{background:linear-gradient(180deg,#5fae8e,#3b78c4,#8a6ab3,#c2564d,#cf9a24)}
+  .profile-member.tier-ultra .profile-member-glow{
+    width:176px;height:176px;right:-40px;top:-64px;opacity:.95;
+    background:conic-gradient(from 210deg,rgba(95,174,142,.42),rgba(59,120,196,.36),rgba(138,106,179,.42),rgba(194,86,77,.34),rgba(207,154,36,.42),rgba(95,174,142,.42));
+    filter:blur(8px);animation:member-pulse 4.2s ease-in-out infinite;
+  }
+  .profile-member.tier-ultra .profile-member-icon{background:linear-gradient(140deg,#5fae8e,#3b78c4 34%,#8a6ab3 60%,#c2564d 82%,#cf9a24);box-shadow:0 12px 22px -12px #6b4d8a,inset 0 0 0 2px rgba(255,255,255,.5)}
+  .profile-member.tier-ultra .profile-member-tier{color:#7b62ad}
+  .profile-member.tier-ultra .profile-member-copy strong{background:linear-gradient(100deg,#2f7d58,#3b78c4 24%,#7b62ad 50%,#c2564d 74%,#c99a2a);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:plan-rainbow-text 6s ease-in-out infinite alternate}
+  .profile-member.tier-ultra .profile-member-badge{color:#7b62ad;border-color:rgba(154,104,173,.45);background:rgba(154,104,173,.1)}
+  .profile-member.tier-ultra::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;background:linear-gradient(108deg,transparent 36%,rgba(255,255,255,.58) 48%,transparent 60%);transform:translateX(-130%);animation:plan-sweep 5.2s ease-in-out infinite}
+
+  /* ---------- ⑤ 主题：会员等级锁定 ---------- */
+  .theme-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .theme-swatch{padding:10px 11px}
+  .theme-swatch .theme-swatch-name strong{font-size:12.5px}
+  .theme-swatch .theme-swatch-name small{font-size:9px}
+  .theme-swatch.m-locked{filter:saturate(.5);border-style:dashed}
+  .theme-swatch.m-locked .theme-dot{filter:grayscale(.35);opacity:.8}
+  .theme-swatch.m-locked .theme-swatch-name{opacity:.62}
+  .theme-swatch.m-locked .m-theme-lock{
+    position:absolute;right:8px;top:8px;display:inline-flex;align-items:center;
+    padding:1px 6px;border-radius:99px;background:#1f302e;color:#fdf8ec;
+    font-family:var(--mono);font-size:8px;letter-spacing:.04em;line-height:1.6;white-space:nowrap;
+  }
+  .m-theme-plan{margin:7px 0 0;font-family:var(--mono);font-size:9px;line-height:1.7;color:var(--ink-3);letter-spacing:.02em}
+
+  /* ---------- ⑥ 注册昵称栏（紧凑一点，整屏仍然一屏内放得下或只上下滚动） ---------- */
+  .auth-form{gap:8px}
+  .m-nick-field .auth-input-wrap{height:44px}
+}
+
+@keyframes plan-rainbow-text{0%{background-position:0% 50%}100%{background-position:100% 50%}}
+@media (prefers-reduced-motion: reduce){
+  .plan-card[data-tier="pro"] .plan-aura,.plan-card[data-tier="max"] .plan-aura,
+  .profile-member.tier-pro .profile-member-glow,.profile-member.tier-max .profile-member-glow,
+  .profile-member.tier-ultra .profile-member-glow,.profile-member.tier-ultra .profile-member-copy strong,
+  .plan-card[data-tier="ultra"] .plan-name,.plan-card[data-tier="ultra"] .plan-aura{animation:none}
 }
 
 </style>
@@ -3462,7 +3728,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   </main>
 
   <footer class="app-foot">
-    <span class="foot-brand"><i class="dot"></i>医背 1.35 · 为医学生而作</span>
+    <span class="foot-brand"><i class="dot"></i>医背 1.36 · 为医学生而作</span>
     <span class="foot-note">数据仅保存在本机浏览器 · 可在设置中导出备份</span>
   </footer>
 
@@ -9930,12 +10196,16 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
 </script>
 <script id="yibei-mobile-patch">
 /* ============================================================
-   医背 1.35 · 移动端 PWA 行为补丁（不修改原脚本逻辑）
-   1.34：fitReviewCard 让抽背正文卡内滚动、操作条常驻；切题归零；返回条贴安全区
-   1.35：
-   - 知识库改成「文件管理器」式逐层浏览：进应用先落在全部归纳夹，
-     点归纳夹只下钻、不自动跳进知识点编辑，点知识点才进编辑
-   - 返回列表条 / 底部「知识库」都回到列表态（不再被编辑态顶住）
+   医背 1.36 · 移动端 PWA 行为补丁（不修改原脚本逻辑）
+   1.34：fitReviewCard 让抽背正文卡内滚动、操作条常驻；切题归零
+   1.35：知识库「文件管理器」式逐层浏览（进应用落在全部归纳夹，点夹只下钻、点知识点才进编辑）
+   1.36：
+   - 左上角悬浮绿色返回圆钮（归纳夹内 / 编辑页显示；全部归纳夹根层与其它视图不显示）
+   - 左下角悬浮绿色「+」圆钮（仅在某归纳夹内、列表态显示；在当前归纳夹新建知识点并进入编辑）
+   - 点知识点行内「删除」不再误进编辑页
+   - 主题按会员等级解锁：free 苔绿 / go +深海蓝 / plus +杏黄 / pro +暮紫 / max +砖红 / ultra +香槟金 +七彩
+   - 订阅会员弹窗各档标注可解锁主题；我的会员卡片视觉分级
+   - 注册新增「昵称」，我的名片显示昵称
    ============================================================ */
 (function () {
   'use strict';
@@ -9949,30 +10219,60 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   var wasOpen = false;
   var lastQKey = '';
   var rafId = 0;
-  var suppressEditor = true;   /* 1.35：默认处于「浏览归纳夹」态，只有点知识点才进编辑 */
+  var suppressEditor = true;   /* 默认处于「浏览归纳夹」态，只有点知识点才进编辑 */
+
+  var ACCOUNT_KEY = 'yibei_v131_users';
+  var SESSION_KEY = 'yibei_v131_session';
+  var MEMBERSHIP_KEY = 'yibei_v132_memberships';
+  var THEME_KEY = 'yibei_v133_theme';
+
+  /* 主题 → 需要的最低会员等级（与需求一致） */
+  var THEME_TIER = { green: 'free', blue: 'go', yellow: 'plus', purple: 'pro', red: 'max', gold: 'ultra', rainbow: 'ultra' };
+  var THEME_TITLES = { green: '苔绿', blue: '深海蓝', yellow: '杏黄', purple: '暮紫', red: '砖红', gold: '香槟金', rainbow: '七彩' };
+  var TIER_ORDER = { free: 0, go: 1, plus: 2, pro: 3, max: 4, ultra: 5 };
+  var TIER_LABEL = { free: '免费版', go: 'GO', plus: 'PLUS', pro: 'PRO', max: 'MAX', ultra: 'ULTRA' };
+  var TIER_THEME_LINE = {
+    free: '主题：苔绿',
+    go: '主题：+ 深海蓝',
+    plus: '主题：+ 杏黄',
+    pro: '主题：+ 暮紫',
+    max: '主题：+ 砖红',
+    ultra: '主题：+ 香槟金 · 七彩'
+  };
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function readJSON(key, fallback) {
+    try {
+      var v = JSON.parse(localStorage.getItem(key) || 'null');
+      return v == null ? fallback : v;
+    } catch (e) { return fallback; }
+  }
+  function writeJSON(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* ignore */ }
+  }
+
+  function toast(message, type, duration) {
+    var stack = document.getElementById('toastStack');
+    if (!stack) return;
+    $('.toast', stack).forEach(function (old) { old.remove(); });
+    var el = document.createElement('div');
+    el.className = 'toast ' + (type || 'info');
+    var icon = type === 'error' ? 'i-x' : type === 'success' ? 'i-check' : 'i-info';
+    el.innerHTML = '<svg class="icon icon-sm"><use href="#' + icon + '"></use></svg><span></span>';
+    el.querySelector('span').textContent = message;
+    stack.appendChild(el);
+    window.setTimeout(function () {
+      el.classList.add('fadeout');
+      window.setTimeout(function () { el.remove(); }, 260);
+    }, duration || 2400);
+  }
 
   function tbHeight() {
     var tb = document.querySelector('.topbar');
     var h = tb ? Math.round(tb.getBoundingClientRect().height) : 0;
     docEl.style.setProperty('--m-tb', h + 'px');
     return h;
-  }
-
-  function makeBackBar() {
-    if (!viewLibrary || document.getElementById('mBackBar')) return;
-    var btn = document.createElement('button');
-    btn.id = 'mBackBar';
-    btn.type = 'button';
-    btn.setAttribute('aria-label', '返回知识库列表');
-    btn.innerHTML = '<svg class="icon"><use href="#i-arrow-left"></use></svg><span>返回知识库列表</span><small>继续挑选别的知识点</small>';
-    btn.addEventListener('click', function () {
-      suppressEditor = true;
-      var panel = libraryPanel || viewLibrary;
-      sync();
-      var top = panel.getBoundingClientRect().top + window.pageYOffset - tbHeight() - 10;
-      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-    });
-    viewLibrary.insertBefore(btn, viewLibrary.firstChild);
   }
 
   function isEditorOpen() {
@@ -9982,6 +10282,67 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   function isMultiSelect() {
     var bar = document.getElementById('bulkBar');
     return !!(bar && !bar.hidden);
+  }
+
+  function inLibraryView() {
+    return !!(viewLibrary && !viewLibrary.hidden);
+  }
+
+  /* 当前所在归纳夹（从面包屑的 active 项读；根层/全部归纳夹返回 null） */
+  function activeFolderId() {
+    var c = document.querySelector('#folderCrumbs .folder-crumb.active');
+    if (!c) return null;
+    var v = c.getAttribute('data-folder-nav') || '';
+    return v || null;
+  }
+
+  /* ---------- 1.36 悬浮圆钮：返回 / 新建知识点 ---------- */
+  function makeFloating() {
+    if (!viewLibrary || document.getElementById('mFloatBack')) return;
+    var back = document.createElement('button');
+    back.id = 'mFloatBack';
+    back.type = 'button';
+    back.setAttribute('aria-label', '返回上一级');
+    back.innerHTML = '<svg class="icon"><use href="#i-arrow-left"></use></svg>';
+    back.addEventListener('click', function () {
+      if (document.body.classList.contains('m-focus-editor')) {
+        /* 编辑页：回到当前归纳夹的知识点列表 */
+        suppressEditor = true;
+        sync();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        return;
+      }
+      /* 归纳夹内：回到上一级归纳夹（沿用原有的 data-folder-back 按钮逻辑） */
+      var btn = document.querySelector('#folderBackSlot [data-folder-back]');
+      if (btn) btn.click();
+    });
+    document.body.appendChild(back);
+
+    var add = document.createElement('button');
+    add.id = 'mFloatAdd';
+    add.type = 'button';
+    add.setAttribute('aria-label', '在当前归纳夹新建知识点');
+    add.innerHTML = '<svg class="icon"><use href="#i-plus"></use></svg>';
+    add.addEventListener('click', function () {
+      /* 复用原来的「新建知识点」按钮：在当前归纳夹 createUnit() 并进入编辑 */
+      var btn = document.getElementById('newUnitBtn');
+      if (btn) btn.click();
+    });
+    document.body.appendChild(add);
+  }
+
+  function updateFloating() {
+    if (!mq.matches) {
+      document.body.classList.remove('m-has-back', 'm-has-add');
+      return;
+    }
+    var lib = inLibraryView();
+    var editing = document.body.classList.contains('m-focus-editor');
+    var folder = activeFolderId();
+    var showBack = lib && (editing || !!folder);
+    var showAdd = lib && !editing && !!folder && !isMultiSelect();
+    document.body.classList.toggle('m-has-back', showBack);
+    document.body.classList.toggle('m-has-add', showAdd);
   }
 
   function sync() {
@@ -9994,32 +10355,274 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
       if (ae && ae !== document.body && typeof ae.blur === 'function') ae.blur();
     }
     wasOpen = open;
+    updateFloating();
     scheduleFit();
   }
 
-  /* ---------- 1.35：点归纳夹=下钻，点知识点=进编辑 ---------- */
+  /* ---------- 会员 / 主题等级 ---------- */
+  function ownerKey() {
+    var session = readJSON(SESSION_KEY, null);
+    return (session && session.userId) || 'guest';
+  }
+
+  function currentTier() {
+    var store = readJSON(MEMBERSHIP_KEY, {});
+    var rec = store && store[ownerKey()];
+    var tier = rec && rec.tier;
+    return Object.prototype.hasOwnProperty.call(TIER_ORDER, tier) ? tier : 'free';
+  }
+
+  function themeAllowed(id) {
+    var need = THEME_TIER[id] || 'free';
+    return TIER_ORDER[need] <= TIER_ORDER[currentTier()];
+  }
+
+  var lastReverted = '';
+
+  function enforceTheme() {
+    if (!mq.matches) return;
+    var saved = '';
+    try { saved = localStorage.getItem(THEME_KEY) || ''; } catch (e) { /* ignore */ }
+    if (!saved || saved === 'green') { lastReverted = ''; return; }
+    if (themeAllowed(saved)) { lastReverted = ''; return; }
+    try { localStorage.setItem(THEME_KEY, 'green'); } catch (e) { /* ignore */ }
+    document.body.dataset.theme = 'green';
+    if (lastReverted !== saved) {
+      lastReverted = saved;
+      toast('「' + (THEME_TITLES[saved] || saved) + '」主题需 ' + TIER_LABEL[THEME_TIER[saved] || 'free'] + ' 及以上会员，已切回苔绿', 'info', 2800);
+      applyProfilePatch();
+      decorateThemeGrid();
+    }
+  }
+
+  function decorateThemeGrid() {
+    var grid = document.getElementById('themeGrid');
+    if (!grid) return;
+    var tier = currentTier();
+    $('[data-theme-id]', grid).forEach(function (btn) {
+      var id = btn.getAttribute('data-theme-id');
+      var need = THEME_TIER[id] || 'free';
+      var locked = TIER_ORDER[need] > TIER_ORDER[tier];
+      btn.classList.toggle('m-locked', locked);
+      btn.classList.toggle('m-unlocked', !locked && need !== 'free');
+      var tag = btn.querySelector('.m-theme-lock');
+      if (locked) {
+        if (!tag) {
+          tag = document.createElement('span');
+          tag.className = 'm-theme-lock';
+          btn.appendChild(tag);
+        }
+        var label = '需 ' + TIER_LABEL[need];
+        if (tag.textContent !== label) tag.textContent = label;
+      } else if (tag) {
+        tag.remove();
+      }
+    });
+    var note = document.getElementById('mThemePlan');
+    if (!note) {
+      var host = document.querySelector('#themeModalRoot .theme-head > div');
+      if (host) {
+        note = document.createElement('p');
+        note.id = 'mThemePlan';
+        note.className = 'm-theme-plan';
+        host.appendChild(note);
+      }
+    }
+    if (note) {
+      var unlocked = Object.keys(THEME_TIER).filter(function (id) { return TIER_ORDER[THEME_TIER[id]] <= TIER_ORDER[tier]; }).length;
+      var text = '当前会员 ' + TIER_LABEL[tier] + ' · 已解锁 ' + unlocked + ' / 7 套主题；升级会员可解锁更多配色。';
+      if (note.textContent !== text) note.textContent = text;
+    }
+  }
+
+  /* 订阅弹窗：在每档权益末尾补一行「主题」，让会员等级与主题权限对得上 */
+  function decoratePlanCards() {
+    var grid = document.getElementById('planGrid');
+    if (!grid) return;
+    $('.plan-card[data-plan-id]', grid).forEach(function (card) {
+      if (card.querySelector('.m-plan-theme-li')) return;
+      var tier = card.getAttribute('data-plan-id');
+      var ul = card.querySelector('.plan-feats');
+      if (!ul || !TIER_THEME_LINE[tier]) return;
+      var li = document.createElement('li');
+      li.className = 'm-plan-theme-li';
+      li.innerHTML = '<svg class="icon"><use href="#i-theme"></use></svg><span></span>';
+      li.querySelector('span').textContent = TIER_THEME_LINE[tier];
+      ul.appendChild(li);
+    });
+  }
+
+  /* ---------- 昵称 ---------- */
+  var pendingNick = '';
+  var pendingNickBefore = null;
+  var nickTimer = 0;
+
+  function injectNickField() {
+    var form = document.getElementById('registerForm');
+    if (!form || document.getElementById('registerNickname')) return;
+    var label = document.createElement('label');
+    label.className = 'auth-field m-nick-field';
+    label.innerHTML = '<span>昵称（显示在「我的」名片）</span>' +
+      '<span class="auth-input-wrap"><svg class="icon"><use href="#i-user"></use></svg>' +
+      '<input id="registerNickname" maxlength="16" autocomplete="nickname" placeholder="1–16 个字符，例如：小医"></span>';
+    var grid = form.querySelector('.auth-password-grid');
+    if (grid) form.insertBefore(label, grid);
+    else form.appendChild(label);
+  }
+
+  function currentUser() {
+    var session = readJSON(SESSION_KEY, null);
+    var users = readJSON(ACCOUNT_KEY, []);
+    if (!session || !session.userId || !Array.isArray(users)) return null;
+    for (var i = 0; i < users.length; i += 1) {
+      if (users[i] && users[i].id === session.userId) return users[i];
+    }
+    return null;
+  }
+
+  function applyProfilePatch() {
+    var stage = document.getElementById('profileStage');
+    if (!stage) return;
+    var user = currentUser();
+    if (user) {
+      var nick = String(user.nickname || user.username || '').trim();
+      if (nick) {
+        var nameEl = stage.querySelector('.profile-name');
+        if (nameEl) {
+          var first = nameEl.firstChild;
+          if (first && first.nodeType === 3) {
+            if (first.nodeValue !== nick) first.nodeValue = nick;
+          } else {
+            nameEl.insertBefore(document.createTextNode(nick), first || null);
+          }
+        }
+        var avatar = stage.querySelector('.profile-avatar');
+        if (avatar) {
+          var ch = Array.from(nick)[0] || '';
+          var up = ch.toUpperCase();
+          if (avatar.textContent !== up) avatar.textContent = up;
+        }
+      }
+    }
+    $('.profile-menu-value', stage).forEach(function (el) {
+      if (/V\s*1\.33/.test(el.textContent)) el.textContent = el.textContent.replace(/V\s*1\.33/, 'V 1.36');
+    });
+    var themeRow = stage.querySelector('[data-profile-action="theme"] .profile-menu-value');
+    if (themeRow) {
+      var saved = '';
+      try { saved = localStorage.getItem(THEME_KEY) || ''; } catch (e) { /* ignore */ }
+      if (THEME_TITLES[saved]) {
+        var label = THEME_TITLES[saved] + '主题';
+        if (themeRow.textContent !== label) themeRow.textContent = label;
+      }
+    }
+  }
+
+  function watchNick() {
+    window.clearInterval(nickTimer);
+    var started = Date.now();
+    nickTimer = window.setInterval(function () {
+      var users = readJSON(ACCOUNT_KEY, []);
+      var session = readJSON(SESSION_KEY, null);
+      var uid = session && session.userId;
+      if (Array.isArray(users) && uid && pendingNickBefore && !pendingNickBefore[uid]) {
+        for (var i = 0; i < users.length; i += 1) {
+          var u = users[i];
+          if (u && u.id === uid) {
+            if (!u.nickname) {
+              u.nickname = pendingNick;
+              writeJSON(ACCOUNT_KEY, users);
+              pendingNick = '';
+              pendingNickBefore = null;
+              window.clearInterval(nickTimer);
+              applyProfilePatch();
+              return;
+            }
+            pendingNick = '';
+            pendingNickBefore = null;
+            window.clearInterval(nickTimer);
+            return;
+          }
+        }
+      }
+      if (Date.now() - started > 8000) {
+        pendingNick = '';
+        pendingNickBefore = null;
+        window.clearInterval(nickTimer);
+      }
+    }, 120);
+  }
+
+  /* ---------- 主点击拦截（捕获阶段） ---------- */
   function chosen(node, selector) {
-    return !!(node && node.closest && node.closest(selector));
+    return node && node.closest ? node.closest(selector) : null;
   }
 
   function onDocumentClick(event) {
     if (!mq.matches) return;
     var t = event.target;
-    var toBrowse = chosen(t, '#mBackBar') ||
-      chosen(t, '#unitList [data-folder-row]') ||
+
+    /* 1) 主题：按会员等级解锁 */
+    var swatch = chosen(t, '[data-theme-id]');
+    if (swatch) {
+      event.preventDefault();
+      var tid = swatch.getAttribute('data-theme-id');
+      if (!themeAllowed(tid)) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+        toast('「' + (THEME_TITLES[tid] || tid) + '」主题需 ' + TIER_LABEL[THEME_TIER[tid] || 'free'] + ' 及以上会员，当前为 ' + TIER_LABEL[currentTier()], 'info', 2400);
+      }
+      return;
+    }
+
+    /* 2) 行内删除键：只走删除（两次点击确认），不切换编辑态 */
+    if (chosen(t, '[data-delete-id]') || chosen(t, '.unit-delete')) return;
+
+    /* 3) 逐层浏览：点归纳夹 / 面包屑 / 返回 = 浏览态；点知识点 / 新建 = 编辑态 */
+    var toBrowse = chosen(t, '#unitList [data-folder-row]') ||
       chosen(t, '#folderCrumbs [data-folder-nav]') ||
       chosen(t, '[data-folder-back]') ||
-      chosen(t, '.nav-btn[data-view="library"]');
+      chosen(t, '.nav-btn[data-view="library"]') ||
+      chosen(t, '#mFloatBack');
     var toEditor = chosen(t, '#newUnitBtn') || chosen(t, '#emptyNewBtn') ||
       (chosen(t, '#unitList [data-unit-id]') && !isMultiSelect());
     if (!toBrowse && !toEditor) return;
     suppressEditor = toBrowse;
     window.setTimeout(sync, 0);
     window.setTimeout(sync, 80);
+    window.setTimeout(sync, 260);
   }
+
+  /* 注册表单：校验昵称；阻止带空昵称的提交 */
+  document.addEventListener('submit', function (event) {
+    var form = event.target;
+    if (!form || form.id !== 'registerForm' || !mq.matches) return;
+    var input = document.getElementById('registerNickname');
+    if (!input) return;
+    var nick = input.value.trim();
+    var err = document.getElementById('registerError');
+    if (nick.length < 1 || nick.length > 16) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+      if (err) {
+        err.hidden = false;
+        err.textContent = '请填写昵称（1–16 个字符），它会显示在「我的」名片上。';
+      }
+      input.focus();
+      return;
+    }
+    pendingNick = nick;
+    var before = readJSON(ACCOUNT_KEY, []);
+    pendingNickBefore = {};
+    (Array.isArray(before) ? before : []).forEach(function (u) { if (u && u.id) pendingNickBefore[u.id] = 1; });
+    watchNick();
+  }, true);
+
   document.addEventListener('click', onDocumentClick, true);
 
-  /* 启动 / 刷新后回到「全部归纳夹」根层，避免一进来就停在某条知识点的编辑界面 */
+  /* 启动 / 刷新后回到「全部归纳夹」根层 */
   function resetToLibraryRoot() {
     if (!mq.matches) return;
     suppressEditor = true;
@@ -10041,7 +10644,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     var vh = window.innerHeight || 800;
     var rect = card.getBoundingClientRect();
     var scrollY = window.scrollY || window.pageYOffset || 0;
-    var docTop = Math.max(0, rect.top + scrollY);   /* 卡片在文档里的位置（与当前滚动无关） */
+    var docTop = Math.max(0, rect.top + scrollY);
     var avail = vh - navH - 16 - docTop;
 
     var floor = Math.min(Math.round(vh * 0.5), 300);
@@ -10049,7 +10652,6 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     avail = Math.min(avail, vh - 72);
     docEl.style.setProperty('--m-card-max', Math.round(avail) + 'px');
 
-    /* 切题后正文回到顶部 */
     var titleEl = card.querySelector('.question-title-text');
     var key = (titleEl ? titleEl.textContent : '') + '|' + (card.querySelector('.blank-counter') ? card.querySelector('.blank-counter').textContent : '');
     if (key !== lastQKey) {
@@ -10064,8 +10666,16 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     rafId = window.requestAnimationFrame(function () { window.setTimeout(fitReviewCard, 30); });
   }
 
+  function tick() {
+    enforceTheme();
+    var themeRoot = document.getElementById('themeModalRoot');
+    if (themeRoot && !themeRoot.hidden) decorateThemeGrid();
+    updateFloating();
+  }
+
   function boot() {
-    makeBackBar();
+    makeFloating();
+    injectNickField();
     tbHeight();
     if (workspace) {
       new MutationObserver(sync).observe(workspace, { attributes: true, attributeFilter: ['hidden'] });
@@ -10073,15 +10683,29 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     if (reviewStage) {
       new MutationObserver(scheduleFit).observe(reviewStage, { childList: true, subtree: true, characterData: true });
     }
+    var crumbs = document.getElementById('folderCrumbs');
+    if (crumbs) new MutationObserver(updateFloating).observe(crumbs, { childList: true, subtree: true });
+    var bulk = document.getElementById('bulkBar');
+    if (bulk) new MutationObserver(updateFloating).observe(bulk, { attributes: true, attributeFilter: ['hidden'] });
+    if (viewLibrary) new MutationObserver(updateFloating).observe(viewLibrary, { attributes: true, attributeFilter: ['hidden'] });
+    var stage = document.getElementById('profileStage');
+    if (stage) new MutationObserver(applyProfilePatch).observe(stage, { childList: true, subtree: true });
+    var themeGrid = document.getElementById('themeGrid');
+    if (themeGrid) new MutationObserver(decorateThemeGrid).observe(themeGrid, { childList: true });
+    var planGrid = document.getElementById('planGrid');
+    if (planGrid) new MutationObserver(decoratePlanCards).observe(planGrid, { childList: true });
+
     wasOpen = false;
     resetToLibraryRoot();
     sync();
+    applyProfilePatch();
+    enforceTheme();
+    window.setInterval(tick, 900);
+
     window.addEventListener('resize', function () { tbHeight(); sync(); scheduleFit(); }, { passive: true });
     window.addEventListener('orientationchange', function () {
       setTimeout(function () { tbHeight(); sync(); scheduleFit(); }, 260);
     });
-    /* 不监听 visualViewport：iOS 弹键盘时只缩可视区，卡片跟着缩会跳，
-       保持布局高度不变、由系统把聚焦的填空框滚进可视区，手感更接近原生 */
     window.addEventListener('load', function () { tbHeight(); scheduleFit(); });
     setTimeout(function () { tbHeight(); scheduleFit(); }, 600);
     setTimeout(scheduleFit, 1200);
