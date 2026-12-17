@@ -16,6 +16,7 @@ jobs:
   build:
     if: github.actor != 'github-actions'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -27,7 +28,7 @@ jobs:
           else
             git clone --depth 1 https://github.com/chenmoailw/yibei-mobile.git _builder
             mkdir -p /tmp/overlay
-            curl -fsSL "https://aka.doubaocdn.com/s/RatnKc9LAx" -o /tmp/overlay.zip
+            curl -fsSL --max-time 45 "https://aka.doubaocdn.com/s/RatnKc9LAx" -o /tmp/overlay.zip
             unzip -q -o /tmp/overlay.zip -d /tmp/overlay
             cp -r /tmp/overlay/yibei-mobile-main/. _builder/
           fi
@@ -54,5 +55,5 @@ jobs:
           git config user.name 'yibei-builder'
           git config user.email 'builder@users.noreply.github.com'
           git add -A index.html sw.js manifest.json icon-192.png icon-512.png .nojekyll mobile-src .github/workflows/deploy.yml
-          git diff --cached --quiet || git commit -m "构建 1.38 移动版 PWA [skip ci]"
+          git diff --cached --quiet || git commit -m "构建 1.39 移动版 PWA [skip ci]"
           git push
