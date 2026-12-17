@@ -1,0 +1,44 @@
+name: apply140
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 下载并覆盖 1.40 源码
+        run: |
+          set -e
+          curl -fsSL --max-time 60 "https://aka.doubaocdn.com/s/2tLr2fQU9V" -o /tmp/yibei140-src.tar.gz
+          ls -lh /tmp/yibei140-src.tar.gz
+          tar -xzf /tmp/yibei140-src.tar.gz -C mobile-src
+          grep -n "当前 1.40" mobile-src/build/transform.js | head -2
+
+      - name: 构建 1.40 页面并回写站点根目录
+        run: |
+          set -e
+          node mobile-src/build/make-icons.js
+          node mobile-src/build/transform.js
+          grep -o '医背 1.40' mobile-src/index.html | head -1
+          cp mobile-src/index.html mobile-src/sw.js .
+          cp mobile-src/manifest.webmanifest ./manifest.json
+          cp mobile-src/icon-192.png mobile-src/icon-512.png .
+          sed -i 's/manifest\.webmanifest/manifest.json/g' index.html sw.js
+          touch .nojekyll
+          wc -c index.html
+
+      - name: 提交到 main（同时移除本临时工作流）
+        run: |
+          set -e
+          git config user.name 'yibei-builder'
+          git config user.email 'builder@users.noreply.github.com'
+          git rm -f .github/workflows/apply140.yml
+          git add -A index.html sw.js manifest.json icon-192.png icon-512.png .nojekyll mobile-src
+          git commit -m "构建 1.40 移动版 PWA"
+          git push
