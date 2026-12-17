@@ -1,5 +1,5 @@
 /* ============================================================
-   医背 1.39 · 移动端 PWA 行为补丁（不修改原脚本规则；1.37/1.38/1.39 的新能力由
+   医背 1.40 · 移动端 PWA 行为补丁（不修改原脚本规则；1.37/1.38/1.39/1.40 的新能力由
    build/transform.js 在移动端构建产物里注入的 window.__yb137 / __yb138 / __yb139 钩子配合完成）
    1.34：fitReviewCard 让抽背正文卡内滚动、操作条常驻；切题归零
    1.35：知识库「文件管理器」式逐层浏览（进应用落在全部归纳夹，点夹只下钻、点知识点才进编辑）
@@ -25,6 +25,9 @@
    - 挖空/翻面按字数占位显示（挖空主题色下划线、翻面虚线框；多行翻面块后在下方放光标）
    - 编辑态每行显示回车符引导；新建归纳夹按钮加强并贴近标题；主 tab 滚动位置记忆
    - PRO+ 会员卡与抽背首页主题卡呼吸效果；状态栏提醒横幅与原生通知桥；导航灯效对称呼吸
+   1.40：
+   - 键盘态编辑内容底部对齐贴近键盘，光标不再跳到编辑区顶部；取消滑动编辑框收键盘
+   - 主 tab 切换改为瞬时回切并同步恢复原滚动位置；呼吸效果改为颜色/柔光呼吸，无大小变化
    ============================================================ */
 (function () {
   'use strict';
@@ -731,7 +734,7 @@
     });
   }
 
-  /* ---------- 1.39 导航灯效：宽度在中间两键中心距 ~ 导航栏宽度之间对称呼吸 ---------- */
+  /* ---------- 1.40 导航灯效：固定宽度=导航栏宽-6，只呼吸颜色/柔光，不做大小伸缩 ---------- */
   function updateNavGlow() {
     var nav = document.querySelector('.main-nav');
     if (!nav) return;
@@ -748,13 +751,52 @@
     nav.style.setProperty('--m-glow-max', Math.round(maxW) + 'px');
   }
 
-  /* ---------- 1.39 编辑键盘态：整页锁定 / 编辑框内部滚动 / 光标跟键盘 / 手滑收键盘 ---------- */
-  var kbState = { open: false, content: false, forceOpen: false, touch: null, caretRaf: 0 };
+  /* ---------- 1.40 编辑键盘态：整页锁定 / 编辑框内部滚动 / 底部对齐 / 光标跟随；只由系统键盘收起 ---------- */
+  var kbState = { open: false, content: false, forceOpen: false, caretRaf: 0, fitRaf: 0 };
 
   function isKeyboardEditable(el) {
     if (!el) return false;
     if (el.id === 'editorContent' || el.id === 'titleInput' || el.id === 'clozeAnswerInput') return true;
     return !!(el.closest && el.closest('#editorWorkspace') && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable));
+  }
+
+  function fitEditorBottom() {
+    var editor = document.getElementById('editorContent');
+    if (!editor) return;
+    if (!document.body.classList.contains('m-kb-content')) {
+      editor.style.removeProperty('padding-top');
+      return;
+    }
+    /* 先清掉旧的内边距，按真实内容高度算可用的顶部留白；短内容被推到键盘上方，长内容自然滚动 */
+    /* 必须 !important：编辑区原有 padding 简写带 !important，普通 inline 覆盖不了 */
+    editor.style.setProperty('padding-top', '0px', 'important');
+    var cs = window.getComputedStyle(editor);
+    var padBottom = parseFloat(cs.paddingBottom) || 0;
+    /* scrollHeight 最小等于 clientHeight，短内容量不准；用 Range 测真实内容高度 */
+    var contentH = 0;
+    try {
+      var range = document.createRange();
+      range.selectNodeContents(editor);
+      var rr = range.getBoundingClientRect();
+      contentH = rr ? rr.height : 0;
+    } catch (e) { contentH = 0; }
+    if (!contentH) {
+      var first = editor.firstElementChild, last = editor.lastElementChild;
+      if (first && last) contentH = last.getBoundingClientRect().bottom - first.getBoundingClientRect().top;
+    }
+    var avail = editor.clientHeight - padBottom;
+    var free = Math.max(0, avail - contentH - 4);
+    editor.style.setProperty('padding-top', free > 0.5 ? (Math.floor(free) + 'px') : '0px', 'important');
+    if (free > 0.5) editor.scrollTop = 0;
+  }
+
+  function scheduleEditorFit() {
+    if (!document.body.classList.contains('m-kb-content') || kbState.fitRaf) return;
+    kbState.fitRaf = window.requestAnimationFrame(function () {
+      kbState.fitRaf = 0;
+      fitEditorBottom();
+      ensureCaretAboveKeyboard();
+    });
   }
 
   function applyKeyboardClasses(open, content) {
@@ -763,6 +805,9 @@
     kbState.content = open && content;
     document.body.classList.toggle('m-kb-open', open);
     document.body.classList.toggle('m-kb-content', kbState.content);
+    var editor = document.getElementById('editorContent');
+    if (editor && !kbState.content) editor.style.removeProperty('padding-top');
+    if (kbState.content) scheduleEditorFit();
   }
 
   function syncKeyboardViewport() {
@@ -778,6 +823,7 @@
       document.documentElement.style.setProperty('--m-vvh', Math.max(240, h) + 'px');
       applyKeyboardClasses(true, ae && ae.id === 'editorContent');
       if (vv && vv.offsetTop > 0) window.scrollTo(0, 0);
+      if (document.body.classList.contains('m-kb-content')) scheduleEditorFit();
     } else {
       applyKeyboardClasses(false, false);
       document.documentElement.style.removeProperty('--m-vvh');
@@ -838,9 +884,10 @@
       kbState.forceOpen = true;
       window.setTimeout(function () {
         syncKeyboardViewport();
+        fitEditorBottom();
         scheduleCaretFollow();
       }, 30);
-      window.setTimeout(syncKeyboardViewport, 320);
+      window.setTimeout(function () { syncKeyboardViewport(); scheduleEditorFit(); }, 320);
     }, true);
 
     document.addEventListener('focusout', function (e) {
@@ -864,6 +911,7 @@
           if (vv && vh - vv.height > 90) kbState.forceOpen = true;
         }
         syncKeyboardViewport();
+        scheduleEditorFit();
         scheduleCaretFollow();
       }, { passive: true });
       window.visualViewport.addEventListener('scroll', function () {
@@ -872,46 +920,32 @@
     }
 
     window.addEventListener('resize', function () {
-      if (mq.matches) { window.setTimeout(syncKeyboardViewport, 60); scheduleCaretFollow(); }
+      if (mq.matches) { window.setTimeout(function () { syncKeyboardViewport(); scheduleEditorFit(); scheduleCaretFollow(); }, 60); }
     }, { passive: true });
 
     if (editor) {
       ['input', 'keyup', 'focus'].forEach(function (ev) {
-        editor.addEventListener(ev, function () { window.setTimeout(scheduleCaretFollow, 0); }, true);
+        editor.addEventListener(ev, function () {
+          window.setTimeout(function () { scheduleEditorFit(); scheduleCaretFollow(); }, 0);
+        }, true);
       });
       document.addEventListener('selectionchange', function () {
         if (document.body.classList.contains('m-kb-content') && document.activeElement === editor) scheduleCaretFollow();
       }, { passive: true });
+      /* 行结构归一/增删行后内容高度会变，及时重算底部对齐 */
+      try {
+        new MutationObserver(function () {
+          if (document.body.classList.contains('m-kb-content')) scheduleEditorFit();
+        }).observe(editor, { childList: true, subtree: true, characterData: true });
+      } catch (e) {}
 
-      /* 人为滑动编辑框：记录触摸位移，松手后自动收键盘；再次点击编辑框重开 */
-      editor.addEventListener('touchstart', function (e) {
-        if (!document.body.classList.contains('m-kb-open') || !e.touches || !e.touches.length) { kbState.touch = null; return; }
-        kbState.touch = { y: e.touches[0].clientY, moved: false };
-      }, { passive: true, capture: true });
-      editor.addEventListener('touchmove', function (e) {
-        if (!kbState.touch || !e.touches || !e.touches.length) return;
-        if (Math.abs(e.touches[0].clientY - kbState.touch.y) > 8) kbState.touch.moved = true;
-      }, { passive: true, capture: true });
-      function endEditorTouch() {
-        if (!kbState.touch) return;
-        var moved = kbState.touch.moved;
-        kbState.touch = null;
-        if (moved && document.body.classList.contains('m-kb-open')) {
-          try { editor.blur(); } catch (e) {}
-          kbState.forceOpen = false;
-          syncKeyboardViewport();
-        }
-      }
-      editor.addEventListener('touchend', endEditorTouch, { passive: true, capture: true });
-      editor.addEventListener('touchcancel', endEditorTouch, { passive: true, capture: true });
-
-      /* 再次点击已聚焦但键盘收起的编辑框：重新进入键盘态 */
+      /* 1.40：不再通过滑动编辑框收键盘；只有系统键盘自带收起键能关闭，再次点击编辑框重开 */
       editor.addEventListener('touchstart', function () {
         if (!mq.matches || !isEditorOpen()) return;
         if (!document.body.classList.contains('m-kb-open')) {
           kbState.forceOpen = true;
-          window.setTimeout(function () { syncKeyboardViewport(); scheduleCaretFollow(); }, 60);
-          window.setTimeout(syncKeyboardViewport, 320);
+          window.setTimeout(function () { syncKeyboardViewport(); fitEditorBottom(); scheduleCaretFollow(); }, 60);
+          window.setTimeout(function () { syncKeyboardViewport(); scheduleEditorFit(); }, 320);
         }
       }, { passive: true, capture: true });
     }
@@ -930,6 +964,8 @@
         if (!isEditorOpen() && kbState.open) {
           kbState.forceOpen = false;
           applyKeyboardClasses(false, false);
+          var ed0 = document.getElementById('editorContent');
+          if (ed0) ed0.style.removeProperty('padding-top');
           document.documentElement.style.removeProperty('--m-vvh');
         }
       }).observe(workspace, { attributes: true, attributeFilter: ['hidden'] });
@@ -1198,6 +1234,8 @@
     setTimeout(function () { tbHeight(); scheduleFit(); updateNavGlow(); applyBreathFx(); }, 600);
     setTimeout(scheduleFit, 1200);
   }
+
+  window.__yb140 = Object.assign(window.__yb140 || {}, { fitEditorBottom: fitEditorBottom, updateNavGlow: updateNavGlow, applyBreathFx: applyBreathFx });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);

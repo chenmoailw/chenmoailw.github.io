@@ -29,9 +29,9 @@ function get(url, depth = 0) {
 }
 
 const BRIEF_SECTION = `
-十一、移动端（PWA 形态，独立迭代；当前 1.39）
-- 形态与构建：本文件是移动端 PWA 产物。build/transform.js 从 1.33 单文件源码抓取 → patchMobile() 做定点改写 → 注入 src/mobile.css 与 src/mobile.js → index.html；桌面端 1.33 不受影响。只允许改 src/mobile.css、src/mobile.js、manifest.webmanifest、sw.js、build/transform.js、build/make-icons.js；不要直接改源 医背1.33.html。源文件存放在 chenmoailw/chenmoailw.github.io 仓库 mobile-src/，推该仓库 main 触发 Actions 用 mobile-src 重建并发布 Pages。sw 缓存 yibei-1.39-v1，标题/设置/我的版本号同步 1.39。
-- 机型基准：iPhone 17（CSS 402×874，安全区上 62 / 下 34），兼容 ≤820px，横屏单独断点；旧功能保持在 1.37/1.38 不回退。
+十一、移动端（PWA 形态，独立迭代；当前 1.40）
+- 形态与构建：本文件是移动端 PWA 产物。build/transform.js 从 1.33 单文件源码抓取 → patchMobile() 做定点改写 → 注入 src/mobile.css 与 src/mobile.js → index.html；桌面端 1.33 不受影响。只允许改 src/mobile.css、src/mobile.js、manifest.webmanifest、sw.js、build/transform.js、build/make-icons.js；不要直接改源 医背1.33.html。源文件存放在 chenmoailw/chenmoailw.github.io 仓库 mobile-src/，推该仓库 main 触发 Actions 用 mobile-src 重建并发布 Pages。sw 缓存 yibei-1.40-v1，标题/设置/我的版本号同步 1.40。
+- 机型基准：iPhone 17（CSS 402×874，安全区上 62 / 下 34），兼容 ≤820px，横屏单独断点；旧功能保持在 1.37/1.38/1.39 不回退。
 - 既有规则（勿回退）：
   1) .topbar ≤820px 隐藏，body 吃安全区；知识库单栅逐层浏览（默认全部归纳夹根层；点夹/面包屑只下钻，点知识点/新建才进编辑），刷新回根层；搜索匹配全部知识点标题 + 归纳夹名并补路径；空草稿 draft 离开/切页/启动自动清除且不进回收站；子归纳夹行右侧「删除」两次确认，夹有内容先拒绝；多选「转移」#mBulkMoveBtn/#mMoveSheet，目标禁用自身与后代。
   2) 返回：无悬浮返回钮/行内返回条。知识库可返回（编辑页或子夹）时底部导航知识库键图标换 ←、文字换「返回」，点击编辑页→purgeDraft 回列表、夹内→退多选再回上级；离开知识库恢复书本图标+「知识库」。左缘右滑（x≤26、dx≥58、横向为主、≤800ms）同逻辑；设置子页右滑回「我的」；根层/其它主 tab 不触发。悬浮加号 #mFloatAdd（left 28px、56px、纸白底+主题色加号）仅知识库+夹内+列表态+非多选显示，点击复用 #newUnitBtn/createUnit。
@@ -41,44 +41,42 @@ const BRIEF_SECTION = `
   6) 输入与选取：所有输入控件字号 ≥16px；禁止缩放（viewport + gesture/多指/dblclick/Ctrl 滚轮快捷键）；展示型文本禁止长按选取（html,body user-select:none + touch-callout:none + selectstart/contextmenu 拦截），仅 input/textarea/select/[contenteditable]/编辑区可选取。
   7) 主题/会员：THEME_TIER green:free/blue:go/yellow:plus/purple:pro/red:max/gold:ultra/rainbow:ultra；游客 currentTier 恒 free，boot 清 guests，越权回 green；订阅会员须登录；注册必填昵称；游客/登录/退出即时同步主题与会员卡等级样式。
   8) 弹窗：登录/注册单列铺满纵滚；会员 .plan-grid 内部滚动、激活条底部固定；未来 14 天柱状图横向滚动。
-- 1.39 专项（当前，勿回退）：
-  ① 答错鼓励 .result-fx.fx-error .fx-note 顶部按安全区下移：top:calc(var(--m-safe-t) + 14px)，避开刘海/灵动岛。
-  ② 编辑键盘态：body.m-kb-open 固定整页与可视高度（--m-vvh=visualViewport.height），禁止页面滚动、隐藏底部导航；m-kb-content 时隐藏 masthead/title-row/editor-foot，editor-panel/paper/content 纵向 flex，editor-content 占满余高并内部滚动；输入/选区变化用 caret rect 自动滚 editor-content 保持光标在键盘上方；人为滑动 editor-content 后 blur 收键盘，再次点击重开；阻止编辑器外触摸滚动。
+- 1.40 专项（当前，勿回退）：
+  ① 编辑键盘态与底部对齐：body.m-kb-open 固定整页为可视高度（--m-vvh=visualViewport.height），禁止页面滚动、隐藏底部导航；m-kb-content 时隐藏 masthead/title-row/editor-foot，editor-panel/paper/content 纵向 flex，editor-content 占满余高并内部滚动；JS fitEditorBottom 按内容高度动态写 editor-content padding-top，使短内容/当前行/光标落在紧挨键盘上方（不顶到编辑区顶部），内容超过可视高度时 padding-top 归零并正常内部滚动；输入/选区变化用 caret rect 跟随保持光标在键盘上方；禁止滑动编辑框收键盘，只能点系统键盘自带收起键，再次点编辑框重开；阻止编辑器外触摸滚动。
+  ② 瞬时回切：移动端 html/body scroll-behavior:auto，.view 无入场动画；switchView 记录主 tab（含知识库根层/各夹）的 window.scrollY，切回时同步 instant 恢复原滚动位置（不播放平滑滚动、不淡入滑入）；进入编辑页/设置子页/抽背会话不记忆并置顶，离开时恢复上级位置。
   ③ 挖空/翻面显示与选区：编辑态 cloze-chip 为 inline，隐藏原文透明仅保占位宽度并用主题色 underline（text-decoration-color:var(--accent)），支持多行 pre-wrap；flip-chip 单行 inline-block、虚线框精确贴字宽；多行 flip 为 block 宽 100%（编辑板内容宽）虚线框包住，多行 flip 后强制在下方新行 <div><br> 放光标；多行 cloze 与单行 flip 光标可紧跟 chip 同行继续输入；选区含已有 data-cloze/data-flip 仍拒绝。renderChipInner 负责 m-chip-single/m-chip-multi 与透明隐藏文本；markSelectionAsChip 用 selectionTextForFlip 支持多行 cloze/flip（上限 1200 字），显示答案模式可读。
   ④ 编辑态回车符引导：normalizeEditorLines 将顶层裸文本/br 归一为 .m-ed-line 块；每行块（div/p/li/h1-h4/blockquote）末尾 ::after 显示「↵」（主题色半透明，不可选中不入 innerHTML），空行 <br> 占位隐藏但保留最小行高，使空行回车符在行首；一行一个。
   ⑤ 新建归纳夹 #newFolderBtn 保持归纳夹标题右侧，文字「新建归纳夹」、字号/字重/主题色按钮加强（min-height 40、750 字重、主题渐变软底）。
-  ⑥ 滚动记忆：__yb139 包覆 switchView，按 view+归纳夹记录 window.scrollY；主 tab 切回复原位置；进入编辑页/设置子页/抽背会话不记忆并置顶；离开时恢复上级位置。
-  ⑥-附：deriveTitle 未填标题时剔除 .cloze-hidden/.flip-hidden 与零宽占位，避免标题泄露答案。
-  ⑦ 呼吸效果：PRO/MAX/ULTRA 会员给 .profile-member 与抽背首页 .recall-hero 加 .m-breath，m-card-breathe 4.8s ease-in-out infinite 首尾同值（scale 1→1.012、brightness/saturate 微升），无缝循环；低等级移除。
-  ⑧ 状态栏提醒：#mStatusPush 顶端（安全区下）iOS 通知样式横幅每日一次显示今日未完成数量（0 显示已完成），同时 __yb139.notifyDue 把 {due,total} 发给原生 yibeiNotify 桥（原生壳可发 UNUserNotificationCenter 本地通知/角标）；无原生桥则仅网页横幅；不阻塞点击、自动收起。
-  ⑨ 导航灯效：.main-nav::after 居中呼吸条，宽度 min=中间两个导航键中心距、max=导航栏宽度-6（由 updateNavGlow 测量写入 --m-glow-min/max），两侧对称伸缩 4.6s ease-in-out infinite alternate，带主题色柔光。
-- 关键锚点：APP_VERSION / SCHEMA_VERSION / STORAGE_KEY(yibei_v1_state)=units/folders/boards/trash/history/settings；renderSidebar / renderEditor / renderReviewLanding / renderReviewUnit / finalizeCurrentUnit；exportBackup / importBackupFile；switchView / activateNav / syncNavPill；window.__yb137{commit,purgeDraft,moveSelection,folders,selection}；window.__yb138{importBackupMerge}；window.__yb139{dueCount,notifyDue,scrollMem}；mobile.js: suppressEditor / updateFloating / leaveEditorToList / canGoBackInLibrary / goBackInLibrary / setupEdgeBack / setupMergeImport / lockTextSelection / setupKeyboardUX / applyBreathFx / setupStatusPush / updateNavGlow；DOM：#editorWorkspace #editorContent #unitList #folderCrumbs #folderBackSlot #mFloatAdd #newFolderBtn #navPill #reviewStage #reviewContent #flipModalRoot #importFile .main-nav #mStatusPush。
+  ⑥ 颜色呼吸：PRO/MAX/ULTRA 会员给 .profile-member 与抽背首页 .recall-hero 加 .m-breath，m-card-breathe 4.8s ease-in-out infinite 首尾同值，只呼吸亮度/饱和度/柔光颜色（filter/柔光），不缩放、不改尺寸；低等级移除；prefers-reduced-motion 关闭。
+  ⑦ 导航灯效：.main-nav::after 固定宽度为导航栏宽-6（updateNavGlow 测量写 --m-glow-max），仅呼吸颜色/亮度/透明度/柔光，不伸缩宽度；prefers-reduced-motion 关闭。
+  ⑧ 状态栏提醒：#mStatusPush 顶端（安全区下）iOS 通知样式横幅每日一次显示今日未完成数量（0 显示已完成），同时 __yb140.notifyDue 把 {due,total} 发给原生 yibeiNotify 桥（原生壳发 UNUserNotificationCenter 本地通知/角标）；无原生桥则仅网页横幅；不阻塞点击、自动收起。
+  ⑨ 答错鼓励 .result-fx.fx-error .fx-note 顶部按安全区下移：top:calc(var(--m-safe-t) + 14px)，避开刘海/灵动岛。
+- 关键锚点：APP_VERSION / SCHEMA_VERSION / STORAGE_KEY(yibei_v1_state)=units/folders/boards/trash/history/settings；renderSidebar / renderEditor / renderReviewLanding / renderReviewUnit / finalizeCurrentUnit；exportBackup / importBackupFile；switchView / activateNav / syncNavPill；window.__yb137{commit,purgeDraft,moveSelection,folders,selection}；window.__yb138{importBackupMerge}；window.__yb140{dueCount,notifyDue,scrollMem,fitEditorBottom}（并保留 __yb139 别名）；mobile.js: suppressEditor / updateFloating / leaveEditorToList / canGoBackInLibrary / goBackInLibrary / setupEdgeBack / setupMergeImport / lockTextSelection / setupKeyboardUX / applyBreathFx / setupStatusPush / updateNavGlow；DOM：#editorWorkspace #editorContent #unitList #folderCrumbs #folderBackSlot #mFloatAdd #newFolderBtn #navPill #reviewStage #reviewContent #flipModalRoot #importFile .main-nav #mStatusPush。
 `;
 
 function injectBrief(html) {
-  html = html.replace('<title>医背 1.33 · 医学生的抽背备忘录</title>', '<title>医背 1.39 · 医学生的抽背备忘录（移动端）</title>');
-  html = html.replace('医背 1.33 — 面向医学生的知识点备忘录', '医背 1.39 移动端 — 面向医学生的知识点备忘录');
-  html = html.replace('医背 1.33 · 为医学生而作', '医背 1.39 · 为医学生而作');
-  html = html.replace('SETTINGS · V 1.33', 'SETTINGS · V 1.39');
-  html = html.replace('<span class="version-pill">V 1.33</span>', '<span class="version-pill">V 1.39</span>');
-  html = html.replace('<span>VERSION 1.33</span>', '<span>VERSION 1.39</span>');
+  html = html.replace('<title>医背 1.33 · 医学生的抽背备忘录</title>', '<title>医背 1.40 · 医学生的抽背备忘录（移动端）</title>');
+  html = html.replace('医背 1.33 — 面向医学生的知识点备忘录', '医背 1.40 移动端 — 面向医学生的知识点备忘录');
+  html = html.replace('医背 1.33 · 为医学生而作', '医背 1.40 · 为医学生而作');
+  html = html.replace('SETTINGS · V 1.33', 'SETTINGS · V 1.40');
+  html = html.replace('<span class="version-pill">V 1.33</span>', '<span class="version-pill">V 1.40</span>');
+  html = html.replace('<span>VERSION 1.33</span>', '<span>VERSION 1.40</span>');
   const open = /<script type="text\/plain" id="ai-work-brief"[^>]*>/;
   const m = html.match(open);
   must(!!m, '找不到 AI 必读块');
   let head = m[0]
-    .replace('data-version="1.33"', 'data-version="1.39"')
-    .replace('data-updated="2026-12-14"', 'data-updated="2026-12-17"');
+    .replace('data-version="1.33"', 'data-version="1.40"')
+    .replace('data-updated="2026-12-14"', 'data-updated="2026-12-18"');
   html = html.replace(m[0], head);
   const start = html.indexOf(head) + head.length;
   const end = html.indexOf('</script>', start);
   must(end > start, 'AI 必读块结构异常');
   let body = html.slice(start, end);
   body = body.replace('当前只维护网页版。', '当前只维护网页版。【1.34 修订】移动端已单独适配为 PWA 并独立迭代，见第十一节；"桌面优先 / 暂不做移动端"仅针对 1.33 及更早。');
-  body = body.replace('版本：1.33 ｜ 最后更新：2026-12-14 ｜ 形态：单文件 HTML + 原生 JS，无构建', '版本：1.39（移动端）｜基线：桌面 1.33 ｜ 最后更新：2026-12-17 ｜ 形态：单文件 HTML + 原生 JS，无构建');
-  const VER_NEW = '\n- 1.39（当前，移动端）：答错鼓励卡按安全区下移避开刘海/灵动岛；编辑键盘态锁定整页、隐藏底部导航、编辑框占满键盘上方并内部滚动，输入时自动保持光标在键盘上方，手动滑动编辑框即收键盘；挖空改为按字数长度的主题色下划线（支持多行），翻面单行虚线框贴字宽、多行铺满编辑板宽的虚线框且光标落到下方新行；编辑态每行显示回车符引导；新建归纳夹按钮加强并靠近标题；主 tab 切换恢复原滚动位置；PRO 及以上会员「我的」卡片与抽背首页主题卡加入无缝呼吸效果；新增状态栏提醒（每日未完成数量，网页横幅 + 原生通知桥）；底部导航上方灯效改为两侧对称呼吸伸缩。';
-  const anchor = '游客只能使用免费功能，选订阅会员须先登录，退出登录后主题同步切回免费苔绿。';
+  body = body.replace('版本：1.33 ｜ 最后更新：2026-12-14 ｜ 形态：单文件 HTML + 原生 JS，无构建', '版本：1.40（移动端）｜基线：桌面 1.33 ｜ 最后更新：2026-12-18 ｜ 形态：单文件 HTML + 原生 JS，无构建');
+  const VER_NEW = '\n- 1.40（当前，移动端）：编辑键盘态短内容/当前行/光标底部对齐，紧挨键盘上方不跳顶；取消滑动编辑框收键盘（只由系统键盘收起键关闭）；主 tab 瞬时回切并同步恢复原滚动位置（无平滑滚动/无入场动画）；挖空主题色下划线、翻面虚线贴字宽/多行成块、回车符引导、新建归纳夹按钮、合并导入合并、安全区鼓励语、状态栏提醒均保持；呼吸效果改为只呼吸颜色/亮度/柔光，卡片不缩放、导航灯条不伸缩尺寸。';  const anchor = '游客只能使用免费功能，选订阅会员须先登录，退出登录后主题同步切回免费苔绿。';
   body = body.replace('- 1.38（当前，移动端）', '- 1.38（移动端）');
-  if (body.indexOf('1.39（当前，移动端）') < 0) {
+  if (body.indexOf('1.40（当前，移动端）') < 0) {
     const i = body.indexOf(anchor);
     if (i > 0) {
       const at = i + anchor.length;
@@ -905,6 +903,7 @@ const HOOK_139 = String.raw`
   }
   deriveTitle = __m139DeriveTitle;
 
+  /* 1.40 瞬时回切：切页时拦截原函数里的 scrollTo({top:0,behavior:'smooth'})，返回后同一轮 JS 同步设回记忆位置 */
   const __m139OrigSwitchView = switchView;
   switchView = async function (view, options = {}) {
     const prevView = currentView;
@@ -912,17 +911,25 @@ const HOOK_139 = String.raw`
       const prevKey = __m139ScrollKey(prevView);
       if (prevKey) __m139ScrollMem[prevKey] = window.scrollY || window.pageYOffset || 0;
     }
-    const ret = await __m139OrigSwitchView.call(this, view, options);
+    const realScrollTo = window.scrollTo;
+    window.scrollTo = function (a, b) {
+      /* 只吞掉原 switchView 末尾的“回到顶部（平滑/自动）”，其它滚动照常 */
+      if (a && typeof a === 'object' && a.top === 0 && (a.left === undefined || a.left === 0)) return;
+      if (arguments.length === 2 && a === 0 && b === 0) return;
+      return realScrollTo.apply(window, arguments);
+    };
+    let ret;
+    try {
+      ret = await __m139OrigSwitchView.call(this, view, options);
+    } finally {
+      window.scrollTo = realScrollTo;
+    }
     if (currentView === view && (prevView !== view || options.force)) {
       const key = __m139ScrollKey(view);
       const target = (key && __m139ScrollMem[key]) ? __m139ScrollMem[key] : 0;
-      const applyScroll = () => {
-        if (currentView !== view) return;
-        try { window.scrollTo({ top: target, left: 0, behavior: 'auto' }); } catch (e) { window.scrollTo(0, target); }
-      };
-      window.requestAnimationFrame(applyScroll);
-      window.setTimeout(applyScroll, 40);
-      window.setTimeout(applyScroll, 220);
+      /* 同步、瞬时恢复：无平滑滚动、无延时二次设置，避免肉眼可见的慢滑/卡壳 */
+      try { realScrollTo.call(window, { top: target, left: 0, behavior: 'instant' }); }
+      catch (e) { realScrollTo.call(window, 0, target); }
     }
     return ret;
   };
@@ -951,6 +958,7 @@ const HOOK_139 = String.raw`
     normalizeEditorLines: normalizeEditorLines,
     scheduleNormalizeEditorLines: scheduleNormalizeEditorLines
   };
+  window.__yb140 = Object.assign({}, window.__yb139);
 `;
 
 
@@ -1217,7 +1225,7 @@ function patchMobile(html) {
     const plan = getMembershipPlan(membershipSelectedTier);`,
     'activateMembership-guest');
 
-  // 10) 注入 1.37 / 1.38 / 1.39 钩子（在 boot() 之前，仍在同一个 IIFE 内，能直接访问闭包里的 state / 函数）
+  // 10) 注入 1.37 / 1.38 / 1.39 / 1.40 钩子（在 boot() 之前，仍在同一个 IIFE 内，能直接访问闭包里的 state / 函数）
   html = replaceOnce(html,
     '\n  boot();\n})();\n</script>',
     '\n' + HOOK_137 + '\n' + HOOK_138 + '\n' + HOOK_139 + '\n  boot();\n})();\n</script>',

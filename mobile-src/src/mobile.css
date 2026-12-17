@@ -737,12 +737,16 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
 
 /* ============================================================
    1.39 · 移动端专项
-   ① 答错鼓励按安全区下移 ② 编辑键盘态锁定与光标跟随
+   1.40：① 答错鼓励安全区 ② 键盘态锁定/底部对齐/无滑动收键盘
    ③ 挖空下划线/翻面虚线按字数占位 ④ 编辑态每行回车符
-   ⑤ 新建归纳夹按钮加强 ⑥ 滚动位置记忆(transform HOOK_139)
-   ⑦ PRO+ 卡片呼吸 ⑧ 状态栏提醒横幅 ⑨ 导航灯效呼吸
+   ⑤ 新建归纳夹按钮加强 ⑥ 瞬时回切/滚动记忆(transform HOOK_139)
+   ⑦ PRO+ 卡片颜色呼吸 ⑧ 状态栏提醒横幅 ⑨ 导航灯效颜色呼吸
    ============================================================ */
 @media(max-width:820px){
+  /* 1.40 瞬时回切：移动端禁用整页平滑滚动与页面入场动画，避免切 tab 慢滑/眼花 */
+  html,body{scroll-behavior:auto!important}
+  .view{animation:none!important;transition:none!important}
+
   /* ① 答错鼓励词：避开刘海屏 / 灵动岛 */
   .result-fx.fx-error .fx-note{
     top:calc(var(--m-safe-t, env(safe-area-inset-top, 0px)) + 14px)!important;
@@ -807,7 +811,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     flex:1 1 auto!important;min-height:0!important;height:auto!important;max-height:none!important;
     overflow-y:auto!important;overflow-x:hidden!important;
     -webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
-    padding:6px 10px 120px 12px!important;
+    padding:6px 10px 22px 12px!important;
   }
   body.m-kb-content #view-library .editor-placeholder{display:none!important}
   body.m-kb-open #view-library .editor-workspace,
@@ -939,16 +943,15 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   #newFolderBtn:active{transform:scale(.96)}
   #newFolderBtn:hover{background:color-mix(in srgb,var(--accent,#2f7d58) 20%,#fffdf7);box-shadow:0 10px 20px -12px color-mix(in srgb,var(--accent,#2f7d58) 70%,transparent)}
 
-  /* ⑦ PRO/MAX/ULTRA 呼吸效果：首尾同一状态 + ease-in-out，无缝衔接 */
+  /* ⑦ PRO/MAX/ULTRA 颜色呼吸：只呼吸亮度/饱和度/柔光颜色，不缩放、不改尺寸；首尾同值无缝 */
   .profile-member.m-breath,
   .recall-hero.m-breath{
     animation:m-card-breathe 4.8s ease-in-out infinite;
-    will-change:transform,filter;
-    transform-origin:center;
+    will-change:filter;
   }
   @keyframes m-card-breathe{
-    0%,100%{transform:scale(1);filter:brightness(1) saturate(1)}
-    50%{transform:scale(1.012);filter:brightness(1.045) saturate(1.06)}
+    0%,100%{filter:brightness(1) saturate(1) drop-shadow(0 0 0 transparent)}
+    50%{filter:brightness(1.075) saturate(1.18) drop-shadow(0 0 12px color-mix(in srgb,var(--accent,#2f7d58) 44%,transparent))}
   }
 
   /* ⑧ 状态栏提醒横幅（iOS 顶部通知样式；不阻塞点击） */
@@ -978,25 +981,33 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   #mStatusPush .m-push-body{font-size:12.5px;font-weight:500;color:var(--ink-2,#42514d);line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #mStatusPush .m-push-time{flex:none;align-self:flex-start;font-size:10px;color:var(--ink-3,#6a746f);margin-top:1px}
 
-  /* ⑨ 导航灯效：悬浮在底部导航上方，两侧对称呼吸伸缩；min=中间两键中心距 max=导航栏宽-6 */
+  /* ⑨ 导航灯效：固定为导航栏宽-6，只呼吸颜色/亮度/透明度/柔光，不做宽度伸缩 */
   .main-nav::after{
     left:50%!important;right:auto!important;top:-6px!important;
     height:2.5px!important;border-radius:99px!important;
-    width:var(--m-glow-min,84px);
+    width:var(--m-glow-max,calc(100% - 6px))!important;
     transform:translateX(-50%);
     background:linear-gradient(90deg,transparent 0%,color-mix(in srgb,var(--accent,#2f7d58) 60%,transparent) 32%,var(--accent,#2f7d58) 50%,color-mix(in srgb,var(--accent,#2f7d58) 60%,transparent) 68%,transparent 100%)!important;
     box-shadow:0 0 8px color-mix(in srgb,var(--accent,#2f7d58) 42%,transparent),0 0 16px color-mix(in srgb,var(--accent,#2f7d58) 22%,transparent);
-    animation:m-nav-glow-breathe 4.6s cubic-bezier(.37,0,.63,1) infinite alternate!important;
-    opacity:.72;
+    animation:m-nav-glow-breathe 4.6s ease-in-out infinite!important;
+    opacity:.78;
   }
   @keyframes m-nav-glow-breathe{
-    0%{width:var(--m-glow-min,84px);opacity:.58}
-    100%{width:var(--m-glow-max,calc(100% - 6px));opacity:1}
+    0%,100%{
+      opacity:.56;
+      filter:brightness(.86) saturate(.95);
+      box-shadow:0 0 6px color-mix(in srgb,var(--accent,#2f7d58) 28%,transparent),0 0 12px color-mix(in srgb,var(--accent,#2f7d58) 12%,transparent);
+    }
+    50%{
+      opacity:1;
+      filter:brightness(1.2) saturate(1.28);
+      box-shadow:0 0 10px color-mix(in srgb,var(--accent,#2f7d58) 68%,transparent),0 0 22px color-mix(in srgb,var(--accent,#2f7d58) 38%,transparent);
+    }
   }
 }
 
 @media(prefers-reduced-motion:reduce){
-  .profile-member.m-breath,.recall-hero.m-breath{animation:none!important}
-  .main-nav::after{animation:none!important;width:var(--m-glow-min,84px)!important}
+  .profile-member.m-breath,.recall-hero.m-breath{animation:none!important;filter:none!important}
+  .main-nav::after{animation:none!important;width:var(--m-glow-max,calc(100% - 6px))!important}
   #mStatusPush{transition:none!important}
 }
