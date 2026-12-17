@@ -19,20 +19,33 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: 拉取构建物料
-        run: git clone --depth 1 https://github.com/chenmoailw/yibei-mobile.git _builder
+      - name: 准备构建物料（1.38 起以本仓库 mobile-src 为准）
+        run: |
+          rm -rf _builder /tmp/overlay
+          if [ -d mobile-src ]; then
+            cp -r mobile-src _builder
+          else
+            git clone --depth 1 https://github.com/chenmoailw/yibei-mobile.git _builder
+            mkdir -p /tmp/overlay
+            curl -fsSL "https://aka.doubaocdn.com/s/RatnKc9LAx" -o /tmp/overlay.zip
+            unzip -q -o /tmp/overlay.zip -d /tmp/overlay
+            cp -r /tmp/overlay/yibei-mobile-main/. _builder/
+          fi
 
       - name: 生成图标与页面
         run: |
           node _builder/build/make-icons.js
           node _builder/build/transform.js
 
-      - name: 拷到站点根目录
+      - name: 拷到站点根目录并回写 mobile-src
         run: |
           cp _builder/index.html _builder/sw.js .
           cp _builder/manifest.webmanifest ./manifest.json
           cp _builder/icon-192.png _builder/icon-512.png .
           sed -i 's/manifest\.webmanifest/manifest.json/g' index.html sw.js
+          rm -rf mobile-src
+          mkdir -p mobile-src
+          cp -r _builder/build _builder/src _builder/sw.js _builder/manifest.webmanifest _builder/README.md mobile-src/
           rm -rf _builder
           touch .nojekyll
 
@@ -40,6 +53,6 @@ jobs:
         run: |
           git config user.name 'yibei-builder'
           git config user.email 'builder@users.noreply.github.com'
-          git add -A index.html sw.js manifest.json icon-192.png icon-512.png .nojekyll
-          git diff --cached --quiet || git commit -m "构建 1.33 移动版 PWA [skip ci]"
+          git add -A index.html sw.js manifest.json icon-192.png icon-512.png .nojekyll mobile-src .github/workflows/deploy.yml
+          git diff --cached --quiet || git commit -m "构建 1.38 移动版 PWA [skip ci]"
           git push
