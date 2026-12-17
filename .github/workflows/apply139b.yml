@@ -1,0 +1,46 @@
+name: apply-139b
+on:
+  push:
+    paths:
+      - .github/workflows/apply139b.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch source tarball
+        run: |
+          set -e
+          curl -fsSL --max-time 45 "https://aka.doubaocdn.com/s/ZZUMbw5QD9" -o /tmp/ms.tgz
+          ls -lh /tmp/ms.tgz
+          rm -rf mobile-src && mkdir -p mobile-src
+          tar -xzf /tmp/ms.tgz -C mobile-src
+          grep -c '1.39' mobile-src/build/transform.js
+          grep -c 'yibei-1.39-v1' mobile-src/sw.js
+      - name: Build site with 1.39 source
+        run: |
+          set -e
+          node mobile-src/build/make-icons.js
+          node mobile-src/build/transform.js
+          cp mobile-src/index.html ./index.html
+          cp mobile-src/sw.js ./sw.js
+          cp mobile-src/manifest.webmanifest ./manifest.json
+          cp mobile-src/icon-192.png ./icon-192.png
+          cp mobile-src/icon-512.png ./icon-512.png
+          sed -i 's/manifest\.webmanifest/manifest.json/g' index.html sw.js
+          touch .nojekyll
+          grep -o '医背 1.39' index.html | head -1
+          grep -o 'yibei-1.39-v1' sw.js | head -1
+          wc -c index.html
+      - name: Commit and push
+        run: |
+          git config user.name 'yibei-builder'
+          git config user.email 'builder@users.noreply.github.com'
+          git add -A index.html sw.js manifest.json icon-192.png icon-512.png mobile-src .nojekyll
+          git diff --cached --quiet || git commit -m "发布医背 1.39 移动端 PWA（重新构建）"
+          git pull --rebase origin main
+          git push
