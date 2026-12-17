@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="医背 1.37 移动端 — 面向医学生的知识点备忘录、归纳夹、挖空、翻面、涂鸦板与抽背工具">
+<meta name="description" content="医背 1.38 移动端 — 面向医学生的知识点备忘录、归纳夹、挖空、翻面、涂鸦板与抽背工具">
 <!-- ============================================================
      AI_WORK_BRIEF ·  AI 修改前必读（用户不可见，勿删）
      每次改版先读本段，再读实际代码；改完同步更新版本与记录。
      ============================================================ -->
-<script type="text/plain" id="ai-work-brief" data-version="1.37" data-updated="2026-12-16" data-ai-only="true">
+<script type="text/plain" id="ai-work-brief" data-version="1.38" data-updated="2026-12-17" data-ai-only="true">
 医背 · AI 工作必读（内部资料，不向用户展示）
-版本：1.33 ｜ 最后更新：2026-12-14 ｜ 形态：单文件 HTML + 原生 JS，无构建
+版本：1.38（移动端）｜基线：桌面 1.33 ｜ 最后更新：2026-12-17 ｜ 形态：单文件 HTML + 原生 JS，无构建
 读取：源码搜索 AI_WORK_BRIEF，或 document.getElementById('ai-work-brief').textContent
 维护规则：修改前先完整阅读本段；每次改版①更新版本号/日期②在“版本记录”追加一条③同步修改受影响的规则与锚点；只增改，不清空历史；本段约 14KB 纯文本，不渲染、不进界面。
 
@@ -101,101 +101,26 @@
 - 1.31：归纳夹层级入口、独立抽背方式弹窗、悬浮底部五键导航、“我的”页面、本机登录/注册与图形验证码。
 - 1.32：四项圆角底部导航与跨多项连续滑动；归纳夹小型左上返回键；标题专属搜索与列表内紧凑新建键；六档月付/年付会员测试激活及动态展示；我的→设置接通，底部设置键移除。
 - 1.33（当前）：七色主题联动四处；结算改 2 秒；24 句随机鼓励语改为顶部胶囊不挡卡；归纳夹返回键移到新建知识点上方；设置页左上返回；六档会员卡与我的通行证换新；退出登录接通；纯图案图标；底部导航再美化。沿用 app_17kym7c29z8 覆盖升级。
-- 1.34（移动端）：抽背卡改为卡内滚动 + 操作条常驻，修掉正文被压住、填空框只露上边框，操作条上方加渐隐；全部输入控件字号 ≥16px，修掉 iOS 聚焦整页放大；隐藏手机端顶部品牌条，改吃安全区；按 iPhone 17（402×874）调优触控尺寸与间距；移动端自此独立迭代，桌面端停在 1.33。
-- 1.35（移动端）：登录/注册弹窗改单列铺满、只纵向滚动；知识库改为归纳夹逐层浏览（进应用先落在全部归纳夹，点夹只下钻、点知识点才进编辑）；会员弹窗测试激活条固定在弹窗底部；未来 14 天柱状图改横向滑动，柱子不再挤成一团。
-- 1.36（移动端）：归纳夹返回与编辑页返回合并为知识库左上角悬浮绿色圆钮（全部归纳夹根层不显示，1.37 已删）；新建知识点改为左下悬浮加号圆钮；修复点知识点删除键会误进编辑页；底部导航下移并收窄；订阅会员六档与「我的」会员卡按等级逐级递进视觉；主题改为会员权限；注册新增昵称栏并用于「我的」名片显示。
-- 1.37（当前，移动端）：禁止放大（viewport 锁死 + 手势/多指/双击/Ctrl 滚轮与快捷键拦截）；搜索扩大到全部知识点标题与全部归纳夹；新建知识点未编辑（为空）不生成、直接清除不进回收站；取消知识库内的返回按钮，改为点底部导航「知识库」键返回（仅子归纳夹内与知识点编辑页把该键图标换成返回箭头）；子归纳夹右侧「打开 →」改为「删除」，夹内有内容则提示先清空、空的连点两次删除且不进回收站；多选新增「转移」，可把勾选的归纳夹与知识点转到任意上级/下级归纳夹或最外层；当前归纳夹信息更醒目（名字 20px 加粗、标签带主题色圆点）；悬浮加号右移放大且加号颜色随主题色；游客只能使用免费功能，选订阅会员须先登录，退出登录后主题同步切回免费苔绿。
 
-十一、移动端 1.34 / 1.35 / 1.36 / 1.37（PWA 形态，独立迭代）
-- 形态：本文件同时是移动端 PWA 的构建源。线上 https://chenmoailw.github.io/ 由 build/transform.js 从当前单文件源码抓取后，
-  注入 src/mobile.css（样式覆盖）与 src/mobile.js（行为补丁）生成；1.37 起 build/transform.js 的 patchMobile() 还会在
-  「构建输出的移动端 HTML」里做少量定点改写（搜索范围、空知识点草稿、删夹、转移、游客会员门禁等，见 1.37 节），
-  原始 医背1.33.html 与桌面端 1.33 不受影响，属"只覆盖、只在移动端产物上改写"的外壳方案。
-- 适用机型基准：iPhone 17，CSS 视口 402×874、DPR 3、安全区上 62 / 下 34；兼容 ≤820px 的常规手机，横屏走单独断点。
-- 同步策略（重要）：自 1.34 起移动端单独演进，不再与桌面端强制同步。桌面端停留在 1.33；移动端新增的布局调整
-  不得反向要求桌面端跟随，桌面端的改动也不必搬进移动端。
-- 移动端既定差异（属设计，不要当 BUG 修回桌面行为）：
-  ① 顶部品牌条 .topbar 在 ≤820px 整条隐藏，改由 body 的 padding-top 吃 safe-area-inset-top；
-  ② 抽背卡 #reviewStage .recall-card 改为卡内纵向 flex：.recall-card-top / .question-title-block / .review-actions 不伸缩，
-     .review-content 独立纵向滚动，.review-actions 由 sticky 改为 relative 并常驻卡底（修复正文被压住、填空框只露上边框），
-     操作条上方有 18px 渐隐提示；卡片 max-height 由 mobile.js 的 fitReviewCard() 写入 --m-card-max；
-  ③ 所有 input / textarea / select / contenteditable 字号强制 ≥16px（标题输入 20px），用于规避 iOS Safari 聚焦自动放大；
-  ④ 触控尺寸按拇指区放大：底部导航按钮 56、工具按钮 36、主操作按钮 48、归纳夹行 58；
-  ⑤ 知识库单栅（见 1.35 第 2 条）；列表不做内部滚动。1.35 的悬浮返回条 #mBackBar、1.36 的左上角返回圆钮 #mFloatBack
-     均已在 1.37 移除：返回改为点底部导航「知识库」键（见 1.37 第 4 条）；左下角悬浮加号 #mFloatAdd 保留。
-- 1.35 移动端四条专项（勿回退）：
-  1) 登录/注册弹窗 .auth-dialog 在手机上改成 display:block 单列铺满（品牌侧栏隐藏），max-height 用 100dvh 减安全区，
-     只允许纵向滚动、overflow-x:hidden、touch-action:pan-y，禁止整页左右拖动；输入框 46 高、16px 字号。
-  2) 知识库按「文件管理器」逐层浏览：mobile.js 用 suppressEditor 状态控制，进应用/刷新先回到「全部归纳夹」根层
-     （resetToLibraryRoot 点根面包屑）；点归纳夹或面包屑只下钻并保持列表态；只有点 #unitList 里某条 [data-unit-id]
-     或新建知识点才进编辑态。CSS 侧：手机上 #view-library .editor-panel 默认 display:none，只有 body.m-focus-editor 时显示。
-     桌面端仍是两栏同时可见，不要把这个行为搬过去。
-  3) 会员弹窗 .membership-dialog 在手机上改纵向 flex：head / toolbar / disclaimer 固定，.plan-grid 单独滚动，
-     .membership-foot（测试激活条）固定在弹窗底部不随内容滚动。
-  4) 未来 14 天柱状图 .bar-chart 在手机上允许横向滚动（列宽固定 38px），不再挤压成一条；点柱查看/提前抽背的
-     [data-chart-date] 委托逻辑不变，不要在滚动容器上拦截点击。
-- 1.36 移动端七条专项（勿回退，返回键见 1.37 第 4 条已改）：
-  1) 返回键：行内「← 返回上一级」整行（#folderBackSlot / .folder-back-row 在 ≤820px 隐藏）与编辑页旧返回条不再出现；
-     1.36 曾用左上角绿色悬浮圆钮 #mFloatBack，1.37 已整体删除。
-  2) 新建知识点：列表内 #newUnitBtn 行在手机上隐藏，改为 #mFloatAdd 圆形「+」悬浮键
-     （1.37 起：left:28px、56px 大、纸白底 + 主题色加号图标），body.m-has-add 控制：知识库视图 + 某归纳夹内 +
-     非编辑态 + 非多选才显示（全部归纳夹根层不显示）；点击 = document.getElementById('newUnitBtn').click()，
-     即复用 createUnit() 在当前归纳夹新建并进入编辑态。
-  3) 删除 bug 修复：onDocumentClick 捕获阶段对 [data-delete-id] / .unit-delete / [data-folder-del] 直接 return，
-     不改变 suppressEditor，点行内删除键只走 armOrDeleteUnit / armOrDeleteFolder 的两次点击确认，不会误进编辑页。
-  4) 底部导航 .main-nav 下移并收窄：bottom:calc(4px + safe-b)、width:calc(100vw - 34px)、max-width:374px、
-     padding 5、.nav-btn min-height 50、.nav-pill top/bottom 5、.nav-label 10.5px；.app-shell padding-bottom 128。
-  5) 会员分级视觉（CSS 见 mobile.css 1.36 段）：.plan-card[data-tier=free|go|plus|pro|max|ultra] 与
-     .profile-member.tier-* 逐级递进——free 素纸无光晕；go 蓝细描边+淡蓝底；plus 杏金描边+旋转徽章环+流光；
-     pro 暮紫渐变描边+呼吸光晕；max 砖红 2px 渐变边+内发光+快呼吸；ultra 七彩流动边+香槟金辉+虹彩光晕+星点+虹彩徽章环。
-     mobile.js decoratePlanCards() 在每档 .plan-feats 末尾补一行「主题：…」。
-  6) 主题会员门禁：THEME_TIER = green:free / blue:go / yellow:plus / purple:pro / red:max / gold:ultra / rainbow:ultra；
-     会员档位读 localStorage yibei_v132_memberships[ yibei_v131_session.userId ].tier（游客一律 free，见 1.37 第 8 条）。
-     mobile.js 捕获阶段拦 [data-theme-id] 点击（不允许则 preventDefault+stopPropagation+toast），
-     decorateThemeGrid() 给未解锁项加 .m-locked 与「需 XX」小标（#themeGrid 观察+900ms tick），
-     enforceTheme() 兜底：已存主题越权则写回 green 并把 body.dataset.theme 设回 green。
-  7) 注册昵称：mobile.js injectNickField() 在 #registerForm 密码区前插入 #registerNickname（1–16 字、必填，
-     空/超长则 preventDefault+stopPropagation 并写 #registerError）；提交合法后轮询 8s 找到新用户 id 写回
-     user.nickname → yibei_v131_users；applyProfilePatch() 把 .profile-name 文本换成 nickname（无则回退 username），
-     头像首字同步，版本号显示改 V 1.37，主题行跟随当前主题名。
-- 1.37 移动端九条专项（勿回退）：
-  1) 禁止放大：viewport 加 maximum-scale=1.0, minimum-scale=1.0, user-scalable=no；mobile.js lockZoom() 拦截
-     gesturestart/gesturechange/gestureend、多指 touchstart/touchmove、dblclick、Ctrl/⌘+滚轮、Ctrl/⌘ + +/-/0；
-     mobile.css 给 html,body 设 touch-action:manipulation 与 -webkit-text-size-adjust:100%。程序内不放大任何界面。
-  2) 搜索全局化（transform.js 改写 renderSidebar / visibleUnitIds / visibleFolderIds）：有关键词时
-     visible = 全部知识点里标题匹配（deriveTitle 包含 query），childFolders = state.folders 里名称匹配（不限当前夹）；
-     结果里知识点行多显示一段所属夹路径 .m-search-path；点搜索结果里的归纳夹/面包屑会先清空 #searchInput 再下钻。
-  3) 空知识点不生成：createUnit 新建的 unit 带 draft:true（normalizeUnit 负责保留该字段）；commitCurrentUnit 发现
-     标题或正文有内容就 delete unit.draft；仍为空草稿时，在 selectUnit / createUnit / navigateFolder / switchView / boot
-     里调用 purgeDraftUnits() 直接从 state.units 移除（不进回收站、不残留），trashUnitsNow 也跳过空草稿。
-     mobile.js 从编辑页点导航「知识库」返回时调 window.__yb137.purgeDraft(null)。
-  4) 返回键改到导航栏：删除 #mFloatBack 与相关样式（原 panel-heading padding-left:54px / 编辑区 padding-top:54px 同步去掉）。
-     mobile.js updateFloating() 在「知识库视图且（编辑态 或 在某个归纳夹内）」时把 .nav-btn[data-view="library"] 里
-     use 的 href 从 #i-book 换成 #i-arrow-left（图标之外不改导航样式与文字 知识库）；捕获阶段拦截该键点击：
-     编辑态 → purgeDraft + suppressEditor=true 回列表；夹内 → 先退出多选（若有）再点 #folderBackSlot [data-folder-back] 回上级；
-     根层/其它视图不拦截，仍是切换知识库视图。
-  5) 归纳夹删除：renderSidebar 的 .folder-row-arrow「打开 →」改为 button.folder-row-del[data-folder-del]（图标 i-trash + 文字 删除；
-     多选态不渲染）。#unitList 点击委托先判 [data-folder-del] → armOrDeleteFolder()：夹内（含子级）有知识点或子归纳夹 →
-     toast「…里还有 N 个知识点 / N 个子归纳夹，无法删除，请先将内部内容清空后再试」；空的 → 连点两次确认（armed/delete-armed），
-     第二次直接删 state.folders（不进回收站，无 confirmDialog）。
-  6) 多选转移：mobile.js 在 #bulkBar 里注入 .m-bulk-move「转移」按钮，点开底部弹层 #mMoveSheet（叠加在页面上的树形列表：
-     最外层 + 全部归纳夹按父子缩进；所选归纳夹自身及其子级/后代置灰不可选）。选中目标调 window.__yb137.moveSelection(id)：
-     知识点改 folderId、归纳夹改 parentId（可上可下任意层级、含最外层），成功后退出多选并 toast。
-  7) 当前归纳夹增强（mobile.css 1.37 段）：.folder-current 更高更厚、图标 42px、.folder-current-label 带主题色圆点加粗，
-     .folder-current-name 20px 加粗，右侧数量做成胶囊。
-  8) 游客会员门禁：transform.js 改写 currentMembership（未登录直接返回 free）与 openMembershipModal / activateMembership
-     （未登录 toast「请先登录 / 注册，登录后才能选择订阅会员」并打开 openAuthModal('login')）；mobile.js currentTier()
-     游客恒为 free、boot 清掉 memberships.guest、我的页会员行游客显示「需登录」、退出登录/登录后 enforceTheme 立刻
-     把主题同步回苔绿（免费主题）或新账号可用主题。
-  9) 悬浮加号：#mFloatAdd 移到 left:28px、56px、纸白底 + var(--accent) 主题色加号图标 + 主题色描边投影（彩虹主题单独配色）。
-- 改动范围约束：移动端只允许改 src/mobile.css、src/mobile.js、manifest.json、sw.js、build/transform.js、
-  build/make-icons.js（1.37 起可在 build/transform.js 的 patchMobile() 里对移动端输出 HTML 做定点改写）；不要直接改
-  单文件源码 医背1.33.html，否则会污染桌面端。
-- 发布：推 chenmoailw/yibei-mobile（物料）→ 触发 chenmoailw/chenmoailw.github.io 的 Actions 重建 → Pages 分支发布；
-  sw.js 缓存名随版本改成 yibei-1.37-v1，页面标题同步 1.37。
+十一、移动端（PWA 形态，独立迭代；当前 1.38）
+- 形态与构建：本文件是移动端 PWA 产物。build/transform.js 从 1.33 单文件源码抓取 → patchMobile() 做移动端定点改写 → 注入 src/mobile.css 与 src/mobile.js → index.html；桌面端 1.33 不受影响。只允许改 src/mobile.css、src/mobile.js、manifest.json、sw.js、build/transform.js、build/make-icons.js；不要直接改源 医背1.33.html。发布（1.38 起）：源文件存放在 chenmoailw/chenmoailw.github.io 仓库 mobile-src/（build/transform.js、src/mobile.css、src/mobile.js、sw.js、manifest.json）；推该仓库 main 即触发 Actions 用 mobile-src 重建并发布 Pages，yibei-mobile 仅作历史物料备份。sw 缓存名 yibei-1.38-v1，页面标题同步 1.38。
+- 机型基准：iPhone 17（CSS 402×874，安全区上 62 / 下 34），兼容 ≤820px，横屏单独断点。
+- 当前布局与交互（勿回退）：
+  1) .topbar ≤820px 隐藏，body padding-top 吃安全区；知识库单栅：默认列表并落在全部归纳夹根层，点归纳夹/面包屑只下钻，只有点知识点或新建才进编辑（suppressEditor + body.m-focus-editor 控制）；列表不做内部滚动；刷新回根层。搜索全局化（1.37）：query 匹配全部知识点标题 + 全部归纳夹名，结果补 .m-search-path 所属夹路径，点搜索结果先清 #searchInput 再下钻。
+  2) 返回：无任何悬浮返回钮/行内返回条。可返回条件 = 知识库视图可见 且（编辑页 或 在某个归纳夹内）：底部导航知识库键图标换 ←、文字换「返回」（.nav-label），点击拦截：编辑页→purgeDraft+回列表；夹内→先退出多选再点 #folderBackSlot[data-folder-back] 回上级。离开知识库视图恢复书本图标 +「知识库」文字。1.38 新增左缘右滑返回（x≤26px 起手、dx≥58px、横向为主、≤800ms）：同一返回逻辑；设置子页→回「我的」；根层/其它主 tab 等基础页不触发。
+  3) 悬浮加号 #mFloatAdd：left 28px、56px、纸白底 + 主题色加号图标；仅知识库+夹内+列表态+非多选显示；点击复用 #newUnitBtn/createUnit。原 #newUnitBtn 行、#folderBackSlot、#mBackBar 手机端隐藏。空知识点草稿 draft:true，离开/切换/启动由 purgeDraftUnits 直接清除，不进回收站。
+  4) 底部导航（1.38 调优）：bottom calc(1px + safe-b)、padding 5px 5px 8px、radius 25、按钮 min-height 53、pill top 5/bottom 8、label 10.5px；导航键按下即时缩放，胶囊 WAAPI 连续滑动（syncNavPill 在 __yb138 中重写，时长约 250–330ms），切页动画 .24s，.app-shell 底部留 134px。子归纳夹行右侧「删除」[data-folder-del] 两击确认；夹内（含子级）有内容先拒绝并提示；空夹直接删 state.folders，不进回收站。多选 #mBulkMoveBtn 打开 #mMoveSheet 树形弹层，window.__yb137.moveSelection 可把所选知识点/归纳夹移到任意层（自身与后代禁用）。
+  5) 抽背卡：#reviewStage .recall-card 卡内纵向 flex；.review-content 独立纵向滚动（--m-card-max 由 fitReviewCard 写入）；.review-actions relative 常驻卡底，上沿 18px 渐隐。1.38：抽背首页（未进入抽背）的绿色主卡 .recall-hero 及 hero-start 图标、due-mark、pill-teal 等强调色统一用 --accent* / --accent-hero-a/b 主题变量（彩虹单独渐变），随主题切换。
+  6) 输入与选取：所有 input/textarea/select/[contenteditable] 字号 ≥16px 防 iOS 放大；禁止缩放（viewport 锁死 + gesture/多指/dblclick/Ctrl 滚轮快捷键拦截）。1.38：展示型文本禁止长按选取（html,body user-select:none + -webkit-touch-callout:none + selectstart/contextmenu 拦截）；仅 input/textarea/select、[contenteditable="true"]、.editor-content 及其子元素可选中。
+  7) 主题与会员：7 色主题按等级门禁 THEME_TIER（green:free / blue:go / yellow:plus / purple:pro / red:max / gold:ultra / rainbow:ultra）；游客 currentTier 恒 free，boot 清 memberships.guest，enforceTheme 越权回 green；主题/会员分级/我的通行证/昵称样式与逻辑保持（1.36 段 CSS）。
+  8) 弹窗：登录/注册 .auth-dialog 单列铺满只纵向滚动，注册必填昵称 #registerNickname（1–16 字，存 users[].nickname 供「我的」名片）；会员 .plan-grid 内部滚动、测试激活条固定底部；未来 14 天柱状图横向滚动；游客选会员先提示登录。
+- 1.38 专项（勿回退）：
+  · 导入备份改为合并：mobile.js 在捕获阶段拦截 #importFile change，调 window.__yb138.importBackupMerge(file)。现有 state 全保留；备份 folders 按同 id 或同父同名映射复用，缺少的追加（父级先解析，防环）；boards 只补新 id；units 按 (title + mapped folderId + html) 去重：同内容跳过，id 冲突但内容不同换新 id 追加；history 去重追加，不覆盖现有 settings/数据；结束后回知识库根层并 toast 新增/跳过数量。
+  · 翻面支持跨行选区：markSelectionAsChip 中 isFlip 不再受 selectionLooksMultiline 限制，改用 selectionTextForFlip(range, fragment) 提取带换行的纯文本（块级/BR 转换行），data-answer 保留换行，.flip-chip .flip-hidden / .flip-answer / #flipDialogAnswer 用 white-space:pre-wrap；选区包含 [data-cloze]/[data-flip] 仍拒绝；挖空仍限同一行/单元格。
+- 关键锚点：APP_VERSION / SCHEMA_VERSION / STORAGE_KEY(yibei_v1_state)=units/folders/boards/trash/history/settings；renderSidebar / renderEditor / renderReviewLanding / renderReviewUnit / finalizeCurrentUnit；exportBackup / importBackupFile；switchView / activateNav / syncNavPill；window.__yb137{commit,purgeDraft,moveSelection,folders,selection}；window.__yb138{importBackupMerge}；mobile.js: suppressEditor / updateFloating / leaveEditorToList / canGoBackInLibrary / goBackInLibrary / setupEdgeBack / setupMergeImport / lockTextSelection；DOM：#editorWorkspace #editorContent #unitList #folderCrumbs #folderBackSlot #mFloatAdd #navPill #reviewStage #reviewContent #flipModalRoot #importFile .main-nav。
 </script>
 <!-- ===================== AI_WORK_BRIEF 结束 ===================== -->
-<title>医背 1.37 · 医学生的抽背备忘录（移动端）</title>
+<title>医背 1.38 · 医学生的抽背备忘录（移动端）</title>
 <!-- 1.33 纯图案应用图标（无文字）：记忆卡 + 金色标记 -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%2317423c'/%3E%3Cpath d='M20 13h13.5l9.5 9.5V49a3 3 0 0 1-3 3H20a3 3 0 0 1-3-3V16a3 3 0 0 1 3-3Z' fill='%23fbf6e9'/%3E%3Cpath d='M33.5 13v6.5a2 2 0 0 0 2 2H42' fill='%23dcc9a0'/%3E%3Crect x='24' y='29' width='14' height='3.6' rx='1.8' fill='%232b6a5f'/%3E%3Crect x='24' y='36.5' width='9.5' height='3.6' rx='1.8' fill='%23a8c0b6'/%3E%3Crect x='24' y='44' width='14' height='3.6' rx='1.8' fill='%23cbb891'/%3E%3Cpath d='M50 36.5l2.1 5.9 5.9 2.1-5.9 2.1-2.1 5.9-2.1-5.9-5.9-2.1 5.9-2.1Z' fill='%23d8b25f'/%3E%3C/svg%3E">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&amp;family=Noto+Serif+SC:wght@500;600;700;900&amp;display=swap">
@@ -3532,6 +3457,85 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   .profile-menu-row.m-guest-locked .profile-menu-icon.gold{filter:grayscale(.55);opacity:.8}
 }
 
+/* ============================================================
+   1.38 · 移动端专项（六条 + 导入合并）
+   ① 底部导航增高：固定底部向下微调，留出安全间距；切换更跟手丝滑
+   ② 左缘右滑返回（知识库编辑页/子归纳夹、设置子页；基础页不触发）
+   ③ 翻面支持跨行选区（选区含已有挖空/翻面仍拒绝）
+   ④ 知识库可返回时导航「知识库」文字改为「返回」，离开知识库恢复
+   ⑤ 抽背首页（未进入抽背）主题色卡片与强调色跟随当前主题
+   ⑥ 除输入控件与编辑区外，展示型文本禁止长按选取
+   ============================================================ */
+@media(max-width:820px){
+  /* ① 底部导航：整体高度 +6px，底边下移 3px，仍距屏幕下缘安全距离；切换更跟手 */
+  .main-nav{
+    bottom:calc(1px + var(--m-safe-b));
+    padding:5px 5px 8px;border-radius:25px;
+    transition:box-shadow .22s ease;
+  }
+  .nav-pill{top:5px;bottom:8px;border-radius:20px}
+  .main-nav .nav-btn{
+    min-height:53px;padding:5px 4px;gap:3px;border-radius:20px;
+    transition:color .16s ease,transform .16s cubic-bezier(.2,.8,.2,1),opacity .16s ease;
+    will-change:transform;
+  }
+  .nav-btn .nav-icon-wrap{transition:transform .24s cubic-bezier(.22,1.28,.36,1)}
+  .nav-btn .nav-label{transition:color .16s ease,font-weight .16s ease}
+  .nav-btn.active .nav-icon-wrap{transform:translateY(-1px) scale(1.06)}
+  .nav-btn.active .nav-label{font-weight:650}
+  .nav-btn:active,.nav-btn.m-nav-press{transform:scale(.94)}
+  .nav-btn.m-nav-tap .nav-icon-wrap{transform:scale(.92)}
+  .app-shell{padding-bottom:calc(134px + var(--m-safe-b))}
+  /* 页面切换淡入更快，点按后立刻看到响应 */
+  .view{animation-duration:.24s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+
+  /* ② 左缘右滑返回：拖动时给出轻微按压反馈 */
+  body.m-edge-backing #view-library,
+  body.m-edge-backing #view-settings{transform:translateX(10px);transition:transform .16s ease}
+  body.m-edge-snap #view-library,
+  body.m-edge-snap #view-settings{transform:translateX(0);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+
+  /* ④ 知识库可返回时，导航文字由「知识库」换成「返回」，字重略加强 */
+  body.m-nav-back .nav-btn[data-view="library"] .nav-label{font-weight:700}
+
+  /* ⑤ 抽背首页：绿色主卡与强调元素跟随当前主题 */
+  .recall-hero{
+    background:
+      radial-gradient(circle at 78% 12%,rgba(193,152,69,.18),transparent 23rem),
+      radial-gradient(circle at 12% 100%,color-mix(in srgb,var(--accent,#2f7d58) 26%,transparent),transparent 30rem),
+      linear-gradient(135deg,var(--accent-hero-a,#2d604a) 0%,var(--accent-hero-b,#15382b) 100%)!important;
+  }
+  body[data-theme="rainbow"] .recall-hero{
+    background:
+      radial-gradient(circle at 78% 12%,rgba(255,255,255,.22),transparent 23rem),
+      linear-gradient(135deg,#2f8f6b 0%,#3b78c4 30%,#8a6ab3 56%,#c2564d 82%,#cf9a24 100%)!important;
+  }
+  #view-review .hero-start .icon{color:var(--accent,#2f7d58)}
+  #view-review .hero-start{color:var(--accent-hero-b,#15382b)}
+  #view-review .due-mark{background:var(--accent-mist,#f2f9f4);color:var(--accent,#2f7d58);border-color:color-mix(in srgb,var(--accent,#2f7d58) 24%,transparent)}
+  #view-review .due-row:hover{background:color-mix(in srgb,var(--accent-soft,#e8f4ec) 55%,transparent)}
+  #view-review .pill-teal{background:var(--accent-soft,#e8f4ec);color:var(--accent-deep,#1b5439)}
+  #view-review .landing-note .icon{color:var(--accent,#2f7d58)}
+
+  /* ⑥ 展示型文本禁止长按选取；输入框 / 文本域 / 可编辑区保留正常选取与光标 */
+  html,body{
+    -webkit-user-select:none;user-select:none;
+    -webkit-touch-callout:none;
+  }
+  input,textarea,select,
+  [contenteditable="true"],.editor-content,
+  [contenteditable="true"] *,.editor-content *{
+    -webkit-user-select:text;user-select:text;
+    -webkit-touch-callout:default;
+  }
+  input[type="checkbox"],input[type="radio"],input[type="range"]{-webkit-user-select:none;user-select:none}
+
+  /* ③ 跨行翻面：保留换行显示（编辑态 chip / 抽背原文 / 翻面弹窗） */
+  .flip-chip .flip-hidden{white-space:pre-wrap}
+  .review-content .flip-answer,#flipDialogAnswer{white-space:pre-wrap}
+  .flip-chip{max-width:100%;vertical-align:middle}
+}
+
 </style>
 </head>
 <body>
@@ -3603,7 +3607,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
       </button>
       <div class="top-meta">
         <span class="top-date"><i class="date-dot"></i><span id="todayLabel"></span></span>
-        <span class="version-pill">V 1.33</span>
+        <span class="version-pill">V 1.38</span>
       </div>
     </div>
   </header>
@@ -3898,7 +3902,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   </main>
 
   <footer class="app-foot">
-    <span class="foot-brand"><i class="dot"></i>医背 1.37 · 为医学生而作</span>
+    <span class="foot-brand"><i class="dot"></i>医背 1.38 · 为医学生而作</span>
     <span class="foot-note">数据仅保存在本机浏览器 · 可在设置中导出备份</span>
   </footer>
 
@@ -6711,12 +6715,14 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
       showToast('选区里有已经挖空或翻面的内容，请分开处理', 'error');
       return;
     }
-    if (selectionLooksMultiline(range, fragment)) {
+    if (!isFlip && selectionLooksMultiline(range, fragment)) {
       showToast(`${isFlip ? '翻面' : '挖空'}需要保持在同一行或同一个单元格内`, 'error', 3000);
       return;
     }
-    const selected = range.toString();
-    const answer = selected.trim();
+    const selected = isFlip && typeof selectionTextForFlip === 'function'
+      ? selectionTextForFlip(range, fragment)
+      : range.toString();
+    const answer = selected.replace(/\r/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
     if (!answer) {
       showToast('没有选中可设置的文字', 'info');
       return;
@@ -6736,6 +6742,13 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     try {
       range.deleteContents();
       range.insertNode(chip);
+      if (isFlip) {
+        try {
+          [chip.previousElementSibling, chip.nextElementSibling].forEach((el) => {
+            if (el && /^(P|DIV|LI)$/.test(el.tagName) && !el.textContent.trim() && !el.querySelector('[data-cloze],[data-flip],img,table,br')) el.remove();
+          });
+        } catch (e) {}
+      }
     } catch (e) {
       showToast('这处选区无法设置，请换一段文字试试', 'error');
       return;
@@ -9201,7 +9214,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
       </div>
       <div class="stats-head">
         <div class="stats-head-copy">
-          <p class="eyebrow">SETTINGS · V 1.33</p>
+          <p class="eyebrow">SETTINGS · V 1.38</p>
           <h1 class="page-title">设置</h1>
           <p class="page-lead">复习规则都在这里。数据只保存在当前浏览器，不会上传服务器。</p>
         </div>
@@ -9322,7 +9335,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
             <p class="eyebrow">ABOUT · 医背</p>
             <h2>把该记的，<br>慢慢记牢。</h2>
             <p>给医学生用的备忘录和抽背本。先写下知识点，再按错误安排下一次复习。</p>
-            <div class="about-meta"><span>VERSION 1.33</span><span>LOCAL-FIRST</span><span>${state.units.length} UNITS</span></div>
+            <div class="about-meta"><span>VERSION 1.38</span><span>LOCAL-FIRST</span><span>${state.units.length} UNITS</span></div>
           </section>
         </div>
       </div>`;
@@ -10576,13 +10589,276 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     selection: () => ({ units: Array.from(selectedIds), folders: Array.from(selectedFolderIds) })
   };
 
+
+  /* ========== 1.38 移动端外壳钩子（由 build/transform.js 注入；桌面端 1.33 不含） ========== */
+  function selectionTextForFlip(range, fragment) {
+    const box = document.createElement('div');
+    try { box.appendChild(fragment.cloneNode(true)); } catch (e) {}
+    const out = [];
+    const blockRe = /^(P|DIV|LI|TR|H[1-6]|BLOCKQUOTE|PRE|TABLE|UL|OL)$/;
+    const walk = (node) => {
+      if (!node) return;
+      if (node.nodeType === 3) { out.push(node.nodeValue || ''); return; }
+      if (node.nodeType !== 1) return;
+      const tag = node.tagName;
+      if (tag === 'BR') { out.push('\n'); return; }
+      const isBlock = blockRe.test(tag);
+      if (isBlock && out.length && out[out.length - 1] !== '\n') out.push('\n');
+      const isCell = tag === 'TD' || tag === 'TH';
+      if (isCell && out.length && out[out.length - 1] !== '\n' && out[out.length - 1] !== ' ') out.push(' ');
+      node.childNodes.forEach(walk);
+      if (isBlock && out.length && out[out.length - 1] !== '\n') out.push('\n');
+    };
+    box.childNodes.forEach(walk);
+    let text = out.join('')
+      .replace(/\r/g, '')
+      .replace(/[ \t]+\n/g, '\n')
+      .replace(/\n[ \t]+/g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+    if (!text) {
+      try { text = String(range.toString() || '').replace(/\r/g, '').trim(); } catch (e) {}
+    }
+    return text;
+  }
+
+  /* 导航胶囊：快速连点时从当前动画位置接续，时长更短更跟手 */
+  syncNavPill = function (animate = true) {
+    const nav = $('.main-nav');
+    const pill = $('#navPill');
+    if (!nav || !pill) return;
+    const active = $('.nav-btn.active', nav);
+    if (!active) return;
+    const navRect = nav.getBoundingClientRect();
+    const btnRect = active.getBoundingClientRect();
+    const toX = btnRect.left - navRect.left - nav.clientLeft;
+    const toW = btnRect.width;
+    let fromX = Number.isFinite(pill._navX) ? pill._navX : toX;
+    let fromW = Number.isFinite(pill._navW) ? pill._navW : toW;
+    if (pill._navAnimation) {
+      try {
+        const computed = getComputedStyle(pill);
+        const matrix = new DOMMatrixReadOnly(computed.transform);
+        fromX = matrix.m41;
+        fromW = parseFloat(computed.width) || fromW;
+      } catch (e) {}
+      pill._navAnimation.cancel();
+      pill._navAnimation = null;
+    }
+    const distance = Math.abs(toX - fromX) + Math.abs(toW - fromW);
+    const shouldAnimate = animate && pill._navReady && distance > .5
+      && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      && typeof pill.animate === 'function';
+    pill.style.transition = 'none';
+    pill.style.width = toW + 'px';
+    pill.style.transform = 'translate3d(' + toX + 'px,0,0)';
+    if (shouldAnimate) {
+      const duration = Math.round(Math.min(330, Math.max(230, 200 + distance * .16)));
+      const animation = pill.animate([
+        { transform: 'translate3d(' + fromX + 'px,0,0)', width: fromW + 'px', offset: 0 },
+        { transform: 'translate3d(' + toX + 'px,0,0)', width: toW + 'px', offset: 1 }
+      ], { duration, easing: 'cubic-bezier(.22,.86,.24,1)', fill: 'none' });
+      pill._navAnimation = animation;
+      animation.onfinish = () => {
+        if (pill._navAnimation === animation) pill._navAnimation = null;
+      };
+    }
+    pill._navX = toX;
+    pill._navW = toW;
+    pill._navReady = true;
+  };
+
+  /* 备份合并导入：现有内容全部保留，只追加本机没有的知识点 / 归纳夹 / 画板 / 复习记录 */
+  async function importBackupMerge(file) {
+    if (!file) return { ok: false };
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (!parsed || !Array.isArray(parsed.units)) throw new Error('缺少 units');
+      const inFoldersCount = Array.isArray(parsed.folders) ? parsed.folders.length : 0;
+      const ok = await confirmDialog({
+        title: '合并导入这份备份？',
+        message: '本机现有内容会全部保留，只把备份里本机没有的知识点和归纳夹加进来；相同内容不会重复，也不会覆盖现有内容。',
+        confirmText: '保留现有并合并',
+        danger: false,
+        extra: '备份中有 <strong>' + parsed.units.length + '</strong> 条知识点、<strong>' + inFoldersCount + '</strong> 个归纳夹；本机现有 <strong>' + state.units.length + '</strong> 条知识点、<strong>' + state.folders.length + '</strong> 个归纳夹。'
+      });
+      if (!ok) return { ok: false, cancelled: true };
+
+      commitCurrentUnit({ silent: true });
+      if (typeof purgeDraftUnits === 'function') purgeDraftUnits(null, { skipRender: true });
+
+      let addedUnits = 0;
+      let skippedUnits = 0;
+      let addedFolders = 0;
+      const unitIdMap = new Map();
+
+      /* ---- 归纳夹：同 id / 同父同名复用；父级先解析，缺的追加 ---- */
+      const normFolders = inFoldersCount
+        ? parsed.folders.slice(0, MAX_FOLDERS * 2).map((f, i) => normalizeFolder(f, i))
+        : [];
+      const folderIdMap = new Map();
+      const pending = normFolders.slice();
+      let guard = 0;
+      while (pending.length && guard < 600) {
+        guard += 1;
+        let progressed = false;
+        for (let i = 0; i < pending.length; ) {
+          const nf = pending[i];
+          const oldId = nf.id;
+          const rawParentId = nf.parentId || null;
+          const parentStillPending = rawParentId && pending.some((x) => x.id === rawParentId && x !== nf);
+          if (parentStillPending && !folderIdMap.has(rawParentId)) { i += 1; continue; }
+          const mappedParent = rawParentId ? (folderIdMap.get(rawParentId) || null) : null;
+          const existingById = state.folders.find((f) => f.id === oldId);
+          if (existingById) {
+            folderIdMap.set(oldId, existingById.id);
+            pending.splice(i, 1); progressed = true; continue;
+          }
+          const existingSame = state.folders.find((f) => String(f.name || '').trim() === nf.name && (f.parentId || null) === mappedParent);
+          if (existingSame) {
+            folderIdMap.set(oldId, existingSame.id);
+            pending.splice(i, 1); progressed = true; continue;
+          }
+          if (state.folders.length >= MAX_FOLDERS) {
+            folderIdMap.set(oldId, null);
+            pending.splice(i, 1); progressed = true; continue;
+          }
+          let newId = oldId;
+          while (state.folders.some((f) => f.id === newId)) newId = genId('f');
+          state.folders.push({
+            ...nf, id: newId, parentId: mappedParent,
+            order: state.folders.length + 1
+          });
+          folderIdMap.set(oldId, newId);
+          addedFolders += 1;
+          pending.splice(i, 1); progressed = true;
+        }
+        if (!progressed) {
+          const nf = pending.shift();
+          const oldId = nf.id;
+          if (state.folders.length < MAX_FOLDERS) {
+            let newId = oldId;
+            while (state.folders.some((f) => f.id === newId)) newId = genId('f');
+            state.folders.push({ ...nf, id: newId, parentId: null, order: state.folders.length + 1 });
+            addedFolders += 1;
+            folderIdMap.set(oldId, newId);
+          } else {
+            folderIdMap.set(oldId, null);
+          }
+        }
+      }
+      normalizeOrder(state.folders);
+
+      /* ---- 画板：只补本机没有的 id ---- */
+      if (!state.boards || typeof state.boards !== 'object') state.boards = {};
+      if (parsed.boards && typeof parsed.boards === 'object' && !Array.isArray(parsed.boards)) {
+        let boardSlots = MAX_BOARDS - Object.keys(state.boards).length;
+        Object.keys(parsed.boards).forEach((id) => {
+          if (boardSlots <= 0) return;
+          if (!/^[A-Za-z0-9_-]{5,80}$/.test(id)) return;
+          if (state.boards[id]) return;
+          const data = String(parsed.boards[id] || '');
+          if (/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(data) && data.length < 1800000) {
+            state.boards[id] = data;
+            boardSlots -= 1;
+          }
+        });
+      }
+
+      /* ---- 知识点：按 标题 + 归属夹 + 正文 去重；同内容跳过，冲突 id 换新 id 保留两边 ---- */
+      const unitPrint = (u) => String(u.title || '').trim() + '\u0001' + (u.folderId || '') + '\u0001' + String(u.html || '');
+      const existingByPrint = new Map();
+      state.units.forEach((u) => {
+        const k = unitPrint(u);
+        if (!existingByPrint.has(k)) existingByPrint.set(k, u.id);
+      });
+      const existingUnitIds = new Set(state.units.map((u) => u.id));
+      const incomingUnits = parsed.units.slice(0, MAX_UNITS);
+      incomingUnits.forEach((raw, i) => {
+        const nu = normalizeUnit(raw, i);
+        const oldId = nu.id;
+        nu.folderId = nu.folderId ? (folderIdMap.get(nu.folderId) || null) : null;
+        const key = unitPrint(nu);
+        const dupId = existingByPrint.get(key);
+        if (dupId) {
+          skippedUnits += 1;
+          if (oldId && !unitIdMap.has(oldId)) unitIdMap.set(oldId, dupId);
+          return;
+        }
+        if (state.units.length >= MAX_UNITS) { skippedUnits += 1; return; }
+        let newId = nu.id;
+        if (existingUnitIds.has(newId)) newId = genId('u');
+        while (existingUnitIds.has(newId)) newId = genId('u');
+        nu.id = newId;
+        nu.order = state.units.length + 1;
+        state.units.push(nu);
+        existingUnitIds.add(newId);
+        existingByPrint.set(key, newId);
+        if (oldId) unitIdMap.set(oldId, newId);
+        addedUnits += 1;
+      });
+      normalizeOrder(state.units);
+
+      /* ---- 复习记录：去重后追加，不影响现有记录 ---- */
+      const histIds = new Set(state.history.map((h) => h.id));
+      const histKey = (h) => [h.unitId, h.date, h.at, h.errors, h.blanks].join('|');
+      const histKeys = new Set(state.history.map(histKey));
+      let addedHistory = 0;
+      const incomingHist = (Array.isArray(parsed.history) ? parsed.history : []).slice(0, MAX_HISTORY);
+      incomingHist.forEach((raw) => {
+        const nh = normalizeHistory(raw);
+        if (!nh) return;
+        if (nh.unitId && unitIdMap.has(nh.unitId)) nh.unitId = unitIdMap.get(nh.unitId);
+        const hk = histKey(nh);
+        if (histKeys.has(hk)) return;
+        if (state.history.length >= MAX_HISTORY) return;
+        let hid = nh.id;
+        if (histIds.has(hid)) hid = genId('h');
+        while (histIds.has(hid)) hid = genId('h');
+        nh.id = hid;
+        histIds.add(hid);
+        histKeys.add(hk);
+        state.history.push(nh);
+        addedHistory += 1;
+      });
+
+      reviewSession = null;
+      multiSelect = false;
+      selectedIds.clear();
+      selectedFolderIds.clear();
+      disarmQuickDelete();
+      if (typeof disarmFolderDelete === 'function') disarmFolderDelete();
+      if (!activeUnitId || !getUnit(activeUnitId)) activeUnitId = state.units[0]?.id || null;
+      saveState();
+      updateHeader();
+      renderSidebar();
+      renderEditor();
+      switchView('library', { force: true });
+      if (typeof window.__yb138AfterImport === 'function') {
+        try { window.__yb138AfterImport(); } catch (e) {}
+      }
+      const skippedText = skippedUnits ? '，跳过重复 ' + skippedUnits + ' 条' : '';
+      showToast('已合并导入：新增 ' + addedUnits + ' 条知识点、' + addedFolders + ' 个归纳夹' + skippedText, 'success', 3600);
+      return { ok: true, addedUnits, skippedUnits, addedFolders, addedHistory };
+    } catch (err) {
+      console.warn('[医背] 合并导入失败', err);
+      showToast('导入失败：文件不是有效的医背备份', 'error', 4000);
+      return { ok: false, error: String((err && err.message) || err) };
+    }
+  }
+
+  window.__yb138 = {
+    importBackupMerge
+  };
+
   boot();
 })();
 </script>
 <script id="yibei-mobile-patch">
 /* ============================================================
-   医背 1.37 · 移动端 PWA 行为补丁（不修改原脚本规则；1.37 的新能力由
-   build/transform.js 在移动端构建产物里注入的 window.__yb137 钩子配合完成）
+   医背 1.38 · 移动端 PWA 行为补丁（不修改原脚本规则；1.37/1.38 的新能力由
+   build/transform.js 在移动端构建产物里注入的 window.__yb137 / __yb138 钩子配合完成）
    1.34：fitReviewCard 让抽背正文卡内滚动、操作条常驻；切题归零
    1.35：知识库「文件管理器」式逐层浏览（进应用落在全部归纳夹，点夹只下钻、点知识点才进编辑）
    1.36：左下角悬浮加号；点行内删除不再误进编辑页；主题按会员等级解锁；会员卡分级；注册昵称
@@ -10593,9 +10869,15 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
    - 取消知识库内的返回按钮；改为点底部导航「知识库」键返回（仅子归纳夹内与编辑页时，该键图标换成返回箭头）
    - 子归纳夹行右侧「打开 →」改为「删除」（两击确认；夹内有内容则提示先清空；删除不进回收站）
    - 多选新增「转移」：底部弹层选择任意父级 / 子级归纳夹或最外层
-   - 当前归纳夹信息增强（样式）
-   - 悬浮加号右移、放大，加号颜色跟随主题色
+   - 当前归纳夹信息增强（样式）；悬浮加号右移放大、加号颜色跟随主题色
    - 游客只能使用免费功能：订阅会员须先登录；退出登录后主题同步切回免费苔绿
+   1.38：
+   - 底部导航向下微调增高，切换胶囊过渡更顺、导航键按下即时缩放反馈
+   - 支持从屏幕左缘向右滑返回（编辑页 / 子归纳夹 / 设置子页；基础页不触发）
+   - 知识库可返回时，导航键文字由「知识库」改为「返回」，离开知识库恢复
+   - 抽背首页（抽背列表）卡片与强调色跟随当前主题
+   - 展示型文本禁止长按选取；仅输入框 / 文本域 / 可编辑区可选中
+   - 导入备份改为「合并」：保留现有内容，只追加本机没有的知识点/归纳夹（由 __yb138 钩子承担）
    ============================================================ */
 (function () {
   'use strict';
@@ -10727,7 +11009,8 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     document.body.appendChild(add);
   }
 
-  /* 导航栏「知识库」键：在知识库的子归纳夹内或知识点编辑页时，图标换为返回箭头（其余样式与文字不动） */
+  /* 导航栏「知识库」键：在知识库的子归纳夹内或知识点编辑页时，图标换为返回箭头、文字换为「返回」；
+     其余情况（含已切到知识库以外的页面）恢复「知识库」文字与书本图标 */
   function updateFloating() {
     var lib = inLibraryView();
     var editing = document.body.classList.contains('m-focus-editor');
@@ -10741,6 +11024,13 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
         var want = canBack ? '#i-arrow-left' : '#i-book';
         if ((use.getAttribute('href') || '') !== want) use.setAttribute('href', want);
       }
+      var label = navBtn.querySelector('.nav-label');
+      if (label) {
+        var wantText = canBack ? '返回' : '知识库';
+        if (label.textContent !== wantText) label.textContent = wantText;
+      }
+      var wantAria = canBack ? '返回上一级' : '知识库';
+      if ((navBtn.getAttribute('aria-label') || '') !== wantAria) navBtn.setAttribute('aria-label', wantAria);
     }
     var showAdd = mq.matches && lib && !editing && !!folder && !isMultiSelect();
     document.body.classList.toggle('m-has-add', showAdd);
@@ -10772,6 +11062,176 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     suppressEditor = true;
     sync();
     window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  /* 当前在知识库内能否向上返回一级（编辑页 或 位于某个归纳夹内） */
+  function canGoBackInLibrary() {
+    if (!mq.matches || !inLibraryView()) return false;
+    return document.body.classList.contains('m-focus-editor') || !!activeFolderId();
+  }
+
+  /* 知识库返回上一级：编辑页回列表，子归纳夹回父级（多选态先退出多选） */
+  function goBackInLibrary() {
+    if (!canGoBackInLibrary()) return false;
+    var editingNow = document.body.classList.contains('m-focus-editor');
+    if (editingNow) {
+      leaveEditorToList();
+      return true;
+    }
+    if (isMultiSelect()) {
+      var cancel = document.querySelector('#bulkBar [data-bulk="cancel"]');
+      if (cancel) cancel.click();
+    }
+    var backBtn = document.querySelector('#folderBackSlot [data-folder-back]');
+    if (backBtn) backBtn.click();
+    suppressEditor = true;
+    window.setTimeout(sync, 0);
+    return true;
+  }
+
+  /* 设置子页返回「我的」 */
+  function canGoBackFromSettings() {
+    var s = document.getElementById('view-settings');
+    return !!(mq.matches && s && !s.hidden);
+  }
+  function goBackFromSettings() {
+    if (!canGoBackFromSettings()) return false;
+    var back = document.querySelector('#view-settings [data-settings-back]');
+    if (back) { back.click(); return true; }
+    var nav = document.querySelector('.nav-btn[data-view="profile"]');
+    if (nav) { nav.click(); return true; }
+    return false;
+  }
+
+  /* ---------- 1.38 左缘右滑返回（类 iOS 边缘返回手势） ---------- */
+  var edgeSwipe = null;
+  var EDGE_START_PX = 26;
+  var EDGE_TRIGGER_PX = 58;
+
+  function edgeBackAvailable() {
+    return mq.matches && (canGoBackInLibrary() || canGoBackFromSettings());
+  }
+
+  function setupEdgeBack() {
+    document.addEventListener('touchstart', function (e) {
+      if (!mq.matches || !e.touches || e.touches.length !== 1) { edgeSwipe = null; return; }
+      var t = e.touches[0];
+      if (t.clientX > EDGE_START_PX) { edgeSwipe = null; return; }
+      if (e.target && e.target.closest && e.target.closest('.bar-chart')) { edgeSwipe = null; return; }
+      edgeSwipe = { x: t.clientX, y: t.clientY, t: Date.now(), active: edgeBackAvailable() };
+    }, { capture: true, passive: true });
+
+    document.addEventListener('touchmove', function (e) {
+      if (!edgeSwipe || !edgeSwipe.active || !e.touches || e.touches.length !== 1) return;
+      var t = e.touches[0];
+      var dx = t.clientX - edgeSwipe.x;
+      var dy = t.clientY - edgeSwipe.y;
+      if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 14) { edgeSwipe = null; stopEdgeVisual(); return; }
+      if (dx > 18 && dx > Math.abs(dy) * 1.2) {
+        document.body.classList.add('m-edge-backing');
+        document.body.classList.remove('m-edge-snap');
+      }
+    }, { capture: true, passive: true });
+
+    function finish(e) {
+      if (!edgeSwipe) return;
+      var sw = edgeSwipe;
+      edgeSwipe = null;
+      var t = (e.changedTouches && e.changedTouches[0]) || null;
+      if (!t) { stopEdgeVisual(); return; }
+      var dx = t.clientX - sw.x;
+      var dy = t.clientY - sw.y;
+      var dt = Date.now() - sw.t;
+      stopEdgeVisual();
+      if (sw.active && dx >= EDGE_TRIGGER_PX && Math.abs(dy) <= 56 && dx > Math.abs(dy) * 1.4 && dt <= 800) {
+        if (canGoBackInLibrary()) goBackInLibrary();
+        else if (canGoBackFromSettings()) goBackFromSettings();
+      }
+    }
+    document.addEventListener('touchend', finish, { capture: true, passive: true });
+    document.addEventListener('touchcancel', function () { edgeSwipe = null; stopEdgeVisual(); }, { capture: true, passive: true });
+  }
+
+  function stopEdgeVisual() {
+    if (document.body.classList.contains('m-edge-backing')) {
+      document.body.classList.remove('m-edge-backing');
+      document.body.classList.add('m-edge-snap');
+      window.setTimeout(function () { document.body.classList.remove('m-edge-snap'); }, 230);
+    }
+  }
+
+  /* ---------- 1.38 备份合并导入：接管 #importFile，保留现有内容只追加新内容 ---------- */
+  function setupMergeImport() {
+    document.addEventListener('change', function (e) {
+      var input = e.target;
+      if (!input || input.id !== 'importFile' || !mq.matches) return;
+      var file = input.files && input.files[0];
+      if (!file) return;
+      var hook = window.__yb138;
+      if (!hook || typeof hook.importBackupMerge !== 'function') return;
+      e.stopImmediatePropagation();
+      if (e.stopPropagation) e.stopPropagation();
+      window.__yb138AfterImport = function () {
+        suppressEditor = true;
+        var root = document.querySelector('#folderCrumbs [data-folder-nav=""]');
+        if (root) root.click();
+        sync();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      };
+      try {
+        var p = hook.importBackupMerge(file);
+        if (p && p.then) {
+          p.then(function () { try { input.value = ''; } catch (err) {} },
+                 function () { try { input.value = ''; } catch (err) {} });
+        } else {
+          input.value = '';
+        }
+      } catch (err) {
+        try { input.value = ''; } catch (err2) {}
+        toast('导入了无法读取的备份文件', 'error', 2600);
+      }
+    }, true);
+  }
+
+  /* ---------- 1.38 禁止展示型文本长按选取（输入控件/编辑区除外） ---------- */
+  function lockTextSelection() {
+    document.addEventListener('selectstart', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest('input,textarea,select,[contenteditable="true"],.editor-content')) return;
+      e.preventDefault();
+    }, true);
+    document.addEventListener('contextmenu', function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      if (t.closest('input,textarea,select,[contenteditable="true"],.editor-content')) return;
+      if (mq.matches) e.preventDefault();
+    }, true);
+  }
+
+  /* ---------- 1.38 导航键即时按压反馈 ---------- */
+  function setupNavFeedback() {
+    function press(e) {
+      if (!mq.matches) return;
+      var btn = e.target && e.target.closest ? e.target.closest('.nav-btn') : null;
+      if (!btn) return;
+      btn.classList.add('m-nav-press');
+      btn.classList.add('m-nav-tap');
+      window.setTimeout(function () { btn.classList.remove('m-nav-tap'); }, 130);
+    }
+    function release(e) {
+      var btn = e.target && e.target.closest ? e.target.closest('.nav-btn') : null;
+      $('.nav-btn.m-nav-press').forEach(function (b) {
+        if (!btn || b === btn) b.classList.remove('m-nav-press');
+      });
+      if (btn) window.setTimeout(function () { btn.classList.remove('m-nav-press'); }, 90);
+    }
+    document.addEventListener('pointerdown', press, { capture: true, passive: true });
+    document.addEventListener('pointerup', release, { capture: true, passive: true });
+    document.addEventListener('pointercancel', release, { capture: true, passive: true });
+    document.addEventListener('touchstart', press, { capture: true, passive: true });
+    document.addEventListener('touchend', release, { capture: true, passive: true });
+    document.addEventListener('touchcancel', release, { capture: true, passive: true });
   }
 
   /* ---------- 会员 / 主题等级 ---------- */
@@ -10936,7 +11396,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
       }
     }
     $('.profile-menu-value', stage).forEach(function (el) {
-      if (/V\s*1\.(33|36)/.test(el.textContent)) el.textContent = el.textContent.replace(/V\s*1\.(33|36)/, 'V 1.37');
+      if (/V\s*1\.(33|36|37)/.test(el.textContent)) el.textContent = el.textContent.replace(/V\s*1\.(33|36|37)/, 'V 1.38');
     });
     var themeRow = stage.querySelector('[data-profile-action="theme"] .profile-menu-value');
     if (themeRow) {
@@ -11130,30 +11590,13 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     /* 2) 行内删除键（知识点 / 归纳夹）：只走删除（两次点击确认），不切换编辑态、不误开夹 */
     if (chosen(t, '[data-delete-id]') || chosen(t, '.unit-delete') || chosen(t, '.folder-row-del') || chosen(t, '[data-folder-del]')) return;
 
-    /* 3) 底部导航「知识库」键：在子归纳夹内或知识点编辑页时充当返回键 */
+    /* 3) 底部导航「知识库 / 返回」键：在子归纳夹内或知识点编辑页时充当返回键 */
     var navLib = chosen(t, '.nav-btn[data-view="library"]');
-    if (navLib && inLibraryView()) {
-      var editingNow = document.body.classList.contains('m-focus-editor');
-      var folderNow = activeFolderId();
-      if (editingNow || folderNow) {
-        event.preventDefault();
-        event.stopPropagation();
-        if (event.stopImmediatePropagation) event.stopImmediatePropagation();
-        if (editingNow) {
-          leaveEditorToList();
-          return;
-        }
-        if (isMultiSelect()) {
-          var cancel = document.querySelector('#bulkBar [data-bulk="cancel"]');
-          if (cancel) cancel.click();
-        }
-        var backBtn = document.querySelector('#folderBackSlot [data-folder-back]');
-        if (backBtn) backBtn.click();
-        suppressEditor = true;
-        window.setTimeout(sync, 0);
-        return;
-      }
-      /* 根层（全部归纳夹）或其他页面：不拦截，仍是原来的知识库按键 */
+    if (navLib && inLibraryView() && canGoBackInLibrary()) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+      goBackInLibrary();
       return;
     }
 
@@ -11251,6 +11694,10 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
 
   function boot() {
     lockZoom();
+    setupEdgeBack();
+    setupMergeImport();
+    lockTextSelection();
+    setupNavFeedback();
     clearGuestMembership();
     makeFloating();
     injectNickField();
