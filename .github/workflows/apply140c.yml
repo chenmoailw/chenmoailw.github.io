@@ -50,7 +50,6 @@ jobs:
           grep -o '医背 1.40' index.html | head -1
           git config user.name 'yibei-builder'
           git config user.email 'builder@users.noreply.github.com'
-          git rm -f .github/workflows/apply140.yml .github/workflows/apply140b.yml .github/workflows/apply140c.yml
           git add -A index.html sw.js manifest.json icon-192.png icon-512.png .nojekyll mobile-src
           git commit -m "构建 1.40 移动版 PWA [skip ci]"
           git push origin HEAD:main
