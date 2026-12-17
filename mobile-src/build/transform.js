@@ -29,36 +29,44 @@ function get(url, depth = 0) {
 }
 
 const BRIEF_SECTION = `
-十一、移动端（PWA 形态，独立迭代；当前 1.38）
-- 形态与构建：本文件是移动端 PWA 产物。build/transform.js 从 1.33 单文件源码抓取 → patchMobile() 做移动端定点改写 → 注入 src/mobile.css 与 src/mobile.js → index.html；桌面端 1.33 不受影响。只允许改 src/mobile.css、src/mobile.js、manifest.webmanifest、sw.js、build/transform.js、build/make-icons.js；不要直接改源 医背1.33.html。发布（1.38 起）：源文件存放在 chenmoailw/chenmoailw.github.io 仓库 mobile-src/（build/transform.js、src/mobile.css、src/mobile.js、sw.js、manifest.webmanifest）；推该仓库 main 即触发 Actions 用 mobile-src 重建并发布 Pages，yibei-mobile 仅作历史物料备份。sw 缓存名 yibei-1.38-v1，页面标题同步 1.38。
-- 机型基准：iPhone 17（CSS 402×874，安全区上 62 / 下 34），兼容 ≤820px，横屏单独断点。
-- 当前布局与交互（勿回退）：
-  1) .topbar ≤820px 隐藏，body padding-top 吃安全区；知识库单栅：默认列表并落在全部归纳夹根层，点归纳夹/面包屑只下钻，只有点知识点或新建才进编辑（suppressEditor + body.m-focus-editor 控制）；列表不做内部滚动；刷新回根层。搜索全局化（1.37）：query 匹配全部知识点标题 + 全部归纳夹名，结果补 .m-search-path 所属夹路径，点搜索结果先清 #searchInput 再下钻。
-  2) 返回：无任何悬浮返回钮/行内返回条。可返回条件 = 知识库视图可见 且（编辑页 或 在某个归纳夹内）：底部导航知识库键图标换 ←、文字换「返回」（.nav-label），点击拦截：编辑页→purgeDraft+回列表；夹内→先退出多选再点 #folderBackSlot[data-folder-back] 回上级。离开知识库视图恢复书本图标 +「知识库」文字。1.38 新增左缘右滑返回（x≤26px 起手、dx≥58px、横向为主、≤800ms）：同一返回逻辑；设置子页→回「我的」；根层/其它主 tab 等基础页不触发。
-  3) 悬浮加号 #mFloatAdd：left 28px、56px、纸白底 + 主题色加号图标；仅知识库+夹内+列表态+非多选显示；点击复用 #newUnitBtn/createUnit。原 #newUnitBtn 行、#folderBackSlot、#mBackBar 手机端隐藏。空知识点草稿 draft:true，离开/切换/启动由 purgeDraftUnits 直接清除，不进回收站。
-  4) 底部导航（1.38 调优）：bottom calc(1px + safe-b)、padding 5px 5px 8px、radius 25、按钮 min-height 53、pill top 5/bottom 8、label 10.5px；导航键按下即时缩放，胶囊 WAAPI 连续滑动（syncNavPill 在 __yb138 中重写，时长约 250–330ms），切页动画 .24s，.app-shell 底部留 134px。子归纳夹行右侧「删除」[data-folder-del] 两击确认；夹内（含子级）有内容先拒绝并提示；空夹直接删 state.folders，不进回收站。多选 #mBulkMoveBtn 打开 #mMoveSheet 树形弹层，window.__yb137.moveSelection 可把所选知识点/归纳夹移到任意层（自身与后代禁用）。
-  5) 抽背卡：#reviewStage .recall-card 卡内纵向 flex；.review-content 独立纵向滚动（--m-card-max 由 fitReviewCard 写入）；.review-actions relative 常驻卡底，上沿 18px 渐隐。1.38：抽背首页（未进入抽背）的绿色主卡 .recall-hero 及 hero-start 图标、due-mark、pill-teal 等强调色统一用 --accent* / --accent-hero-a/b 主题变量（彩虹单独渐变），随主题切换。
-  6) 输入与选取：所有 input/textarea/select/[contenteditable] 字号 ≥16px 防 iOS 放大；禁止缩放（viewport 锁死 + gesture/多指/dblclick/Ctrl 滚轮快捷键拦截）。1.38：展示型文本禁止长按选取（html,body user-select:none + -webkit-touch-callout:none + selectstart/contextmenu 拦截）；仅 input/textarea/select、[contenteditable="true"]、.editor-content 及其子元素可选中。
-  7) 主题与会员：7 色主题按等级门禁 THEME_TIER（green:free / blue:go / yellow:plus / purple:pro / red:max / gold:ultra / rainbow:ultra）；游客 currentTier 恒 free，boot 清 memberships.guest，enforceTheme 越权回 green；主题/会员分级/我的通行证/昵称样式与逻辑保持（1.36 段 CSS）。
-  8) 弹窗：登录/注册 .auth-dialog 单列铺满只纵向滚动，注册必填昵称 #registerNickname（1–16 字，存 users[].nickname 供「我的」名片）；会员 .plan-grid 内部滚动、测试激活条固定底部；未来 14 天柱状图横向滚动；游客选会员先提示登录。
-- 1.38 专项（勿回退）：
-  · 导入备份改为合并：mobile.js 在捕获阶段拦截 #importFile change，调 window.__yb138.importBackupMerge(file)。现有 state 全保留；备份 folders 按同 id 或同父同名映射复用，缺少的追加（父级先解析，防环）；boards 只补新 id；units 按 (title + mapped folderId + html) 去重：同内容跳过，id 冲突但内容不同换新 id 追加；history 去重追加，不覆盖现有 settings/数据；结束后回知识库根层并 toast 新增/跳过数量。
-  · 翻面支持跨行选区：markSelectionAsChip 中 isFlip 不再受 selectionLooksMultiline 限制，改用 selectionTextForFlip(range, fragment) 提取带换行的纯文本（块级/BR 转换行），data-answer 保留换行，.flip-chip .flip-hidden / .flip-answer / #flipDialogAnswer 用 white-space:pre-wrap；选区包含 [data-cloze]/[data-flip] 仍拒绝；挖空仍限同一行/单元格。
-- 关键锚点：APP_VERSION / SCHEMA_VERSION / STORAGE_KEY(yibei_v1_state)=units/folders/boards/trash/history/settings；renderSidebar / renderEditor / renderReviewLanding / renderReviewUnit / finalizeCurrentUnit；exportBackup / importBackupFile；switchView / activateNav / syncNavPill；window.__yb137{commit,purgeDraft,moveSelection,folders,selection}；window.__yb138{importBackupMerge}；mobile.js: suppressEditor / updateFloating / leaveEditorToList / canGoBackInLibrary / goBackInLibrary / setupEdgeBack / setupMergeImport / lockTextSelection；DOM：#editorWorkspace #editorContent #unitList #folderCrumbs #folderBackSlot #mFloatAdd #navPill #reviewStage #reviewContent #flipModalRoot #importFile .main-nav。
+十一、移动端（PWA 形态，独立迭代；当前 1.39）
+- 形态与构建：本文件是移动端 PWA 产物。build/transform.js 从 1.33 单文件源码抓取 → patchMobile() 做定点改写 → 注入 src/mobile.css 与 src/mobile.js → index.html；桌面端 1.33 不受影响。只允许改 src/mobile.css、src/mobile.js、manifest.webmanifest、sw.js、build/transform.js、build/make-icons.js；不要直接改源 医背1.33.html。源文件存放在 chenmoailw/chenmoailw.github.io 仓库 mobile-src/，推该仓库 main 触发 Actions 用 mobile-src 重建并发布 Pages。sw 缓存 yibei-1.39-v1，标题/设置/我的版本号同步 1.39。
+- 机型基准：iPhone 17（CSS 402×874，安全区上 62 / 下 34），兼容 ≤820px，横屏单独断点；旧功能保持在 1.37/1.38 不回退。
+- 既有规则（勿回退）：
+  1) .topbar ≤820px 隐藏，body 吃安全区；知识库单栅逐层浏览（默认全部归纳夹根层；点夹/面包屑只下钻，点知识点/新建才进编辑），刷新回根层；搜索匹配全部知识点标题 + 归纳夹名并补路径；空草稿 draft 离开/切页/启动自动清除且不进回收站；子归纳夹行右侧「删除」两次确认，夹有内容先拒绝；多选「转移」#mBulkMoveBtn/#mMoveSheet，目标禁用自身与后代。
+  2) 返回：无悬浮返回钮/行内返回条。知识库可返回（编辑页或子夹）时底部导航知识库键图标换 ←、文字换「返回」，点击编辑页→purgeDraft 回列表、夹内→退多选再回上级；离开知识库恢复书本图标+「知识库」。左缘右滑（x≤26、dx≥58、横向为主、≤800ms）同逻辑；设置子页右滑回「我的」；根层/其它主 tab 不触发。悬浮加号 #mFloatAdd（left 28px、56px、纸白底+主题色加号）仅知识库+夹内+列表态+非多选显示，点击复用 #newUnitBtn/createUnit。
+  3) 导航：bottom calc(1px + safe-b)、padding 5 5 8、radius 25、按钮 min-height 53；胶囊 WAAPI 连续滑动（__yb138 重写 syncNavPill）；左缘返回只在可返回时触发。
+  4) 备份导入为合并：__yb138.importBackupMerge 保留现有，仅追加本机没有的归纳夹/知识点/画板/历史，同内容去重、id 冲突换新 id；导入后回知识库根层。
+  5) 抽背卡：#reviewStage .recall-card 卡内纵向 flex，.review-content 内部滚动（--m-card-max 由 fitReviewCard 写入），.review-actions 卡底常驻；抽背首页 .recall-hero 与强调色随当前主题（彩虹单独渐变）。
+  6) 输入与选取：所有输入控件字号 ≥16px；禁止缩放（viewport + gesture/多指/dblclick/Ctrl 滚轮快捷键）；展示型文本禁止长按选取（html,body user-select:none + touch-callout:none + selectstart/contextmenu 拦截），仅 input/textarea/select/[contenteditable]/编辑区可选取。
+  7) 主题/会员：THEME_TIER green:free/blue:go/yellow:plus/purple:pro/red:max/gold:ultra/rainbow:ultra；游客 currentTier 恒 free，boot 清 guests，越权回 green；订阅会员须登录；注册必填昵称；游客/登录/退出即时同步主题与会员卡等级样式。
+  8) 弹窗：登录/注册单列铺满纵滚；会员 .plan-grid 内部滚动、激活条底部固定；未来 14 天柱状图横向滚动。
+- 1.39 专项（当前，勿回退）：
+  ① 答错鼓励 .result-fx.fx-error .fx-note 顶部按安全区下移：top:calc(var(--m-safe-t) + 14px)，避开刘海/灵动岛。
+  ② 编辑键盘态：body.m-kb-open 固定整页与可视高度（--m-vvh=visualViewport.height），禁止页面滚动、隐藏底部导航；m-kb-content 时隐藏 masthead/title-row/editor-foot，editor-panel/paper/content 纵向 flex，editor-content 占满余高并内部滚动；输入/选区变化用 caret rect 自动滚 editor-content 保持光标在键盘上方；人为滑动 editor-content 后 blur 收键盘，再次点击重开；阻止编辑器外触摸滚动。
+  ③ 挖空/翻面显示与选区：编辑态 cloze-chip 为 inline，隐藏原文透明仅保占位宽度并用主题色 underline（text-decoration-color:var(--accent)），支持多行 pre-wrap；flip-chip 单行 inline-block、虚线框精确贴字宽；多行 flip 为 block 宽 100%（编辑板内容宽）虚线框包住，多行 flip 后强制在下方新行 <div><br> 放光标；多行 cloze 与单行 flip 光标可紧跟 chip 同行继续输入；选区含已有 data-cloze/data-flip 仍拒绝。renderChipInner 负责 m-chip-single/m-chip-multi 与透明隐藏文本；markSelectionAsChip 用 selectionTextForFlip 支持多行 cloze/flip（上限 1200 字），显示答案模式可读。
+  ④ 编辑态回车符引导：normalizeEditorLines 将顶层裸文本/br 归一为 .m-ed-line 块；每行块（div/p/li/h1-h4/blockquote）末尾 ::after 显示「↵」（主题色半透明，不可选中不入 innerHTML），空行 <br> 占位隐藏但保留最小行高，使空行回车符在行首；一行一个。
+  ⑤ 新建归纳夹 #newFolderBtn 保持归纳夹标题右侧，文字「新建归纳夹」、字号/字重/主题色按钮加强（min-height 40、750 字重、主题渐变软底）。
+  ⑥ 滚动记忆：__yb139 包覆 switchView，按 view+归纳夹记录 window.scrollY；主 tab 切回复原位置；进入编辑页/设置子页/抽背会话不记忆并置顶；离开时恢复上级位置。
+  ⑥-附：deriveTitle 未填标题时剔除 .cloze-hidden/.flip-hidden 与零宽占位，避免标题泄露答案。
+  ⑦ 呼吸效果：PRO/MAX/ULTRA 会员给 .profile-member 与抽背首页 .recall-hero 加 .m-breath，m-card-breathe 4.8s ease-in-out infinite 首尾同值（scale 1→1.012、brightness/saturate 微升），无缝循环；低等级移除。
+  ⑧ 状态栏提醒：#mStatusPush 顶端（安全区下）iOS 通知样式横幅每日一次显示今日未完成数量（0 显示已完成），同时 __yb139.notifyDue 把 {due,total} 发给原生 yibeiNotify 桥（原生壳可发 UNUserNotificationCenter 本地通知/角标）；无原生桥则仅网页横幅；不阻塞点击、自动收起。
+  ⑨ 导航灯效：.main-nav::after 居中呼吸条，宽度 min=中间两个导航键中心距、max=导航栏宽度-6（由 updateNavGlow 测量写入 --m-glow-min/max），两侧对称伸缩 4.6s ease-in-out infinite alternate，带主题色柔光。
+- 关键锚点：APP_VERSION / SCHEMA_VERSION / STORAGE_KEY(yibei_v1_state)=units/folders/boards/trash/history/settings；renderSidebar / renderEditor / renderReviewLanding / renderReviewUnit / finalizeCurrentUnit；exportBackup / importBackupFile；switchView / activateNav / syncNavPill；window.__yb137{commit,purgeDraft,moveSelection,folders,selection}；window.__yb138{importBackupMerge}；window.__yb139{dueCount,notifyDue,scrollMem}；mobile.js: suppressEditor / updateFloating / leaveEditorToList / canGoBackInLibrary / goBackInLibrary / setupEdgeBack / setupMergeImport / lockTextSelection / setupKeyboardUX / applyBreathFx / setupStatusPush / updateNavGlow；DOM：#editorWorkspace #editorContent #unitList #folderCrumbs #folderBackSlot #mFloatAdd #newFolderBtn #navPill #reviewStage #reviewContent #flipModalRoot #importFile .main-nav #mStatusPush。
 `;
 
 function injectBrief(html) {
-  html = html.replace('<title>医背 1.33 · 医学生的抽背备忘录</title>', '<title>医背 1.38 · 医学生的抽背备忘录（移动端）</title>');
-  html = html.replace('医背 1.33 — 面向医学生的知识点备忘录', '医背 1.38 移动端 — 面向医学生的知识点备忘录');
-  html = html.replace('医背 1.33 · 为医学生而作', '医背 1.38 · 为医学生而作');
-  html = html.replace('SETTINGS · V 1.33', 'SETTINGS · V 1.38');
-  html = html.replace('<span class="version-pill">V 1.33</span>', '<span class="version-pill">V 1.38</span>');
-  html = html.replace('<span>VERSION 1.33</span>', '<span>VERSION 1.38</span>');
+  html = html.replace('<title>医背 1.33 · 医学生的抽背备忘录</title>', '<title>医背 1.39 · 医学生的抽背备忘录（移动端）</title>');
+  html = html.replace('医背 1.33 — 面向医学生的知识点备忘录', '医背 1.39 移动端 — 面向医学生的知识点备忘录');
+  html = html.replace('医背 1.33 · 为医学生而作', '医背 1.39 · 为医学生而作');
+  html = html.replace('SETTINGS · V 1.33', 'SETTINGS · V 1.39');
+  html = html.replace('<span class="version-pill">V 1.33</span>', '<span class="version-pill">V 1.39</span>');
+  html = html.replace('<span>VERSION 1.33</span>', '<span>VERSION 1.39</span>');
   const open = /<script type="text\/plain" id="ai-work-brief"[^>]*>/;
   const m = html.match(open);
   must(!!m, '找不到 AI 必读块');
   let head = m[0]
-    .replace('data-version="1.33"', 'data-version="1.38"')
+    .replace('data-version="1.33"', 'data-version="1.39"')
     .replace('data-updated="2026-12-14"', 'data-updated="2026-12-17"');
   html = html.replace(m[0], head);
   const start = html.indexOf(head) + head.length;
@@ -66,16 +74,16 @@ function injectBrief(html) {
   must(end > start, 'AI 必读块结构异常');
   let body = html.slice(start, end);
   body = body.replace('当前只维护网页版。', '当前只维护网页版。【1.34 修订】移动端已单独适配为 PWA 并独立迭代，见第十一节；"桌面优先 / 暂不做移动端"仅针对 1.33 及更早。');
-  body = body.replace('版本：1.33 ｜ 最后更新：2026-12-14 ｜ 形态：单文件 HTML + 原生 JS，无构建', '版本：1.38（移动端）｜基线：桌面 1.33 ｜ 最后更新：2026-12-17 ｜ 形态：单文件 HTML + 原生 JS，无构建');
-  const VER_NEW = '\n- 1.38（当前，移动端）：备份导入改为合并（保留现有内容，只追加本机没有的知识点/归纳夹，同内容去重、冲突换 id）；底部导航整体微增高并向下延展，切换胶囊过渡更顺、点按反馈跟手；新增屏幕左缘右滑返回（编辑页/子归纳夹/设置子页，基础页不触发）；知识库可返回时导航「知识库」文字改为「返回」，离开知识库恢复；翻面支持跨行选区（含已有挖空/翻面仍拒绝）；抽背首页主卡与强调色跟随当前主题；除输入控件与编辑区外展示型文本禁止长按选取。';
+  body = body.replace('版本：1.33 ｜ 最后更新：2026-12-14 ｜ 形态：单文件 HTML + 原生 JS，无构建', '版本：1.39（移动端）｜基线：桌面 1.33 ｜ 最后更新：2026-12-17 ｜ 形态：单文件 HTML + 原生 JS，无构建');
+  const VER_NEW = '\n- 1.39（当前，移动端）：答错鼓励卡按安全区下移避开刘海/灵动岛；编辑键盘态锁定整页、隐藏底部导航、编辑框占满键盘上方并内部滚动，输入时自动保持光标在键盘上方，手动滑动编辑框即收键盘；挖空改为按字数长度的主题色下划线（支持多行），翻面单行虚线框贴字宽、多行铺满编辑板宽的虚线框且光标落到下方新行；编辑态每行显示回车符引导；新建归纳夹按钮加强并靠近标题；主 tab 切换恢复原滚动位置；PRO 及以上会员「我的」卡片与抽背首页主题卡加入无缝呼吸效果；新增状态栏提醒（每日未完成数量，网页横幅 + 原生通知桥）；底部导航上方灯效改为两侧对称呼吸伸缩。';
   const anchor = '游客只能使用免费功能，选订阅会员须先登录，退出登录后主题同步切回免费苔绿。';
-  if (body.indexOf('1.38（当前，移动端）') < 0) {
+  body = body.replace('- 1.38（当前，移动端）', '- 1.38（移动端）');
+  if (body.indexOf('1.39（当前，移动端）') < 0) {
     const i = body.indexOf(anchor);
     if (i > 0) {
       const at = i + anchor.length;
       body = body.slice(0, at) + VER_NEW + body.slice(at);
     }
-    body = body.replace('- 1.37（当前，移动端）', '- 1.37（移动端）');
   }
   // 用最新的移动端章节整体替换旧章节，避免 AI 必读越积越大；同时清理冲突的旧说明
   const secStart = body.indexOf('十一、移动端');
@@ -544,6 +552,408 @@ const HOOK_138 = String.raw`
   };
 `;
 
+/* ============================================================
+   1.39 · 只在移动端构建产物上做的定点改写 / 钩子
+   ============================================================ */
+const HOOK_139 = String.raw`
+  /* ========== 1.39 移动端外壳钩子（由 build/transform.js 注入；桌面端 1.33 不含） ========== */
+  function __m139Esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  /* 1.39 挖空/翻面显示：按实际字数占位；多行用 pre-wrap，挖空是主题色下划线，翻面是虚线框 */
+  renderChipInner = function (chip, answer) {
+    if (!chip) return;
+    if (chip.hasAttribute('data-flip')) {
+      const kind = chip.getAttribute('data-flip-kind') || 'text';
+      if (kind === 'image' || kind === 'board') {
+        chip.classList.remove('m-chip-single', 'm-chip-multi');
+        const source = chip.querySelector('.flip-media-content') || chip.querySelector('.flip-hidden');
+        let inner = source ? source.innerHTML : '';
+        if (kind === 'image') {
+          const img = chip.querySelector('img');
+          if (img && img.getAttribute('src')) inner = img.outerHTML;
+          else {
+            const src = chip.getAttribute('data-image-src') || '';
+            inner = src ? '<img src="' + __m139Esc(src) + '" alt="知识点图片">' : __m139Esc(answer || '图片');
+          }
+        }
+        if (kind === 'board' && !inner.trim()) inner = __m139Esc('涂鸦板');
+        chip.innerHTML = '<span class="flip-chip-icon"><svg class="icon"><use href="#i-' + (kind === 'image' ? 'image' : 'brush') + '"></use></svg></span><span class="flip-visible">' + (kind === 'image' ? '图片' : '涂鸦板') + '</span><span class="flip-hidden">' + inner + '</span>';
+        return;
+      }
+      const str = String(answer == null ? '' : answer);
+      const multi = str.indexOf('\n') >= 0;
+      chip.classList.toggle('m-chip-multi', multi);
+      chip.classList.toggle('m-chip-single', !multi);
+      chip.innerHTML = '<span class="flip-chip-icon"><svg class="icon"><use href="#i-flip"></use></svg></span><span class="flip-visible">翻面</span><span class="flip-hidden">' + __m139Esc(str) + '</span>';
+      return;
+    }
+    const str = String(answer == null ? '' : answer);
+    const multi = str.indexOf('\n') >= 0;
+    chip.classList.toggle('m-chip-multi', multi);
+    chip.classList.toggle('m-chip-single', !multi);
+    chip.innerHTML = '<span class="cloze-visible">空</span><span class="cloze-hidden">' + __m139Esc(str) + '</span>';
+  };
+
+  function __m139IsEmptyBlock(el) {
+    if (!el || el.nodeType !== 1) return false;
+    if (!/^(DIV|P|LI|H1|H2|H3|H4|BLOCKQUOTE)$/.test(el.tagName)) return false;
+    if (el.querySelector('[data-cloze],[data-flip],img,table,canvas,svg,ul,ol')) return false;
+    return !String(el.textContent || '').replace(/\u00a0/g, ' ').trim();
+  }
+
+  function __m139EnsureChipBlock(editor, chip) {
+    let block = chip.parentElement;
+    if (!block || block === editor || !block.matches || !block.matches('div,p,li,h1,h2,h3,h4,blockquote')) {
+      const d = document.createElement('div');
+      d.className = 'm-ed-line';
+      if (chip.parentNode) chip.parentNode.insertBefore(d, chip);
+      else editor.appendChild(d);
+      d.appendChild(chip);
+      block = d;
+    }
+    return block;
+  }
+
+  function __m139CleanupAroundChip(chip, block, multi) {
+    try {
+      let n = block.nextElementSibling;
+      let guard = 0;
+      while (n && guard < 8 && __m139IsEmptyBlock(n)) {
+        const next = n.nextElementSibling;
+        n.remove();
+        n = next;
+        guard += 1;
+      }
+      if (multi) {
+        let p = block.previousElementSibling;
+        let pg = 0;
+        while (p && pg < 6 && __m139IsEmptyBlock(p)) {
+          const prev = p.previousElementSibling;
+          p.remove();
+          p = prev;
+          pg += 1;
+        }
+      }
+    } catch (e) {}
+  }
+
+  function __m139CaretBelowChip(editor, chip, block) {
+    const host = block || chip.closest('div,p,li,h1,h2,h3,h4,blockquote') || chip;
+    let next = host.nextElementSibling;
+    let guard = 0;
+    while (next && guard < 8 && __m139IsEmptyBlock(next)) {
+      const t = next;
+      next = next.nextElementSibling;
+      t.remove();
+      guard += 1;
+    }
+    if (!next || !/^(DIV|P)$/.test(next.tagName) || (next.textContent || '').trim() || next.querySelector('[data-cloze],[data-flip],img,table')) {
+      const fresh = document.createElement('div');
+      fresh.className = 'm-ed-line';
+      fresh.innerHTML = '<br>';
+      const parent = host.parentNode;
+      if (next) parent.insertBefore(fresh, next);
+      else parent.insertBefore(fresh, host.nextSibling);
+      next = fresh;
+    }
+    const r = document.createRange();
+    const first = next.firstChild;
+    if (first && first.nodeType === 3) r.setStart(first, 0);
+    else {
+      const br = next.querySelector('br');
+      if (br) r.setStartBefore(br);
+      else r.selectNodeContents(next);
+    }
+    r.collapse(true);
+    return r;
+  }
+
+  /* 1.39 选区挖空/翻面：多行都支持；翻面多行成块，光标放到板块下方新行 */
+  markSelectionAsChip = function (kind = 'cloze') {
+    const editor = $('#editorContent');
+    const unit = getUnit(activeUnitId);
+    const isFlip = kind === 'flip';
+    if (!editor || !unit) {
+      showToast('请先新建或选择一条知识点', 'info');
+      return;
+    }
+    const range = restoreEditorRange();
+    if (!range || range.collapsed) {
+      showToast('先选中要' + (isFlip ? '翻面' : '挖空') + '的文字，再点「' + (isFlip ? '翻面' : '挖空') + '」', 'info', 2600);
+      return;
+    }
+    const fragment = range.cloneContents();
+    if (fragment.querySelector && fragment.querySelector('[data-cloze],[data-flip]')) {
+      showToast('选区里有已经挖空或翻面的内容，请分开处理', 'error');
+      return;
+    }
+    let selected = '';
+    try {
+      selected = (typeof selectionTextForFlip === 'function') ? selectionTextForFlip(range, fragment) : range.toString();
+    } catch (e) { selected = range.toString(); }
+    const answer = String(selected || '')
+      .replace(/\u00a0/g, ' ')
+      .replace(/\r/g, '')
+      .replace(/[ \t]+\n/g, '\n')
+      .replace(/\n[ \t]+/g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+    if (!answer) {
+      showToast('没有选中可设置的文字', 'info');
+      return;
+    }
+    if (answer.length > 1200) {
+      showToast('一次' + (isFlip ? '翻面' : '挖空') + '最多 1200 个字符', 'error', 2800);
+      return;
+    }
+    const multi = answer.indexOf('\n') >= 0;
+    const chip = document.createElement('span');
+    chip.className = (isFlip ? 'flip-chip' : 'cloze-chip') + (multi ? ' m-chip-multi' : ' m-chip-single');
+    chip.setAttribute('contenteditable', 'false');
+    chip.setAttribute(isFlip ? 'data-flip' : 'data-cloze', '');
+    chip.setAttribute('data-id', genId(isFlip ? 'f' : 'c'));
+    chip.setAttribute('data-answer', answer);
+    renderChipInner(chip, answer);
+    try {
+      range.deleteContents();
+      range.insertNode(chip);
+    } catch (insertErr) {
+      showToast('这处选区无法设置，请换一段文字试试', 'error');
+      return;
+    }
+    const block = __m139EnsureChipBlock(editor, chip);
+    if (isFlip && multi) block.classList.add('m-flip-block-line');
+    __m139CleanupAroundChip(chip, block, multi);
+    let after;
+    if (isFlip && multi) {
+      after = __m139CaretBelowChip(editor, chip, block);
+    } else {
+      /* 同行后仍可输入：若 chip 后没有可放光标的文本，补一个不可见占位文本节点，光标停在同行 */
+      let nextNode = chip.nextSibling;
+      if (!nextNode || (nextNode.nodeType === 1 && nextNode.tagName === 'BR') || (nextNode.nodeType === 3 && !nextNode.nodeValue)) {
+        const pad = document.createTextNode('\u200B');
+        chip.parentNode.insertBefore(pad, chip.nextSibling);
+        after = document.createRange();
+        after.setStart(pad, 1);
+        after.collapse(true);
+      } else {
+        after = document.createRange();
+        after.setStartAfter(chip);
+        after.collapse(true);
+      }
+    }
+    try {
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(after);
+      savedRange = after.cloneRange();
+    } catch (e) {}
+    notifyEditorChange();
+    updateToolbarState();
+    if (typeof scheduleNormalizeEditorLines === 'function') scheduleNormalizeEditorLines();
+    showToast('已' + (isFlip ? '设为翻面' : '挖空') + '「' + (answer.length > 18 ? answer.slice(0, 18) + '…' : answer) + '」', 'success', 1800);
+    window.setTimeout(() => {
+      editor.focus({ preventScroll: true });
+      try {
+        const sel = window.getSelection();
+        if (sel && savedRange) { sel.removeAllRanges(); sel.addRange(savedRange); }
+      } catch (e) {}
+    }, 0);
+  };
+
+  /* 1.39 编辑态行结构归一：顶层裸文本 / BR 都变成行块，便于每行显示回车符；不改已保存文本内容 */
+  let __m139Normalizing = false;
+  let __m139NormRaf = 0;
+  let __m139Composing = false;
+
+  function normalizeEditorLines() {
+    const editor = $('#editorContent');
+    if (!editor || __m139Normalizing || __m139Composing) return;
+    const sel = window.getSelection();
+    let saved = null;
+    if (sel && sel.rangeCount && editor.contains(sel.anchorNode)) {
+      try {
+        const rg = sel.getRangeAt(0);
+        saved = { sc: rg.startContainer, so: rg.startOffset, ec: rg.endContainer, eo: rg.endOffset };
+      } catch (e) {}
+    }
+    const blockRe = /^(P|DIV|LI|UL|OL|TABLE|H1|H2|H3|H4|BLOCKQUOTE|PRE|HR|FIGURE|SECTION)$/;
+    __m139Normalizing = true;
+    let changed = false;
+    try {
+      const nodes = Array.from(editor.childNodes);
+      if (!nodes.length) return;
+      let run = [];
+      const flush = () => {
+        if (!run.length) return;
+        const meaningful = run.some((n) => {
+          if (n.nodeType === 3) return String(n.nodeValue || '').replace(/\u00a0/g, ' ').trim() !== '';
+          return n.nodeType === 1;
+        });
+        const onlySpace = run.every((n) => n.nodeType === 3 && !String(n.nodeValue || '').trim());
+        if (!meaningful && onlySpace) {
+          const next = run[run.length - 1].nextSibling;
+          if (next && next.nodeType === 1 && blockRe.test(next.tagName)) {
+            run.forEach((n) => n.remove());
+            run = [];
+            changed = true;
+            return;
+          }
+        }
+        const d = document.createElement('div');
+        d.className = 'm-ed-line';
+        run[0].parentNode.insertBefore(d, run[0]);
+        run.forEach((n) => d.appendChild(n));
+        if (!d.childNodes.length || (String(d.textContent || '').trim() === '' && !d.querySelector('br,img,[data-cloze],[data-flip]'))) {
+          d.innerHTML = '<br>';
+        }
+        run = [];
+        changed = true;
+      };
+      nodes.forEach((n) => {
+        if (!n.parentNode) return;
+        if (n.nodeType === 8) { n.remove(); changed = true; return; }
+        if (n.nodeType === 1 && blockRe.test(n.tagName)) {
+          flush();
+          if (/^(DIV|P)$/.test(n.tagName) && (!n.childNodes.length || (String(n.textContent || '').trim() === '' && !n.querySelector('br,img,[data-cloze],[data-flip]')))) {
+            if (!n.querySelector('br')) { n.innerHTML = '<br>'; changed = true; }
+          }
+          return;
+        }
+        if (n.nodeType === 1 && n.tagName === 'BR') {
+          flush();
+          const d = document.createElement('div');
+          d.className = 'm-ed-line';
+          d.innerHTML = '<br>';
+          editor.insertBefore(d, n);
+          n.remove();
+          changed = true;
+          return;
+        }
+        run.push(n);
+      });
+      flush();
+      if (saved && changed) {
+        try {
+          if (editor.contains(saved.sc) && editor.contains(saved.ec)) {
+            const r = document.createRange();
+            r.setStart(saved.sc, saved.so);
+            r.setEnd(saved.ec, saved.eo);
+            if (sel) { sel.removeAllRanges(); sel.addRange(r); }
+          }
+        } catch (e) {}
+      }
+    } finally {
+      __m139Normalizing = false;
+    }
+  }
+
+  function scheduleNormalizeEditorLines() {
+    if (__m139NormRaf) return;
+    __m139NormRaf = window.requestAnimationFrame(() => {
+      __m139NormRaf = 0;
+      normalizeEditorLines();
+    });
+  }
+
+  const __m139EditorEl = $('#editorContent');
+  if (__m139EditorEl) {
+    __m139EditorEl.addEventListener('compositionstart', () => { __m139Composing = true; });
+    __m139EditorEl.addEventListener('compositionend', () => {
+      __m139Composing = false;
+      window.setTimeout(scheduleNormalizeEditorLines, 0);
+    });
+    __m139EditorEl.addEventListener('input', () => { if (!__m139Composing) scheduleNormalizeEditorLines(); });
+    __m139EditorEl.addEventListener('keyup', () => { if (!__m139Composing) scheduleNormalizeEditorLines(); });
+    __m139EditorEl.addEventListener('focus', () => { window.setTimeout(scheduleNormalizeEditorLines, 0); });
+    try {
+      new MutationObserver(() => { if (!__m139Composing) scheduleNormalizeEditorLines(); })
+        .observe(__m139EditorEl, { childList: true });
+    } catch (e) {}
+    window.setTimeout(scheduleNormalizeEditorLines, 120);
+  }
+
+  /* 1.39 滚动位置记忆：主 tab 切回保留；进入下级（编辑页/设置子页/抽背会话）不记忆 */
+  const __m139ScrollMem = Object.create(null);
+
+  function __m139ScrollKey(view) {
+    if (view === 'library') {
+      if (document.body.classList.contains('m-focus-editor')) return null;
+      const fid = (typeof activeFolderId !== 'undefined' && activeFolderId) ? activeFolderId : null;
+      return fid ? ('library:' + fid) : 'library';
+    }
+    if (view === 'review') return reviewSession ? null : 'review';
+    if (view === 'stats') return 'stats';
+    if (view === 'profile') return 'profile';
+    return null;
+  }
+
+  /* 1.39 附带修正：未填标题时自动标题不泄露挖空/翻面隐藏答案，并去掉占位零宽字符 */
+  function __m139DeriveTitle(unit) {
+    if (!unit) return '未命名知识点';
+    if (unit.title && unit.title.trim()) return unit.title.trim();
+    try {
+      const tpl = document.createElement('template');
+      tpl.innerHTML = String(unit.html || '');
+      tpl.content.querySelectorAll('.cloze-hidden,.flip-hidden').forEach((n) => n.remove());
+      const text = (tpl.content.textContent || '').replace(/[\u200B\uFEFF]/g, '').replace(/\s+/g, ' ').trim();
+      if (text) return text.slice(0, 26) + (text.length > 26 ? '…' : '');
+    } catch (e) {}
+    return '未命名知识点';
+  }
+  deriveTitle = __m139DeriveTitle;
+
+  const __m139OrigSwitchView = switchView;
+  switchView = async function (view, options = {}) {
+    const prevView = currentView;
+    if (view !== prevView) {
+      const prevKey = __m139ScrollKey(prevView);
+      if (prevKey) __m139ScrollMem[prevKey] = window.scrollY || window.pageYOffset || 0;
+    }
+    const ret = await __m139OrigSwitchView.call(this, view, options);
+    if (currentView === view && (prevView !== view || options.force)) {
+      const key = __m139ScrollKey(view);
+      const target = (key && __m139ScrollMem[key]) ? __m139ScrollMem[key] : 0;
+      const applyScroll = () => {
+        if (currentView !== view) return;
+        try { window.scrollTo({ top: target, left: 0, behavior: 'auto' }); } catch (e) { window.scrollTo(0, target); }
+      };
+      window.requestAnimationFrame(applyScroll);
+      window.setTimeout(applyScroll, 40);
+      window.setTimeout(applyScroll, 220);
+    }
+    return ret;
+  };
+
+  /* 1.39 状态栏提醒数据：今日还有多少条知识点待复习 */
+  function __m139DueCount() {
+    try {
+      if (typeof getDueUnits === 'function') return getDueUnits().length;
+    } catch (e) {}
+    return 0;
+  }
+  function __m139NotifyDue() {
+    const due = __m139DueCount();
+    try {
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.yibeiNotify) {
+        window.webkit.messageHandlers.yibeiNotify.postMessage({ due: due, total: (state && state.units ? state.units.length : 0) });
+      }
+    } catch (e) {}
+    return due;
+  }
+
+  window.__yb139 = {
+    dueCount: __m139DueCount,
+    notifyDue: __m139NotifyDue,
+    scrollMem: __m139ScrollMem,
+    normalizeEditorLines: normalizeEditorLines,
+    scheduleNormalizeEditorLines: scheduleNormalizeEditorLines
+  };
+`;
+
+
 function patchMobile(html) {
   // 1) 视口：禁止手势/双击放大
   html = replaceOnce(html,
@@ -807,10 +1217,10 @@ function patchMobile(html) {
     const plan = getMembershipPlan(membershipSelectedTier);`,
     'activateMembership-guest');
 
-  // 10) 注入 1.37 / 1.38 钩子（在 boot() 之前，仍在同一个 IIFE 内，能直接访问闭包里的 state / 函数）
+  // 10) 注入 1.37 / 1.38 / 1.39 钩子（在 boot() 之前，仍在同一个 IIFE 内，能直接访问闭包里的 state / 函数）
   html = replaceOnce(html,
     '\n  boot();\n})();\n</script>',
-    '\n' + HOOK_137 + '\n' + HOOK_138 + '\n  boot();\n})();\n</script>',
+    '\n' + HOOK_137 + '\n' + HOOK_138 + '\n' + HOOK_139 + '\n  boot();\n})();\n</script>',
     'hook-137-138');
 
   // 11) 1.38 翻面支持跨行选区：仅取消 isFlip 的多行拦截，选区含已有挖空/翻面仍在前面拒绝

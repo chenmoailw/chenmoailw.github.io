@@ -1,6 +1,6 @@
 /* ============================================================
-   医背 1.38 · 移动端 PWA 行为补丁（不修改原脚本规则；1.37/1.38 的新能力由
-   build/transform.js 在移动端构建产物里注入的 window.__yb137 / __yb138 钩子配合完成）
+   医背 1.39 · 移动端 PWA 行为补丁（不修改原脚本规则；1.37/1.38/1.39 的新能力由
+   build/transform.js 在移动端构建产物里注入的 window.__yb137 / __yb138 / __yb139 钩子配合完成）
    1.34：fitReviewCard 让抽背正文卡内滚动、操作条常驻；切题归零
    1.35：知识库「文件管理器」式逐层浏览（进应用落在全部归纳夹，点夹只下钻、点知识点才进编辑）
    1.36：左下角悬浮加号；点行内删除不再误进编辑页；主题按会员等级解锁；会员卡分级；注册昵称
@@ -20,6 +20,11 @@
    - 抽背首页（抽背列表）卡片与强调色跟随当前主题
    - 展示型文本禁止长按选取；仅输入框 / 文本域 / 可编辑区可选中
    - 导入备份改为「合并」：保留现有内容，只追加本机没有的知识点/归纳夹（由 __yb138 钩子承担）
+   1.39：
+   - 编辑键盘态锁定整页与安全高度，编辑区内部滚动、光标自动保持在键盘上方，手动滑动编辑区自动收键盘
+   - 挖空/翻面按字数占位显示（挖空主题色下划线、翻面虚线框；多行翻面块后在下方放光标）
+   - 编辑态每行显示回车符引导；新建归纳夹按钮加强并贴近标题；主 tab 滚动位置记忆
+   - PRO+ 会员卡与抽背首页主题卡呼吸效果；状态栏提醒横幅与原生通知桥；导航灯效对称呼吸
    ============================================================ */
 (function () {
   'use strict';
@@ -538,7 +543,7 @@
       }
     }
     $$('.profile-menu-value', stage).forEach(function (el) {
-      if (/V\s*1\.(33|36|37)/.test(el.textContent)) el.textContent = el.textContent.replace(/V\s*1\.(33|36|37)/, 'V 1.38');
+      if (/V\s*1\.(33|36|37|38)/.test(el.textContent)) el.textContent = el.textContent.replace(/V\s*1\.(33|36|37|38)/, 'V 1.39');
     });
     var themeRow = stage.querySelector('[data-profile-action="theme"] .profile-menu-value');
     if (themeRow) {
@@ -558,6 +563,7 @@
     }
     /* 登录 / 退出登录后即时同步主题权限（退出 → 游客 → 切回苔绿） */
     enforceTheme();
+    applyBreathFx();
   }
 
   function watchNick() {
@@ -706,6 +712,300 @@
     });
   }
 
+  /* ---------- 1.39 新建归纳夹按钮：加强显示且保持在归纳夹标题旁 ---------- */
+  function decorateNewFolderBtn() {
+    var btn = document.getElementById('newFolderBtn');
+    if (!btn) return;
+    if (!btn.dataset.m139) {
+      btn.dataset.m139 = '1';
+      btn.innerHTML = '<svg class="icon"><use href="#i-plus"></use></svg><span>新建归纳夹</span>';
+      btn.setAttribute('aria-label', '新建归纳夹');
+    }
+  }
+
+  /* ---------- 1.39 PRO+ 呼吸效果：我的卡片 + 抽背首页主题卡 ---------- */
+  function applyBreathFx() {
+    var on = mq.matches && TIER_ORDER[currentTier()] >= TIER_ORDER.pro;
+    $$('#profileStage .profile-member, #view-review .recall-hero').forEach(function (el) {
+      el.classList.toggle('m-breath', on);
+    });
+  }
+
+  /* ---------- 1.39 导航灯效：宽度在中间两键中心距 ~ 导航栏宽度之间对称呼吸 ---------- */
+  function updateNavGlow() {
+    var nav = document.querySelector('.main-nav');
+    if (!nav) return;
+    var btns = $$('.nav-btn', nav);
+    if (btns.length < 4) return;
+    var nr = nav.getBoundingClientRect();
+    if (nr.width < 10) return;
+    var r1 = btns[1].getBoundingClientRect();
+    var r2 = btns[2].getBoundingClientRect();
+    if (!r1.width || !r2.width) return;
+    var minW = Math.abs((r2.left + r2.width / 2) - (r1.left + r1.width / 2));
+    var maxW = Math.max(minW, nr.width - 6);
+    nav.style.setProperty('--m-glow-min', Math.round(minW) + 'px');
+    nav.style.setProperty('--m-glow-max', Math.round(maxW) + 'px');
+  }
+
+  /* ---------- 1.39 编辑键盘态：整页锁定 / 编辑框内部滚动 / 光标跟键盘 / 手滑收键盘 ---------- */
+  var kbState = { open: false, content: false, forceOpen: false, touch: null, caretRaf: 0 };
+
+  function isKeyboardEditable(el) {
+    if (!el) return false;
+    if (el.id === 'editorContent' || el.id === 'titleInput' || el.id === 'clozeAnswerInput') return true;
+    return !!(el.closest && el.closest('#editorWorkspace') && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable));
+  }
+
+  function applyKeyboardClasses(open, content) {
+    if (open === kbState.open && content === kbState.content) return;
+    kbState.open = open;
+    kbState.content = open && content;
+    document.body.classList.toggle('m-kb-open', open);
+    document.body.classList.toggle('m-kb-content', kbState.content);
+  }
+
+  function syncKeyboardViewport() {
+    if (!mq.matches) { applyKeyboardClasses(false, false); return; }
+    var vv = window.visualViewport;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    var h = vv ? Math.round(vv.height) : vh;
+    var occluded = !!(vv && (vh - vv.height > 90));
+    var ae = document.activeElement;
+    var editing = isEditorOpen() && isKeyboardEditable(ae);
+    var shouldOpen = !!(editing && (occluded || kbState.forceOpen));
+    if (shouldOpen) {
+      document.documentElement.style.setProperty('--m-vvh', Math.max(240, h) + 'px');
+      applyKeyboardClasses(true, ae && ae.id === 'editorContent');
+      if (vv && vv.offsetTop > 0) window.scrollTo(0, 0);
+    } else {
+      applyKeyboardClasses(false, false);
+      document.documentElement.style.removeProperty('--m-vvh');
+    }
+  }
+
+  function ensureCaretAboveKeyboard() {
+    if (!document.body.classList.contains('m-kb-content')) return;
+    var editor = document.getElementById('editorContent');
+    if (!editor) return;
+    var sel = window.getSelection();
+    if (!sel || !sel.rangeCount) return;
+    var node = sel.anchorNode;
+    if (!node || !editor.contains(node)) return;
+    var rect = null;
+    try {
+      var range = sel.getRangeAt(0).cloneRange();
+      var rects = range.getClientRects();
+      if (rects && rects.length) rect = rects[rects.length - 1];
+      if ((!rect || (!rect.height && !rect.width)) && node.nodeType === 3) {
+        var off = sel.anchorOffset;
+        if (off > 0) {
+          range.setStart(node, off - 1);
+          range.setEnd(node, off);
+          rect = range.getBoundingClientRect();
+        }
+      }
+    } catch (e) {}
+    if (!rect || !rect.height) {
+      var el = node.nodeType === 1 ? node : node.parentElement;
+      if (el) rect = el.getBoundingClientRect();
+    }
+    if (!rect || !rect.height) return;
+    var er = editor.getBoundingClientRect();
+    var padTop = 16;
+    var padBottom = 26;
+    if (rect.bottom > er.bottom - padBottom) {
+      editor.scrollTop += Math.ceil(rect.bottom - (er.bottom - padBottom)) + 12;
+    } else if (rect.top < er.top + padTop) {
+      editor.scrollTop -= Math.ceil((er.top + padTop) - rect.top) + 12;
+    }
+  }
+
+  function scheduleCaretFollow() {
+    if (!document.body.classList.contains('m-kb-content') || kbState.caretRaf) return;
+    kbState.caretRaf = window.requestAnimationFrame(function () {
+      kbState.caretRaf = 0;
+      ensureCaretAboveKeyboard();
+    });
+  }
+
+  function setupKeyboardUX() {
+    var editor = document.getElementById('editorContent');
+    document.addEventListener('focusin', function (e) {
+      if (!mq.matches) return;
+      var t = e.target;
+      if (!isEditorOpen() || !isKeyboardEditable(t)) return;
+      kbState.forceOpen = true;
+      window.setTimeout(function () {
+        syncKeyboardViewport();
+        scheduleCaretFollow();
+      }, 30);
+      window.setTimeout(syncKeyboardViewport, 320);
+    }, true);
+
+    document.addEventListener('focusout', function (e) {
+      if (!mq.matches) return;
+      if (!isEditorOpen()) { kbState.forceOpen = false; syncKeyboardViewport(); return; }
+      window.setTimeout(function () {
+        var ae = document.activeElement;
+        if (!isKeyboardEditable(ae)) {
+          kbState.forceOpen = false;
+          syncKeyboardViewport();
+        }
+      }, 160);
+    }, true);
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', function () {
+        if (!mq.matches) return;
+        if (!document.activeElement || !isKeyboardEditable(document.activeElement)) {
+          var vv = window.visualViewport;
+          var vh = window.innerHeight || 0;
+          if (vv && vh - vv.height > 90) kbState.forceOpen = true;
+        }
+        syncKeyboardViewport();
+        scheduleCaretFollow();
+      }, { passive: true });
+      window.visualViewport.addEventListener('scroll', function () {
+        if (document.body.classList.contains('m-kb-open')) window.scrollTo(0, 0);
+      }, { passive: true });
+    }
+
+    window.addEventListener('resize', function () {
+      if (mq.matches) { window.setTimeout(syncKeyboardViewport, 60); scheduleCaretFollow(); }
+    }, { passive: true });
+
+    if (editor) {
+      ['input', 'keyup', 'focus'].forEach(function (ev) {
+        editor.addEventListener(ev, function () { window.setTimeout(scheduleCaretFollow, 0); }, true);
+      });
+      document.addEventListener('selectionchange', function () {
+        if (document.body.classList.contains('m-kb-content') && document.activeElement === editor) scheduleCaretFollow();
+      }, { passive: true });
+
+      /* 人为滑动编辑框：记录触摸位移，松手后自动收键盘；再次点击编辑框重开 */
+      editor.addEventListener('touchstart', function (e) {
+        if (!document.body.classList.contains('m-kb-open') || !e.touches || !e.touches.length) { kbState.touch = null; return; }
+        kbState.touch = { y: e.touches[0].clientY, moved: false };
+      }, { passive: true, capture: true });
+      editor.addEventListener('touchmove', function (e) {
+        if (!kbState.touch || !e.touches || !e.touches.length) return;
+        if (Math.abs(e.touches[0].clientY - kbState.touch.y) > 8) kbState.touch.moved = true;
+      }, { passive: true, capture: true });
+      function endEditorTouch() {
+        if (!kbState.touch) return;
+        var moved = kbState.touch.moved;
+        kbState.touch = null;
+        if (moved && document.body.classList.contains('m-kb-open')) {
+          try { editor.blur(); } catch (e) {}
+          kbState.forceOpen = false;
+          syncKeyboardViewport();
+        }
+      }
+      editor.addEventListener('touchend', endEditorTouch, { passive: true, capture: true });
+      editor.addEventListener('touchcancel', endEditorTouch, { passive: true, capture: true });
+
+      /* 再次点击已聚焦但键盘收起的编辑框：重新进入键盘态 */
+      editor.addEventListener('touchstart', function () {
+        if (!mq.matches || !isEditorOpen()) return;
+        if (!document.body.classList.contains('m-kb-open')) {
+          kbState.forceOpen = true;
+          window.setTimeout(function () { syncKeyboardViewport(); scheduleCaretFollow(); }, 60);
+          window.setTimeout(syncKeyboardViewport, 320);
+        }
+      }, { passive: true, capture: true });
+    }
+
+    /* 键盘打开时：除编辑框与浮层外，整页禁止触摸滚动 */
+    document.addEventListener('touchmove', function (e) {
+      if (!document.body.classList.contains('m-kb-open')) return;
+      var t = e.target;
+      if (t && t.closest && t.closest('#editorContent,.cloze-popover,.color-popover,.editor-toolbar,.modal-root,.popover,#mMoveSheet')) return;
+      if (e.cancelable) e.preventDefault();
+    }, { capture: true, passive: false });
+
+    /* 进入编辑页时清空旧键盘态 */
+    if (editor) {
+      new MutationObserver(function () {
+        if (!isEditorOpen() && kbState.open) {
+          kbState.forceOpen = false;
+          applyKeyboardClasses(false, false);
+          document.documentElement.style.removeProperty('--m-vvh');
+        }
+      }).observe(workspace, { attributes: true, attributeFilter: ['hidden'] });
+    }
+  }
+
+  /* ---------- 1.39 状态栏提醒：网页通知样式横幅（每日提示今日未完成数量）+ 原生通知桥 ---------- */
+  var pushState = { lastDue: -1, lastSent: 0, timer: 0 };
+
+  function pushDayKey() {
+    try {
+      var d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    } catch (e) { return ''; }
+  }
+
+  function hasNativeNotifyBridge() {
+    return !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.yibeiNotify);
+  }
+
+  function showStatusPush(due) {
+    if (!mq.matches) return;
+    var host = document.getElementById('mStatusPush');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'mStatusPush';
+      host.setAttribute('role', 'status');
+      host.setAttribute('aria-live', 'polite');
+      host.innerHTML = '<span class="m-push-icon"><svg class="icon"><use href="#i-book"></use></svg></span>' +
+        '<span class="m-push-copy"><strong class="m-push-title">今日复习提醒</strong><span class="m-push-body"></span></span>' +
+        '<span class="m-push-time">现在</span>';
+      document.body.appendChild(host);
+    }
+    var body = host.querySelector('.m-push-body');
+    var title = host.querySelector('.m-push-title');
+    if (due > 0) {
+      if (title) title.textContent = '医背 · 今日复习提醒';
+      if (body) body.textContent = '今天还有 ' + due + ' 个知识点尚未完成抽背';
+    } else {
+      if (title) title.textContent = '医背 · 今日进度';
+      if (body) body.textContent = '今天的抽背已全部完成，做得很棒';
+    }
+    host.classList.remove('show');
+    window.clearTimeout(pushState.timer);
+    window.requestAnimationFrame(function () {
+      host.classList.add('show');
+      pushState.timer = window.setTimeout(function () { host.classList.remove('show'); }, 4600);
+    });
+  }
+
+  function notifyDueIfChanged(force) {
+    if (!window.__yb139) return;
+    var due = 0;
+    try { due = window.__yb139.dueCount(); } catch (e) { due = 0; }
+    if (!force && due === pushState.lastDue && Date.now() - pushState.lastSent < 60000) return;
+    pushState.lastDue = due;
+    pushState.lastSent = Date.now();
+    try { window.__yb139.notifyDue(); } catch (e) {}
+    if (hasNativeNotifyBridge()) return; /* 原生壳会用系统通知/角标负责，避免重复横幅 */
+    var dayKey = pushDayKey();
+    var key = 'yibei_v139_push';
+    var rec = readJSON(key, null);
+    var today = dayKey + '|' + due;
+    if (!force && rec && rec.key === today) return;
+    writeJSON(key, { key: today, at: Date.now() });
+    window.setTimeout(function () { showStatusPush(due); }, 900);
+  }
+
+  function setupStatusPush() {
+    if (!mq.matches) return;
+    window.setTimeout(function () { notifyDueIfChanged(false); }, 1200);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) window.setTimeout(function () { notifyDueIfChanged(false); }, 500);
+    });
+  }
+
   /* ---------- 主点击拦截（捕获阶段） ---------- */
   function chosen(node, selector) {
     return node && node.closest ? node.closest(selector) : null;
@@ -832,6 +1132,18 @@
     var themeRoot = document.getElementById('themeModalRoot');
     if (themeRoot && !themeRoot.hidden) decorateThemeGrid();
     updateFloating();
+    decorateNewFolderBtn();
+    applyBreathFx();
+    updateNavGlow();
+    if (mq.matches && isEditorOpen() && !document.body.classList.contains('m-kb-open')) {
+      /* 编辑页每行回车符由 CSS 处理；这里仅定期同步呼吸/灯效/提醒 */
+    }
+    var now = Date.now();
+    if (mq.matches && window.__yb139 && (pushState.lastDue < 0 || now - pushState.lastSent > 700)) {
+      var dueNow = 0;
+      try { dueNow = window.__yb139.dueCount(); } catch (e) {}
+      if (pushState.lastDue < 0 || dueNow !== pushState.lastDue) notifyDueIfChanged(false);
+    }
   }
 
   function boot() {
@@ -840,8 +1152,10 @@
     setupMergeImport();
     lockTextSelection();
     setupNavFeedback();
+    setupKeyboardUX();
     clearGuestMembership();
     makeFloating();
+    decorateNewFolderBtn();
     injectNickField();
     injectBulkMove();
     tbHeight();
@@ -857,7 +1171,9 @@
     if (bulk) new MutationObserver(updateFloating).observe(bulk, { attributes: true, attributeFilter: ['hidden'] });
     if (viewLibrary) new MutationObserver(updateFloating).observe(viewLibrary, { attributes: true, attributeFilter: ['hidden'] });
     var stage = document.getElementById('profileStage');
-    if (stage) new MutationObserver(applyProfilePatch).observe(stage, { childList: true, subtree: true });
+    if (stage) new MutationObserver(function () { applyProfilePatch(); applyBreathFx(); }).observe(stage, { childList: true, subtree: true });
+    var reviewView = document.getElementById('view-review');
+    if (reviewView) new MutationObserver(function () { applyBreathFx(); }).observe(reviewView, { childList: true, subtree: true });
     var themeGrid = document.getElementById('themeGrid');
     if (themeGrid) new MutationObserver(decorateThemeGrid).observe(themeGrid, { childList: true });
     var planGrid = document.getElementById('planGrid');
@@ -868,14 +1184,18 @@
     sync();
     applyProfilePatch();
     enforceTheme();
+    decorateNewFolderBtn();
+    applyBreathFx();
+    updateNavGlow();
+    setupStatusPush();
     window.setInterval(tick, 900);
 
-    window.addEventListener('resize', function () { tbHeight(); sync(); scheduleFit(); }, { passive: true });
+    window.addEventListener('resize', function () { tbHeight(); sync(); scheduleFit(); updateNavGlow(); }, { passive: true });
     window.addEventListener('orientationchange', function () {
       setTimeout(function () { tbHeight(); sync(); scheduleFit(); }, 260);
     });
     window.addEventListener('load', function () { tbHeight(); scheduleFit(); });
-    setTimeout(function () { tbHeight(); scheduleFit(); }, 600);
+    setTimeout(function () { tbHeight(); scheduleFit(); updateNavGlow(); applyBreathFx(); }, 600);
     setTimeout(scheduleFit, 1200);
   }
 

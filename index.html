@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="医背 1.38 移动端 — 面向医学生的知识点备忘录、归纳夹、挖空、翻面、涂鸦板与抽背工具">
+<meta name="description" content="医背 1.39 移动端 — 面向医学生的知识点备忘录、归纳夹、挖空、翻面、涂鸦板与抽背工具">
 <!-- ============================================================
      AI_WORK_BRIEF ·  AI 修改前必读（用户不可见，勿删）
      每次改版先读本段，再读实际代码；改完同步更新版本与记录。
      ============================================================ -->
-<script type="text/plain" id="ai-work-brief" data-version="1.38" data-updated="2026-12-17" data-ai-only="true">
+<script type="text/plain" id="ai-work-brief" data-version="1.39" data-updated="2026-12-17" data-ai-only="true">
 医背 · AI 工作必读（内部资料，不向用户展示）
-版本：1.38（移动端）｜基线：桌面 1.33 ｜ 最后更新：2026-12-17 ｜ 形态：单文件 HTML + 原生 JS，无构建
+版本：1.39（移动端）｜基线：桌面 1.33 ｜ 最后更新：2026-12-17 ｜ 形态：单文件 HTML + 原生 JS，无构建
 读取：源码搜索 AI_WORK_BRIEF，或 document.getElementById('ai-work-brief').textContent
 维护规则：修改前先完整阅读本段；每次改版①更新版本号/日期②在“版本记录”追加一条③同步修改受影响的规则与锚点；只增改，不清空历史；本段约 14KB 纯文本，不渲染、不进界面。
 
@@ -102,25 +102,33 @@
 - 1.32：四项圆角底部导航与跨多项连续滑动；归纳夹小型左上返回键；标题专属搜索与列表内紧凑新建键；六档月付/年付会员测试激活及动态展示；我的→设置接通，底部设置键移除。
 - 1.33（当前）：七色主题联动四处；结算改 2 秒；24 句随机鼓励语改为顶部胶囊不挡卡；归纳夹返回键移到新建知识点上方；设置页左上返回；六档会员卡与我的通行证换新；退出登录接通；纯图案图标；底部导航再美化。沿用 app_17kym7c29z8 覆盖升级。
 
-十一、移动端（PWA 形态，独立迭代；当前 1.38）
-- 形态与构建：本文件是移动端 PWA 产物。build/transform.js 从 1.33 单文件源码抓取 → patchMobile() 做移动端定点改写 → 注入 src/mobile.css 与 src/mobile.js → index.html；桌面端 1.33 不受影响。只允许改 src/mobile.css、src/mobile.js、manifest.json、sw.js、build/transform.js、build/make-icons.js；不要直接改源 医背1.33.html。发布（1.38 起）：源文件存放在 chenmoailw/chenmoailw.github.io 仓库 mobile-src/（build/transform.js、src/mobile.css、src/mobile.js、sw.js、manifest.json）；推该仓库 main 即触发 Actions 用 mobile-src 重建并发布 Pages，yibei-mobile 仅作历史物料备份。sw 缓存名 yibei-1.38-v1，页面标题同步 1.38。
-- 机型基准：iPhone 17（CSS 402×874，安全区上 62 / 下 34），兼容 ≤820px，横屏单独断点。
-- 当前布局与交互（勿回退）：
-  1) .topbar ≤820px 隐藏，body padding-top 吃安全区；知识库单栅：默认列表并落在全部归纳夹根层，点归纳夹/面包屑只下钻，只有点知识点或新建才进编辑（suppressEditor + body.m-focus-editor 控制）；列表不做内部滚动；刷新回根层。搜索全局化（1.37）：query 匹配全部知识点标题 + 全部归纳夹名，结果补 .m-search-path 所属夹路径，点搜索结果先清 #searchInput 再下钻。
-  2) 返回：无任何悬浮返回钮/行内返回条。可返回条件 = 知识库视图可见 且（编辑页 或 在某个归纳夹内）：底部导航知识库键图标换 ←、文字换「返回」（.nav-label），点击拦截：编辑页→purgeDraft+回列表；夹内→先退出多选再点 #folderBackSlot[data-folder-back] 回上级。离开知识库视图恢复书本图标 +「知识库」文字。1.38 新增左缘右滑返回（x≤26px 起手、dx≥58px、横向为主、≤800ms）：同一返回逻辑；设置子页→回「我的」；根层/其它主 tab 等基础页不触发。
-  3) 悬浮加号 #mFloatAdd：left 28px、56px、纸白底 + 主题色加号图标；仅知识库+夹内+列表态+非多选显示；点击复用 #newUnitBtn/createUnit。原 #newUnitBtn 行、#folderBackSlot、#mBackBar 手机端隐藏。空知识点草稿 draft:true，离开/切换/启动由 purgeDraftUnits 直接清除，不进回收站。
-  4) 底部导航（1.38 调优）：bottom calc(1px + safe-b)、padding 5px 5px 8px、radius 25、按钮 min-height 53、pill top 5/bottom 8、label 10.5px；导航键按下即时缩放，胶囊 WAAPI 连续滑动（syncNavPill 在 __yb138 中重写，时长约 250–330ms），切页动画 .24s，.app-shell 底部留 134px。子归纳夹行右侧「删除」[data-folder-del] 两击确认；夹内（含子级）有内容先拒绝并提示；空夹直接删 state.folders，不进回收站。多选 #mBulkMoveBtn 打开 #mMoveSheet 树形弹层，window.__yb137.moveSelection 可把所选知识点/归纳夹移到任意层（自身与后代禁用）。
-  5) 抽背卡：#reviewStage .recall-card 卡内纵向 flex；.review-content 独立纵向滚动（--m-card-max 由 fitReviewCard 写入）；.review-actions relative 常驻卡底，上沿 18px 渐隐。1.38：抽背首页（未进入抽背）的绿色主卡 .recall-hero 及 hero-start 图标、due-mark、pill-teal 等强调色统一用 --accent* / --accent-hero-a/b 主题变量（彩虹单独渐变），随主题切换。
-  6) 输入与选取：所有 input/textarea/select/[contenteditable] 字号 ≥16px 防 iOS 放大；禁止缩放（viewport 锁死 + gesture/多指/dblclick/Ctrl 滚轮快捷键拦截）。1.38：展示型文本禁止长按选取（html,body user-select:none + -webkit-touch-callout:none + selectstart/contextmenu 拦截）；仅 input/textarea/select、[contenteditable="true"]、.editor-content 及其子元素可选中。
-  7) 主题与会员：7 色主题按等级门禁 THEME_TIER（green:free / blue:go / yellow:plus / purple:pro / red:max / gold:ultra / rainbow:ultra）；游客 currentTier 恒 free，boot 清 memberships.guest，enforceTheme 越权回 green；主题/会员分级/我的通行证/昵称样式与逻辑保持（1.36 段 CSS）。
-  8) 弹窗：登录/注册 .auth-dialog 单列铺满只纵向滚动，注册必填昵称 #registerNickname（1–16 字，存 users[].nickname 供「我的」名片）；会员 .plan-grid 内部滚动、测试激活条固定底部；未来 14 天柱状图横向滚动；游客选会员先提示登录。
-- 1.38 专项（勿回退）：
-  · 导入备份改为合并：mobile.js 在捕获阶段拦截 #importFile change，调 window.__yb138.importBackupMerge(file)。现有 state 全保留；备份 folders 按同 id 或同父同名映射复用，缺少的追加（父级先解析，防环）；boards 只补新 id；units 按 (title + mapped folderId + html) 去重：同内容跳过，id 冲突但内容不同换新 id 追加；history 去重追加，不覆盖现有 settings/数据；结束后回知识库根层并 toast 新增/跳过数量。
-  · 翻面支持跨行选区：markSelectionAsChip 中 isFlip 不再受 selectionLooksMultiline 限制，改用 selectionTextForFlip(range, fragment) 提取带换行的纯文本（块级/BR 转换行），data-answer 保留换行，.flip-chip .flip-hidden / .flip-answer / #flipDialogAnswer 用 white-space:pre-wrap；选区包含 [data-cloze]/[data-flip] 仍拒绝；挖空仍限同一行/单元格。
-- 关键锚点：APP_VERSION / SCHEMA_VERSION / STORAGE_KEY(yibei_v1_state)=units/folders/boards/trash/history/settings；renderSidebar / renderEditor / renderReviewLanding / renderReviewUnit / finalizeCurrentUnit；exportBackup / importBackupFile；switchView / activateNav / syncNavPill；window.__yb137{commit,purgeDraft,moveSelection,folders,selection}；window.__yb138{importBackupMerge}；mobile.js: suppressEditor / updateFloating / leaveEditorToList / canGoBackInLibrary / goBackInLibrary / setupEdgeBack / setupMergeImport / lockTextSelection；DOM：#editorWorkspace #editorContent #unitList #folderCrumbs #folderBackSlot #mFloatAdd #navPill #reviewStage #reviewContent #flipModalRoot #importFile .main-nav。
+十一、移动端（PWA 形态，独立迭代；当前 1.39）
+- 形态与构建：本文件是移动端 PWA 产物。build/transform.js 从 1.33 单文件源码抓取 → patchMobile() 做定点改写 → 注入 src/mobile.css 与 src/mobile.js → index.html；桌面端 1.33 不受影响。只允许改 src/mobile.css、src/mobile.js、manifest.json、sw.js、build/transform.js、build/make-icons.js；不要直接改源 医背1.33.html。源文件存放在 chenmoailw/chenmoailw.github.io 仓库 mobile-src/，推该仓库 main 触发 Actions 用 mobile-src 重建并发布 Pages。sw 缓存 yibei-1.39-v1，标题/设置/我的版本号同步 1.39。
+- 机型基准：iPhone 17（CSS 402×874，安全区上 62 / 下 34），兼容 ≤820px，横屏单独断点；旧功能保持在 1.37/1.38 不回退。
+- 既有规则（勿回退）：
+  1) .topbar ≤820px 隐藏，body 吃安全区；知识库单栅逐层浏览（默认全部归纳夹根层；点夹/面包屑只下钻，点知识点/新建才进编辑），刷新回根层；搜索匹配全部知识点标题 + 归纳夹名并补路径；空草稿 draft 离开/切页/启动自动清除且不进回收站；子归纳夹行右侧「删除」两次确认，夹有内容先拒绝；多选「转移」#mBulkMoveBtn/#mMoveSheet，目标禁用自身与后代。
+  2) 返回：无悬浮返回钮/行内返回条。知识库可返回（编辑页或子夹）时底部导航知识库键图标换 ←、文字换「返回」，点击编辑页→purgeDraft 回列表、夹内→退多选再回上级；离开知识库恢复书本图标+「知识库」。左缘右滑（x≤26、dx≥58、横向为主、≤800ms）同逻辑；设置子页右滑回「我的」；根层/其它主 tab 不触发。悬浮加号 #mFloatAdd（left 28px、56px、纸白底+主题色加号）仅知识库+夹内+列表态+非多选显示，点击复用 #newUnitBtn/createUnit。
+  3) 导航：bottom calc(1px + safe-b)、padding 5 5 8、radius 25、按钮 min-height 53；胶囊 WAAPI 连续滑动（__yb138 重写 syncNavPill）；左缘返回只在可返回时触发。
+  4) 备份导入为合并：__yb138.importBackupMerge 保留现有，仅追加本机没有的归纳夹/知识点/画板/历史，同内容去重、id 冲突换新 id；导入后回知识库根层。
+  5) 抽背卡：#reviewStage .recall-card 卡内纵向 flex，.review-content 内部滚动（--m-card-max 由 fitReviewCard 写入），.review-actions 卡底常驻；抽背首页 .recall-hero 与强调色随当前主题（彩虹单独渐变）。
+  6) 输入与选取：所有输入控件字号 ≥16px；禁止缩放（viewport + gesture/多指/dblclick/Ctrl 滚轮快捷键）；展示型文本禁止长按选取（html,body user-select:none + touch-callout:none + selectstart/contextmenu 拦截），仅 input/textarea/select/[contenteditable]/编辑区可选取。
+  7) 主题/会员：THEME_TIER green:free/blue:go/yellow:plus/purple:pro/red:max/gold:ultra/rainbow:ultra；游客 currentTier 恒 free，boot 清 guests，越权回 green；订阅会员须登录；注册必填昵称；游客/登录/退出即时同步主题与会员卡等级样式。
+  8) 弹窗：登录/注册单列铺满纵滚；会员 .plan-grid 内部滚动、激活条底部固定；未来 14 天柱状图横向滚动。
+- 1.39 专项（当前，勿回退）：
+  ① 答错鼓励 .result-fx.fx-error .fx-note 顶部按安全区下移：top:calc(var(--m-safe-t) + 14px)，避开刘海/灵动岛。
+  ② 编辑键盘态：body.m-kb-open 固定整页与可视高度（--m-vvh=visualViewport.height），禁止页面滚动、隐藏底部导航；m-kb-content 时隐藏 masthead/title-row/editor-foot，editor-panel/paper/content 纵向 flex，editor-content 占满余高并内部滚动；输入/选区变化用 caret rect 自动滚 editor-content 保持光标在键盘上方；人为滑动 editor-content 后 blur 收键盘，再次点击重开；阻止编辑器外触摸滚动。
+  ③ 挖空/翻面显示与选区：编辑态 cloze-chip 为 inline，隐藏原文透明仅保占位宽度并用主题色 underline（text-decoration-color:var(--accent)），支持多行 pre-wrap；flip-chip 单行 inline-block、虚线框精确贴字宽；多行 flip 为 block 宽 100%（编辑板内容宽）虚线框包住，多行 flip 后强制在下方新行 <div><br> 放光标；多行 cloze 与单行 flip 光标可紧跟 chip 同行继续输入；选区含已有 data-cloze/data-flip 仍拒绝。renderChipInner 负责 m-chip-single/m-chip-multi 与透明隐藏文本；markSelectionAsChip 用 selectionTextForFlip 支持多行 cloze/flip（上限 1200 字），显示答案模式可读。
+  ④ 编辑态回车符引导：normalizeEditorLines 将顶层裸文本/br 归一为 .m-ed-line 块；每行块（div/p/li/h1-h4/blockquote）末尾 ::after 显示「↵」（主题色半透明，不可选中不入 innerHTML），空行 <br> 占位隐藏但保留最小行高，使空行回车符在行首；一行一个。
+  ⑤ 新建归纳夹 #newFolderBtn 保持归纳夹标题右侧，文字「新建归纳夹」、字号/字重/主题色按钮加强（min-height 40、750 字重、主题渐变软底）。
+  ⑥ 滚动记忆：__yb139 包覆 switchView，按 view+归纳夹记录 window.scrollY；主 tab 切回复原位置；进入编辑页/设置子页/抽背会话不记忆并置顶；离开时恢复上级位置。
+  ⑥-附：deriveTitle 未填标题时剔除 .cloze-hidden/.flip-hidden 与零宽占位，避免标题泄露答案。
+  ⑦ 呼吸效果：PRO/MAX/ULTRA 会员给 .profile-member 与抽背首页 .recall-hero 加 .m-breath，m-card-breathe 4.8s ease-in-out infinite 首尾同值（scale 1→1.012、brightness/saturate 微升），无缝循环；低等级移除。
+  ⑧ 状态栏提醒：#mStatusPush 顶端（安全区下）iOS 通知样式横幅每日一次显示今日未完成数量（0 显示已完成），同时 __yb139.notifyDue 把 {due,total} 发给原生 yibeiNotify 桥（原生壳可发 UNUserNotificationCenter 本地通知/角标）；无原生桥则仅网页横幅；不阻塞点击、自动收起。
+  ⑨ 导航灯效：.main-nav::after 居中呼吸条，宽度 min=中间两个导航键中心距、max=导航栏宽度-6（由 updateNavGlow 测量写入 --m-glow-min/max），两侧对称伸缩 4.6s ease-in-out infinite alternate，带主题色柔光。
+- 关键锚点：APP_VERSION / SCHEMA_VERSION / STORAGE_KEY(yibei_v1_state)=units/folders/boards/trash/history/settings；renderSidebar / renderEditor / renderReviewLanding / renderReviewUnit / finalizeCurrentUnit；exportBackup / importBackupFile；switchView / activateNav / syncNavPill；window.__yb137{commit,purgeDraft,moveSelection,folders,selection}；window.__yb138{importBackupMerge}；window.__yb139{dueCount,notifyDue,scrollMem}；mobile.js: suppressEditor / updateFloating / leaveEditorToList / canGoBackInLibrary / goBackInLibrary / setupEdgeBack / setupMergeImport / lockTextSelection / setupKeyboardUX / applyBreathFx / setupStatusPush / updateNavGlow；DOM：#editorWorkspace #editorContent #unitList #folderCrumbs #folderBackSlot #mFloatAdd #newFolderBtn #navPill #reviewStage #reviewContent #flipModalRoot #importFile .main-nav #mStatusPush。
 </script>
 <!-- ===================== AI_WORK_BRIEF 结束 ===================== -->
-<title>医背 1.38 · 医学生的抽背备忘录（移动端）</title>
+<title>医背 1.39 · 医学生的抽背备忘录（移动端）</title>
 <!-- 1.33 纯图案应用图标（无文字）：记忆卡 + 金色标记 -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%2317423c'/%3E%3Cpath d='M20 13h13.5l9.5 9.5V49a3 3 0 0 1-3 3H20a3 3 0 0 1-3-3V16a3 3 0 0 1 3-3Z' fill='%23fbf6e9'/%3E%3Cpath d='M33.5 13v6.5a2 2 0 0 0 2 2H42' fill='%23dcc9a0'/%3E%3Crect x='24' y='29' width='14' height='3.6' rx='1.8' fill='%232b6a5f'/%3E%3Crect x='24' y='36.5' width='9.5' height='3.6' rx='1.8' fill='%23a8c0b6'/%3E%3Crect x='24' y='44' width='14' height='3.6' rx='1.8' fill='%23cbb891'/%3E%3Cpath d='M50 36.5l2.1 5.9 5.9 2.1-5.9 2.1-2.1 5.9-2.1-5.9-5.9-2.1 5.9-2.1Z' fill='%23d8b25f'/%3E%3C/svg%3E">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&amp;family=Noto+Serif+SC:wght@500;600;700;900&amp;display=swap">
@@ -3536,6 +3544,272 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   .flip-chip{max-width:100%;vertical-align:middle}
 }
 
+/* ============================================================
+   1.39 · 移动端专项
+   ① 答错鼓励按安全区下移 ② 编辑键盘态锁定与光标跟随
+   ③ 挖空下划线/翻面虚线按字数占位 ④ 编辑态每行回车符
+   ⑤ 新建归纳夹按钮加强 ⑥ 滚动位置记忆(transform HOOK_139)
+   ⑦ PRO+ 卡片呼吸 ⑧ 状态栏提醒横幅 ⑨ 导航灯效呼吸
+   ============================================================ */
+@media(max-width:820px){
+  /* ① 答错鼓励词：避开刘海屏 / 灵动岛 */
+  .result-fx.fx-error .fx-note{
+    top:calc(var(--m-safe-t, env(safe-area-inset-top, 0px)) + 14px)!important;
+    width:min(354px,calc(100vw - 24px));
+    transform:translateX(-50%) rotate(-1deg);
+  }
+
+  /* ② 编辑键盘态：整页固定为可视高度，禁止外层滚动；仅编辑框内部可滚 */
+  body.m-kb-open{
+    position:fixed!important;left:0!important;right:0!important;top:0!important;
+    width:100%!important;height:var(--m-vvh,100dvh)!important;
+    min-height:0!important;max-height:var(--m-vvh,100dvh)!important;
+    overflow:hidden!important;box-sizing:border-box!important;
+    padding-top:var(--m-safe-t)!important;overscroll-behavior:none;
+  }
+  body.m-kb-open .main-nav{display:none!important}
+  body.m-kb-open #mFloatAdd{display:none!important}
+  body.m-kb-open .app-shell{
+    height:100%!important;min-height:0!important;overflow:hidden!important;
+    padding-top:0!important;padding-bottom:0!important;
+    display:flex;flex-direction:column;
+  }
+  body.m-kb-open .app-shell > main{
+    flex:1 1 auto!important;min-height:0!important;height:auto!important;
+    display:flex!important;flex-direction:column!important;overflow:hidden!important;
+  }
+  body.m-kb-open #view-library{
+    flex:1 1 auto;min-height:0;height:auto!important;display:flex;flex-direction:column;
+    overflow:hidden!important;padding-top:4px!important;padding-bottom:0!important;
+  }
+  body.m-kb-open #view-library .library-layout{
+    flex:1 1 auto!important;min-height:0!important;height:100%!important;
+    display:flex!important;flex-direction:column!important;overflow:hidden!important;
+  }
+  body.m-kb-open #view-library .library-panel{display:none!important}
+  body.m-kb-content #view-library .editor-panel{
+    display:flex!important;flex-direction:column;flex:1 1 auto;min-height:0;
+    height:auto!important;margin:0!important;overflow:hidden!important;border-radius:12px;
+  }
+  body.m-kb-open #view-library .editor-workspace{
+    flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;
+    overflow:hidden!important;
+  }
+  body.m-kb-content #view-library .editor-masthead,
+  body.m-kb-content #view-library .title-row,
+  body.m-kb-content #view-library .editor-foot{display:none!important}
+  body.m-kb-content #view-library .editor-toolbar{
+    position:static!important;flex:0 0 auto;max-height:92px;overflow-x:auto;overflow-y:hidden;
+    -webkit-overflow-scrolling:touch;border-bottom:1px solid var(--line);
+  }
+  body.m-kb-content #view-library .editor-toolbar .tool-row{
+    flex-wrap:nowrap!important;overflow-x:auto!important;padding:4px 4px!important;gap:2px;
+    scrollbar-width:none;
+  }
+  body.m-kb-content #view-library .editor-toolbar .tool-row::-webkit-scrollbar{display:none}
+  body.m-kb-content #view-library .tool-btn{min-height:32px;height:32px}
+  body.m-kb-content #view-library .editor-paper{
+    flex:1 1 auto;min-height:0!important;display:flex;flex-direction:column;
+    overflow:hidden!important;padding:4px 8px 0!important;border-radius:0;
+  }
+  body.m-kb-content #view-library .editor-content{
+    flex:1 1 auto!important;min-height:0!important;height:auto!important;max-height:none!important;
+    overflow-y:auto!important;overflow-x:hidden!important;
+    -webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;
+    padding:6px 10px 120px 12px!important;
+  }
+  body.m-kb-content #view-library .editor-placeholder{display:none!important}
+  body.m-kb-open #view-library .editor-workspace,
+  body.m-kb-open #view-library .editor-panel{overscroll-behavior:contain}
+
+  /* ④ 编辑态回车符：每行末尾一个，行内不换行、不参与保存/选取 */
+  #editorContent > div,
+  #editorContent > p,
+  #editorContent > h1,
+  #editorContent > h2,
+  #editorContent > h3,
+  #editorContent > h4,
+  #editorContent > blockquote,
+  #editorContent > ul > li,
+  #editorContent > ol > li{min-height:1.92em}
+  #editorContent > div::after,
+  #editorContent > p::after,
+  #editorContent > h1::after,
+  #editorContent > h2::after,
+  #editorContent > h3::after,
+  #editorContent > h4::after,
+  #editorContent > blockquote::after,
+  #editorContent > ul > li::after,
+  #editorContent > ol > li::after{
+    content:"↵";
+    display:inline;
+    margin-left:2px;
+    font-family:var(--sans,"PingFang SC",sans-serif);
+    font-size:.8em;font-weight:600;line-height:1;
+    color:color-mix(in srgb,var(--accent,#2f7d58) 62%,transparent);
+    opacity:.58;
+    pointer-events:none;
+    -webkit-user-select:none;user-select:none;
+    white-space:nowrap;
+  }
+  #editorContent > div > br:last-child,
+  #editorContent > p > br:last-child,
+  #editorContent > h1 > br:last-child,
+  #editorContent > h2 > br:last-child,
+  #editorContent > h3 > br:last-child,
+  #editorContent > h4 > br:last-child,
+  #editorContent > blockquote > br:last-child,
+  #editorContent > ul > li > br:last-child,
+  #editorContent > ol > li > br:last-child{display:none}
+  #editorContent > div:empty::before,
+  #editorContent > p:empty::before{content:"";display:inline-block;width:1px;height:1.2em;vertical-align:middle}
+  /* 多行翻面整块独占一行，回车符落在下方新建的可输入行，不在翻面块后再挤一行 */
+  #editorContent > div.m-flip-block-line,
+  #editorContent > div:has(> .flip-chip.m-chip-multi){min-height:0}
+  #editorContent > div.m-flip-block-line::after,
+  #editorContent > div:has(> .flip-chip.m-chip-multi)::after{content:none!important}
+
+  /* ③ 挖空：按实际字宽显示主题色下划线（替代方框“空”），多行保持换行 */
+  #editorContent .cloze-chip{
+    display:inline!important;
+    min-height:0!important;padding:0!important;margin:0!important;
+    border:0!important;border-radius:0!important;background:transparent!important;
+    box-shadow:none!important;
+    color:transparent!important;font-size:inherit!important;font-weight:inherit!important;line-height:inherit!important;
+    vertical-align:baseline!important;cursor:pointer;white-space:normal!important;
+  }
+  #editorContent .cloze-chip:hover{background:transparent!important;box-shadow:none!important}
+  #editorContent .cloze-chip .cloze-visible{display:none!important}
+  #editorContent .cloze-chip .cloze-hidden{
+    display:inline!important;
+    max-width:none!important;white-space:pre-wrap!important;overflow-wrap:anywhere;
+    color:transparent!important;-webkit-text-fill-color:transparent!important;
+    font-size:inherit!important;font-weight:inherit!important;line-height:inherit!important;text-align:left;
+    text-decoration:underline!important;
+    text-decoration-color:var(--accent,#2f7d58)!important;
+    text-decoration-thickness:2px!important;
+    text-underline-offset:4px!important;
+    text-decoration-skip-ink:none;
+  }
+  #editorContent.show-answers .cloze-chip .cloze-hidden{
+    color:var(--accent-deep,#1b5439)!important;-webkit-text-fill-color:currentColor!important;
+  }
+
+  /* ③ 翻面：单行虚线框精确贴字宽；多行块铺满编辑板内容宽、保持换行 */
+  #editorContent .flip-chip:not(.flip-media){
+    display:inline-block!important;
+    min-height:0!important;padding:0 1px!important;margin:0!important;
+    border:1px dashed var(--gold,#c19845)!important;border-radius:5px!important;
+    background:color-mix(in srgb,var(--gold,#c19845) 5%,transparent)!important;
+    box-shadow:none!important;
+    color:transparent!important;
+    font-size:inherit!important;font-weight:inherit!important;line-height:inherit!important;
+    vertical-align:baseline!important;max-width:100%;white-space:nowrap;cursor:pointer;
+  }
+  #editorContent .flip-chip:not(.flip-media) .flip-chip-icon,
+  #editorContent .flip-chip:not(.flip-media) .flip-visible{display:none!important}
+  #editorContent .flip-chip:not(.flip-media) .flip-hidden{
+    display:inline!important;
+    max-width:none!important;white-space:pre!important;overflow-wrap:normal;
+    color:transparent!important;-webkit-text-fill-color:transparent!important;
+    font-size:inherit!important;font-weight:inherit!important;line-height:inherit!important;
+  }
+  #editorContent .flip-chip.m-chip-multi{
+    display:block!important;width:100%!important;box-sizing:border-box!important;
+    margin:5px 0!important;padding:6px 8px!important;
+    border:1px dashed var(--gold,#c19845)!important;border-radius:9px!important;
+    background:color-mix(in srgb,var(--gold,#c19845) 5%,transparent)!important;
+    white-space:normal!important;
+  }
+  #editorContent .flip-chip.m-chip-multi .flip-hidden{
+    display:block!important;width:100%!important;
+    white-space:pre-wrap!important;overflow-wrap:anywhere;text-align:left;
+  }
+  #editorContent.show-answers .flip-chip:not(.flip-media) .flip-hidden{
+    color:var(--ink,#1f302e)!important;-webkit-text-fill-color:currentColor!important;
+  }
+  /* 媒体类翻面卡保持原样 */
+
+  /* ⑤ 新建归纳夹：就在归纳夹标题右侧，放大加粗并用主题色强调 */
+  .folder-head{gap:10px;align-items:center}
+  .folder-title{font-size:13px;gap:6px}
+  .folder-title .icon{width:15px;height:15px}
+  .folder-head-actions{gap:6px;flex:none}
+  #newFolderBtn{
+    min-height:40px;padding:7px 13px;gap:6px;border-radius:12px;
+    border:1px solid color-mix(in srgb,var(--accent,#2f7d58) 38%,transparent);
+    background:linear-gradient(145deg,color-mix(in srgb,var(--accent,#2f7d58) 16%,#fffdf7),color-mix(in srgb,var(--accent,#2f7d58) 8%,#fffdf7));
+    color:var(--accent-deep,#1b5439);
+    font-size:13.5px;font-weight:750;letter-spacing:.01em;
+    box-shadow:0 8px 18px -14px color-mix(in srgb,var(--accent,#2f7d58) 65%,transparent),inset 0 1px 0 rgba(255,255,255,.7);
+    transition:transform .16s ease,box-shadow .16s ease,background .16s ease;
+  }
+  #newFolderBtn .icon{width:16px;height:16px;stroke-width:2.4}
+  #newFolderBtn:active{transform:scale(.96)}
+  #newFolderBtn:hover{background:color-mix(in srgb,var(--accent,#2f7d58) 20%,#fffdf7);box-shadow:0 10px 20px -12px color-mix(in srgb,var(--accent,#2f7d58) 70%,transparent)}
+
+  /* ⑦ PRO/MAX/ULTRA 呼吸效果：首尾同一状态 + ease-in-out，无缝衔接 */
+  .profile-member.m-breath,
+  .recall-hero.m-breath{
+    animation:m-card-breathe 4.8s ease-in-out infinite;
+    will-change:transform,filter;
+    transform-origin:center;
+  }
+  @keyframes m-card-breathe{
+    0%,100%{transform:scale(1);filter:brightness(1) saturate(1)}
+    50%{transform:scale(1.012);filter:brightness(1.045) saturate(1.06)}
+  }
+
+  /* ⑧ 状态栏提醒横幅（iOS 顶部通知样式；不阻塞点击） */
+  #mStatusPush{
+    position:fixed;z-index:98;
+    left:50%;top:calc(var(--m-safe-t, env(safe-area-inset-top, 0px)) + 8px);
+    width:min(382px,calc(100vw - 20px));
+    display:flex;align-items:center;gap:10px;
+    padding:10px 12px;border-radius:16px;
+    border:1px solid rgba(255,255,255,.72);
+    background:rgba(255,253,247,.96);
+    box-shadow:0 18px 42px -20px rgba(18,44,38,.55),0 3px 12px rgba(31,48,46,.12),inset 0 1px 0 rgba(255,255,255,.9);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    transform:translateX(-50%) translateY(-130%) scale(.98);
+    opacity:0;pointer-events:none;
+    transition:transform .42s cubic-bezier(.22,1,.3,1),opacity .32s ease;
+  }
+  #mStatusPush.show{transform:translateX(-50%) translateY(0) scale(1);opacity:1}
+  #mStatusPush .m-push-icon{
+    width:36px;height:36px;border-radius:10px;flex:none;display:grid;place-items:center;
+    background:linear-gradient(150deg,var(--accent,#2f7d58),var(--accent-deep,#1b5439));color:#fffdf7;
+    box-shadow:0 6px 14px -8px color-mix(in srgb,var(--accent,#2f7d58) 80%,transparent);
+  }
+  #mStatusPush .m-push-icon .icon{width:18px;height:18px}
+  #mStatusPush .m-push-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+  #mStatusPush .m-push-title{font-size:12px;font-weight:700;color:var(--ink,#1f302e);line-height:1.35}
+  #mStatusPush .m-push-body{font-size:12.5px;font-weight:500;color:var(--ink-2,#42514d);line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #mStatusPush .m-push-time{flex:none;align-self:flex-start;font-size:10px;color:var(--ink-3,#6a746f);margin-top:1px}
+
+  /* ⑨ 导航灯效：悬浮在底部导航上方，两侧对称呼吸伸缩；min=中间两键中心距 max=导航栏宽-6 */
+  .main-nav::after{
+    left:50%!important;right:auto!important;top:-6px!important;
+    height:2.5px!important;border-radius:99px!important;
+    width:var(--m-glow-min,84px);
+    transform:translateX(-50%);
+    background:linear-gradient(90deg,transparent 0%,color-mix(in srgb,var(--accent,#2f7d58) 60%,transparent) 32%,var(--accent,#2f7d58) 50%,color-mix(in srgb,var(--accent,#2f7d58) 60%,transparent) 68%,transparent 100%)!important;
+    box-shadow:0 0 8px color-mix(in srgb,var(--accent,#2f7d58) 42%,transparent),0 0 16px color-mix(in srgb,var(--accent,#2f7d58) 22%,transparent);
+    animation:m-nav-glow-breathe 4.6s cubic-bezier(.37,0,.63,1) infinite alternate!important;
+    opacity:.72;
+  }
+  @keyframes m-nav-glow-breathe{
+    0%{width:var(--m-glow-min,84px);opacity:.58}
+    100%{width:var(--m-glow-max,calc(100% - 6px));opacity:1}
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  .profile-member.m-breath,.recall-hero.m-breath{animation:none!important}
+  .main-nav::after{animation:none!important;width:var(--m-glow-min,84px)!important}
+  #mStatusPush{transition:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -3607,7 +3881,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
       </button>
       <div class="top-meta">
         <span class="top-date"><i class="date-dot"></i><span id="todayLabel"></span></span>
-        <span class="version-pill">V 1.38</span>
+        <span class="version-pill">V 1.39</span>
       </div>
     </div>
   </header>
@@ -3902,7 +4176,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   </main>
 
   <footer class="app-foot">
-    <span class="foot-brand"><i class="dot"></i>医背 1.38 · 为医学生而作</span>
+    <span class="foot-brand"><i class="dot"></i>医背 1.39 · 为医学生而作</span>
     <span class="foot-note">数据仅保存在本机浏览器 · 可在设置中导出备份</span>
   </footer>
 
@@ -9214,7 +9488,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
       </div>
       <div class="stats-head">
         <div class="stats-head-copy">
-          <p class="eyebrow">SETTINGS · V 1.38</p>
+          <p class="eyebrow">SETTINGS · V 1.39</p>
           <h1 class="page-title">设置</h1>
           <p class="page-lead">复习规则都在这里。数据只保存在当前浏览器，不会上传服务器。</p>
         </div>
@@ -9335,7 +9609,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
             <p class="eyebrow">ABOUT · 医背</p>
             <h2>把该记的，<br>慢慢记牢。</h2>
             <p>给医学生用的备忘录和抽背本。先写下知识点，再按错误安排下一次复习。</p>
-            <div class="about-meta"><span>VERSION 1.38</span><span>LOCAL-FIRST</span><span>${state.units.length} UNITS</span></div>
+            <div class="about-meta"><span>VERSION 1.39</span><span>LOCAL-FIRST</span><span>${state.units.length} UNITS</span></div>
           </section>
         </div>
       </div>`;
@@ -10852,13 +11126,410 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     importBackupMerge
   };
 
+
+  /* ========== 1.39 移动端外壳钩子（由 build/transform.js 注入；桌面端 1.33 不含） ========== */
+  function __m139Esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  /* 1.39 挖空/翻面显示：按实际字数占位；多行用 pre-wrap，挖空是主题色下划线，翻面是虚线框 */
+  renderChipInner = function (chip, answer) {
+    if (!chip) return;
+    if (chip.hasAttribute('data-flip')) {
+      const kind = chip.getAttribute('data-flip-kind') || 'text';
+      if (kind === 'image' || kind === 'board') {
+        chip.classList.remove('m-chip-single', 'm-chip-multi');
+        const source = chip.querySelector('.flip-media-content') || chip.querySelector('.flip-hidden');
+        let inner = source ? source.innerHTML : '';
+        if (kind === 'image') {
+          const img = chip.querySelector('img');
+          if (img && img.getAttribute('src')) inner = img.outerHTML;
+          else {
+            const src = chip.getAttribute('data-image-src') || '';
+            inner = src ? '<img src="' + __m139Esc(src) + '" alt="知识点图片">' : __m139Esc(answer || '图片');
+          }
+        }
+        if (kind === 'board' && !inner.trim()) inner = __m139Esc('涂鸦板');
+        chip.innerHTML = '<span class="flip-chip-icon"><svg class="icon"><use href="#i-' + (kind === 'image' ? 'image' : 'brush') + '"></use></svg></span><span class="flip-visible">' + (kind === 'image' ? '图片' : '涂鸦板') + '</span><span class="flip-hidden">' + inner + '</span>';
+        return;
+      }
+      const str = String(answer == null ? '' : answer);
+      const multi = str.indexOf('\n') >= 0;
+      chip.classList.toggle('m-chip-multi', multi);
+      chip.classList.toggle('m-chip-single', !multi);
+      chip.innerHTML = '<span class="flip-chip-icon"><svg class="icon"><use href="#i-flip"></use></svg></span><span class="flip-visible">翻面</span><span class="flip-hidden">' + __m139Esc(str) + '</span>';
+      return;
+    }
+    const str = String(answer == null ? '' : answer);
+    const multi = str.indexOf('\n') >= 0;
+    chip.classList.toggle('m-chip-multi', multi);
+    chip.classList.toggle('m-chip-single', !multi);
+    chip.innerHTML = '<span class="cloze-visible">空</span><span class="cloze-hidden">' + __m139Esc(str) + '</span>';
+  };
+
+  function __m139IsEmptyBlock(el) {
+    if (!el || el.nodeType !== 1) return false;
+    if (!/^(DIV|P|LI|H1|H2|H3|H4|BLOCKQUOTE)$/.test(el.tagName)) return false;
+    if (el.querySelector('[data-cloze],[data-flip],img,table,canvas,svg,ul,ol')) return false;
+    return !String(el.textContent || '').replace(/\u00a0/g, ' ').trim();
+  }
+
+  function __m139EnsureChipBlock(editor, chip) {
+    let block = chip.parentElement;
+    if (!block || block === editor || !block.matches || !block.matches('div,p,li,h1,h2,h3,h4,blockquote')) {
+      const d = document.createElement('div');
+      d.className = 'm-ed-line';
+      if (chip.parentNode) chip.parentNode.insertBefore(d, chip);
+      else editor.appendChild(d);
+      d.appendChild(chip);
+      block = d;
+    }
+    return block;
+  }
+
+  function __m139CleanupAroundChip(chip, block, multi) {
+    try {
+      let n = block.nextElementSibling;
+      let guard = 0;
+      while (n && guard < 8 && __m139IsEmptyBlock(n)) {
+        const next = n.nextElementSibling;
+        n.remove();
+        n = next;
+        guard += 1;
+      }
+      if (multi) {
+        let p = block.previousElementSibling;
+        let pg = 0;
+        while (p && pg < 6 && __m139IsEmptyBlock(p)) {
+          const prev = p.previousElementSibling;
+          p.remove();
+          p = prev;
+          pg += 1;
+        }
+      }
+    } catch (e) {}
+  }
+
+  function __m139CaretBelowChip(editor, chip, block) {
+    const host = block || chip.closest('div,p,li,h1,h2,h3,h4,blockquote') || chip;
+    let next = host.nextElementSibling;
+    let guard = 0;
+    while (next && guard < 8 && __m139IsEmptyBlock(next)) {
+      const t = next;
+      next = next.nextElementSibling;
+      t.remove();
+      guard += 1;
+    }
+    if (!next || !/^(DIV|P)$/.test(next.tagName) || (next.textContent || '').trim() || next.querySelector('[data-cloze],[data-flip],img,table')) {
+      const fresh = document.createElement('div');
+      fresh.className = 'm-ed-line';
+      fresh.innerHTML = '<br>';
+      const parent = host.parentNode;
+      if (next) parent.insertBefore(fresh, next);
+      else parent.insertBefore(fresh, host.nextSibling);
+      next = fresh;
+    }
+    const r = document.createRange();
+    const first = next.firstChild;
+    if (first && first.nodeType === 3) r.setStart(first, 0);
+    else {
+      const br = next.querySelector('br');
+      if (br) r.setStartBefore(br);
+      else r.selectNodeContents(next);
+    }
+    r.collapse(true);
+    return r;
+  }
+
+  /* 1.39 选区挖空/翻面：多行都支持；翻面多行成块，光标放到板块下方新行 */
+  markSelectionAsChip = function (kind = 'cloze') {
+    const editor = $('#editorContent');
+    const unit = getUnit(activeUnitId);
+    const isFlip = kind === 'flip';
+    if (!editor || !unit) {
+      showToast('请先新建或选择一条知识点', 'info');
+      return;
+    }
+    const range = restoreEditorRange();
+    if (!range || range.collapsed) {
+      showToast('先选中要' + (isFlip ? '翻面' : '挖空') + '的文字，再点「' + (isFlip ? '翻面' : '挖空') + '」', 'info', 2600);
+      return;
+    }
+    const fragment = range.cloneContents();
+    if (fragment.querySelector && fragment.querySelector('[data-cloze],[data-flip]')) {
+      showToast('选区里有已经挖空或翻面的内容，请分开处理', 'error');
+      return;
+    }
+    let selected = '';
+    try {
+      selected = (typeof selectionTextForFlip === 'function') ? selectionTextForFlip(range, fragment) : range.toString();
+    } catch (e) { selected = range.toString(); }
+    const answer = String(selected || '')
+      .replace(/\u00a0/g, ' ')
+      .replace(/\r/g, '')
+      .replace(/[ \t]+\n/g, '\n')
+      .replace(/\n[ \t]+/g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+    if (!answer) {
+      showToast('没有选中可设置的文字', 'info');
+      return;
+    }
+    if (answer.length > 1200) {
+      showToast('一次' + (isFlip ? '翻面' : '挖空') + '最多 1200 个字符', 'error', 2800);
+      return;
+    }
+    const multi = answer.indexOf('\n') >= 0;
+    const chip = document.createElement('span');
+    chip.className = (isFlip ? 'flip-chip' : 'cloze-chip') + (multi ? ' m-chip-multi' : ' m-chip-single');
+    chip.setAttribute('contenteditable', 'false');
+    chip.setAttribute(isFlip ? 'data-flip' : 'data-cloze', '');
+    chip.setAttribute('data-id', genId(isFlip ? 'f' : 'c'));
+    chip.setAttribute('data-answer', answer);
+    renderChipInner(chip, answer);
+    try {
+      range.deleteContents();
+      range.insertNode(chip);
+    } catch (insertErr) {
+      showToast('这处选区无法设置，请换一段文字试试', 'error');
+      return;
+    }
+    const block = __m139EnsureChipBlock(editor, chip);
+    if (isFlip && multi) block.classList.add('m-flip-block-line');
+    __m139CleanupAroundChip(chip, block, multi);
+    let after;
+    if (isFlip && multi) {
+      after = __m139CaretBelowChip(editor, chip, block);
+    } else {
+      /* 同行后仍可输入：若 chip 后没有可放光标的文本，补一个不可见占位文本节点，光标停在同行 */
+      let nextNode = chip.nextSibling;
+      if (!nextNode || (nextNode.nodeType === 1 && nextNode.tagName === 'BR') || (nextNode.nodeType === 3 && !nextNode.nodeValue)) {
+        const pad = document.createTextNode('\u200B');
+        chip.parentNode.insertBefore(pad, chip.nextSibling);
+        after = document.createRange();
+        after.setStart(pad, 1);
+        after.collapse(true);
+      } else {
+        after = document.createRange();
+        after.setStartAfter(chip);
+        after.collapse(true);
+      }
+    }
+    try {
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(after);
+      savedRange = after.cloneRange();
+    } catch (e) {}
+    notifyEditorChange();
+    updateToolbarState();
+    if (typeof scheduleNormalizeEditorLines === 'function') scheduleNormalizeEditorLines();
+    showToast('已' + (isFlip ? '设为翻面' : '挖空') + '「' + (answer.length > 18 ? answer.slice(0, 18) + '…' : answer) + '」', 'success', 1800);
+    window.setTimeout(() => {
+      editor.focus({ preventScroll: true });
+      try {
+        const sel = window.getSelection();
+        if (sel && savedRange) { sel.removeAllRanges(); sel.addRange(savedRange); }
+      } catch (e) {}
+    }, 0);
+  };
+
+  /* 1.39 编辑态行结构归一：顶层裸文本 / BR 都变成行块，便于每行显示回车符；不改已保存文本内容 */
+  let __m139Normalizing = false;
+  let __m139NormRaf = 0;
+  let __m139Composing = false;
+
+  function normalizeEditorLines() {
+    const editor = $('#editorContent');
+    if (!editor || __m139Normalizing || __m139Composing) return;
+    const sel = window.getSelection();
+    let saved = null;
+    if (sel && sel.rangeCount && editor.contains(sel.anchorNode)) {
+      try {
+        const rg = sel.getRangeAt(0);
+        saved = { sc: rg.startContainer, so: rg.startOffset, ec: rg.endContainer, eo: rg.endOffset };
+      } catch (e) {}
+    }
+    const blockRe = /^(P|DIV|LI|UL|OL|TABLE|H1|H2|H3|H4|BLOCKQUOTE|PRE|HR|FIGURE|SECTION)$/;
+    __m139Normalizing = true;
+    let changed = false;
+    try {
+      const nodes = Array.from(editor.childNodes);
+      if (!nodes.length) return;
+      let run = [];
+      const flush = () => {
+        if (!run.length) return;
+        const meaningful = run.some((n) => {
+          if (n.nodeType === 3) return String(n.nodeValue || '').replace(/\u00a0/g, ' ').trim() !== '';
+          return n.nodeType === 1;
+        });
+        const onlySpace = run.every((n) => n.nodeType === 3 && !String(n.nodeValue || '').trim());
+        if (!meaningful && onlySpace) {
+          const next = run[run.length - 1].nextSibling;
+          if (next && next.nodeType === 1 && blockRe.test(next.tagName)) {
+            run.forEach((n) => n.remove());
+            run = [];
+            changed = true;
+            return;
+          }
+        }
+        const d = document.createElement('div');
+        d.className = 'm-ed-line';
+        run[0].parentNode.insertBefore(d, run[0]);
+        run.forEach((n) => d.appendChild(n));
+        if (!d.childNodes.length || (String(d.textContent || '').trim() === '' && !d.querySelector('br,img,[data-cloze],[data-flip]'))) {
+          d.innerHTML = '<br>';
+        }
+        run = [];
+        changed = true;
+      };
+      nodes.forEach((n) => {
+        if (!n.parentNode) return;
+        if (n.nodeType === 8) { n.remove(); changed = true; return; }
+        if (n.nodeType === 1 && blockRe.test(n.tagName)) {
+          flush();
+          if (/^(DIV|P)$/.test(n.tagName) && (!n.childNodes.length || (String(n.textContent || '').trim() === '' && !n.querySelector('br,img,[data-cloze],[data-flip]')))) {
+            if (!n.querySelector('br')) { n.innerHTML = '<br>'; changed = true; }
+          }
+          return;
+        }
+        if (n.nodeType === 1 && n.tagName === 'BR') {
+          flush();
+          const d = document.createElement('div');
+          d.className = 'm-ed-line';
+          d.innerHTML = '<br>';
+          editor.insertBefore(d, n);
+          n.remove();
+          changed = true;
+          return;
+        }
+        run.push(n);
+      });
+      flush();
+      if (saved && changed) {
+        try {
+          if (editor.contains(saved.sc) && editor.contains(saved.ec)) {
+            const r = document.createRange();
+            r.setStart(saved.sc, saved.so);
+            r.setEnd(saved.ec, saved.eo);
+            if (sel) { sel.removeAllRanges(); sel.addRange(r); }
+          }
+        } catch (e) {}
+      }
+    } finally {
+      __m139Normalizing = false;
+    }
+  }
+
+  function scheduleNormalizeEditorLines() {
+    if (__m139NormRaf) return;
+    __m139NormRaf = window.requestAnimationFrame(() => {
+      __m139NormRaf = 0;
+      normalizeEditorLines();
+    });
+  }
+
+  const __m139EditorEl = $('#editorContent');
+  if (__m139EditorEl) {
+    __m139EditorEl.addEventListener('compositionstart', () => { __m139Composing = true; });
+    __m139EditorEl.addEventListener('compositionend', () => {
+      __m139Composing = false;
+      window.setTimeout(scheduleNormalizeEditorLines, 0);
+    });
+    __m139EditorEl.addEventListener('input', () => { if (!__m139Composing) scheduleNormalizeEditorLines(); });
+    __m139EditorEl.addEventListener('keyup', () => { if (!__m139Composing) scheduleNormalizeEditorLines(); });
+    __m139EditorEl.addEventListener('focus', () => { window.setTimeout(scheduleNormalizeEditorLines, 0); });
+    try {
+      new MutationObserver(() => { if (!__m139Composing) scheduleNormalizeEditorLines(); })
+        .observe(__m139EditorEl, { childList: true });
+    } catch (e) {}
+    window.setTimeout(scheduleNormalizeEditorLines, 120);
+  }
+
+  /* 1.39 滚动位置记忆：主 tab 切回保留；进入下级（编辑页/设置子页/抽背会话）不记忆 */
+  const __m139ScrollMem = Object.create(null);
+
+  function __m139ScrollKey(view) {
+    if (view === 'library') {
+      if (document.body.classList.contains('m-focus-editor')) return null;
+      const fid = (typeof activeFolderId !== 'undefined' && activeFolderId) ? activeFolderId : null;
+      return fid ? ('library:' + fid) : 'library';
+    }
+    if (view === 'review') return reviewSession ? null : 'review';
+    if (view === 'stats') return 'stats';
+    if (view === 'profile') return 'profile';
+    return null;
+  }
+
+  /* 1.39 附带修正：未填标题时自动标题不泄露挖空/翻面隐藏答案，并去掉占位零宽字符 */
+  function __m139DeriveTitle(unit) {
+    if (!unit) return '未命名知识点';
+    if (unit.title && unit.title.trim()) return unit.title.trim();
+    try {
+      const tpl = document.createElement('template');
+      tpl.innerHTML = String(unit.html || '');
+      tpl.content.querySelectorAll('.cloze-hidden,.flip-hidden').forEach((n) => n.remove());
+      const text = (tpl.content.textContent || '').replace(/[\u200B\uFEFF]/g, '').replace(/\s+/g, ' ').trim();
+      if (text) return text.slice(0, 26) + (text.length > 26 ? '…' : '');
+    } catch (e) {}
+    return '未命名知识点';
+  }
+  deriveTitle = __m139DeriveTitle;
+
+  const __m139OrigSwitchView = switchView;
+  switchView = async function (view, options = {}) {
+    const prevView = currentView;
+    if (view !== prevView) {
+      const prevKey = __m139ScrollKey(prevView);
+      if (prevKey) __m139ScrollMem[prevKey] = window.scrollY || window.pageYOffset || 0;
+    }
+    const ret = await __m139OrigSwitchView.call(this, view, options);
+    if (currentView === view && (prevView !== view || options.force)) {
+      const key = __m139ScrollKey(view);
+      const target = (key && __m139ScrollMem[key]) ? __m139ScrollMem[key] : 0;
+      const applyScroll = () => {
+        if (currentView !== view) return;
+        try { window.scrollTo({ top: target, left: 0, behavior: 'auto' }); } catch (e) { window.scrollTo(0, target); }
+      };
+      window.requestAnimationFrame(applyScroll);
+      window.setTimeout(applyScroll, 40);
+      window.setTimeout(applyScroll, 220);
+    }
+    return ret;
+  };
+
+  /* 1.39 状态栏提醒数据：今日还有多少条知识点待复习 */
+  function __m139DueCount() {
+    try {
+      if (typeof getDueUnits === 'function') return getDueUnits().length;
+    } catch (e) {}
+    return 0;
+  }
+  function __m139NotifyDue() {
+    const due = __m139DueCount();
+    try {
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.yibeiNotify) {
+        window.webkit.messageHandlers.yibeiNotify.postMessage({ due: due, total: (state && state.units ? state.units.length : 0) });
+      }
+    } catch (e) {}
+    return due;
+  }
+
+  window.__yb139 = {
+    dueCount: __m139DueCount,
+    notifyDue: __m139NotifyDue,
+    scrollMem: __m139ScrollMem,
+    normalizeEditorLines: normalizeEditorLines,
+    scheduleNormalizeEditorLines: scheduleNormalizeEditorLines
+  };
+
   boot();
 })();
 </script>
 <script id="yibei-mobile-patch">
 /* ============================================================
-   医背 1.38 · 移动端 PWA 行为补丁（不修改原脚本规则；1.37/1.38 的新能力由
-   build/transform.js 在移动端构建产物里注入的 window.__yb137 / __yb138 钩子配合完成）
+   医背 1.39 · 移动端 PWA 行为补丁（不修改原脚本规则；1.37/1.38/1.39 的新能力由
+   build/transform.js 在移动端构建产物里注入的 window.__yb137 / __yb138 / __yb139 钩子配合完成）
    1.34：fitReviewCard 让抽背正文卡内滚动、操作条常驻；切题归零
    1.35：知识库「文件管理器」式逐层浏览（进应用落在全部归纳夹，点夹只下钻、点知识点才进编辑）
    1.36：左下角悬浮加号；点行内删除不再误进编辑页；主题按会员等级解锁；会员卡分级；注册昵称
@@ -10878,6 +11549,11 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
    - 抽背首页（抽背列表）卡片与强调色跟随当前主题
    - 展示型文本禁止长按选取；仅输入框 / 文本域 / 可编辑区可选中
    - 导入备份改为「合并」：保留现有内容，只追加本机没有的知识点/归纳夹（由 __yb138 钩子承担）
+   1.39：
+   - 编辑键盘态锁定整页与安全高度，编辑区内部滚动、光标自动保持在键盘上方，手动滑动编辑区自动收键盘
+   - 挖空/翻面按字数占位显示（挖空主题色下划线、翻面虚线框；多行翻面块后在下方放光标）
+   - 编辑态每行显示回车符引导；新建归纳夹按钮加强并贴近标题；主 tab 滚动位置记忆
+   - PRO+ 会员卡与抽背首页主题卡呼吸效果；状态栏提醒横幅与原生通知桥；导航灯效对称呼吸
    ============================================================ */
 (function () {
   'use strict';
@@ -11396,7 +12072,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
       }
     }
     $('.profile-menu-value', stage).forEach(function (el) {
-      if (/V\s*1\.(33|36|37)/.test(el.textContent)) el.textContent = el.textContent.replace(/V\s*1\.(33|36|37)/, 'V 1.38');
+      if (/V\s*1\.(33|36|37|38)/.test(el.textContent)) el.textContent = el.textContent.replace(/V\s*1\.(33|36|37|38)/, 'V 1.39');
     });
     var themeRow = stage.querySelector('[data-profile-action="theme"] .profile-menu-value');
     if (themeRow) {
@@ -11416,6 +12092,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     }
     /* 登录 / 退出登录后即时同步主题权限（退出 → 游客 → 切回苔绿） */
     enforceTheme();
+    applyBreathFx();
   }
 
   function watchNick() {
@@ -11564,6 +12241,300 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     });
   }
 
+  /* ---------- 1.39 新建归纳夹按钮：加强显示且保持在归纳夹标题旁 ---------- */
+  function decorateNewFolderBtn() {
+    var btn = document.getElementById('newFolderBtn');
+    if (!btn) return;
+    if (!btn.dataset.m139) {
+      btn.dataset.m139 = '1';
+      btn.innerHTML = '<svg class="icon"><use href="#i-plus"></use></svg><span>新建归纳夹</span>';
+      btn.setAttribute('aria-label', '新建归纳夹');
+    }
+  }
+
+  /* ---------- 1.39 PRO+ 呼吸效果：我的卡片 + 抽背首页主题卡 ---------- */
+  function applyBreathFx() {
+    var on = mq.matches && TIER_ORDER[currentTier()] >= TIER_ORDER.pro;
+    $('#profileStage .profile-member, #view-review .recall-hero').forEach(function (el) {
+      el.classList.toggle('m-breath', on);
+    });
+  }
+
+  /* ---------- 1.39 导航灯效：宽度在中间两键中心距 ~ 导航栏宽度之间对称呼吸 ---------- */
+  function updateNavGlow() {
+    var nav = document.querySelector('.main-nav');
+    if (!nav) return;
+    var btns = $('.nav-btn', nav);
+    if (btns.length < 4) return;
+    var nr = nav.getBoundingClientRect();
+    if (nr.width < 10) return;
+    var r1 = btns[1].getBoundingClientRect();
+    var r2 = btns[2].getBoundingClientRect();
+    if (!r1.width || !r2.width) return;
+    var minW = Math.abs((r2.left + r2.width / 2) - (r1.left + r1.width / 2));
+    var maxW = Math.max(minW, nr.width - 6);
+    nav.style.setProperty('--m-glow-min', Math.round(minW) + 'px');
+    nav.style.setProperty('--m-glow-max', Math.round(maxW) + 'px');
+  }
+
+  /* ---------- 1.39 编辑键盘态：整页锁定 / 编辑框内部滚动 / 光标跟键盘 / 手滑收键盘 ---------- */
+  var kbState = { open: false, content: false, forceOpen: false, touch: null, caretRaf: 0 };
+
+  function isKeyboardEditable(el) {
+    if (!el) return false;
+    if (el.id === 'editorContent' || el.id === 'titleInput' || el.id === 'clozeAnswerInput') return true;
+    return !!(el.closest && el.closest('#editorWorkspace') && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable));
+  }
+
+  function applyKeyboardClasses(open, content) {
+    if (open === kbState.open && content === kbState.content) return;
+    kbState.open = open;
+    kbState.content = open && content;
+    document.body.classList.toggle('m-kb-open', open);
+    document.body.classList.toggle('m-kb-content', kbState.content);
+  }
+
+  function syncKeyboardViewport() {
+    if (!mq.matches) { applyKeyboardClasses(false, false); return; }
+    var vv = window.visualViewport;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    var h = vv ? Math.round(vv.height) : vh;
+    var occluded = !!(vv && (vh - vv.height > 90));
+    var ae = document.activeElement;
+    var editing = isEditorOpen() && isKeyboardEditable(ae);
+    var shouldOpen = !!(editing && (occluded || kbState.forceOpen));
+    if (shouldOpen) {
+      document.documentElement.style.setProperty('--m-vvh', Math.max(240, h) + 'px');
+      applyKeyboardClasses(true, ae && ae.id === 'editorContent');
+      if (vv && vv.offsetTop > 0) window.scrollTo(0, 0);
+    } else {
+      applyKeyboardClasses(false, false);
+      document.documentElement.style.removeProperty('--m-vvh');
+    }
+  }
+
+  function ensureCaretAboveKeyboard() {
+    if (!document.body.classList.contains('m-kb-content')) return;
+    var editor = document.getElementById('editorContent');
+    if (!editor) return;
+    var sel = window.getSelection();
+    if (!sel || !sel.rangeCount) return;
+    var node = sel.anchorNode;
+    if (!node || !editor.contains(node)) return;
+    var rect = null;
+    try {
+      var range = sel.getRangeAt(0).cloneRange();
+      var rects = range.getClientRects();
+      if (rects && rects.length) rect = rects[rects.length - 1];
+      if ((!rect || (!rect.height && !rect.width)) && node.nodeType === 3) {
+        var off = sel.anchorOffset;
+        if (off > 0) {
+          range.setStart(node, off - 1);
+          range.setEnd(node, off);
+          rect = range.getBoundingClientRect();
+        }
+      }
+    } catch (e) {}
+    if (!rect || !rect.height) {
+      var el = node.nodeType === 1 ? node : node.parentElement;
+      if (el) rect = el.getBoundingClientRect();
+    }
+    if (!rect || !rect.height) return;
+    var er = editor.getBoundingClientRect();
+    var padTop = 16;
+    var padBottom = 26;
+    if (rect.bottom > er.bottom - padBottom) {
+      editor.scrollTop += Math.ceil(rect.bottom - (er.bottom - padBottom)) + 12;
+    } else if (rect.top < er.top + padTop) {
+      editor.scrollTop -= Math.ceil((er.top + padTop) - rect.top) + 12;
+    }
+  }
+
+  function scheduleCaretFollow() {
+    if (!document.body.classList.contains('m-kb-content') || kbState.caretRaf) return;
+    kbState.caretRaf = window.requestAnimationFrame(function () {
+      kbState.caretRaf = 0;
+      ensureCaretAboveKeyboard();
+    });
+  }
+
+  function setupKeyboardUX() {
+    var editor = document.getElementById('editorContent');
+    document.addEventListener('focusin', function (e) {
+      if (!mq.matches) return;
+      var t = e.target;
+      if (!isEditorOpen() || !isKeyboardEditable(t)) return;
+      kbState.forceOpen = true;
+      window.setTimeout(function () {
+        syncKeyboardViewport();
+        scheduleCaretFollow();
+      }, 30);
+      window.setTimeout(syncKeyboardViewport, 320);
+    }, true);
+
+    document.addEventListener('focusout', function (e) {
+      if (!mq.matches) return;
+      if (!isEditorOpen()) { kbState.forceOpen = false; syncKeyboardViewport(); return; }
+      window.setTimeout(function () {
+        var ae = document.activeElement;
+        if (!isKeyboardEditable(ae)) {
+          kbState.forceOpen = false;
+          syncKeyboardViewport();
+        }
+      }, 160);
+    }, true);
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', function () {
+        if (!mq.matches) return;
+        if (!document.activeElement || !isKeyboardEditable(document.activeElement)) {
+          var vv = window.visualViewport;
+          var vh = window.innerHeight || 0;
+          if (vv && vh - vv.height > 90) kbState.forceOpen = true;
+        }
+        syncKeyboardViewport();
+        scheduleCaretFollow();
+      }, { passive: true });
+      window.visualViewport.addEventListener('scroll', function () {
+        if (document.body.classList.contains('m-kb-open')) window.scrollTo(0, 0);
+      }, { passive: true });
+    }
+
+    window.addEventListener('resize', function () {
+      if (mq.matches) { window.setTimeout(syncKeyboardViewport, 60); scheduleCaretFollow(); }
+    }, { passive: true });
+
+    if (editor) {
+      ['input', 'keyup', 'focus'].forEach(function (ev) {
+        editor.addEventListener(ev, function () { window.setTimeout(scheduleCaretFollow, 0); }, true);
+      });
+      document.addEventListener('selectionchange', function () {
+        if (document.body.classList.contains('m-kb-content') && document.activeElement === editor) scheduleCaretFollow();
+      }, { passive: true });
+
+      /* 人为滑动编辑框：记录触摸位移，松手后自动收键盘；再次点击编辑框重开 */
+      editor.addEventListener('touchstart', function (e) {
+        if (!document.body.classList.contains('m-kb-open') || !e.touches || !e.touches.length) { kbState.touch = null; return; }
+        kbState.touch = { y: e.touches[0].clientY, moved: false };
+      }, { passive: true, capture: true });
+      editor.addEventListener('touchmove', function (e) {
+        if (!kbState.touch || !e.touches || !e.touches.length) return;
+        if (Math.abs(e.touches[0].clientY - kbState.touch.y) > 8) kbState.touch.moved = true;
+      }, { passive: true, capture: true });
+      function endEditorTouch() {
+        if (!kbState.touch) return;
+        var moved = kbState.touch.moved;
+        kbState.touch = null;
+        if (moved && document.body.classList.contains('m-kb-open')) {
+          try { editor.blur(); } catch (e) {}
+          kbState.forceOpen = false;
+          syncKeyboardViewport();
+        }
+      }
+      editor.addEventListener('touchend', endEditorTouch, { passive: true, capture: true });
+      editor.addEventListener('touchcancel', endEditorTouch, { passive: true, capture: true });
+
+      /* 再次点击已聚焦但键盘收起的编辑框：重新进入键盘态 */
+      editor.addEventListener('touchstart', function () {
+        if (!mq.matches || !isEditorOpen()) return;
+        if (!document.body.classList.contains('m-kb-open')) {
+          kbState.forceOpen = true;
+          window.setTimeout(function () { syncKeyboardViewport(); scheduleCaretFollow(); }, 60);
+          window.setTimeout(syncKeyboardViewport, 320);
+        }
+      }, { passive: true, capture: true });
+    }
+
+    /* 键盘打开时：除编辑框与浮层外，整页禁止触摸滚动 */
+    document.addEventListener('touchmove', function (e) {
+      if (!document.body.classList.contains('m-kb-open')) return;
+      var t = e.target;
+      if (t && t.closest && t.closest('#editorContent,.cloze-popover,.color-popover,.editor-toolbar,.modal-root,.popover,#mMoveSheet')) return;
+      if (e.cancelable) e.preventDefault();
+    }, { capture: true, passive: false });
+
+    /* 进入编辑页时清空旧键盘态 */
+    if (editor) {
+      new MutationObserver(function () {
+        if (!isEditorOpen() && kbState.open) {
+          kbState.forceOpen = false;
+          applyKeyboardClasses(false, false);
+          document.documentElement.style.removeProperty('--m-vvh');
+        }
+      }).observe(workspace, { attributes: true, attributeFilter: ['hidden'] });
+    }
+  }
+
+  /* ---------- 1.39 状态栏提醒：网页通知样式横幅（每日提示今日未完成数量）+ 原生通知桥 ---------- */
+  var pushState = { lastDue: -1, lastSent: 0, timer: 0 };
+
+  function pushDayKey() {
+    try {
+      var d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    } catch (e) { return ''; }
+  }
+
+  function hasNativeNotifyBridge() {
+    return !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.yibeiNotify);
+  }
+
+  function showStatusPush(due) {
+    if (!mq.matches) return;
+    var host = document.getElementById('mStatusPush');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'mStatusPush';
+      host.setAttribute('role', 'status');
+      host.setAttribute('aria-live', 'polite');
+      host.innerHTML = '<span class="m-push-icon"><svg class="icon"><use href="#i-book"></use></svg></span>' +
+        '<span class="m-push-copy"><strong class="m-push-title">今日复习提醒</strong><span class="m-push-body"></span></span>' +
+        '<span class="m-push-time">现在</span>';
+      document.body.appendChild(host);
+    }
+    var body = host.querySelector('.m-push-body');
+    var title = host.querySelector('.m-push-title');
+    if (due > 0) {
+      if (title) title.textContent = '医背 · 今日复习提醒';
+      if (body) body.textContent = '今天还有 ' + due + ' 个知识点尚未完成抽背';
+    } else {
+      if (title) title.textContent = '医背 · 今日进度';
+      if (body) body.textContent = '今天的抽背已全部完成，做得很棒';
+    }
+    host.classList.remove('show');
+    window.clearTimeout(pushState.timer);
+    window.requestAnimationFrame(function () {
+      host.classList.add('show');
+      pushState.timer = window.setTimeout(function () { host.classList.remove('show'); }, 4600);
+    });
+  }
+
+  function notifyDueIfChanged(force) {
+    if (!window.__yb139) return;
+    var due = 0;
+    try { due = window.__yb139.dueCount(); } catch (e) { due = 0; }
+    if (!force && due === pushState.lastDue && Date.now() - pushState.lastSent < 60000) return;
+    pushState.lastDue = due;
+    pushState.lastSent = Date.now();
+    try { window.__yb139.notifyDue(); } catch (e) {}
+    if (hasNativeNotifyBridge()) return; /* 原生壳会用系统通知/角标负责，避免重复横幅 */
+    var dayKey = pushDayKey();
+    var key = 'yibei_v139_push';
+    var rec = readJSON(key, null);
+    var today = dayKey + '|' + due;
+    if (!force && rec && rec.key === today) return;
+    writeJSON(key, { key: today, at: Date.now() });
+    window.setTimeout(function () { showStatusPush(due); }, 900);
+  }
+
+  function setupStatusPush() {
+    if (!mq.matches) return;
+    window.setTimeout(function () { notifyDueIfChanged(false); }, 1200);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) window.setTimeout(function () { notifyDueIfChanged(false); }, 500);
+    });
+  }
+
   /* ---------- 主点击拦截（捕获阶段） ---------- */
   function chosen(node, selector) {
     return node && node.closest ? node.closest(selector) : null;
@@ -11690,6 +12661,18 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     var themeRoot = document.getElementById('themeModalRoot');
     if (themeRoot && !themeRoot.hidden) decorateThemeGrid();
     updateFloating();
+    decorateNewFolderBtn();
+    applyBreathFx();
+    updateNavGlow();
+    if (mq.matches && isEditorOpen() && !document.body.classList.contains('m-kb-open')) {
+      /* 编辑页每行回车符由 CSS 处理；这里仅定期同步呼吸/灯效/提醒 */
+    }
+    var now = Date.now();
+    if (mq.matches && window.__yb139 && (pushState.lastDue < 0 || now - pushState.lastSent > 700)) {
+      var dueNow = 0;
+      try { dueNow = window.__yb139.dueCount(); } catch (e) {}
+      if (pushState.lastDue < 0 || dueNow !== pushState.lastDue) notifyDueIfChanged(false);
+    }
   }
 
   function boot() {
@@ -11698,8 +12681,10 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     setupMergeImport();
     lockTextSelection();
     setupNavFeedback();
+    setupKeyboardUX();
     clearGuestMembership();
     makeFloating();
+    decorateNewFolderBtn();
     injectNickField();
     injectBulkMove();
     tbHeight();
@@ -11715,7 +12700,9 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     if (bulk) new MutationObserver(updateFloating).observe(bulk, { attributes: true, attributeFilter: ['hidden'] });
     if (viewLibrary) new MutationObserver(updateFloating).observe(viewLibrary, { attributes: true, attributeFilter: ['hidden'] });
     var stage = document.getElementById('profileStage');
-    if (stage) new MutationObserver(applyProfilePatch).observe(stage, { childList: true, subtree: true });
+    if (stage) new MutationObserver(function () { applyProfilePatch(); applyBreathFx(); }).observe(stage, { childList: true, subtree: true });
+    var reviewView = document.getElementById('view-review');
+    if (reviewView) new MutationObserver(function () { applyBreathFx(); }).observe(reviewView, { childList: true, subtree: true });
     var themeGrid = document.getElementById('themeGrid');
     if (themeGrid) new MutationObserver(decorateThemeGrid).observe(themeGrid, { childList: true });
     var planGrid = document.getElementById('planGrid');
@@ -11726,14 +12713,18 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     sync();
     applyProfilePatch();
     enforceTheme();
+    decorateNewFolderBtn();
+    applyBreathFx();
+    updateNavGlow();
+    setupStatusPush();
     window.setInterval(tick, 900);
 
-    window.addEventListener('resize', function () { tbHeight(); sync(); scheduleFit(); }, { passive: true });
+    window.addEventListener('resize', function () { tbHeight(); sync(); scheduleFit(); updateNavGlow(); }, { passive: true });
     window.addEventListener('orientationchange', function () {
       setTimeout(function () { tbHeight(); sync(); scheduleFit(); }, 260);
     });
     window.addEventListener('load', function () { tbHeight(); scheduleFit(); });
-    setTimeout(function () { tbHeight(); scheduleFit(); }, 600);
+    setTimeout(function () { tbHeight(); scheduleFit(); updateNavGlow(); applyBreathFx(); }, 600);
     setTimeout(scheduleFit, 1200);
   }
 
