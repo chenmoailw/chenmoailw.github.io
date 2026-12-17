@@ -1,0 +1,17 @@
+name: fetchtest
+on:
+  push:
+    paths:
+      - .github/workflows/fetchtest.yml
+  workflow_dispatch:
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - name: curl test
+        run: |
+          set -x
+          curl -fsSL --max-time 20 "https://aka.doubaocdn.com/s/pJQn6LWy2h" -o /tmp/x
+          echo EXIT=$?
+          ls -la /tmp/x
+          head -5 /tmp/x
