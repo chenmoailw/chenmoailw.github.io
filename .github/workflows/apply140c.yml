@@ -39,7 +39,7 @@ jobs:
           grep -o '医背 1.40' mobile-src/index.html | head -2
           wc -c mobile-src/index.html
 
-      - name: 回写站点根目录并提交到 main（[skip ci]）
+      - name: 以 main 为父提交，只提交 1.40 产物 [skip ci]
         run: |
           set -e
           cp mobile-src/index.html mobile-src/sw.js .
@@ -47,9 +47,11 @@ jobs:
           cp mobile-src/icon-192.png mobile-src/icon-512.png .
           sed -i 's/manifest\.webmanifest/manifest.json/g' index.html sw.js
           touch .nojekyll
-          grep -o '医背 1.40' index.html | head -1
+          wc -c index.html
           git config user.name 'yibei-builder'
           git config user.email 'builder@users.noreply.github.com'
+          git fetch origin main
+          git reset --mixed origin/main
           git add -A index.html sw.js manifest.json icon-192.png icon-512.png .nojekyll mobile-src
           git commit -m "构建 1.40 移动版 PWA [skip ci]"
           git push origin HEAD:main
