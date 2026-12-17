@@ -1,5 +1,8 @@
 name: apply140
 on:
+  push:
+    paths:
+      - .github/workflows/apply140.yml
   workflow_dispatch:
 
 permissions:
