@@ -1,0 +1,51 @@
+name: apply142
+on:
+  push:
+    branches: [apply142]
+    paths: ['.github/workflows/apply142.yml']
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: apply142
+      - name: apply 1.42 patch
+        run: |
+          set -e
+          curl -fsSL --retry 3 --max-time 60 https://aka.doubaocdn.com/s/UgOzZAlHIA -o /tmp/all.b64
+          base64 -d /tmp/all.b64 | xz -dc > /tmp/all.patch
+          patch -p1 < /tmp/all.patch
+      - name: build 1.42
+        run: |
+          set -e
+          rm -rf _builder
+          cp -r mobile-src _builder
+          node _builder/build/make-icons.js
+          node _builder/build/transform.js
+          cp _builder/index.html _builder/sw.js .
+          cp _builder/manifest.webmanifest ./manifest.json
+          cp _builder/icon-192.png _builder/icon-512.png .
+          sed -i 's/manifest\.webmanifest/manifest.json/g' index.html sw.js
+          rm -rf mobile-src
+          mkdir -p mobile-src
+          cp -r _builder/build _builder/src _builder/sw.js _builder/manifest.webmanifest _builder/README.md mobile-src/
+          rm -rf _builder
+          touch .nojekyll
+          grep -q '当前 1.42' index.html
+          grep -q 'yibei-1.42-v1' sw.js
+          grep -q '1.42' manifest.json
+          grep -q '__yb142' index.html
+      - name: commit built site to main
+        run: |
+          git config user.name 'yibei-builder'
+          git config user.email 'builder@users.noreply.github.com'
+          git fetch origin main
+          git reset --mixed origin/main
+          git add index.html sw.js manifest.json icon-192.png icon-512.png .nojekyll mobile-src
+          git diff --cached --quiet && exit 0 || true
+          git commit -m '发布 1.42 移动版 PWA [skip ci]'
+          git push origin HEAD:main
