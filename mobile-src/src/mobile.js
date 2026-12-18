@@ -1,5 +1,5 @@
 /* ============================================================
-   医背 1.40 · 移动端 PWA 行为补丁（不修改原脚本规则；1.37/1.38/1.39/1.40 的新能力由
+   医背 1.41 · 移动端 PWA 行为补丁（不修改原脚本规则；1.37/1.38/1.39/1.40/1.41 的新能力由
    build/transform.js 在移动端构建产物里注入的 window.__yb137 / __yb138 / __yb139 钩子配合完成）
    1.34：fitReviewCard 让抽背正文卡内滚动、操作条常驻；切题归零
    1.35：知识库「文件管理器」式逐层浏览（进应用落在全部归纳夹，点夹只下钻、点知识点才进编辑）
@@ -190,6 +190,11 @@
     var open = mq.matches && isEditorOpen() && !suppressEditor;
     document.body.classList.toggle('m-editor-open', open);
     document.body.classList.toggle('m-focus-editor', open);
+    if (!open) {
+      if (typeof clearSelMode === 'function') clearSelMode();
+      if (typeof closeChipBubble === 'function') closeChipBubble();
+    }
+    if (open && typeof syncKbLockState === 'function') syncKbLockState();
     if (open && !wasOpen && editorPanel) {
       window.scrollTo({ top: 0, behavior: 'auto' });
       var ae = document.activeElement;
@@ -751,8 +756,11 @@
     nav.style.setProperty('--m-glow-max', Math.round(maxW) + 'px');
   }
 
-  /* ---------- 1.40 编辑键盘态：整页锁定 / 编辑框内部滚动 / 底部对齐 / 光标跟随；只由系统键盘收起 ---------- */
-  var kbState = { open: false, content: false, forceOpen: false, caretRaf: 0, fitRaf: 0 };
+  /* ---------- 1.41 编辑键盘态：保留编辑框内文本位置 / 整页锁定 / 只由系统键盘收起 ---------- */
+  var kbState = { open: false, content: false, forceOpen: false, caretRaf: 0, contentScroll: 0 };
+  var KB_LOCK_KEY = 'yibei_v141_kb_lock';
+  var kbLocked = false;
+  try { kbLocked = localStorage.getItem(KB_LOCK_KEY) === '1'; } catch (e) {}
 
   function isKeyboardEditable(el) {
     if (!el) return false;
@@ -760,58 +768,55 @@
     return !!(el.closest && el.closest('#editorWorkspace') && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable));
   }
 
+  /* 1.41：取消底部对齐 padding-top；只负责清掉历史遗留内边距 */
   function fitEditorBottom() {
     var editor = document.getElementById('editorContent');
-    if (!editor) return;
-    if (!document.body.classList.contains('m-kb-content')) {
-      editor.style.removeProperty('padding-top');
-      return;
-    }
-    /* 先清掉旧的内边距，按真实内容高度算可用的顶部留白；短内容被推到键盘上方，长内容自然滚动 */
-    /* 必须 !important：编辑区原有 padding 简写带 !important，普通 inline 覆盖不了 */
-    editor.style.setProperty('padding-top', '0px', 'important');
-    var cs = window.getComputedStyle(editor);
-    var padBottom = parseFloat(cs.paddingBottom) || 0;
-    /* scrollHeight 最小等于 clientHeight，短内容量不准；用 Range 测真实内容高度 */
-    var contentH = 0;
-    try {
-      var range = document.createRange();
-      range.selectNodeContents(editor);
-      var rr = range.getBoundingClientRect();
-      contentH = rr ? rr.height : 0;
-    } catch (e) { contentH = 0; }
-    if (!contentH) {
-      var first = editor.firstElementChild, last = editor.lastElementChild;
-      if (first && last) contentH = last.getBoundingClientRect().bottom - first.getBoundingClientRect().top;
-    }
-    var avail = editor.clientHeight - padBottom;
-    var free = Math.max(0, avail - contentH - 4);
-    editor.style.setProperty('padding-top', free > 0.5 ? (Math.floor(free) + 'px') : '0px', 'important');
-    if (free > 0.5) editor.scrollTop = 0;
+    if (editor) editor.style.removeProperty('padding-top');
   }
 
   function scheduleEditorFit() {
-    if (!document.body.classList.contains('m-kb-content') || kbState.fitRaf) return;
-    kbState.fitRaf = window.requestAnimationFrame(function () {
-      kbState.fitRaf = 0;
-      fitEditorBottom();
+    if (!document.body.classList.contains('m-kb-content') || kbState.caretRaf) return;
+    kbState.caretRaf = window.requestAnimationFrame(function () {
+      kbState.caretRaf = 0;
       ensureCaretAboveKeyboard();
     });
   }
 
   function applyKeyboardClasses(open, content) {
     if (open === kbState.open && content === kbState.content) return;
+    var editor = document.getElementById('editorContent');
+    var entering = content && !kbState.content;
+    if (entering && editor) {
+      /* 未拉键盘时编辑框随页面滚动；换算成编辑框内容坐标，键盘弹出后保持在编辑框内的同一位置 */
+      var er0 = editor.getBoundingClientRect();
+      var pageOffset = Math.max(0, -er0.top);
+      kbState.contentScroll = pageOffset + (editor.scrollTop || 0);
+    }
     kbState.open = open;
     kbState.content = open && content;
     document.body.classList.toggle('m-kb-open', open);
     document.body.classList.toggle('m-kb-content', kbState.content);
-    var editor = document.getElementById('editorContent');
-    if (editor && !kbState.content) editor.style.removeProperty('padding-top');
-    if (kbState.content) scheduleEditorFit();
+    if (editor) editor.style.removeProperty('padding-top');
+    if (kbState.content) {
+      window.requestAnimationFrame(function () {
+        var ed = document.getElementById('editorContent');
+        if (!ed || !document.body.classList.contains('m-kb-content')) return;
+        ed.style.removeProperty('padding-top');
+        /* 文本保持拉开键盘前在编辑框内的位置：恢复原 scrollTop */
+        try { ed.scrollTop = kbState.contentScroll; } catch (e) {}
+        /* 若光标确实落到键盘下方，仅做最小滚动让光标可见 */
+        ensureCaretAboveKeyboard();
+      });
+    }
   }
 
   function syncKeyboardViewport() {
     if (!mq.matches) { applyKeyboardClasses(false, false); return; }
+    if (kbLocked) {
+      applyKeyboardClasses(false, false);
+      document.documentElement.style.removeProperty('--m-vvh');
+      return;
+    }
     var vv = window.visualViewport;
     var vh = window.innerHeight || document.documentElement.clientHeight || 0;
     var h = vv ? Math.round(vv.height) : vh;
@@ -879,14 +884,11 @@
     var editor = document.getElementById('editorContent');
     document.addEventListener('focusin', function (e) {
       if (!mq.matches) return;
+      if (kbLocked) return;
       var t = e.target;
       if (!isEditorOpen() || !isKeyboardEditable(t)) return;
       kbState.forceOpen = true;
-      window.setTimeout(function () {
-        syncKeyboardViewport();
-        fitEditorBottom();
-        scheduleCaretFollow();
-      }, 30);
+      window.setTimeout(function () { syncKeyboardViewport(); scheduleCaretFollow(); }, 30);
       window.setTimeout(function () { syncKeyboardViewport(); scheduleEditorFit(); }, 320);
     }, true);
 
@@ -904,7 +906,7 @@
 
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', function () {
-        if (!mq.matches) return;
+        if (!mq.matches || kbLocked) return;
         if (!document.activeElement || !isKeyboardEditable(document.activeElement)) {
           var vv = window.visualViewport;
           var vh = window.innerHeight || 0;
@@ -926,39 +928,40 @@
     if (editor) {
       ['input', 'keyup', 'focus'].forEach(function (ev) {
         editor.addEventListener(ev, function () {
-          window.setTimeout(function () { scheduleEditorFit(); scheduleCaretFollow(); }, 0);
+          if (kbLocked) return;
+          window.setTimeout(function () { scheduleCaretFollow(); }, 0);
         }, true);
       });
       document.addEventListener('selectionchange', function () {
         if (document.body.classList.contains('m-kb-content') && document.activeElement === editor) scheduleCaretFollow();
       }, { passive: true });
-      /* 行结构归一/增删行后内容高度会变，及时重算底部对齐 */
       try {
         new MutationObserver(function () {
-          if (document.body.classList.contains('m-kb-content')) scheduleEditorFit();
+          if (document.body.classList.contains('m-kb-content')) scheduleCaretFollow();
         }).observe(editor, { childList: true, subtree: true, characterData: true });
       } catch (e) {}
 
-      /* 1.40：不再通过滑动编辑框收键盘；只有系统键盘自带收起键能关闭，再次点击编辑框重开 */
-      editor.addEventListener('touchstart', function () {
-        if (!mq.matches || !isEditorOpen()) return;
+      /* 1.41：点击抽背处不聚焦不拉键盘（由气泡处理）；键盘开启只点系统键盘收起键关闭 */
+      editor.addEventListener('touchstart', function (e) {
+        if (!mq.matches || !isEditorOpen() || kbLocked) return;
+        if (document.body.classList.contains('m-sel-pending')) return;
+        var t = e.target;
+        if (t && t.closest && t.closest('[data-cloze],[data-flip]')) return;
         if (!document.body.classList.contains('m-kb-open')) {
           kbState.forceOpen = true;
-          window.setTimeout(function () { syncKeyboardViewport(); fitEditorBottom(); scheduleCaretFollow(); }, 60);
+          window.setTimeout(function () { syncKeyboardViewport(); scheduleCaretFollow(); }, 60);
           window.setTimeout(function () { syncKeyboardViewport(); scheduleEditorFit(); }, 320);
         }
       }, { passive: true, capture: true });
     }
 
-    /* 键盘打开时：除编辑框与浮层外，整页禁止触摸滚动 */
     document.addEventListener('touchmove', function (e) {
       if (!document.body.classList.contains('m-kb-open')) return;
       var t = e.target;
-      if (t && t.closest && t.closest('#editorContent,.cloze-popover,.color-popover,.editor-toolbar,.modal-root,.popover,#mMoveSheet')) return;
+      if (t && t.closest && t.closest('#editorContent,.cloze-popover,.color-popover,.editor-toolbar,.modal-root,.popover,#mMoveSheet,#mChipBubble,#mSelConfirm')) return;
       if (e.cancelable) e.preventDefault();
     }, { capture: true, passive: false });
 
-    /* 进入编辑页时清空旧键盘态 */
     if (editor) {
       new MutationObserver(function () {
         if (!isEditorOpen() && kbState.open) {
@@ -970,6 +973,553 @@
         }
       }).observe(workspace, { attributes: true, attributeFilter: ['hidden'] });
     }
+  }
+
+  /* ---------- 1.41 键盘锁定胶囊：编辑页内禁止拉起键盘，状态持久记忆 ---------- */
+  function syncKbLockState() {
+    document.body.classList.toggle('m-kb-lock-on', kbLocked);
+    var btn = document.getElementById('mKbLockBtn');
+    if (btn) {
+      btn.classList.toggle('on', kbLocked);
+      btn.setAttribute('aria-checked', kbLocked ? 'true' : 'false');
+      var txt = btn.querySelector('.m-kb-lock-text');
+      if (txt) txt.textContent = kbLocked ? '键盘已锁' : '键盘锁定';
+    }
+    var editor = document.getElementById('editorContent');
+    if (editor) editor.setAttribute('contenteditable', kbLocked ? 'false' : 'true');
+    var title = document.getElementById('titleInput');
+    if (title) title.readOnly = kbLocked;
+    var ci = document.getElementById('clozeAnswerInput');
+    if (ci) ci.readOnly = kbLocked;
+    if (kbLocked) {
+      var ae = document.activeElement;
+      if (ae && isKeyboardEditable(ae) && typeof ae.blur === 'function') { try { ae.blur(); } catch (e) {} }
+      kbState.forceOpen = false;
+      applyKeyboardClasses(false, false);
+      document.documentElement.style.removeProperty('--m-vvh');
+    }
+  }
+
+  function setupKeyboardLock() {
+    var toolbar = document.getElementById('editorToolbar');
+    if (!toolbar || document.getElementById('mKbLockBtn')) return;
+    var rows = toolbar.querySelectorAll('.tool-row');
+    var row = rows[1] || rows[0];
+    if (!row) return;
+    var btn = document.createElement('button');
+    btn.id = 'mKbLockBtn';
+    btn.className = 'm-kb-lock' + (kbLocked ? ' on' : '');
+    btn.type = 'button';
+    btn.setAttribute('role', 'switch');
+    btn.setAttribute('aria-checked', kbLocked ? 'true' : 'false');
+    btn.title = '键盘锁定：开启后编辑知识点时，任何点击都不会拉起键盘';
+    btn.innerHTML = '<span class="m-kb-lock-track" aria-hidden="true"><i></i></span><span class="m-kb-lock-text">键盘锁定</span>';
+    row.insertBefore(btn, row.firstChild);
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      kbLocked = !kbLocked;
+      try { localStorage.setItem(KB_LOCK_KEY, kbLocked ? '1' : '0'); } catch (err) {}
+      syncKbLockState();
+      if (mq.matches) toast(kbLocked ? '键盘已锁定：编辑页内点击不会拉起键盘' : '键盘锁定已关闭', 'info', 1800);
+    });
+    document.addEventListener('focusin', function (e) {
+      if (!mq.matches || !kbLocked || !isEditorOpen()) return;
+      var t = e.target;
+      if (t && isKeyboardEditable(t)) {
+        try { t.blur(); } catch (err) {}
+        syncKeyboardViewport();
+      }
+    }, true);
+    syncKbLockState();
+  }
+
+  /* ---------- 1.41 抽背处（挖空/翻面）点击气泡：不拉键盘，点编辑按钮才编辑 ---------- */
+  var chipBubbleState = { chip: null, lastTouch: 0 };
+
+  function closeChipBubble() {
+    var bubble = document.getElementById('mChipBubble');
+    if (bubble) { bubble.hidden = true; bubble.classList.remove('show'); }
+    chipBubbleState.chip = null;
+  }
+
+  function positionChipBubble(chip) {
+    var bubble = document.getElementById('mChipBubble');
+    if (!bubble || !chip) return;
+    bubble.style.visibility = 'hidden';
+    bubble.hidden = false;
+    bubble.classList.add('show');
+    var r = chip.getBoundingClientRect();
+    var br = bubble.getBoundingClientRect();
+    var bw = br.width || 190, bh = br.height || 42;
+    var vw = window.innerWidth || document.documentElement.clientWidth || 390;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    var left = Math.max(8, Math.min(vw - bw - 8, r.left + r.width / 2 - bw / 2));
+    var top = r.bottom + 12;
+    var below = true;
+    if (top + bh > vh - 10) { top = Math.max(8, r.top - bh - 12); below = false; }
+    bubble.style.left = Math.round(left) + 'px';
+    bubble.style.top = Math.round(top) + 'px';
+    var arrow = bubble.querySelector('.m-chip-bubble-arrow');
+    if (arrow) {
+      var ax = Math.max(16, Math.min(bw - 16, r.left + r.width / 2 - left));
+      arrow.style.left = Math.round(ax) + 'px';
+      arrow.classList.toggle('up', !below);
+    }
+    bubble.style.visibility = '';
+  }
+
+  function openChipBubble(chip) {
+    var bubble = document.getElementById('mChipBubble');
+    if (!bubble || !chip) return;
+    if (!bubble.hidden && chipBubbleState.chip === chip) { closeChipBubble(); return; }
+    if (typeof clearSelMode === 'function') clearSelMode();
+    chipBubbleState.chip = chip;
+    var pop = document.getElementById('clozePopover');
+    if (pop) pop.hidden = true;
+    positionChipBubble(chip);
+  }
+
+  function setupChipBubble() {
+    if (document.getElementById('mChipBubble')) return;
+    var bubble = document.createElement('div');
+    bubble.id = 'mChipBubble';
+    bubble.className = 'm-chip-bubble';
+    bubble.hidden = true;
+    bubble.innerHTML = '<button type="button" id="mChipBubbleBtn"><svg class="icon icon-sm"><use href="#i-spark"></use></svg><span>编辑该抽背处内容</span></button><i class="m-chip-bubble-arrow" aria-hidden="true"></i>';
+    document.body.appendChild(bubble);
+    var btn = bubble.querySelector('#mChipBubbleBtn');
+    var editor = document.getElementById('editorContent');
+
+    btn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    btn.addEventListener('touchstart', function (e) { if (e.stopPropagation) e.stopPropagation(); }, { passive: true });
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      var chip = chipBubbleState.chip;
+      closeChipBubble();
+      if (!chip) return;
+      var ci = document.getElementById('clozeAnswerInput');
+      if (kbLocked && ci) ci.readOnly = true;
+      try { window.__yb141.editChip(chip); } catch (err) {}
+      if (kbLocked) {
+        window.setTimeout(function () {
+          var input = document.getElementById('clozeAnswerInput');
+          if (input) { input.readOnly = true; try { input.blur(); } catch (err) {} }
+        }, 60);
+      }
+    });
+
+    if (editor) {
+      var tStart = null;
+      editor.addEventListener('touchstart', function (e) {
+        if (!mq.matches || !isEditorOpen() || !e.touches || e.touches.length !== 1) return;
+        var t = e.target;
+        var chip = t && t.closest ? t.closest('[data-cloze],[data-flip]') : null;
+        if (!chip || !editor.contains(chip)) return;
+        if (e.cancelable) e.preventDefault();
+        tStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, chip: chip, moved: false };
+      }, { capture: true, passive: false });
+      editor.addEventListener('touchmove', function (e) {
+        if (!tStart || !e.touches || !e.touches.length) return;
+        if (Math.abs(e.touches[0].clientX - tStart.x) > 12 || Math.abs(e.touches[0].clientY - tStart.y) > 12) tStart.moved = true;
+      }, { capture: true, passive: true });
+      editor.addEventListener('touchend', function (e) {
+        if (!tStart) return;
+        var st = tStart; tStart = null;
+        if (st.moved) return;
+        if (e.cancelable) e.preventDefault();
+        chipBubbleState.lastTouch = Date.now();
+        openChipBubble(st.chip);
+      }, { capture: true, passive: false });
+      editor.addEventListener('touchcancel', function () { tStart = null; }, { capture: true, passive: true });
+      editor.addEventListener('mousedown', function (e) {
+        if (!mq.matches || !isEditorOpen()) return;
+        var chip = e.target && e.target.closest ? e.target.closest('[data-cloze],[data-flip]') : null;
+        if (chip && editor.contains(chip)) e.preventDefault();
+      }, true);
+      editor.addEventListener('click', function (e) {
+        if (!mq.matches || !isEditorOpen()) return;
+        var chip = e.target && e.target.closest ? e.target.closest('[data-cloze],[data-flip]') : null;
+        if (!chip || !editor.contains(chip)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+        if (Date.now() - chipBubbleState.lastTouch < 600) return;
+        openChipBubble(chip);
+      }, true);
+    }
+
+    document.addEventListener('pointerdown', function (e) {
+      if (bubble.hidden) return;
+      var t = e.target;
+      if (t && t.closest && (t.closest('#mChipBubble') || t.closest('[data-cloze],[data-flip]'))) return;
+      closeChipBubble();
+    }, true);
+    document.addEventListener('touchstart', function (e) {
+      if (bubble.hidden) return;
+      var t = e.target;
+      if (t && t.closest && (t.closest('#mChipBubble') || t.closest('[data-cloze],[data-flip]'))) return;
+      closeChipBubble();
+    }, { capture: true, passive: true });
+    window.addEventListener('scroll', function () { if (!bubble.hidden) closeChipBubble(); }, true);
+    window.addEventListener('resize', function () { if (!bubble.hidden) closeChipBubble(); }, { passive: true });
+  }
+
+  /* ---------- 1.41 挖空/翻面选区模式：有选区直接转；无选区先待选 + 自动选小段 + 错行确认按钮 ---------- */
+  var selMode = { kind: null, timer: 0, dragging: false, tap: null };
+
+  function liveEditorRange() {
+    var editor = document.getElementById('editorContent');
+    var sel = window.getSelection();
+    if (!editor || !sel || !sel.rangeCount) return null;
+    var r = sel.getRangeAt(0);
+    if (!editor.contains(r.startContainer) || !editor.contains(r.endContainer)) return null;
+    return r;
+  }
+
+  function hideSelConfirm() {
+    var btn = document.getElementById('mSelConfirm');
+    if (btn) { btn.hidden = true; btn.classList.remove('show'); }
+  }
+
+  function clearSelMode() {
+    if (selMode.timer) { window.clearTimeout(selMode.timer); selMode.timer = 0; }
+    var wasPending = !!selMode.kind;
+    selMode.kind = null;
+    selMode.dragging = false;
+    hideSelConfirm();
+    document.body.classList.remove('m-sel-pending');
+    if (wasPending) {
+      var ed = document.getElementById('editorContent');
+      if (ed) ed.setAttribute('contenteditable', kbLocked ? 'false' : 'true');
+    }
+    ['clozeBtn', 'flipBtn'].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) { b.classList.remove('m-tool-pending'); b.removeAttribute('aria-pressed'); }
+    });
+  }
+
+  function startSelMode(kind) {
+    clearSelMode();
+    selMode.kind = kind;
+    document.body.classList.add('m-sel-pending');
+    var ed = document.getElementById('editorContent');
+    if (ed) ed.setAttribute('contenteditable', 'false');
+    var btn = document.getElementById(kind === 'cloze' ? 'clozeBtn' : 'flipBtn');
+    if (btn) { btn.classList.add('m-tool-pending'); btn.setAttribute('aria-pressed', 'true'); }
+    toast('请点击要' + (kind === 'cloze' ? '挖空' : '翻面') + '的文字位置，选好后可拖动两端微调', 'info', 2800);
+  }
+
+  function selConfirmRect() {
+    var range = liveEditorRange();
+    if (!range || range.collapsed) return null;
+    var rects = range.getClientRects();
+    var rect = null;
+    for (var i = 0; i < rects.length; i++) {
+      if (rects[i].width > 0 && rects[i].height > 0) rect = rects[i];
+    }
+    if (!rect) {
+      var r = range.getBoundingClientRect();
+      if (r && (r.width || r.height)) rect = r;
+    }
+    return rect;
+  }
+
+  function positionSelConfirm() {
+    var btn = document.getElementById('mSelConfirm');
+    var range = liveEditorRange();
+    if (!btn || !range || range.collapsed || !range.toString().trim()) { hideSelConfirm(); return; }
+    var rect = selConfirmRect();
+    if (!rect || !rect.height) { hideSelConfirm(); return; }
+    btn.hidden = false;
+    btn.classList.add('show');
+    var vw = window.innerWidth || document.documentElement.clientWidth || 390;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    var bw = btn.offsetWidth || 86, bh = btn.offsetHeight || 36;
+    var left = Math.max(8, Math.min(vw - bw - 8, rect.right - bw / 2));
+    /* 确认按钮必须与选取标错开一行：放在选区末行下方；下方空间不足放上方 */
+    var top = rect.bottom + 30;
+    if (top + bh > vh - 10) top = Math.max(8, rect.top - bh - 30);
+    btn.style.left = Math.round(left) + 'px';
+    btn.style.top = Math.round(top) + 'px';
+  }
+
+  function scheduleSelConfirm(delay) {
+    if (!selMode.kind) return;
+    window.clearTimeout(selMode.timer);
+    var range = liveEditorRange();
+    if (!range || range.collapsed || !range.toString().trim()) { hideSelConfirm(); return; }
+    hideSelConfirm();
+    selMode.timer = window.setTimeout(function () {
+      if (!selMode.kind) return;
+      positionSelConfirm();
+    }, delay == null ? 260 : delay);
+  }
+
+  function selectSmallSegmentAt(x, y) {
+    var editor = document.getElementById('editorContent');
+    if (!editor) return false;
+    var range = null;
+    try {
+      if (document.caretRangeFromPoint) range = document.caretRangeFromPoint(x, y);
+      else if (document.caretPositionFromPoint) {
+        var pos = document.caretPositionFromPoint(x, y);
+        if (pos) { range = document.createRange(); range.setStart(pos.offsetNode, pos.offset); range.collapse(true); }
+      }
+    } catch (e) { range = null; }
+    if (!range || !editor.contains(range.startContainer)) return false;
+    var node = range.startContainer;
+    var off = range.startOffset;
+    if (node.nodeType !== 3) {
+      try {
+        var walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, null);
+        var tx = walker.nextNode();
+        if (!tx) return false;
+        node = tx; off = 0;
+      } catch (e) { return false; }
+    }
+    var text = node.nodeValue || '';
+    if (!text) return false;
+    var p = Math.max(0, Math.min(text.length, off));
+    var punct = /[\s，。、；：！？,.!?;:()（）\[\]【】“”‘’"'《》<>—\-]/;
+    var isWord = function (c) { return /[A-Za-z0-9_]/.test(c); };
+    var start = p, end = p;
+    if ((p < text.length && isWord(text[p])) || (p > 0 && isWord(text[p - 1]))) {
+      while (start > 0 && isWord(text[start - 1])) start--;
+      while (end < text.length && isWord(text[end])) end++;
+      if (end - start > 16) { start = Math.max(start, p - 8); end = Math.min(end, start + 16); }
+    } else {
+      start = Math.max(0, p - 2);
+      end = Math.min(text.length, p + 2);
+      while (start > 0 && !punct.test(text[start - 1]) && p - start < 3) start--;
+      while (end < text.length && !punct.test(text[end]) && end - p < 3) end++;
+      if (end <= start) {
+        if (p > 0) { start = Math.max(0, p - 1); end = Math.min(text.length, p + 1); }
+        else { start = 0; end = Math.min(text.length, 2); }
+      }
+      if (end - start > 8) end = start + 8;
+    }
+    if (end <= start) return false;
+    try {
+      var r = document.createRange();
+      r.setStart(node, start);
+      r.setEnd(node, end);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(r);
+      if (window.__yb141 && window.__yb141.setSavedRange) window.__yb141.setSavedRange(r);
+      scheduleSelConfirm(280);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function finalizeSelMode() {
+    var kind = selMode.kind;
+    var range = liveEditorRange();
+    if (!kind) return;
+    if (!range || range.collapsed || !range.toString().trim()) {
+      toast('请先选取要' + (kind === 'cloze' ? '挖空' : '翻面') + '的文字', 'info', 2200);
+      return;
+    }
+    clearSelMode();
+    try { if (window.__yb141 && window.__yb141.setSavedRange) window.__yb141.setSavedRange(range); } catch (e) {}
+    if (window.__yb141 && window.__yb141.baseMark) window.__yb141.baseMark(kind);
+  }
+
+  function handleChipToolbar(kind) {
+    var live = liveEditorRange();
+    var hasSel = !!(live && !live.collapsed && live.toString().trim());
+    if (hasSel) {
+      clearSelMode();
+      try { if (window.__yb141 && window.__yb141.setSavedRange) window.__yb141.setSavedRange(live); } catch (e) {}
+      if (window.__yb141 && window.__yb141.baseMark) window.__yb141.baseMark(kind);
+      return;
+    }
+    if (kbLocked) {
+      toast('键盘已锁定，请先关闭「键盘锁定」再选取文字', 'info', 2400);
+      return;
+    }
+    if (selMode.kind === kind) {
+      clearSelMode();
+      toast('已取消，未设置抽背处', 'info', 1600);
+      return;
+    }
+    startSelMode(kind);
+  }
+
+  function setupSelectionMode() {
+    var btn = document.createElement('button');
+    btn.id = 'mSelConfirm';
+    btn.type = 'button';
+    btn.className = 'm-sel-confirm';
+    btn.hidden = true;
+    btn.innerHTML = '<svg class="icon icon-sm"><use href="#i-check"></use></svg><span>确认</span>';
+    document.body.appendChild(btn);
+
+    btn.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    btn.addEventListener('touchstart', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
+    btn.addEventListener('touchend', function (e) {
+      if (!selMode.kind) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      finalizeSelMode();
+    }, { passive: false });
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      finalizeSelMode();
+    });
+
+    /* 工具栏挖空/翻面键：捕获阶段先于原逻辑，决定直接转换还是进入待选 */
+    document.addEventListener('click', function (e) {
+      if (!mq.matches || !isEditorOpen()) return;
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var tb = t.closest('#clozeBtn,#flipBtn');
+      if (!tb) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      handleChipToolbar(tb.id === 'clozeBtn' ? 'cloze' : 'flip');
+    }, true);
+
+    /* 待选状态：点编辑区文字自动选一小段（不拉键盘，不触发原编辑点击） */
+    document.addEventListener('click', function (e) {
+      if (!mq.matches || !selMode.kind || !isEditorOpen()) return;
+      var t = e.target;
+      var editor = document.getElementById('editorContent');
+      if (!editor || !t || !t.closest) return;
+      if (!editor.contains(t)) return;
+      if (t.closest('[data-cloze],[data-flip]')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      var x = e.clientX, y = e.clientY;
+      if ((!x && !y) && selMode.tap) { x = selMode.tap.x; y = selMode.tap.y; }
+      if (!selectSmallSegmentAt(x, y)) scheduleSelConfirm(280);
+    }, true);
+
+    /* 选区变化/拖动时确认按钮隐藏，停下约 260ms 后再弹出 */
+    document.addEventListener('selectionchange', function () {
+      if (!mq.matches || !selMode.kind) return;
+      var r = liveEditorRange();
+      if (r && !r.collapsed && r.toString().trim()) {
+        hideSelConfirm();
+        scheduleSelConfirm(260);
+      } else {
+        hideSelConfirm();
+      }
+    }, { passive: true });
+
+    ['touchstart', 'pointerdown'].forEach(function (ev) {
+      document.addEventListener(ev, function (e) {
+        if (!mq.matches || !selMode.kind) return;
+        var t = e.target;
+        if (t && t.closest && t.closest('#mSelConfirm')) return;
+        hideSelConfirm();
+        selMode.dragging = true;
+        if (selMode.timer) { window.clearTimeout(selMode.timer); selMode.timer = 0; }
+      }, { capture: true, passive: true });
+    });
+    ['touchmove', 'pointermove'].forEach(function (ev) {
+      document.addEventListener(ev, function (e) {
+        if (!mq.matches || !selMode.kind || !selMode.dragging) return;
+        hideSelConfirm();
+        if (selMode.timer) { window.clearTimeout(selMode.timer); selMode.timer = 0; }
+      }, { capture: true, passive: true });
+    });
+    ['touchend', 'touchcancel', 'pointerup', 'pointercancel'].forEach(function (ev) {
+      document.addEventListener(ev, function (e) {
+        if (!mq.matches || !selMode.kind) return;
+        if (e.touches && e.touches.length) return;
+        if (e.changedTouches && e.changedTouches[0]) {
+          selMode.tap = { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
+        }
+        if (selMode.dragging) {
+          selMode.dragging = false;
+          scheduleSelConfirm(240);
+        }
+      }, { capture: true, passive: true });
+    });
+    window.addEventListener('resize', function () {
+      if (selMode.kind) {
+        var b = document.getElementById('mSelConfirm');
+        if (b && !b.hidden) positionSelConfirm();
+      }
+    }, { passive: true });
+  }
+
+  /* ---------- 1.41 长按归纳夹 0.7 秒：弹出确认删除 ---------- */
+  function setupFolderLongPress() {
+    var press = null;
+    function cancel() {
+      if (press && press.timer) window.clearTimeout(press.timer);
+      press = null;
+    }
+    function start(e, id, x, y) {
+      cancel();
+      press = {
+        id: id, x: x, y: y,
+        timer: window.setTimeout(function () {
+          var cur = press;
+          press = null;
+          if (!cur) return;
+          if (!mq.matches || isMultiSelect()) return;
+          try { if (navigator.vibrate) navigator.vibrate(18); } catch (err) {}
+          window.__m141FolderLongPress = { id: cur.id, at: Date.now() };
+          if (window.__yb141 && window.__yb141.deleteFolder) window.__yb141.deleteFolder(cur.id);
+        }, 700)
+      };
+    }
+    document.addEventListener('pointerdown', function (e) {
+      if (!mq.matches || isEditorOpen()) return;
+      if (e.pointerType === 'touch') return;
+      if (e.button !== undefined && e.button !== 0) return;
+      var row = e.target && e.target.closest ? e.target.closest('#unitList [data-folder-row]') : null;
+      if (!row || isMultiSelect() || isEditorOpen()) return;
+      start(e, row.getAttribute('data-folder-row'), e.clientX, e.clientY);
+    }, true);
+    document.addEventListener('pointermove', function (e) {
+      if (!press) return;
+      if (Math.abs(e.clientX - press.x) > 10 || Math.abs(e.clientY - press.y) > 10) cancel();
+    }, true);
+    document.addEventListener('pointerup', cancel, true);
+    document.addEventListener('pointercancel', cancel, true);
+
+    document.addEventListener('touchstart', function (e) {
+      if (!mq.matches || !e.touches || e.touches.length !== 1) { cancel(); return; }
+      var row = e.target && e.target.closest ? e.target.closest('#unitList [data-folder-row]') : null;
+      if (!row || isMultiSelect() || isEditorOpen()) return;
+      var t = e.touches[0];
+      start(e, row.getAttribute('data-folder-row'), t.clientX, t.clientY);
+    }, { capture: true, passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (!press || !e.touches || !e.touches.length) return;
+      var t = e.touches[0];
+      if (Math.abs(t.clientX - press.x) > 10 || Math.abs(t.clientY - press.y) > 10) cancel();
+    }, { capture: true, passive: true });
+    document.addEventListener('touchend', cancel, { capture: true, passive: true });
+    document.addEventListener('touchcancel', cancel, { capture: true, passive: true });
+
+    /* 长按触发后吞掉随后那次 click，避免同时进入归纳夹 */
+    document.addEventListener('click', function (e) {
+      var info = window.__m141FolderLongPress;
+      var row = e.target && e.target.closest ? e.target.closest('#unitList [data-folder-row]') : null;
+      if (info && row && Date.now() - info.at < 900 && row.getAttribute('data-folder-row') === info.id) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      }
+    }, true);
+    document.addEventListener('contextmenu', function (e) {
+      var row = e.target && e.target.closest ? e.target.closest('#unitList [data-folder-row]') : null;
+      if (row && mq.matches) e.preventDefault();
+    }, true);
   }
 
   /* ---------- 1.39 状态栏提醒：网页通知样式横幅（每日提示今日未完成数量）+ 原生通知桥 ---------- */
@@ -1189,6 +1739,10 @@
     lockTextSelection();
     setupNavFeedback();
     setupKeyboardUX();
+    setupKeyboardLock();
+    setupChipBubble();
+    setupSelectionMode();
+    setupFolderLongPress();
     clearGuestMembership();
     makeFloating();
     decorateNewFolderBtn();
@@ -1236,6 +1790,7 @@
   }
 
   window.__yb140 = Object.assign(window.__yb140 || {}, { fitEditorBottom: fitEditorBottom, updateNavGlow: updateNavGlow, applyBreathFx: applyBreathFx });
+  window.__yb141UI = { isKbLocked: function () { return kbLocked; }, clearSelMode: clearSelMode, openChipBubble: openChipBubble, closeChipBubble: closeChipBubble, selectSmallSegmentAt: selectSmallSegmentAt, positionSelConfirm: positionSelConfirm };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);
