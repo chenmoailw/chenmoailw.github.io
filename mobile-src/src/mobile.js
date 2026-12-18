@@ -182,6 +182,13 @@
       var wantAria = canBack ? '返回上一级' : '知识库';
       if ((navBtn.getAttribute('aria-label') || '') !== wantAria) navBtn.setAttribute('aria-label', wantAria);
     }
+    if (mq.matches && window.__yb142) {
+      window.requestAnimationFrame(function () {
+        if (!document.body.classList.contains('m-kb-open')) {
+          try { window.__yb142.syncNavPill(false); } catch (err) {}
+        }
+      });
+    }
     var showAdd = mq.matches && lib && !editing && !!folder && !isMultiSelect();
     document.body.classList.toggle('m-has-add', showAdd);
   }
@@ -258,61 +265,507 @@
     return false;
   }
 
-  /* ---------- 1.38 左缘右滑返回（类 iOS 边缘返回手势） ---------- */
+  /* ---------- 1.42 下级页平移转场 + 边缘跟手返回 ---------- */
+  var pageAnimating = false;
+  var libScrollMem = Object.create(null);
+  var PAGE_DUR = 320;
+  var PAGE_EASE = 'cubic-bezier(.22,.75,.25,1)';
+
+  function vwWidth() { return window.innerWidth || docEl.clientWidth || 390; }
+
+  function libKeyForState() {
+    var h = window.__yb142;
+    if (document.body.classList.contains('m-focus-editor')) {
+      return 'editor:' + (h && h.activeUnitId ? h.activeUnitId() : '');
+    }
+    var fid = activeFolderId();
+    return fid ? 'folder:' + fid : 'root';
+  }
+
+  function currentScrollY() { return window.scrollY || window.pageYOffset || 0; }
+
+  function setScrollInstant(y) {
+    try { window.scrollTo({ top: y || 0, left: 0, behavior: 'instant' }); }
+    catch (e) { window.scrollTo(0, y || 0); }
+  }
+
+  function syncCloneState(src, dst) {
+    if (!src || !dst) return;
+    try {
+      var sAll = src.querySelectorAll('input,textarea,select');
+      var dAll = dst.querySelectorAll('input,textarea,select');
+      var n = Math.min(sAll.length, dAll.length);
+      for (var i = 0; i < n; i++) {
+        var a = sAll[i], b = dAll[i];
+        if (a.tagName === 'SELECT') b.value = a.value;
+        else if (a.type === 'checkbox' || a.type === 'radio') b.checked = a.checked;
+        else {
+          b.value = a.value;
+          if (a.tagName === 'TEXTAREA') b.textContent = a.value;
+        }
+      }
+      var sc = src.querySelectorAll('canvas'), dc = dst.querySelectorAll('canvas');
+      var cn = Math.min(sc.length, dc.length);
+      for (var j = 0; j < cn; j++) {
+        try {
+          var c = dc[j], x = c.getContext('2d');
+          if (!x) continue;
+          x.clearRect(0, 0, c.width, c.height);
+          x.drawImage(sc[j], 0, 0);
+        } catch (e) {}
+      }
+      var sa = src.querySelectorAll('*'), da = dst.querySelectorAll('*');
+      var en = Math.min(sa.length, da.length);
+      for (var k = 0; k < en; k++) {
+        if (sa[k].scrollTop || sa[k].scrollLeft) {
+          try { da[k].scrollTop = sa[k].scrollTop; da[k].scrollLeft = sa[k].scrollLeft; } catch (e) {}
+        }
+      }
+    } catch (e) {}
+  }
+
+  function makePanelSnapshot(el, host) {
+    if (!el) return null;
+    var rect = el.getBoundingClientRect();
+    var layer = document.createElement('div');
+    layer.className = 'm-page-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    var clone = el.cloneNode(true);
+    clone.classList.add('m-page-snap');
+    clone.style.position = 'absolute';
+    clone.style.left = rect.left + 'px';
+    clone.style.top = rect.top + 'px';
+    clone.style.width = rect.width + 'px';
+    clone.style.height = rect.height + 'px';
+    clone.style.maxHeight = 'none';
+    clone.style.margin = '0';
+    clone.style.boxSizing = 'border-box';
+    clone.style.transform = 'translate3d(0,0,0)';
+    clone.style.willChange = 'transform';
+    syncCloneState(el, clone);
+    layer.appendChild(clone);
+    (host || (viewLibrary && viewLibrary.contains(el) ? viewLibrary : document.body)).appendChild(layer);
+    return { layer: layer, clone: clone, rect: rect };
+  }
+
+  function makeSlideAnim(el, fromX, toX, duration, easing) {
+    if (!el) return null;
+    el.style.transform = 'translate3d(' + fromX + 'px,0,0)';
+    void el.offsetWidth;
+    if (typeof el.animate !== 'function') {
+      el.style.transform = 'translate3d(' + toX + 'px,0,0)';
+      return null;
+    }
+    return el.animate([
+      { transform: 'translate3d(' + fromX + 'px,0,0)' },
+      { transform: 'translate3d(' + toX + 'px,0,0)' }
+    ], { duration: duration, easing: easing, fill: 'both' });
+  }
+
+  function animatePagePair(elA, fromA, toA, elB, fromB, toB, duration, easing, done) {
+    pageAnimating = true;
+    document.body.classList.add('m-page-animating');
+    var a1 = makeSlideAnim(elA, fromA, toA, duration, easing);
+    var a2 = makeSlideAnim(elB, fromB, toB, duration, easing);
+    var finished = false;
+    var pending = 2;
+    var timer = 0;
+    function finish() {
+      if (finished) return;
+      finished = true;
+      window.clearTimeout(timer);
+      /* 先把基础样式设到动画终点，再取消 WAAPI 填充并回调；避免快照/新页在移除前闪回起点 */
+      if (elA) elA.style.transform = 'translate3d(' + toA + 'px,0,0)';
+      if (elB) elB.style.transform = 'translate3d(' + toB + 'px,0,0)';
+      try { a1 && a1.cancel(); } catch (e) {}
+      try { a2 && a2.cancel(); } catch (e) {}
+      if (done) done();
+      if (elA) elA.style.transform = '';
+      if (elB) elB.style.transform = '';
+      pageAnimating = false;
+      document.body.classList.remove('m-page-animating');
+    }
+    timer = window.setTimeout(finish, duration + 140);
+    function oneDone() { if (--pending <= 0) finish(); }
+    if (a1) { a1.onfinish = oneDone; a1.oncancel = function () {}; } else pending--;
+    if (a2) { a2.onfinish = oneDone; a2.oncancel = function () {}; } else pending--;
+    if (pending <= 0) window.setTimeout(finish, 0);
+  }
+
+  function setPageAnimatingClass() {
+    document.body.classList.add('m-page-animating');
+  }
+
+  function finishPush(snap, liveEl, done) {
+    var w = vwWidth();
+    animatePagePair(snap.clone, 0, -w, liveEl, w, 0, PAGE_DUR, PAGE_EASE, function () {
+      try { snap.layer.remove(); } catch (e) {}
+      if (done) done();
+    });
+  }
+
+  function finishPop(snap, liveEl, done) {
+    var w = vwWidth();
+    animatePagePair(snap.clone, 0, w, liveEl, -w, 0, PAGE_EASE ? PAGE_DUR : PAGE_DUR, PAGE_EASE, function () {
+      try { snap.layer.remove(); } catch (e) {}
+      if (done) done();
+    });
+  }
+
+  /* 进入子归纳夹：旧列表左移出屏，新列表从右缘左移入场 */
+  function pushIntoFolder(folderId) {
+    var h = window.__yb142;
+    if (!h || pageAnimating || !inLibraryView() || !mq.matches) {
+      if (h) h.navigateFolder(folderId);
+      return;
+    }
+    var editingNow = document.body.classList.contains('m-focus-editor');
+    var curEl = editingNow ? editorPanel : libraryPanel;
+    libScrollMem[libKeyForState()] = currentScrollY();
+    var snap = makePanelSnapshot(curEl);
+    if (!snap) { h.navigateFolder(folderId); return; }
+    suppressEditor = true;
+    h.navigateFolder(folderId);
+    sync();
+    setScrollInstant(libScrollMem[libKeyForState()] || 0);
+    if (!libraryPanel) { snap.layer.remove(); return; }
+    finishPush(snap, libraryPanel, function () { sync(); });
+  }
+
+  /* 打开知识点 / 新建知识点：旧页面左移出屏，编辑页从右缘左移入场 */
+  function pushIntoEditor(action, focusTitle) {
+    var h = window.__yb142;
+    if (!h || pageAnimating || !inLibraryView() || !mq.matches) {
+      if (action) action();
+      suppressEditor = false;
+      sync();
+      if (focusTitle) window.setTimeout(function () { var ti = document.getElementById('titleInput'); if (ti) ti.focus(); }, 80);
+      return;
+    }
+    var editingNow = document.body.classList.contains('m-focus-editor');
+    var curEl = editingNow ? editorPanel : libraryPanel;
+    libScrollMem[libKeyForState()] = currentScrollY();
+    var snap = makePanelSnapshot(curEl);
+    if (!snap) { if (action) action(); suppressEditor = false; sync(); return; }
+    if (action) action();
+    suppressEditor = false;
+    sync();
+    if (!editorPanel) { snap.layer.remove(); return; }
+    finishPush(snap, editorPanel, function () {
+      updateFloating();
+      if (focusTitle) window.setTimeout(function () {
+        var ti = document.getElementById('titleInput');
+        if (ti) { try { ti.focus(); } catch (e) {} }
+      }, 40);
+    });
+  }
+
+  /* 面包屑 / 返回：旧页面右移出屏，上级页面从左缘右移入场 */
+  function popToFolder(folderId, direction) {
+    var h = window.__yb142;
+    if (!h || !inLibraryView()) return false;
+    if (pageAnimating) return true;
+    var editingNow = document.body.classList.contains('m-focus-editor');
+    var curEl = editingNow ? editorPanel : libraryPanel;
+    libScrollMem[libKeyForState()] = currentScrollY();
+    var snap = makePanelSnapshot(curEl);
+    if (!snap) {
+      suppressEditor = true;
+      h.navigateFolder(folderId || null);
+      sync();
+      setScrollInstant(libScrollMem[folderId ? 'folder:' + folderId : 'root'] || 0);
+      return true;
+    }
+    suppressEditor = true;
+    if (editingNow) h.commitCurrentUnit();
+    h.navigateFolder(folderId || null);
+    sync();
+    h.renderSidebar();
+    if (editingNow) {
+      try { h.purgeDraft(null); } catch (e) {}
+    }
+    setScrollInstant(libScrollMem[folderId ? 'folder:' + folderId : 'root'] || 0);
+    if (!libraryPanel) { snap.layer.remove(); return true; }
+    finishPop(snap, libraryPanel, function () { updateFloating(); });
+    return true;
+  }
+
+  /* 知识库返回上一级（带动画）：编辑页→列表，子夹→父级 */
+  function goBackInLibraryAnimated() {
+    if (!mq.matches || !inLibraryView() || pageAnimating) return false;
+    if (!canGoBackInLibrary()) return false;
+    if (isMultiSelect()) {
+      var cancel = document.querySelector('#bulkBar [data-bulk="cancel"]');
+      if (cancel) cancel.click();
+      return true;
+    }
+    var editingNow = document.body.classList.contains('m-focus-editor');
+    if (editingNow) {
+      popToFolder(activeFolderId(), 'back');
+      return true;
+    }
+    var fid = activeFolderId();
+    if (!fid) return false;
+    var h = window.__yb142;
+    var f = h && h.getFolder ? h.getFolder(fid) : null;
+    var parentId = f && f.parentId ? f.parentId : null;
+    popToFolder(parentId, 'back');
+    return true;
+  }
+  goBackInLibrary = function () { return goBackInLibraryAnimated(); };
+
+  /* 1.42：「我的 → 设置」也采用左移入场 / 右移返回的平移转场 */
+  var settingsAnimating = false;
+  function pushSettingsView() {
+    var h = window.__yb142;
+    if (!h || !mq.matches || pageAnimating || settingsAnimating) { if (h) h.switchView('settings'); return; }
+    var prof = document.querySelector('#profileStage .profile-wrap');
+    var settingsStage = document.getElementById('settingsStage');
+    if (!prof || !settingsStage) { h.switchView('settings'); return; }
+    libScrollMem['view:profile'] = currentScrollY();
+    var snap = makePanelSnapshot(prof, document.body);
+    if (!snap) { h.switchView('settings'); return; }
+    settingsAnimating = true;
+    try { h.switchView('settings'); } catch (e) {}
+    setScrollInstant(0);
+    var live = document.getElementById('settingsStage');
+    if (!live) { snap.layer.remove(); settingsAnimating = false; return; }
+    var w = vwWidth();
+    animatePagePair(snap.clone, 0, -w, live, w, 0, PAGE_DUR, PAGE_EASE, function () {
+      try { snap.layer.remove(); } catch (e) {}
+      settingsAnimating = false;
+      document.body.classList.remove('m-page-animating');
+      updateFloating();
+    });
+  }
+  function popSettingsView() {
+    var h = window.__yb142;
+    if (!h || !mq.matches || pageAnimating || settingsAnimating) { if (h) h.switchView('profile'); return; }
+    var settingsStage = document.getElementById('settingsStage');
+    if (!settingsStage) { h.switchView('profile'); return; }
+    var snap = makePanelSnapshot(settingsStage, document.body);
+    if (!snap) { h.switchView('profile'); return; }
+    settingsAnimating = true;
+    try { h.switchView('profile'); } catch (e) {}
+    setScrollInstant(libScrollMem['view:profile'] || 0);
+    var live = document.querySelector('#profileStage .profile-wrap');
+    if (!live) { snap.layer.remove(); settingsAnimating = false; return; }
+    var w = vwWidth();
+    animatePagePair(snap.clone, 0, w, live, -w, 0, PAGE_DUR, PAGE_EASE, function () {
+      try { snap.layer.remove(); } catch (e) {}
+      settingsAnimating = false;
+      document.body.classList.remove('m-page-animating');
+      updateFloating();
+    });
+  }
+
+  /* 1.42：抽背首页 → 答题卡 平移转场（从 reviewStage 内容切换，旧页快照左移、新卡从右缘左移入场） */
+  function beforeReviewPush() {
+    var h = window.__yb142;
+    if (!mq.matches || pageAnimating || !h || h.currentView() !== 'review') return null;
+    var stage = document.getElementById('reviewStage');
+    var viewReview = document.getElementById('view-review');
+    if (!stage || !viewReview || viewReview.hidden) return null;
+    /* 只在抽背首页（landing）发起时做入场转场 */
+    var landing = stage.querySelector('.recall-hero');
+    var summary = stage.querySelector('.review-summary');
+    if (!landing && !summary) return null;
+    var snap = makePanelSnapshot(stage, viewReview);
+    if (!snap) return null;
+    return { snap: snap, w: vwWidth() };
+  }
+  function afterReviewPush(ctx) {
+    if (!ctx) return;
+    var h = window.__yb142;
+    var stage = document.getElementById('reviewStage');
+    var hasCard = !!(stage && (stage.querySelector('.session-shell') || stage.querySelector('.recall-card')));
+    if (!h || h.currentView() !== 'review' || !stage || !hasCard) {
+      try { ctx.snap.layer.remove(); } catch (e) {}
+      return;
+    }
+    animatePagePair(ctx.snap.clone, 0, -ctx.w, stage, ctx.w, 0, PAGE_DUR, PAGE_EASE, function () {
+      try { ctx.snap.layer.remove(); } catch (e) {}
+      updateFloating();
+      scheduleFit();
+    });
+  }
+  window.__m142BeforeReviewPush = beforeReviewPush;
+  window.__m142AfterReviewPush = afterReviewPush;
+
+  /* ---------- 1.42 左缘右滑返回：上下级双页跟手平移 + 松手速度/阈值完成或回弹 ---------- */
   var edgeSwipe = null;
   var EDGE_START_PX = 26;
-  var EDGE_TRIGGER_PX = 58;
-
-  function edgeBackAvailable() {
-    return mq.matches && (canGoBackInLibrary() || canGoBackFromSettings());
-  }
 
   function setupEdgeBack() {
     document.addEventListener('touchstart', function (e) {
       if (!mq.matches || !e.touches || e.touches.length !== 1) { edgeSwipe = null; return; }
+      if (pageAnimating || !inLibraryView() || !canGoBackInLibrary()) { edgeSwipe = null; return; }
       var t = e.touches[0];
       if (t.clientX > EDGE_START_PX) { edgeSwipe = null; return; }
       if (e.target && e.target.closest && e.target.closest('.bar-chart')) { edgeSwipe = null; return; }
-      edgeSwipe = { x: t.clientX, y: t.clientY, t: Date.now(), active: edgeBackAvailable() };
+      if (isMultiSelect()) { edgeSwipe = null; return; }
+      edgeSwipe = {
+        x: t.clientX, y: t.clientY, lastX: t.clientX, lastT: Date.now(),
+        started: false, cancelled: false, prep: null, boundary: 0, vx: 0
+      };
     }, { capture: true, passive: true });
 
     document.addEventListener('touchmove', function (e) {
-      if (!edgeSwipe || !edgeSwipe.active || !e.touches || e.touches.length !== 1) return;
-      var t = e.touches[0];
-      var dx = t.clientX - edgeSwipe.x;
-      var dy = t.clientY - edgeSwipe.y;
-      if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 14) { edgeSwipe = null; stopEdgeVisual(); return; }
-      if (dx > 18 && dx > Math.abs(dy) * 1.2) {
-        document.body.classList.add('m-edge-backing');
-        document.body.classList.remove('m-edge-snap');
-      }
-    }, { capture: true, passive: true });
-
-    function finish(e) {
-      if (!edgeSwipe) return;
       var sw = edgeSwipe;
-      edgeSwipe = null;
-      var t = (e.changedTouches && e.changedTouches[0]) || null;
-      if (!t) { stopEdgeVisual(); return; }
+      if (!sw || !e.touches || e.touches.length !== 1) return;
+      var t = e.touches[0];
       var dx = t.clientX - sw.x;
       var dy = t.clientY - sw.y;
-      var dt = Date.now() - sw.t;
-      stopEdgeVisual();
-      if (sw.active && dx >= EDGE_TRIGGER_PX && Math.abs(dy) <= 56 && dx > Math.abs(dy) * 1.4 && dt <= 800) {
-        if (canGoBackInLibrary()) goBackInLibrary();
-        else if (canGoBackFromSettings()) goBackFromSettings();
+      if (!sw.started) {
+        if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 12) { edgeSwipe = null; return; }
+        if (dx < 6) return;
+        if (dx <= Math.abs(dy) * 1.1) return;
+        sw.started = true;
+        sw.prep = beginInteractiveBack();
+        if (!sw.prep) { edgeSwipe = null; return; }
+        sw.lastX = t.clientX; sw.lastT = Date.now();
+      }
+      if (e.cancelable) e.preventDefault();
+      var now = Date.now();
+      var dt = now - sw.lastT;
+      if (dt > 0) {
+        var inst = (t.clientX - sw.lastX) / dt;
+        sw.vx = sw.vx * 0.55 + inst * 0.45;
+        sw.lastX = t.clientX; sw.lastT = now;
+      }
+      var w = sw.prep.w || vwWidth();
+      var boundary = Math.max(0, Math.min(w, t.clientX));
+      sw.boundary = boundary;
+      sw.prep.snap.clone.style.transform = 'translate3d(' + boundary + 'px,0,0)';
+      if (sw.prep.liveEl) sw.prep.liveEl.style.transform = 'translate3d(' + (boundary - w) + 'px,0,0)';
+    }, { capture: true, passive: false });
+
+    function finishSwipe(e, cancelled) {
+      var sw = edgeSwipe;
+      edgeSwipe = null;
+      if (!sw) return;
+      if (!sw.started || !sw.prep) return;
+      var prep = sw.prep;
+      var w = prep.w || vwWidth();
+      var t = (e && e.changedTouches && e.changedTouches[0]) || null;
+      var now = Date.now();
+      var dt = Math.max(1, now - sw.lastT);
+      var vx = cancelled ? 0 : (t ? (t.clientX - sw.lastX) / dt : 0);
+      var velocity = Math.max(sw.vx || 0, vx || 0);
+      var boundary = sw.boundary || 0;
+      var shouldComplete = !cancelled && (boundary > w * 0.32 || (velocity > 0.45 && boundary > 28));
+      if (shouldComplete) {
+        animatePagePair(
+          prep.snap.clone, boundary, w,
+          prep.liveEl, boundary - w, 0,
+          300, PAGE_EASE,
+          function () {
+            try { prep.snap.layer.remove(); } catch (err) {}
+            document.body.classList.remove('m-page-swiping');
+            if (prep.finalize) prep.finalize();
+            updateFloating();
+          }
+        );
+      } else {
+        animatePagePair(
+          prep.snap.clone, boundary, 0,
+          prep.liveEl, boundary - w, -w,
+          260, 'cubic-bezier(.2,.8,.3,1)',
+          function () {
+            /* 先把原页面状态恢复完整，再移除快照，避免闪跳 */
+            if (prep.restore) { try { prep.restore(); } catch (err) {} }
+            try { prep.snap.layer.remove(); } catch (err) {}
+            document.body.classList.remove('m-page-swiping');
+            updateFloating();
+          }
+        );
       }
     }
-    document.addEventListener('touchend', finish, { capture: true, passive: true });
-    document.addEventListener('touchcancel', function () { edgeSwipe = null; stopEdgeVisual(); }, { capture: true, passive: true });
+    document.addEventListener('touchend', function (e) { finishSwipe(e, false); }, { capture: true, passive: true });
+    document.addEventListener('touchcancel', function (e) { finishSwipe(e, true); }, { capture: true, passive: true });
   }
 
-  function stopEdgeVisual() {
-    if (document.body.classList.contains('m-edge-backing')) {
-      document.body.classList.remove('m-edge-backing');
-      document.body.classList.add('m-edge-snap');
-      window.setTimeout(function () { document.body.classList.remove('m-edge-snap'); }, 230);
+  function beginInteractiveBack() {
+    var h = window.__yb142;
+    if (!h || pageAnimating || !inLibraryView() || !canGoBackInLibrary()) return null;
+    var editingNow = document.body.classList.contains('m-focus-editor');
+    var curEl = editingNow ? editorPanel : libraryPanel;
+    var childKey = libKeyForState();
+    var childScroll = currentScrollY();
+    libScrollMem[childKey] = childScroll;
+    var snap = makePanelSnapshot(curEl);
+    if (!snap) return null;
+    var restore = null;
+    var finalize = null;
+    var parentKey = null;
+    if (editingNow) {
+      h.commitCurrentUnit();
+      var parentFolder = activeFolderId();
+      parentKey = parentFolder ? 'folder:' + parentFolder : 'root';
+      suppressEditor = true;
+      sync();
+      h.renderSidebar();
+      h.updateHeader();
+      setScrollInstant(libScrollMem[parentKey] || 0);
+      restore = function () {
+        suppressEditor = false;
+        sync();
+        h.renderSidebar();
+        setScrollInstant(childScroll);
+        updateFloating();
+      };
+      finalize = function () {
+        try { h.purgeDraft(null); } catch (e) {}
+        h.renderSidebar();
+        sync();
+        updateFloating();
+      };
+    } else {
+      var childFolderId = activeFolderId();
+      var f = h.getFolder ? h.getFolder(childFolderId) : null;
+      var parentId = f && f.parentId ? f.parentId : null;
+      parentKey = parentId ? 'folder:' + parentId : 'root';
+      h.navigateFolder(parentId || null);
+      suppressEditor = true;
+      sync();
+      setScrollInstant(libScrollMem[parentKey] || 0);
+      restore = function () {
+        h.navigateFolder(childFolderId);
+        suppressEditor = true;
+        sync();
+        setScrollInstant(childScroll);
+        updateFloating();
+      };
+      finalize = function () {
+        sync();
+        updateFloating();
+      };
     }
+    if (!libraryPanel) {
+      try { snap.layer.remove(); } catch (e) {}
+      if (restore) restore();
+      return null;
+    }
+    document.body.classList.add('m-page-swiping');
+    document.body.classList.add('m-page-animating');
+    var w = vwWidth();
+    snap.layer.style.pointerEvents = 'none';
+    /* 初始边界 0：快照盖住原页面，上级页在屏幕左侧待命 */
+    snap.clone.style.transform = 'translate3d(0px,0,0)';
+    libraryPanel.style.transform = 'translate3d(' + (-w) + 'px,0,0)';
+    return {
+      snap: snap,
+      liveEl: libraryPanel,
+      w: w,
+      editingNow: editingNow,
+      childKey: childKey,
+      childScroll: childScroll,
+      restore: restore,
+      finalize: function () {
+        document.body.classList.remove('m-page-animating');
+        if (finalize) finalize();
+      }
+    };
   }
 
   /* ---------- 1.38 备份合并导入：接管 #importFile，保留现有内容只追加新内容 ---------- */
@@ -807,6 +1260,13 @@
         /* 若光标确实落到键盘下方，仅做最小滚动让光标可见 */
         ensureCaretAboveKeyboard();
       });
+    } else {
+      /* 1.42：键盘收起后导航重新出现，rAF 重新同步胶囊宽度，避免「返回」按钮留空/消失 */
+      window.requestAnimationFrame(function () {
+        if (!document.body.classList.contains('m-kb-open') && window.__yb142) {
+          try { window.__yb142.syncNavPill(false); } catch (e) {}
+        }
+      });
     }
   }
 
@@ -1056,16 +1516,17 @@
     var vw = window.innerWidth || document.documentElement.clientWidth || 390;
     var vh = window.innerHeight || document.documentElement.clientHeight || 800;
     var left = Math.max(8, Math.min(vw - bw - 8, r.left + r.width / 2 - bw / 2));
-    var top = r.bottom + 12;
+    var top = r.bottom + 9;
     var below = true;
-    if (top + bh > vh - 10) { top = Math.max(8, r.top - bh - 12); below = false; }
+    if (top + bh > vh - 10) { top = Math.max(8, r.top - bh - 9); below = false; }
     bubble.style.left = Math.round(left) + 'px';
     bubble.style.top = Math.round(top) + 'px';
     var arrow = bubble.querySelector('.m-chip-bubble-arrow');
     if (arrow) {
       var ax = Math.max(16, Math.min(bw - 16, r.left + r.width / 2 - left));
       arrow.style.left = Math.round(ax) + 'px';
-      arrow.classList.toggle('up', !below);
+      /* 1.42：气泡在抽背处下方(below=true)时箭头要朝上指向抽背处；在上方时朝下 */
+      arrow.classList.toggle('up', !!below);
     }
     bubble.style.visibility = '';
   }
@@ -1109,6 +1570,13 @@
           var input = document.getElementById('clozeAnswerInput');
           if (input) { input.readOnly = true; try { input.blur(); } catch (err) {} }
         }, 60);
+      } else {
+        /* 1.42：在点击手势内同步聚焦编辑弹窗输入框，确保 iOS 键盘正常弹出且不被瞬间收起 */
+        try {
+          var inp = document.getElementById('clozeAnswerInput');
+          var pop = document.getElementById('clozePopover');
+          if (inp && pop && !pop.hidden) inp.focus({ preventScroll: true });
+        } catch (err) {}
       }
     });
 
@@ -1597,9 +2065,20 @@
     return node && node.closest ? node.closest(selector) : null;
   }
 
+  /* 1.42：底部导航单击当前键不刷新；320ms 内快速双击才刷新当前视图 */
+  var navTapState = { view: null, at: 0 };
+  function refreshViewWithFeedback(view) {
+    var h = window.__yb142;
+    if (!h || !view) return;
+    try { h.refreshView(view); } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+    toast('已刷新当前界面', 'info', 1100);
+  }
+
   function onDocumentClick(event) {
     if (!mq.matches) return;
     var t = event.target;
+    var h = window.__yb142;
 
     /* 1) 主题：按会员等级解锁（游客只有 free） */
     var swatch = chosen(t, '[data-theme-id]');
@@ -1618,27 +2097,127 @@
     /* 2) 行内删除键（知识点 / 归纳夹）：只走删除（两次点击确认），不切换编辑态、不误开夹 */
     if (chosen(t, '[data-delete-id]') || chosen(t, '.unit-delete') || chosen(t, '.folder-row-del') || chosen(t, '[data-folder-del]')) return;
 
-    /* 3) 底部导航「知识库 / 返回」键：在子归纳夹内或知识点编辑页时充当返回键 */
-    var navLib = chosen(t, '.nav-btn[data-view="library"]');
-    if (navLib && inLibraryView() && canGoBackInLibrary()) {
-      event.preventDefault();
-      event.stopPropagation();
-      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
-      goBackInLibrary();
+    /* 3) 底部导航：当前键单击不刷新、快速双击刷新；知识库返回态单击仍执行返回 */
+    var navBtn = chosen(t, '.nav-btn[data-view]');
+    if (navBtn) {
+      var view = navBtn.getAttribute('data-view') || '';
+      var curView = h && h.currentView ? h.currentView() : '';
+      if (view === 'library' && inLibraryView() && canGoBackInLibrary()) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+        navTapState = { view: null, at: 0 };
+        goBackInLibraryAnimated();
+        return;
+      }
+      if (view === 'profile' && curView === 'settings') {
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+        navTapState = { view: null, at: 0 };
+        popSettingsView();
+        return;
+      }
+      if (view === curView) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+        var now = Date.now();
+        if (navTapState.view === view && (now - navTapState.at) <= 320) {
+          navTapState = { view: null, at: 0 };
+          refreshViewWithFeedback(view);
+        } else {
+          navTapState = { view: view, at: now };
+        }
+        return;
+      }
+      navTapState = { view: null, at: 0 };
       return;
     }
 
-    /* 4) 逐层浏览：点归纳夹 / 面包屑 / 返回 = 浏览态；点知识点 / 新建 = 编辑态 */
-    var toBrowse = chosen(t, '#unitList [data-folder-row]') ||
-      chosen(t, '#folderCrumbs [data-folder-nav]') ||
-      chosen(t, '[data-folder-back]');
-    var toEditor = chosen(t, '#newUnitBtn') || chosen(t, '#emptyNewBtn') ||
-      (chosen(t, '#unitList [data-unit-id]') && !isMultiSelect());
-    if (!toBrowse && !toEditor) return;
-    suppressEditor = toBrowse;
-    window.setTimeout(sync, 0);
-    window.setTimeout(sync, 80);
-    window.setTimeout(sync, 260);
+    /* 3.1) 设置页返回 → 我的，带平移转场 */
+    if (chosen(t, '[data-settings-back]')) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+      popSettingsView();
+      return;
+    }
+
+    /* 3.2) 我的 → 设置：旧页左移、设置页从右缘左移入场 */
+    if (chosen(t, '[data-profile-action="settings"]')) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+      pushSettingsView();
+      return;
+    }
+
+    /* 4) 知识库逐层浏览：进入下级/返回上级全部走双页平移转场 */
+    if (!inLibraryView()) return;
+
+    /* 长按删除归纳夹后吞掉随后的 click，不进入归纳夹 */
+    var longInfo = window.__m141FolderLongPress;
+    if (longInfo && Date.now() - longInfo.at < 900) {
+      var pressedRow = chosen(t, '#unitList [data-folder-row]');
+      if (pressedRow && pressedRow.getAttribute('data-folder-row') === longInfo.id) return;
+    }
+
+    var folderRow = chosen(t, '#unitList [data-folder-row]');
+    if (folderRow) {
+      if (isMultiSelect()) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+      pushIntoFolder(folderRow.getAttribute('data-folder-row'));
+      return;
+    }
+
+    var crumb = chosen(t, '#folderCrumbs [data-folder-nav]');
+    if (crumb) {
+      if (isMultiSelect()) return;
+      var targetFolder = crumb.getAttribute('data-folder-nav') || null;
+      var nowFolder = activeFolderId();
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+      if (!targetFolder) {
+        if (nowFolder) popToFolder(null, 'back');
+      } else if (targetFolder !== nowFolder) {
+        popToFolder(targetFolder, 'back');
+      }
+      return;
+    }
+
+    var backBtn = chosen(t, '[data-folder-back]');
+    if (backBtn) {
+      if (isMultiSelect()) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+      goBackInLibraryAnimated();
+      return;
+    }
+
+    var newBtn = chosen(t, '#newUnitBtn') || chosen(t, '#emptyNewBtn');
+    if (newBtn) {
+      if (!activeFolderId()) return; /* 没有打开归纳夹时让原逻辑给出提示 */
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+      pushIntoEditor(function () { if (h) h.createUnit(); }, true);
+      return;
+    }
+
+    var unitRow = chosen(t, '#unitList [data-unit-id]');
+    if (unitRow && !isMultiSelect()) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+      var uid = unitRow.getAttribute('data-unit-id');
+      pushIntoEditor(function () { if (h) h.selectUnit(uid); });
+      return;
+    }
   }
 
   /* 注册表单：校验昵称；阻止带空昵称的提交 */
@@ -1673,8 +2252,10 @@
   function resetToLibraryRoot() {
     if (!mq.matches) return;
     suppressEditor = true;
-    var root = document.querySelector('#folderCrumbs [data-folder-nav=""]');
-    if (root) root.click();
+    try {
+      if (window.__yb142) window.__yb142.navigateFolder(null);
+      else { var root = document.querySelector('#folderCrumbs [data-folder-nav=""]'); if (root) root.click(); }
+    } catch (e) {}
     sync();
     window.scrollTo({ top: 0, behavior: 'auto' });
   }

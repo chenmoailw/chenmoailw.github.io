@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="医背 1.41 移动端 — 面向医学生的知识点备忘录、归纳夹、挖空、翻面、涂鸦板与抽背工具">
+<meta name="description" content="医背 1.42 移动端 — 面向医学生的知识点备忘录、归纳夹、挖空、翻面、涂鸦板与抽背工具">
 <!-- ============================================================
      AI_WORK_BRIEF ·  AI 修改前必读（用户不可见，勿删）
      每次改版先读本段，再读实际代码；改完同步更新版本与记录。
      ============================================================ -->
-<script type="text/plain" id="ai-work-brief" data-version="1.41" data-updated="2026-12-18" data-ai-only="true">
+<script type="text/plain" id="ai-work-brief" data-version="1.42" data-updated="2026-12-18" data-ai-only="true">
 医背 · AI 工作必读（内部资料，不向用户展示）
-版本：1.41（移动端）｜基线：桌面 1.33 ｜ 最后更新：2026-12-18 ｜ 形态：单文件 HTML + 原生 JS，无构建
+版本：1.42（移动端）｜基线：桌面 1.33 ｜ 最后更新：2026-12-18 ｜ 形态：单文件 HTML + 原生 JS，无构建
 读取：源码搜索 AI_WORK_BRIEF，或 document.getElementById('ai-work-brief').textContent
 维护规则：修改前先完整阅读本段；每次改版①更新版本号/日期②在“版本记录”追加一条③同步修改受影响的规则与锚点；只增改，不清空历史；本段约 14KB 纯文本，不渲染、不进界面。
 
@@ -102,31 +102,33 @@
 - 1.32：四项圆角底部导航与跨多项连续滑动；归纳夹小型左上返回键；标题专属搜索与列表内紧凑新建键；六档月付/年付会员测试激活及动态展示；我的→设置接通，底部设置键移除。
 - 1.33（当前）：七色主题联动四处；结算改 2 秒；24 句随机鼓励语改为顶部胶囊不挡卡；归纳夹返回键移到新建知识点上方；设置页左上返回；六档会员卡与我的通行证换新；退出登录接通；纯图案图标；底部导航再美化。沿用 app_17kym7c29z8 覆盖升级。
 
-十一、移动端（PWA 形态，独立迭代；当前 1.41）
-- 形态与构建：本文件是移动端 PWA 产物。build/transform.js 从 1.33 单文件源码抓取 → patchMobile() 定点改写 → 注入 src/mobile.css 与 src/mobile.js → index.html；桌面端 1.33 不受影响。只允许改 src/mobile.css、src/mobile.js、manifest.json、sw.js、build/transform.js、build/make-icons.js；不要直接改源 医背1.33.html。源文件存放在 chenmoailw/chenmoailw.github.io 仓库 mobile-src/，推该仓库 main 触发 Actions 用 mobile-src 重建并发布 Pages。sw 缓存 yibei-1.41-v1，标题/设置/我的版本号同步 1.41。
+十一、移动端（PWA 形态，独立迭代；当前 1.42）
+- 形态与构建：本文件是移动端 PWA 产物。build/transform.js 从 1.33 单文件源码抓取 → patchMobile() 定点改写 → 注入 src/mobile.css 与 src/mobile.js → index.html；桌面端 1.33 不受影响。只允许改 src/mobile.css、src/mobile.js、manifest.json、sw.js、build/transform.js、build/make-icons.js；不要直接改源 医背1.33.html。源文件存放在 chenmoailw/chenmoailw.github.io 仓库 mobile-src/，推该仓库 main 触发 Actions 用 mobile-src 重建并发布 Pages。sw 缓存 yibei-1.42-v1，标题/设置/我的版本号同步 1.42。
 - 机型基准：iPhone 17（CSS 402×874，安全区上 62 / 下 34），兼容 ≤820px；旧功能保持不回退。
 - 既有规则（勿回退）：
   1) .topbar ≤820px 隐藏；知识库单栅逐层浏览（默认全部归纳夹根层；点夹/面包屑只下钻，点知识点/新建才进编辑），刷新回根层；搜索匹配全部知识点标题 + 归纳夹名并补路径；空草稿 draft 离开/切页/启动自动清除且不进回收站；多选「转移」#mBulkMoveBtn/#mMoveSheet，目标禁用自身与后代。
-  2) 返回：无悬浮返回钮/行内返回条。知识库可返回（编辑页或子夹）时底部导航知识库键图标换 ←、文字换「返回」，点击编辑页→purgeDraft 回列表、夹内→退多选再回上级；离开知识库恢复书本图标+「知识库」。左缘右滑（x≤26、dx≥58、横向为主、≤800ms）同逻辑；设置子页右滑回「我的」；根层/其它主 tab 不触发。悬浮加号 #mFloatAdd（left 28px、56px、纸白底+主题色加号）仅知识库+夹内+列表态+非多选显示，点击复用 #newUnitBtn/createUnit。
-  3) 导航：bottom calc(1px + safe-b)、padding 5 5 8、radius 25、按钮 min-height 53；胶囊 WAAPI 连续滑动（__yb138 重写 syncNavPill）；左缘返回只在可返回时触发。
+  2) 返回：无悬浮返回钮/行内返回条。知识库可返回（编辑页或子夹）时底部导航知识库键图标换 ←、文字换「返回」；离开知识库恢复书本图标+「知识库」。左缘右滑仅知识库非初始界面触发，采用上下级双页跟手平移（当前页与上级页交界线=拇指位置；松手按阈值/速度完成或回弹，见 1.42 专项）；根层/其它主 tab 不触发。悬浮加号 #mFloatAdd（left 28px、56px、纸白底+主题色加号）仅知识库+夹内+列表态+非多选显示，点击复用 #newUnitBtn/createUnit。
+  3) 导航：bottom calc(1px + safe-b)、padding 5 5 8、radius 25、按钮 min-height 53；胶囊 WAAPI 连续滑动（__yb138 重写 syncNavPill，隐藏/宽度为 0 时不得覆盖缓存）；单击当前导航键不刷新，仅快速双击当前导航键刷新当前界面；知识库键显示「返回」时单击执行返回，不参与双击刷新。
   4) 备份导入为合并：__yb138.importBackupMerge 保留现有，仅追加本机没有的归纳夹/知识点/画板/历史，同内容去重、id 冲突换新 id；导入后回知识库根层。
   5) 抽背卡：#reviewStage .recall-card 卡内纵向 flex，.review-content 内部滚动（--m-card-max 由 fitReviewCard 写入），.review-actions 卡底常驻；抽背首页 .recall-hero 与强调色随当前主题（彩虹单独渐变）；答错鼓励 .fx-note 按安全区下移避开刘海/灵动岛。
   6) 输入与选取：所有输入控件字号 ≥16px；禁止缩放（viewport + gesture/多指/dblclick/Ctrl 滚轮快捷键）；展示型文本禁止长按选取，仅 input/textarea/select/[contenteditable]/编辑区可选取。
   7) 主题/会员：THEME_TIER green:free/blue:go/yellow:plus/purple:pro/red:max/gold:ultra/rainbow:ultra；游客 currentTier 恒 free，boot 清 guests，越权回 green；订阅会员须登录；注册必填昵称；游客/登录/退出即时同步主题与会员卡等级样式。
-  8) 弹窗：登录/注册单列铺满纵滚；会员 .plan-grid 内部滚动、激活条底部固定；未来 14 天柱状图横向滚动。
+  8) 弹窗：登录/注册单列铺满纵滚；会员 .plan-grid 内部滚动、激活条底部固定；未来 14 天柱状图横向滚动；抽背处编辑弹窗 #clozePopover 在移动端键盘弹出时保持可见可输入，不随 resize/scroll 被关闭。
   9) 视觉：PRO+ 的 .profile-member 与 .recall-hero 只做颜色/亮度/柔光呼吸（.m-breath，不缩放不改尺寸）；导航灯条固定宽度只呼吸颜色；状态栏提醒 #mStatusPush 与原生 yibeiNotify 通知桥保留；新建归纳夹 #newFolderBtn 加强；主 tab 切换瞬时恢复原滚动位置（.view 无入场动画、scroll-behavior:auto）。
-  10) 挖空/翻面显示与行引导：编辑态 cloze-chip 主题色下划线按字数占位、flip-chip 单行虚线框贴字宽 / 多行成块；多行 flip 后光标在下方新行，单行与多行 cloze 可同行续写；normalizeEditorLines 把顶层裸文本/br 归一为 .m-ed-line，行末 ::after 显示回车符「↵」（不入正文）；选区含已有 data-cloze/data-flip 拒绝。
-- 1.41 专项（当前，勿回退）：
-  ① 归纳夹方块栅格：renderSidebar 把子归纳夹包进 .m-folder-grid，一行 4 个 58×58 方块（图标 + 名称，按原行高为边长，4 列 space-between，上下行不重叠）；隐藏原行元信息与行内删除按钮；方块按从左到右换行，知识点列表仍在归纳夹栅格下方（含第二行仅一个夹）。
-  ② 长按删除归纳夹：列表态长按子归纳夹 700ms 触发确认弹窗；确认后删除该归纳夹，其子夹上移父级、直属知识点回“未归类”，归纳夹本身以 kind:'folder' 进入 state.trash 回收站；回收站可恢复归纳夹（回到原父级，父级不在则最外层）或彻底删除；不再使用行内删除按钮/连续点击。
-  ③ 键盘态不再底部对齐：取消 padding-top 底部对齐；进入键盘态时记录并恢复 editorContent.scrollTop，使文本在编辑框内保持原位置；仅当光标落到键盘可视区下方时最小滚动保证可见；保留整页锁定、隐藏导航、编辑器内部滚动、禁止滑动收键盘（只点键盘自带收起键）；iOS 原生壳 keyboardDismissMode=.none。
-  ④ 抽背处点击气泡：编辑态点击编辑框内 data-cloze/data-flip 不聚焦、不拉键盘、不直接开原弹窗；在抽背处旁显示带指向箭头的 #mChipBubble，「编辑该抽背处内容」按钮才调用原 openClozePopover 编辑；再次点同一抽背处或点其他地方关闭，点另一抽背处切换；点普通含回车符行仍正常聚焦拉键盘。
-  ⑤ 键盘锁定胶囊：编辑工具栏第二行开头 #mKbLockBtn 胶囊开关，localStorage yibei_v141_kb_lock 记忆；开启时编辑页内 editor contenteditable=false、title/cloze input readOnly、focusin 立刻失焦并退出键盘态，任何点击不拉键盘；关闭恢复；仅编辑知识点页生效。
-  ⑥ 选字/批量选区：工具栏 clozeBtn/flipBtn 捕获点击——已有非折叠选区时直接转挖空/翻面（按钮兼确认）；无选区时进入待选模式，工具栏按钮高亮；点击编辑区文字自动选中一小段（约 4 字/词组）并显示原生选取标，可手动拖动微调；选区变化/拖动时 #mSelConfirm 隐藏，停止约 260ms 后在选取标下方错行位置弹出确认按钮（空间不足放上方），点击确认后转挖空/翻面；待选模式下再次点同一工具按钮取消，点另一工具按钮切换。
-- 关键锚点：APP_VERSION / SCHEMA_VERSION / STORAGE_KEY(yibei_v1_state)=units/folders/boards/trash/history/settings；renderSidebar / renderEditor / renderReviewLanding / renderReviewUnit / finalizeCurrentUnit；exportBackup / importBackupFile；switchView / activateNav / syncNavPill；openClozePopover / closeClozePopover / markSelectionAsChip / savedRange；deleteFolder / restoreTrashEntry / renderTrashModal / purgeTrashEntry / clearTrash；window.__yb137{commit,purgeDraft,moveSelection,folders,selection}；window.__yb138{importBackupMerge}；window.__yb140{dueCount,notifyDue,scrollMem,applyBreathFx,updateNavGlow}；window.__yb141{baseMark,setSavedRange,editChip,deleteFolder}；mobile.js: suppressEditor / updateFloating / leaveEditorToList / canGoBackInLibrary / goBackInLibrary / setupEdgeBack / setupMergeImport / lockTextSelection / setupKeyboardUX / setupKeyboardLock / setupChipBubble / setupSelectionMode / setupFolderLongPress / applyBreathFx / setupStatusPush / updateNavGlow；DOM：#editorWorkspace #editorContent #unitList #folderCrumbs #folderBackSlot #mFloatAdd #newFolderBtn #navPill #reviewStage #reviewContent #clozePopover #importFile .main-nav #mStatusPush #mChipBubble #mKbLockBtn #mSelConfirm .m-folder-grid。
+  10) 挖空/翻面显示与行引导：编辑态 cloze-chip 主题色下划线按字数占位、flip-chip 单行虚线框贴字宽 / 多行成块；多行 flip 后光标在下方新行，单行与多行 cloze 可同行续写；normalizeEditorLines 把顶层裸文本/br 归一为 .m-ed-line，行末 ::after 显示回车符「↵」（不入正文）；选区含已有 data-cloze/data-flip 拒绝；涂鸦板抽背处（flip-media[data-flip-kind="board"]）按多行翻面处理：所在行不显示行末回车符，自动在其下一行生成带回车符的可输入行。
+  11) 1.41 已验收规则（勿回退）：子归纳夹为 .m-folder-grid 一行 4 个 58×58 方形栅格（左到右换行、行间零重叠），知识点排在栅格下一行；长按子归纳夹 0.7 秒确认删除并进回收站可恢复；键盘态文本保持编辑框内原位置；编辑工具栏有记忆式键盘锁定胶囊 #mKbLockBtn（yibei_v141_kb_lock），开启时任何点击不拉键盘；无选区点挖空/翻面进入待选模式，自动选取小段并显示错行确认按钮 #mSelConfirm，拖动选区隐藏、停止约 260ms 再出现。
+- 1.42 专项（当前，勿回退）：
+  ① 抽背处气泡箭头：positionChipBubble 的箭头必须指向被点击的抽背处中心（气泡在抽背处下方时箭头朝上，在上方时朝下；箭头 x 对准 chip 中心并限制在气泡内）。
+  ② 抽背处编辑弹窗键盘：点击气泡「编辑该抽背处内容」打开 #clozePopover 后，键盘弹出不得触发 resize/scroll 把弹窗关闭；弹窗输入框可正常聚焦并保持键盘；点完成后关闭并同步收键盘。
+  ③ 知识库左缘右滑返回：仅知识库非初始界面（编辑页/子归纳夹）启用；跟手时克隆当前页作顶层快照，真实上级页同步渲染在屏幕左侧，二者交界线=手指 x；当前页右移、上级页跟进；松手按交界线阈值或速度用缓动向 W 完成返回或向 0 回弹恢复；整个过渡无闪白、无跳变。
+  ④ 单击底部当前导航键不刷新界面；仅快速双击（≤320ms）当前导航键刷新对应视图并给轻提示；知识库导航键显示「返回」时单击仍执行返回；只有显示「知识库」时才有双击刷新。
+  ⑤ 下级页面转场：点击知识库内进入下级页面（归纳夹→子夹、进入编辑页、新建知识点、面包屑/返回键回上级，「我的→设置」与设置返回同理）时，必须是旧页向左平移出屏、新页从屏幕右缘向左平移入场的同步平移过渡（约 320ms，缓动，无闪白/无硬切）。
+  ⑥ 涂鸦板抽背处按多行翻面块处理：同行不显示回车符，并在下一行自动生成带回车符的行；同行仍可输入文字。
+  ⑦ 编辑页收起键盘等操作后底部导航「返回」按钮不得消失/宽度为 0：syncNavPill 在导航或按钮矩形宽 <10px 时直接返回不覆盖缓存；标签切换、键盘收起后 rAF 重新同步胶囊。
+- 关键锚点：APP_VERSION / SCHEMA_VERSION / STORAGE_KEY(yibei_v1_state)=units/folders/boards/trash/history/settings；renderSidebar / renderEditor / renderReviewLanding / renderReviewUnit / finalizeCurrentUnit；exportBackup / importBackupFile；switchView / activateNav / syncNavPill；openClozePopover / closeClozePopover / markSelectionAsChip / savedRange；deleteFolder / restoreTrashEntry / renderTrashModal / purgeTrashEntry / clearTrash；window.__yb137{commit,purgeDraft,moveSelection,folders,selection}；window.__yb138{importBackupMerge}；window.__yb140{dueCount,notifyDue,scrollMem,applyBreathFx,updateNavGlow}；window.__yb141{baseMark,setSavedRange,editChip,deleteFolder}；window.__yb142{navigateFolder,selectUnit,createUnit,switchView,refreshView,currentView,activeFolderId,activeUnitId,commitCurrentUnit,purgeDraft,syncNavPill}；mobile.js: suppressEditor / updateFloating / leaveEditorToList / canGoBackInLibrary / setupEdgeBack / setupPageTransitions / setupNavDoubleTap / setupChipBubble / setupKeyboardUX / setupKeyboardLock / setupSelectionMode / setupFolderLongPress；DOM：#editorWorkspace #editorContent #unitList #folderCrumbs #folderBackSlot #mFloatAdd #newFolderBtn #navPill #reviewStage #reviewContent #clozePopover #importFile .main-nav #mStatusPush #mChipBubble #mKbLockBtn #mSelConfirm .m-folder-grid .m-page-layer。
 </script>
 <!-- ===================== AI_WORK_BRIEF 结束 ===================== -->
-<title>医背 1.41 · 医学生的抽背备忘录（移动端）</title>
+<title>医背 1.42 · 医学生的抽背备忘录（移动端）</title>
 <!-- 1.33 纯图案应用图标（无文字）：记忆卡 + 金色标记 -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%2317423c'/%3E%3Cpath d='M20 13h13.5l9.5 9.5V49a3 3 0 0 1-3 3H20a3 3 0 0 1-3-3V16a3 3 0 0 1 3-3Z' fill='%23fbf6e9'/%3E%3Cpath d='M33.5 13v6.5a2 2 0 0 0 2 2H42' fill='%23dcc9a0'/%3E%3Crect x='24' y='29' width='14' height='3.6' rx='1.8' fill='%232b6a5f'/%3E%3Crect x='24' y='36.5' width='9.5' height='3.6' rx='1.8' fill='%23a8c0b6'/%3E%3Crect x='24' y='44' width='14' height='3.6' rx='1.8' fill='%23cbb891'/%3E%3Cpath d='M50 36.5l2.1 5.9 5.9 2.1-5.9 2.1-2.1 5.9-2.1-5.9-5.9-2.1 5.9-2.1Z' fill='%23d8b25f'/%3E%3C/svg%3E">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&amp;family=Noto+Serif+SC:wght@500;600;700;900&amp;display=swap">
@@ -3968,6 +3970,61 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   }
 }
 
+/* ============================================================
+   1.42：双页平移转场 / 左缘跟手返回 / 抽背处编辑弹窗键盘 / 涂鸦板行
+   ============================================================ */
+@media(max-width:820px){
+  /* ① 双页平移转场层：旧页快照置顶，与真实新页同步平移动画 */
+  .m-page-layer{
+    position:fixed;inset:0;z-index:66;overflow:hidden;pointer-events:none;
+    contain:strict;
+  }
+  .m-page-snap{
+    pointer-events:none!important;
+    will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  }
+  html body #view-library .m-page-layer .library-panel{display:flex!important}
+  html body #view-library .m-page-layer .editor-panel{display:block!important}
+  .m-page-layer .library-panel{display:flex!important}
+  .m-page-layer .editor-panel{display:block!important}
+  body.m-page-animating main,
+  body.m-page-animating .main-nav,
+  body.m-page-animating #mFloatAdd,
+  body.m-page-animating .app-foot{pointer-events:none!important}
+  body.m-page-swiping{overflow-x:hidden!important;overscroll-behavior:none!important}
+  body.m-page-swiping .m-page-layer{pointer-events:none!important}
+
+  /* ② 涂鸦板抽背处：多行翻面块，同行不显示回车符，下一行自动生成可输入行 */
+  #editorContent > div.m-board-line::after,
+  #editorContent > p.m-board-line::after,
+  #editorContent > div:has(> .flip-chip.flip-media[data-flip-kind="board"])::after,
+  #editorContent > p:has(> .flip-chip.flip-media[data-flip-kind="board"])::after{
+    content:none!important;display:none!important;
+  }
+  #editorContent > div.m-board-line,
+  #editorContent > div:has(> .flip-chip.flip-media[data-flip-kind="board"]){min-height:1.92em}
+
+  /* ③ 抽背处编辑弹窗在键盘态：固定在可视区顶部安全区，可滚动，键盘不闪退 */
+  .cloze-popover{width:min(340px,calc(100vw - 16px))}
+  .cloze-answer-input{font-size:16px!important;line-height:1.5}
+  body.m-kb-open .cloze-popover,
+  body.m-kb-open .popover.cloze-popover{
+    position:fixed!important;
+    left:8px!important;right:8px!important;
+    width:auto!important;max-width:none!important;
+    top:calc(var(--m-safe-t, env(safe-area-inset-top, 0px)) + 8px)!important;
+    bottom:auto!important;
+    max-height:calc(var(--m-vvh, 100dvh) - var(--m-safe-t, env(safe-area-inset-top, 0px)) - 16px)!important;
+    overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    z-index:130!important;
+    transform:none!important;animation:none!important;
+  }
+  body.m-kb-open .cloze-popover .cloze-answer-input{
+    font-size:16px!important;min-height:92px;max-height:34vh;resize:none;
+  }
+  body.m-kb-open .cloze-popover .cloze-popover-actions{position:sticky;bottom:0;background:var(--surface);padding-bottom:2px}
+}
+
 </style>
 </head>
 <body>
@@ -4039,7 +4096,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
       </button>
       <div class="top-meta">
         <span class="top-date"><i class="date-dot"></i><span id="todayLabel"></span></span>
-        <span class="version-pill">V 1.41</span>
+        <span class="version-pill">V 1.42</span>
       </div>
     </div>
   </header>
@@ -4334,7 +4391,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   </main>
 
   <footer class="app-foot">
-    <span class="foot-brand"><i class="dot"></i>医背 1.41 · 为医学生而作</span>
+    <span class="foot-brand"><i class="dot"></i>医背 1.42 · 为医学生而作</span>
     <span class="foot-note">数据仅保存在本机浏览器 · 可在设置中导出备份</span>
   </footer>
 
@@ -5435,10 +5492,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   async function switchView(view, options = {}) {
     if (!['library', 'review', 'stats', 'settings', 'profile'].includes(view)) return;
     if (view === currentView && !options.force) {
-      if (view === 'review') renderReviewView();
-      if (view === 'stats') renderStats();
-      if (view === 'settings') renderSettings();
-      if (view === 'profile') renderProfile();
+      /* 1.42：同视图单击不刷新；移动端快速双击才刷新当前视图 */
       return;
     }
     if (reviewSession && !reviewSession.summaryShown && view !== 'review' && reviewSession.current && !reviewSession.current.finalized) {
@@ -6664,7 +6718,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     renderSidebar();
     renderEditor();
     updateHeader();
-    window.setTimeout(() => $('#titleInput')?.focus(), 80);
+    if (!window.matchMedia('(max-width: 820px)').matches) window.setTimeout(() => $('#titleInput')?.focus(), 80);
     showToast('已新建知识点，先写标题和内容吧', 'info', 2200);
   }
 
@@ -7693,11 +7747,11 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     });
     window.addEventListener('resize', () => {
       closeColorPopover();
-      closeClozePopover();
+      if (!window.matchMedia('(max-width: 820px)').matches) closeClozePopover();
     });
     window.addEventListener('scroll', () => {
       closeColorPopover();
-      closeClozePopover();
+      if (!window.matchMedia('(max-width: 820px)').matches) closeClozePopover();
     }, { passive: true });
 
     document.addEventListener('keydown', (event) => {
@@ -9646,7 +9700,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
       </div>
       <div class="stats-head">
         <div class="stats-head-copy">
-          <p class="eyebrow">SETTINGS · V 1.41</p>
+          <p class="eyebrow">SETTINGS · V 1.42</p>
           <h1 class="page-title">设置</h1>
           <p class="page-lead">复习规则都在这里。数据只保存在当前浏览器，不会上传服务器。</p>
         </div>
@@ -9767,7 +9821,7 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
             <p class="eyebrow">ABOUT · 医背</p>
             <h2>把该记的，<br>慢慢记牢。</h2>
             <p>给医学生用的备忘录和抽背本。先写下知识点，再按错误安排下一次复习。</p>
-            <div class="about-meta"><span>VERSION 1.41</span><span>LOCAL-FIRST</span><span>${state.units.length} UNITS</span></div>
+            <div class="about-meta"><span>VERSION 1.42</span><span>LOCAL-FIRST</span><span>${state.units.length} UNITS</span></div>
           </section>
         </div>
       </div>`;
@@ -11063,6 +11117,8 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     if (!active) return;
     const navRect = nav.getBoundingClientRect();
     const btnRect = active.getBoundingClientRect();
+    /* 1.42：导航隐藏或尚未布局时矩形为 0，不能用 0 覆盖胶囊有效宽度（否则返回按钮消失） */
+    if (navRect.width < 10 || btnRect.width < 10) return;
     const toX = btnRect.left - navRect.left - nav.clientLeft;
     const toW = btnRect.width;
     let fromX = Number.isFinite(pill._navX) ? pill._navX : toX;
@@ -11564,6 +11620,25 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
         run.push(n);
       });
       flush();
+      /* 1.42：涂鸦板抽背处视为多行翻面块，所在行不显示行末回车符；自动在其下方补一行可输入行 */
+      const boardChips = Array.from(editor.querySelectorAll('.flip-chip.flip-media[data-flip-kind="board"]'));
+      boardChips.forEach((chip) => {
+        let line = chip.parentElement;
+        while (line && line.parentElement !== editor && line !== editor) line = line.parentElement;
+        if (!line || line === editor) return;
+        if (!line.classList.contains('m-board-line')) { line.classList.add('m-board-line'); changed = true; }
+        const next = line.nextElementSibling;
+        if (!next || !/^(DIV|P|LI|H1|H2|H3|H4|BLOCKQUOTE)$/.test(next.tagName)) {
+          const fresh = document.createElement('div');
+          fresh.className = 'm-ed-line';
+          fresh.innerHTML = '<br>';
+          editor.insertBefore(fresh, line.nextSibling);
+          changed = true;
+        } else if (!next.querySelector('br,[data-cloze],[data-flip],img,table') && String(next.textContent || '').trim() === '') {
+          next.innerHTML = '<br>';
+          changed = true;
+        }
+      });
       if (saved && changed) {
         try {
           if (editor.contains(saved.sc) && editor.contains(saved.ec)) {
@@ -11855,6 +11930,72 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     deleteFolder: __m141DeleteFolder
   };
 
+
+  /* ========== 1.42 移动端外壳钩子（仍在本 IIFE 闭包内） ========== */
+  function __m142RefreshView(view) {
+    if (!view) return;
+    try {
+      if (view === 'library') {
+        commitCurrentUnit({ silent: true });
+        updateHeader();
+        renderSidebar();
+        renderEditor();
+      } else if (view === 'review') {
+        renderReviewView();
+      } else if (view === 'stats') {
+        renderStats();
+      } else if (view === 'settings') {
+        renderSettings();
+      } else if (view === 'profile') {
+        renderProfile();
+      }
+    } catch (e) {}
+  }
+
+  window.__yb142 = {
+    navigateFolder: function (folderId) { navigateFolder(folderId); },
+    selectUnit: function (id) { selectUnit(id); },
+    createUnit: function () { createUnit(); },
+    switchView: function (view, options) { return switchView(view, options); },
+    refreshView: __m142RefreshView,
+    currentView: function () { return currentView; },
+    activeFolderId: function () { return activeFolderId; },
+    activeUnitId: function () { return activeUnitId; },
+    folderDepth: function (id) {
+      let d = 0; let f = id ? getFolder(id) : null;
+      while (f) { d++; f = f.parentId ? getFolder(f.parentId) : null; }
+      return d;
+    },
+    commitCurrentUnit: function () { try { commitCurrentUnit({ silent: true }); } catch (e) {} },
+    purgeDraft: function (keepId) { try { if (typeof purgeDraftUnits === 'function') purgeDraftUnits(keepId || null); } catch (e) {} },
+    renderSidebar: function () { try { renderSidebar(); } catch (e) {} },
+    renderEditor: function () { try { renderEditor(); } catch (e) {} },
+    updateHeader: function () { try { updateHeader(); } catch (e) {} },
+    syncNavPill: function (animate) { try { if (typeof syncNavPill === 'function') syncNavPill(animate === true); } catch (e) {} },
+    getFolder: function (id) { return getFolder(id); }
+  };
+
+  /* 1.42：抽背首页 → 答题卡 也走「旧页左移、新页从右缘左移入场」的平移转场 */
+  const __m142OrigStartReviewSession = startReviewSession;
+  startReviewSession = function (options) {
+    let ctx = null;
+    try { if (typeof window.__m142BeforeReviewPush === 'function') ctx = window.__m142BeforeReviewPush(); } catch (e) {}
+    const ret = __m142OrigStartReviewSession.apply(this, arguments);
+    try { if (typeof window.__m142AfterReviewPush === 'function') window.__m142AfterReviewPush(ctx); } catch (e) {}
+    return ret;
+  };
+
+  /* 1.42：涂鸦板 chip 插入后立即归一行：当前行隐藏回车符，并在下一行生成新的可输入行 */
+  const __m142OrigEnsureBoardChip = ensureBoardChip;
+  ensureBoardChip = function () {
+    const r = __m142OrigEnsureBoardChip.apply(this, arguments);
+    try {
+      if (typeof scheduleNormalizeEditorLines === 'function') scheduleNormalizeEditorLines();
+      else if (window.__yb140 && typeof window.__yb140.scheduleNormalizeEditorLines === 'function') window.__yb140.scheduleNormalizeEditorLines();
+    } catch (e) {}
+    return r;
+  };
+
   boot();
 })();
 </script>
@@ -12043,6 +12184,13 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
       var wantAria = canBack ? '返回上一级' : '知识库';
       if ((navBtn.getAttribute('aria-label') || '') !== wantAria) navBtn.setAttribute('aria-label', wantAria);
     }
+    if (mq.matches && window.__yb142) {
+      window.requestAnimationFrame(function () {
+        if (!document.body.classList.contains('m-kb-open')) {
+          try { window.__yb142.syncNavPill(false); } catch (err) {}
+        }
+      });
+    }
     var showAdd = mq.matches && lib && !editing && !!folder && !isMultiSelect();
     document.body.classList.toggle('m-has-add', showAdd);
   }
@@ -12119,61 +12267,507 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     return false;
   }
 
-  /* ---------- 1.38 左缘右滑返回（类 iOS 边缘返回手势） ---------- */
+  /* ---------- 1.42 下级页平移转场 + 边缘跟手返回 ---------- */
+  var pageAnimating = false;
+  var libScrollMem = Object.create(null);
+  var PAGE_DUR = 320;
+  var PAGE_EASE = 'cubic-bezier(.22,.75,.25,1)';
+
+  function vwWidth() { return window.innerWidth || docEl.clientWidth || 390; }
+
+  function libKeyForState() {
+    var h = window.__yb142;
+    if (document.body.classList.contains('m-focus-editor')) {
+      return 'editor:' + (h && h.activeUnitId ? h.activeUnitId() : '');
+    }
+    var fid = activeFolderId();
+    return fid ? 'folder:' + fid : 'root';
+  }
+
+  function currentScrollY() { return window.scrollY || window.pageYOffset || 0; }
+
+  function setScrollInstant(y) {
+    try { window.scrollTo({ top: y || 0, left: 0, behavior: 'instant' }); }
+    catch (e) { window.scrollTo(0, y || 0); }
+  }
+
+  function syncCloneState(src, dst) {
+    if (!src || !dst) return;
+    try {
+      var sAll = src.querySelectorAll('input,textarea,select');
+      var dAll = dst.querySelectorAll('input,textarea,select');
+      var n = Math.min(sAll.length, dAll.length);
+      for (var i = 0; i < n; i++) {
+        var a = sAll[i], b = dAll[i];
+        if (a.tagName === 'SELECT') b.value = a.value;
+        else if (a.type === 'checkbox' || a.type === 'radio') b.checked = a.checked;
+        else {
+          b.value = a.value;
+          if (a.tagName === 'TEXTAREA') b.textContent = a.value;
+        }
+      }
+      var sc = src.querySelectorAll('canvas'), dc = dst.querySelectorAll('canvas');
+      var cn = Math.min(sc.length, dc.length);
+      for (var j = 0; j < cn; j++) {
+        try {
+          var c = dc[j], x = c.getContext('2d');
+          if (!x) continue;
+          x.clearRect(0, 0, c.width, c.height);
+          x.drawImage(sc[j], 0, 0);
+        } catch (e) {}
+      }
+      var sa = src.querySelectorAll('*'), da = dst.querySelectorAll('*');
+      var en = Math.min(sa.length, da.length);
+      for (var k = 0; k < en; k++) {
+        if (sa[k].scrollTop || sa[k].scrollLeft) {
+          try { da[k].scrollTop = sa[k].scrollTop; da[k].scrollLeft = sa[k].scrollLeft; } catch (e) {}
+        }
+      }
+    } catch (e) {}
+  }
+
+  function makePanelSnapshot(el, host) {
+    if (!el) return null;
+    var rect = el.getBoundingClientRect();
+    var layer = document.createElement('div');
+    layer.className = 'm-page-layer';
+    layer.setAttribute('aria-hidden', 'true');
+    var clone = el.cloneNode(true);
+    clone.classList.add('m-page-snap');
+    clone.style.position = 'absolute';
+    clone.style.left = rect.left + 'px';
+    clone.style.top = rect.top + 'px';
+    clone.style.width = rect.width + 'px';
+    clone.style.height = rect.height + 'px';
+    clone.style.maxHeight = 'none';
+    clone.style.margin = '0';
+    clone.style.boxSizing = 'border-box';
+    clone.style.transform = 'translate3d(0,0,0)';
+    clone.style.willChange = 'transform';
+    syncCloneState(el, clone);
+    layer.appendChild(clone);
+    (host || (viewLibrary && viewLibrary.contains(el) ? viewLibrary : document.body)).appendChild(layer);
+    return { layer: layer, clone: clone, rect: rect };
+  }
+
+  function makeSlideAnim(el, fromX, toX, duration, easing) {
+    if (!el) return null;
+    el.style.transform = 'translate3d(' + fromX + 'px,0,0)';
+    void el.offsetWidth;
+    if (typeof el.animate !== 'function') {
+      el.style.transform = 'translate3d(' + toX + 'px,0,0)';
+      return null;
+    }
+    return el.animate([
+      { transform: 'translate3d(' + fromX + 'px,0,0)' },
+      { transform: 'translate3d(' + toX + 'px,0,0)' }
+    ], { duration: duration, easing: easing, fill: 'both' });
+  }
+
+  function animatePagePair(elA, fromA, toA, elB, fromB, toB, duration, easing, done) {
+    pageAnimating = true;
+    document.body.classList.add('m-page-animating');
+    var a1 = makeSlideAnim(elA, fromA, toA, duration, easing);
+    var a2 = makeSlideAnim(elB, fromB, toB, duration, easing);
+    var finished = false;
+    var pending = 2;
+    var timer = 0;
+    function finish() {
+      if (finished) return;
+      finished = true;
+      window.clearTimeout(timer);
+      /* 先把基础样式设到动画终点，再取消 WAAPI 填充并回调；避免快照/新页在移除前闪回起点 */
+      if (elA) elA.style.transform = 'translate3d(' + toA + 'px,0,0)';
+      if (elB) elB.style.transform = 'translate3d(' + toB + 'px,0,0)';
+      try { a1 && a1.cancel(); } catch (e) {}
+      try { a2 && a2.cancel(); } catch (e) {}
+      if (done) done();
+      if (elA) elA.style.transform = '';
+      if (elB) elB.style.transform = '';
+      pageAnimating = false;
+      document.body.classList.remove('m-page-animating');
+    }
+    timer = window.setTimeout(finish, duration + 140);
+    function oneDone() { if (--pending <= 0) finish(); }
+    if (a1) { a1.onfinish = oneDone; a1.oncancel = function () {}; } else pending--;
+    if (a2) { a2.onfinish = oneDone; a2.oncancel = function () {}; } else pending--;
+    if (pending <= 0) window.setTimeout(finish, 0);
+  }
+
+  function setPageAnimatingClass() {
+    document.body.classList.add('m-page-animating');
+  }
+
+  function finishPush(snap, liveEl, done) {
+    var w = vwWidth();
+    animatePagePair(snap.clone, 0, -w, liveEl, w, 0, PAGE_DUR, PAGE_EASE, function () {
+      try { snap.layer.remove(); } catch (e) {}
+      if (done) done();
+    });
+  }
+
+  function finishPop(snap, liveEl, done) {
+    var w = vwWidth();
+    animatePagePair(snap.clone, 0, w, liveEl, -w, 0, PAGE_EASE ? PAGE_DUR : PAGE_DUR, PAGE_EASE, function () {
+      try { snap.layer.remove(); } catch (e) {}
+      if (done) done();
+    });
+  }
+
+  /* 进入子归纳夹：旧列表左移出屏，新列表从右缘左移入场 */
+  function pushIntoFolder(folderId) {
+    var h = window.__yb142;
+    if (!h || pageAnimating || !inLibraryView() || !mq.matches) {
+      if (h) h.navigateFolder(folderId);
+      return;
+    }
+    var editingNow = document.body.classList.contains('m-focus-editor');
+    var curEl = editingNow ? editorPanel : libraryPanel;
+    libScrollMem[libKeyForState()] = currentScrollY();
+    var snap = makePanelSnapshot(curEl);
+    if (!snap) { h.navigateFolder(folderId); return; }
+    suppressEditor = true;
+    h.navigateFolder(folderId);
+    sync();
+    setScrollInstant(libScrollMem[libKeyForState()] || 0);
+    if (!libraryPanel) { snap.layer.remove(); return; }
+    finishPush(snap, libraryPanel, function () { sync(); });
+  }
+
+  /* 打开知识点 / 新建知识点：旧页面左移出屏，编辑页从右缘左移入场 */
+  function pushIntoEditor(action, focusTitle) {
+    var h = window.__yb142;
+    if (!h || pageAnimating || !inLibraryView() || !mq.matches) {
+      if (action) action();
+      suppressEditor = false;
+      sync();
+      if (focusTitle) window.setTimeout(function () { var ti = document.getElementById('titleInput'); if (ti) ti.focus(); }, 80);
+      return;
+    }
+    var editingNow = document.body.classList.contains('m-focus-editor');
+    var curEl = editingNow ? editorPanel : libraryPanel;
+    libScrollMem[libKeyForState()] = currentScrollY();
+    var snap = makePanelSnapshot(curEl);
+    if (!snap) { if (action) action(); suppressEditor = false; sync(); return; }
+    if (action) action();
+    suppressEditor = false;
+    sync();
+    if (!editorPanel) { snap.layer.remove(); return; }
+    finishPush(snap, editorPanel, function () {
+      updateFloating();
+      if (focusTitle) window.setTimeout(function () {
+        var ti = document.getElementById('titleInput');
+        if (ti) { try { ti.focus(); } catch (e) {} }
+      }, 40);
+    });
+  }
+
+  /* 面包屑 / 返回：旧页面右移出屏，上级页面从左缘右移入场 */
+  function popToFolder(folderId, direction) {
+    var h = window.__yb142;
+    if (!h || !inLibraryView()) return false;
+    if (pageAnimating) return true;
+    var editingNow = document.body.classList.contains('m-focus-editor');
+    var curEl = editingNow ? editorPanel : libraryPanel;
+    libScrollMem[libKeyForState()] = currentScrollY();
+    var snap = makePanelSnapshot(curEl);
+    if (!snap) {
+      suppressEditor = true;
+      h.navigateFolder(folderId || null);
+      sync();
+      setScrollInstant(libScrollMem[folderId ? 'folder:' + folderId : 'root'] || 0);
+      return true;
+    }
+    suppressEditor = true;
+    if (editingNow) h.commitCurrentUnit();
+    h.navigateFolder(folderId || null);
+    sync();
+    h.renderSidebar();
+    if (editingNow) {
+      try { h.purgeDraft(null); } catch (e) {}
+    }
+    setScrollInstant(libScrollMem[folderId ? 'folder:' + folderId : 'root'] || 0);
+    if (!libraryPanel) { snap.layer.remove(); return true; }
+    finishPop(snap, libraryPanel, function () { updateFloating(); });
+    return true;
+  }
+
+  /* 知识库返回上一级（带动画）：编辑页→列表，子夹→父级 */
+  function goBackInLibraryAnimated() {
+    if (!mq.matches || !inLibraryView() || pageAnimating) return false;
+    if (!canGoBackInLibrary()) return false;
+    if (isMultiSelect()) {
+      var cancel = document.querySelector('#bulkBar [data-bulk="cancel"]');
+      if (cancel) cancel.click();
+      return true;
+    }
+    var editingNow = document.body.classList.contains('m-focus-editor');
+    if (editingNow) {
+      popToFolder(activeFolderId(), 'back');
+      return true;
+    }
+    var fid = activeFolderId();
+    if (!fid) return false;
+    var h = window.__yb142;
+    var f = h && h.getFolder ? h.getFolder(fid) : null;
+    var parentId = f && f.parentId ? f.parentId : null;
+    popToFolder(parentId, 'back');
+    return true;
+  }
+  goBackInLibrary = function () { return goBackInLibraryAnimated(); };
+
+  /* 1.42：「我的 → 设置」也采用左移入场 / 右移返回的平移转场 */
+  var settingsAnimating = false;
+  function pushSettingsView() {
+    var h = window.__yb142;
+    if (!h || !mq.matches || pageAnimating || settingsAnimating) { if (h) h.switchView('settings'); return; }
+    var prof = document.querySelector('#profileStage .profile-wrap');
+    var settingsStage = document.getElementById('settingsStage');
+    if (!prof || !settingsStage) { h.switchView('settings'); return; }
+    libScrollMem['view:profile'] = currentScrollY();
+    var snap = makePanelSnapshot(prof, document.body);
+    if (!snap) { h.switchView('settings'); return; }
+    settingsAnimating = true;
+    try { h.switchView('settings'); } catch (e) {}
+    setScrollInstant(0);
+    var live = document.getElementById('settingsStage');
+    if (!live) { snap.layer.remove(); settingsAnimating = false; return; }
+    var w = vwWidth();
+    animatePagePair(snap.clone, 0, -w, live, w, 0, PAGE_DUR, PAGE_EASE, function () {
+      try { snap.layer.remove(); } catch (e) {}
+      settingsAnimating = false;
+      document.body.classList.remove('m-page-animating');
+      updateFloating();
+    });
+  }
+  function popSettingsView() {
+    var h = window.__yb142;
+    if (!h || !mq.matches || pageAnimating || settingsAnimating) { if (h) h.switchView('profile'); return; }
+    var settingsStage = document.getElementById('settingsStage');
+    if (!settingsStage) { h.switchView('profile'); return; }
+    var snap = makePanelSnapshot(settingsStage, document.body);
+    if (!snap) { h.switchView('profile'); return; }
+    settingsAnimating = true;
+    try { h.switchView('profile'); } catch (e) {}
+    setScrollInstant(libScrollMem['view:profile'] || 0);
+    var live = document.querySelector('#profileStage .profile-wrap');
+    if (!live) { snap.layer.remove(); settingsAnimating = false; return; }
+    var w = vwWidth();
+    animatePagePair(snap.clone, 0, w, live, -w, 0, PAGE_DUR, PAGE_EASE, function () {
+      try { snap.layer.remove(); } catch (e) {}
+      settingsAnimating = false;
+      document.body.classList.remove('m-page-animating');
+      updateFloating();
+    });
+  }
+
+  /* 1.42：抽背首页 → 答题卡 平移转场（从 reviewStage 内容切换，旧页快照左移、新卡从右缘左移入场） */
+  function beforeReviewPush() {
+    var h = window.__yb142;
+    if (!mq.matches || pageAnimating || !h || h.currentView() !== 'review') return null;
+    var stage = document.getElementById('reviewStage');
+    var viewReview = document.getElementById('view-review');
+    if (!stage || !viewReview || viewReview.hidden) return null;
+    /* 只在抽背首页（landing）发起时做入场转场 */
+    var landing = stage.querySelector('.recall-hero');
+    var summary = stage.querySelector('.review-summary');
+    if (!landing && !summary) return null;
+    var snap = makePanelSnapshot(stage, viewReview);
+    if (!snap) return null;
+    return { snap: snap, w: vwWidth() };
+  }
+  function afterReviewPush(ctx) {
+    if (!ctx) return;
+    var h = window.__yb142;
+    var stage = document.getElementById('reviewStage');
+    var hasCard = !!(stage && (stage.querySelector('.session-shell') || stage.querySelector('.recall-card')));
+    if (!h || h.currentView() !== 'review' || !stage || !hasCard) {
+      try { ctx.snap.layer.remove(); } catch (e) {}
+      return;
+    }
+    animatePagePair(ctx.snap.clone, 0, -ctx.w, stage, ctx.w, 0, PAGE_DUR, PAGE_EASE, function () {
+      try { ctx.snap.layer.remove(); } catch (e) {}
+      updateFloating();
+      scheduleFit();
+    });
+  }
+  window.__m142BeforeReviewPush = beforeReviewPush;
+  window.__m142AfterReviewPush = afterReviewPush;
+
+  /* ---------- 1.42 左缘右滑返回：上下级双页跟手平移 + 松手速度/阈值完成或回弹 ---------- */
   var edgeSwipe = null;
   var EDGE_START_PX = 26;
-  var EDGE_TRIGGER_PX = 58;
-
-  function edgeBackAvailable() {
-    return mq.matches && (canGoBackInLibrary() || canGoBackFromSettings());
-  }
 
   function setupEdgeBack() {
     document.addEventListener('touchstart', function (e) {
       if (!mq.matches || !e.touches || e.touches.length !== 1) { edgeSwipe = null; return; }
+      if (pageAnimating || !inLibraryView() || !canGoBackInLibrary()) { edgeSwipe = null; return; }
       var t = e.touches[0];
       if (t.clientX > EDGE_START_PX) { edgeSwipe = null; return; }
       if (e.target && e.target.closest && e.target.closest('.bar-chart')) { edgeSwipe = null; return; }
-      edgeSwipe = { x: t.clientX, y: t.clientY, t: Date.now(), active: edgeBackAvailable() };
+      if (isMultiSelect()) { edgeSwipe = null; return; }
+      edgeSwipe = {
+        x: t.clientX, y: t.clientY, lastX: t.clientX, lastT: Date.now(),
+        started: false, cancelled: false, prep: null, boundary: 0, vx: 0
+      };
     }, { capture: true, passive: true });
 
     document.addEventListener('touchmove', function (e) {
-      if (!edgeSwipe || !edgeSwipe.active || !e.touches || e.touches.length !== 1) return;
-      var t = e.touches[0];
-      var dx = t.clientX - edgeSwipe.x;
-      var dy = t.clientY - edgeSwipe.y;
-      if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 14) { edgeSwipe = null; stopEdgeVisual(); return; }
-      if (dx > 18 && dx > Math.abs(dy) * 1.2) {
-        document.body.classList.add('m-edge-backing');
-        document.body.classList.remove('m-edge-snap');
-      }
-    }, { capture: true, passive: true });
-
-    function finish(e) {
-      if (!edgeSwipe) return;
       var sw = edgeSwipe;
-      edgeSwipe = null;
-      var t = (e.changedTouches && e.changedTouches[0]) || null;
-      if (!t) { stopEdgeVisual(); return; }
+      if (!sw || !e.touches || e.touches.length !== 1) return;
+      var t = e.touches[0];
       var dx = t.clientX - sw.x;
       var dy = t.clientY - sw.y;
-      var dt = Date.now() - sw.t;
-      stopEdgeVisual();
-      if (sw.active && dx >= EDGE_TRIGGER_PX && Math.abs(dy) <= 56 && dx > Math.abs(dy) * 1.4 && dt <= 800) {
-        if (canGoBackInLibrary()) goBackInLibrary();
-        else if (canGoBackFromSettings()) goBackFromSettings();
+      if (!sw.started) {
+        if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 12) { edgeSwipe = null; return; }
+        if (dx < 6) return;
+        if (dx <= Math.abs(dy) * 1.1) return;
+        sw.started = true;
+        sw.prep = beginInteractiveBack();
+        if (!sw.prep) { edgeSwipe = null; return; }
+        sw.lastX = t.clientX; sw.lastT = Date.now();
+      }
+      if (e.cancelable) e.preventDefault();
+      var now = Date.now();
+      var dt = now - sw.lastT;
+      if (dt > 0) {
+        var inst = (t.clientX - sw.lastX) / dt;
+        sw.vx = sw.vx * 0.55 + inst * 0.45;
+        sw.lastX = t.clientX; sw.lastT = now;
+      }
+      var w = sw.prep.w || vwWidth();
+      var boundary = Math.max(0, Math.min(w, t.clientX));
+      sw.boundary = boundary;
+      sw.prep.snap.clone.style.transform = 'translate3d(' + boundary + 'px,0,0)';
+      if (sw.prep.liveEl) sw.prep.liveEl.style.transform = 'translate3d(' + (boundary - w) + 'px,0,0)';
+    }, { capture: true, passive: false });
+
+    function finishSwipe(e, cancelled) {
+      var sw = edgeSwipe;
+      edgeSwipe = null;
+      if (!sw) return;
+      if (!sw.started || !sw.prep) return;
+      var prep = sw.prep;
+      var w = prep.w || vwWidth();
+      var t = (e && e.changedTouches && e.changedTouches[0]) || null;
+      var now = Date.now();
+      var dt = Math.max(1, now - sw.lastT);
+      var vx = cancelled ? 0 : (t ? (t.clientX - sw.lastX) / dt : 0);
+      var velocity = Math.max(sw.vx || 0, vx || 0);
+      var boundary = sw.boundary || 0;
+      var shouldComplete = !cancelled && (boundary > w * 0.32 || (velocity > 0.45 && boundary > 28));
+      if (shouldComplete) {
+        animatePagePair(
+          prep.snap.clone, boundary, w,
+          prep.liveEl, boundary - w, 0,
+          300, PAGE_EASE,
+          function () {
+            try { prep.snap.layer.remove(); } catch (err) {}
+            document.body.classList.remove('m-page-swiping');
+            if (prep.finalize) prep.finalize();
+            updateFloating();
+          }
+        );
+      } else {
+        animatePagePair(
+          prep.snap.clone, boundary, 0,
+          prep.liveEl, boundary - w, -w,
+          260, 'cubic-bezier(.2,.8,.3,1)',
+          function () {
+            /* 先把原页面状态恢复完整，再移除快照，避免闪跳 */
+            if (prep.restore) { try { prep.restore(); } catch (err) {} }
+            try { prep.snap.layer.remove(); } catch (err) {}
+            document.body.classList.remove('m-page-swiping');
+            updateFloating();
+          }
+        );
       }
     }
-    document.addEventListener('touchend', finish, { capture: true, passive: true });
-    document.addEventListener('touchcancel', function () { edgeSwipe = null; stopEdgeVisual(); }, { capture: true, passive: true });
+    document.addEventListener('touchend', function (e) { finishSwipe(e, false); }, { capture: true, passive: true });
+    document.addEventListener('touchcancel', function (e) { finishSwipe(e, true); }, { capture: true, passive: true });
   }
 
-  function stopEdgeVisual() {
-    if (document.body.classList.contains('m-edge-backing')) {
-      document.body.classList.remove('m-edge-backing');
-      document.body.classList.add('m-edge-snap');
-      window.setTimeout(function () { document.body.classList.remove('m-edge-snap'); }, 230);
+  function beginInteractiveBack() {
+    var h = window.__yb142;
+    if (!h || pageAnimating || !inLibraryView() || !canGoBackInLibrary()) return null;
+    var editingNow = document.body.classList.contains('m-focus-editor');
+    var curEl = editingNow ? editorPanel : libraryPanel;
+    var childKey = libKeyForState();
+    var childScroll = currentScrollY();
+    libScrollMem[childKey] = childScroll;
+    var snap = makePanelSnapshot(curEl);
+    if (!snap) return null;
+    var restore = null;
+    var finalize = null;
+    var parentKey = null;
+    if (editingNow) {
+      h.commitCurrentUnit();
+      var parentFolder = activeFolderId();
+      parentKey = parentFolder ? 'folder:' + parentFolder : 'root';
+      suppressEditor = true;
+      sync();
+      h.renderSidebar();
+      h.updateHeader();
+      setScrollInstant(libScrollMem[parentKey] || 0);
+      restore = function () {
+        suppressEditor = false;
+        sync();
+        h.renderSidebar();
+        setScrollInstant(childScroll);
+        updateFloating();
+      };
+      finalize = function () {
+        try { h.purgeDraft(null); } catch (e) {}
+        h.renderSidebar();
+        sync();
+        updateFloating();
+      };
+    } else {
+      var childFolderId = activeFolderId();
+      var f = h.getFolder ? h.getFolder(childFolderId) : null;
+      var parentId = f && f.parentId ? f.parentId : null;
+      parentKey = parentId ? 'folder:' + parentId : 'root';
+      h.navigateFolder(parentId || null);
+      suppressEditor = true;
+      sync();
+      setScrollInstant(libScrollMem[parentKey] || 0);
+      restore = function () {
+        h.navigateFolder(childFolderId);
+        suppressEditor = true;
+        sync();
+        setScrollInstant(childScroll);
+        updateFloating();
+      };
+      finalize = function () {
+        sync();
+        updateFloating();
+      };
     }
+    if (!libraryPanel) {
+      try { snap.layer.remove(); } catch (e) {}
+      if (restore) restore();
+      return null;
+    }
+    document.body.classList.add('m-page-swiping');
+    document.body.classList.add('m-page-animating');
+    var w = vwWidth();
+    snap.layer.style.pointerEvents = 'none';
+    /* 初始边界 0：快照盖住原页面，上级页在屏幕左侧待命 */
+    snap.clone.style.transform = 'translate3d(0px,0,0)';
+    libraryPanel.style.transform = 'translate3d(' + (-w) + 'px,0,0)';
+    return {
+      snap: snap,
+      liveEl: libraryPanel,
+      w: w,
+      editingNow: editingNow,
+      childKey: childKey,
+      childScroll: childScroll,
+      restore: restore,
+      finalize: function () {
+        document.body.classList.remove('m-page-animating');
+        if (finalize) finalize();
+      }
+    };
   }
 
   /* ---------- 1.38 备份合并导入：接管 #importFile，保留现有内容只追加新内容 ---------- */
@@ -12668,6 +13262,13 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
         /* 若光标确实落到键盘下方，仅做最小滚动让光标可见 */
         ensureCaretAboveKeyboard();
       });
+    } else {
+      /* 1.42：键盘收起后导航重新出现，rAF 重新同步胶囊宽度，避免「返回」按钮留空/消失 */
+      window.requestAnimationFrame(function () {
+        if (!document.body.classList.contains('m-kb-open') && window.__yb142) {
+          try { window.__yb142.syncNavPill(false); } catch (e) {}
+        }
+      });
     }
   }
 
@@ -12917,16 +13518,17 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     var vw = window.innerWidth || document.documentElement.clientWidth || 390;
     var vh = window.innerHeight || document.documentElement.clientHeight || 800;
     var left = Math.max(8, Math.min(vw - bw - 8, r.left + r.width / 2 - bw / 2));
-    var top = r.bottom + 12;
+    var top = r.bottom + 9;
     var below = true;
-    if (top + bh > vh - 10) { top = Math.max(8, r.top - bh - 12); below = false; }
+    if (top + bh > vh - 10) { top = Math.max(8, r.top - bh - 9); below = false; }
     bubble.style.left = Math.round(left) + 'px';
     bubble.style.top = Math.round(top) + 'px';
     var arrow = bubble.querySelector('.m-chip-bubble-arrow');
     if (arrow) {
       var ax = Math.max(16, Math.min(bw - 16, r.left + r.width / 2 - left));
       arrow.style.left = Math.round(ax) + 'px';
-      arrow.classList.toggle('up', !below);
+      /* 1.42：气泡在抽背处下方(below=true)时箭头要朝上指向抽背处；在上方时朝下 */
+      arrow.classList.toggle('up', !!below);
     }
     bubble.style.visibility = '';
   }
@@ -12970,6 +13572,13 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
           var input = document.getElementById('clozeAnswerInput');
           if (input) { input.readOnly = true; try { input.blur(); } catch (err) {} }
         }, 60);
+      } else {
+        /* 1.42：在点击手势内同步聚焦编辑弹窗输入框，确保 iOS 键盘正常弹出且不被瞬间收起 */
+        try {
+          var inp = document.getElementById('clozeAnswerInput');
+          var pop = document.getElementById('clozePopover');
+          if (inp && pop && !pop.hidden) inp.focus({ preventScroll: true });
+        } catch (err) {}
       }
     });
 
@@ -13458,9 +14067,20 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     return node && node.closest ? node.closest(selector) : null;
   }
 
+  /* 1.42：底部导航单击当前键不刷新；320ms 内快速双击才刷新当前视图 */
+  var navTapState = { view: null, at: 0 };
+  function refreshViewWithFeedback(view) {
+    var h = window.__yb142;
+    if (!h || !view) return;
+    try { h.refreshView(view); } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+    toast('已刷新当前界面', 'info', 1100);
+  }
+
   function onDocumentClick(event) {
     if (!mq.matches) return;
     var t = event.target;
+    var h = window.__yb142;
 
     /* 1) 主题：按会员等级解锁（游客只有 free） */
     var swatch = chosen(t, '[data-theme-id]');
@@ -13479,27 +14099,127 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
     /* 2) 行内删除键（知识点 / 归纳夹）：只走删除（两次点击确认），不切换编辑态、不误开夹 */
     if (chosen(t, '[data-delete-id]') || chosen(t, '.unit-delete') || chosen(t, '.folder-row-del') || chosen(t, '[data-folder-del]')) return;
 
-    /* 3) 底部导航「知识库 / 返回」键：在子归纳夹内或知识点编辑页时充当返回键 */
-    var navLib = chosen(t, '.nav-btn[data-view="library"]');
-    if (navLib && inLibraryView() && canGoBackInLibrary()) {
-      event.preventDefault();
-      event.stopPropagation();
-      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
-      goBackInLibrary();
+    /* 3) 底部导航：当前键单击不刷新、快速双击刷新；知识库返回态单击仍执行返回 */
+    var navBtn = chosen(t, '.nav-btn[data-view]');
+    if (navBtn) {
+      var view = navBtn.getAttribute('data-view') || '';
+      var curView = h && h.currentView ? h.currentView() : '';
+      if (view === 'library' && inLibraryView() && canGoBackInLibrary()) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+        navTapState = { view: null, at: 0 };
+        goBackInLibraryAnimated();
+        return;
+      }
+      if (view === 'profile' && curView === 'settings') {
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+        navTapState = { view: null, at: 0 };
+        popSettingsView();
+        return;
+      }
+      if (view === curView) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+        var now = Date.now();
+        if (navTapState.view === view && (now - navTapState.at) <= 320) {
+          navTapState = { view: null, at: 0 };
+          refreshViewWithFeedback(view);
+        } else {
+          navTapState = { view: view, at: now };
+        }
+        return;
+      }
+      navTapState = { view: null, at: 0 };
       return;
     }
 
-    /* 4) 逐层浏览：点归纳夹 / 面包屑 / 返回 = 浏览态；点知识点 / 新建 = 编辑态 */
-    var toBrowse = chosen(t, '#unitList [data-folder-row]') ||
-      chosen(t, '#folderCrumbs [data-folder-nav]') ||
-      chosen(t, '[data-folder-back]');
-    var toEditor = chosen(t, '#newUnitBtn') || chosen(t, '#emptyNewBtn') ||
-      (chosen(t, '#unitList [data-unit-id]') && !isMultiSelect());
-    if (!toBrowse && !toEditor) return;
-    suppressEditor = toBrowse;
-    window.setTimeout(sync, 0);
-    window.setTimeout(sync, 80);
-    window.setTimeout(sync, 260);
+    /* 3.1) 设置页返回 → 我的，带平移转场 */
+    if (chosen(t, '[data-settings-back]')) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+      popSettingsView();
+      return;
+    }
+
+    /* 3.2) 我的 → 设置：旧页左移、设置页从右缘左移入场 */
+    if (chosen(t, '[data-profile-action="settings"]')) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+      pushSettingsView();
+      return;
+    }
+
+    /* 4) 知识库逐层浏览：进入下级/返回上级全部走双页平移转场 */
+    if (!inLibraryView()) return;
+
+    /* 长按删除归纳夹后吞掉随后的 click，不进入归纳夹 */
+    var longInfo = window.__m141FolderLongPress;
+    if (longInfo && Date.now() - longInfo.at < 900) {
+      var pressedRow = chosen(t, '#unitList [data-folder-row]');
+      if (pressedRow && pressedRow.getAttribute('data-folder-row') === longInfo.id) return;
+    }
+
+    var folderRow = chosen(t, '#unitList [data-folder-row]');
+    if (folderRow) {
+      if (isMultiSelect()) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+      pushIntoFolder(folderRow.getAttribute('data-folder-row'));
+      return;
+    }
+
+    var crumb = chosen(t, '#folderCrumbs [data-folder-nav]');
+    if (crumb) {
+      if (isMultiSelect()) return;
+      var targetFolder = crumb.getAttribute('data-folder-nav') || null;
+      var nowFolder = activeFolderId();
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+      if (!targetFolder) {
+        if (nowFolder) popToFolder(null, 'back');
+      } else if (targetFolder !== nowFolder) {
+        popToFolder(targetFolder, 'back');
+      }
+      return;
+    }
+
+    var backBtn = chosen(t, '[data-folder-back]');
+    if (backBtn) {
+      if (isMultiSelect()) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+      goBackInLibraryAnimated();
+      return;
+    }
+
+    var newBtn = chosen(t, '#newUnitBtn') || chosen(t, '#emptyNewBtn');
+    if (newBtn) {
+      if (!activeFolderId()) return; /* 没有打开归纳夹时让原逻辑给出提示 */
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+      pushIntoEditor(function () { if (h) h.createUnit(); }, true);
+      return;
+    }
+
+    var unitRow = chosen(t, '#unitList [data-unit-id]');
+    if (unitRow && !isMultiSelect()) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+      var uid = unitRow.getAttribute('data-unit-id');
+      pushIntoEditor(function () { if (h) h.selectUnit(uid); });
+      return;
+    }
   }
 
   /* 注册表单：校验昵称；阻止带空昵称的提交 */
@@ -13534,8 +14254,10 @@ button,.nav-btn,.unit-row,.folder-row,.folder-crumb,.tool-btn,.chip,.plan-card,.
   function resetToLibraryRoot() {
     if (!mq.matches) return;
     suppressEditor = true;
-    var root = document.querySelector('#folderCrumbs [data-folder-nav=""]');
-    if (root) root.click();
+    try {
+      if (window.__yb142) window.__yb142.navigateFolder(null);
+      else { var root = document.querySelector('#folderCrumbs [data-folder-nav=""]'); if (root) root.click(); }
+    } catch (e) {}
     sync();
     window.scrollTo({ top: 0, behavior: 'auto' });
   }

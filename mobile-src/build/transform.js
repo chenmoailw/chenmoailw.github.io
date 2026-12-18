@@ -29,42 +29,44 @@ function get(url, depth = 0) {
 }
 
 const BRIEF_SECTION = `
-十一、移动端（PWA 形态，独立迭代；当前 1.41）
-- 形态与构建：本文件是移动端 PWA 产物。build/transform.js 从 1.33 单文件源码抓取 → patchMobile() 定点改写 → 注入 src/mobile.css 与 src/mobile.js → index.html；桌面端 1.33 不受影响。只允许改 src/mobile.css、src/mobile.js、manifest.webmanifest、sw.js、build/transform.js、build/make-icons.js；不要直接改源 医背1.33.html。源文件存放在 chenmoailw/chenmoailw.github.io 仓库 mobile-src/，推该仓库 main 触发 Actions 用 mobile-src 重建并发布 Pages。sw 缓存 yibei-1.41-v1，标题/设置/我的版本号同步 1.41。
+十一、移动端（PWA 形态，独立迭代；当前 1.42）
+- 形态与构建：本文件是移动端 PWA 产物。build/transform.js 从 1.33 单文件源码抓取 → patchMobile() 定点改写 → 注入 src/mobile.css 与 src/mobile.js → index.html；桌面端 1.33 不受影响。只允许改 src/mobile.css、src/mobile.js、manifest.webmanifest、sw.js、build/transform.js、build/make-icons.js；不要直接改源 医背1.33.html。源文件存放在 chenmoailw/chenmoailw.github.io 仓库 mobile-src/，推该仓库 main 触发 Actions 用 mobile-src 重建并发布 Pages。sw 缓存 yibei-1.42-v1，标题/设置/我的版本号同步 1.42。
 - 机型基准：iPhone 17（CSS 402×874，安全区上 62 / 下 34），兼容 ≤820px；旧功能保持不回退。
 - 既有规则（勿回退）：
   1) .topbar ≤820px 隐藏；知识库单栅逐层浏览（默认全部归纳夹根层；点夹/面包屑只下钻，点知识点/新建才进编辑），刷新回根层；搜索匹配全部知识点标题 + 归纳夹名并补路径；空草稿 draft 离开/切页/启动自动清除且不进回收站；多选「转移」#mBulkMoveBtn/#mMoveSheet，目标禁用自身与后代。
-  2) 返回：无悬浮返回钮/行内返回条。知识库可返回（编辑页或子夹）时底部导航知识库键图标换 ←、文字换「返回」，点击编辑页→purgeDraft 回列表、夹内→退多选再回上级；离开知识库恢复书本图标+「知识库」。左缘右滑（x≤26、dx≥58、横向为主、≤800ms）同逻辑；设置子页右滑回「我的」；根层/其它主 tab 不触发。悬浮加号 #mFloatAdd（left 28px、56px、纸白底+主题色加号）仅知识库+夹内+列表态+非多选显示，点击复用 #newUnitBtn/createUnit。
-  3) 导航：bottom calc(1px + safe-b)、padding 5 5 8、radius 25、按钮 min-height 53；胶囊 WAAPI 连续滑动（__yb138 重写 syncNavPill）；左缘返回只在可返回时触发。
+  2) 返回：无悬浮返回钮/行内返回条。知识库可返回（编辑页或子夹）时底部导航知识库键图标换 ←、文字换「返回」；离开知识库恢复书本图标+「知识库」。左缘右滑仅知识库非初始界面触发，采用上下级双页跟手平移（当前页与上级页交界线=拇指位置；松手按阈值/速度完成或回弹，见 1.42 专项）；根层/其它主 tab 不触发。悬浮加号 #mFloatAdd（left 28px、56px、纸白底+主题色加号）仅知识库+夹内+列表态+非多选显示，点击复用 #newUnitBtn/createUnit。
+  3) 导航：bottom calc(1px + safe-b)、padding 5 5 8、radius 25、按钮 min-height 53；胶囊 WAAPI 连续滑动（__yb138 重写 syncNavPill，隐藏/宽度为 0 时不得覆盖缓存）；单击当前导航键不刷新，仅快速双击当前导航键刷新当前界面；知识库键显示「返回」时单击执行返回，不参与双击刷新。
   4) 备份导入为合并：__yb138.importBackupMerge 保留现有，仅追加本机没有的归纳夹/知识点/画板/历史，同内容去重、id 冲突换新 id；导入后回知识库根层。
   5) 抽背卡：#reviewStage .recall-card 卡内纵向 flex，.review-content 内部滚动（--m-card-max 由 fitReviewCard 写入），.review-actions 卡底常驻；抽背首页 .recall-hero 与强调色随当前主题（彩虹单独渐变）；答错鼓励 .fx-note 按安全区下移避开刘海/灵动岛。
   6) 输入与选取：所有输入控件字号 ≥16px；禁止缩放（viewport + gesture/多指/dblclick/Ctrl 滚轮快捷键）；展示型文本禁止长按选取，仅 input/textarea/select/[contenteditable]/编辑区可选取。
   7) 主题/会员：THEME_TIER green:free/blue:go/yellow:plus/purple:pro/red:max/gold:ultra/rainbow:ultra；游客 currentTier 恒 free，boot 清 guests，越权回 green；订阅会员须登录；注册必填昵称；游客/登录/退出即时同步主题与会员卡等级样式。
-  8) 弹窗：登录/注册单列铺满纵滚；会员 .plan-grid 内部滚动、激活条底部固定；未来 14 天柱状图横向滚动。
+  8) 弹窗：登录/注册单列铺满纵滚；会员 .plan-grid 内部滚动、激活条底部固定；未来 14 天柱状图横向滚动；抽背处编辑弹窗 #clozePopover 在移动端键盘弹出时保持可见可输入，不随 resize/scroll 被关闭。
   9) 视觉：PRO+ 的 .profile-member 与 .recall-hero 只做颜色/亮度/柔光呼吸（.m-breath，不缩放不改尺寸）；导航灯条固定宽度只呼吸颜色；状态栏提醒 #mStatusPush 与原生 yibeiNotify 通知桥保留；新建归纳夹 #newFolderBtn 加强；主 tab 切换瞬时恢复原滚动位置（.view 无入场动画、scroll-behavior:auto）。
-  10) 挖空/翻面显示与行引导：编辑态 cloze-chip 主题色下划线按字数占位、flip-chip 单行虚线框贴字宽 / 多行成块；多行 flip 后光标在下方新行，单行与多行 cloze 可同行续写；normalizeEditorLines 把顶层裸文本/br 归一为 .m-ed-line，行末 ::after 显示回车符「↵」（不入正文）；选区含已有 data-cloze/data-flip 拒绝。
-- 1.41 专项（当前，勿回退）：
-  ① 归纳夹方块栅格：renderSidebar 把子归纳夹包进 .m-folder-grid，一行 4 个 58×58 方块（图标 + 名称，按原行高为边长，4 列 space-between，上下行不重叠）；隐藏原行元信息与行内删除按钮；方块按从左到右换行，知识点列表仍在归纳夹栅格下方（含第二行仅一个夹）。
-  ② 长按删除归纳夹：列表态长按子归纳夹 700ms 触发确认弹窗；确认后删除该归纳夹，其子夹上移父级、直属知识点回“未归类”，归纳夹本身以 kind:'folder' 进入 state.trash 回收站；回收站可恢复归纳夹（回到原父级，父级不在则最外层）或彻底删除；不再使用行内删除按钮/连续点击。
-  ③ 键盘态不再底部对齐：取消 padding-top 底部对齐；进入键盘态时记录并恢复 editorContent.scrollTop，使文本在编辑框内保持原位置；仅当光标落到键盘可视区下方时最小滚动保证可见；保留整页锁定、隐藏导航、编辑器内部滚动、禁止滑动收键盘（只点键盘自带收起键）；iOS 原生壳 keyboardDismissMode=.none。
-  ④ 抽背处点击气泡：编辑态点击编辑框内 data-cloze/data-flip 不聚焦、不拉键盘、不直接开原弹窗；在抽背处旁显示带指向箭头的 #mChipBubble，「编辑该抽背处内容」按钮才调用原 openClozePopover 编辑；再次点同一抽背处或点其他地方关闭，点另一抽背处切换；点普通含回车符行仍正常聚焦拉键盘。
-  ⑤ 键盘锁定胶囊：编辑工具栏第二行开头 #mKbLockBtn 胶囊开关，localStorage yibei_v141_kb_lock 记忆；开启时编辑页内 editor contenteditable=false、title/cloze input readOnly、focusin 立刻失焦并退出键盘态，任何点击不拉键盘；关闭恢复；仅编辑知识点页生效。
-  ⑥ 选字/批量选区：工具栏 clozeBtn/flipBtn 捕获点击——已有非折叠选区时直接转挖空/翻面（按钮兼确认）；无选区时进入待选模式，工具栏按钮高亮；点击编辑区文字自动选中一小段（约 4 字/词组）并显示原生选取标，可手动拖动微调；选区变化/拖动时 #mSelConfirm 隐藏，停止约 260ms 后在选取标下方错行位置弹出确认按钮（空间不足放上方），点击确认后转挖空/翻面；待选模式下再次点同一工具按钮取消，点另一工具按钮切换。
-- 关键锚点：APP_VERSION / SCHEMA_VERSION / STORAGE_KEY(yibei_v1_state)=units/folders/boards/trash/history/settings；renderSidebar / renderEditor / renderReviewLanding / renderReviewUnit / finalizeCurrentUnit；exportBackup / importBackupFile；switchView / activateNav / syncNavPill；openClozePopover / closeClozePopover / markSelectionAsChip / savedRange；deleteFolder / restoreTrashEntry / renderTrashModal / purgeTrashEntry / clearTrash；window.__yb137{commit,purgeDraft,moveSelection,folders,selection}；window.__yb138{importBackupMerge}；window.__yb140{dueCount,notifyDue,scrollMem,applyBreathFx,updateNavGlow}；window.__yb141{baseMark,setSavedRange,editChip,deleteFolder}；mobile.js: suppressEditor / updateFloating / leaveEditorToList / canGoBackInLibrary / goBackInLibrary / setupEdgeBack / setupMergeImport / lockTextSelection / setupKeyboardUX / setupKeyboardLock / setupChipBubble / setupSelectionMode / setupFolderLongPress / applyBreathFx / setupStatusPush / updateNavGlow；DOM：#editorWorkspace #editorContent #unitList #folderCrumbs #folderBackSlot #mFloatAdd #newFolderBtn #navPill #reviewStage #reviewContent #clozePopover #importFile .main-nav #mStatusPush #mChipBubble #mKbLockBtn #mSelConfirm .m-folder-grid。
+  10) 挖空/翻面显示与行引导：编辑态 cloze-chip 主题色下划线按字数占位、flip-chip 单行虚线框贴字宽 / 多行成块；多行 flip 后光标在下方新行，单行与多行 cloze 可同行续写；normalizeEditorLines 把顶层裸文本/br 归一为 .m-ed-line，行末 ::after 显示回车符「↵」（不入正文）；选区含已有 data-cloze/data-flip 拒绝；涂鸦板抽背处（flip-media[data-flip-kind="board"]）按多行翻面处理：所在行不显示行末回车符，自动在其下一行生成带回车符的可输入行。
+  11) 1.41 已验收规则（勿回退）：子归纳夹为 .m-folder-grid 一行 4 个 58×58 方形栅格（左到右换行、行间零重叠），知识点排在栅格下一行；长按子归纳夹 0.7 秒确认删除并进回收站可恢复；键盘态文本保持编辑框内原位置；编辑工具栏有记忆式键盘锁定胶囊 #mKbLockBtn（yibei_v141_kb_lock），开启时任何点击不拉键盘；无选区点挖空/翻面进入待选模式，自动选取小段并显示错行确认按钮 #mSelConfirm，拖动选区隐藏、停止约 260ms 再出现。
+- 1.42 专项（当前，勿回退）：
+  ① 抽背处气泡箭头：positionChipBubble 的箭头必须指向被点击的抽背处中心（气泡在抽背处下方时箭头朝上，在上方时朝下；箭头 x 对准 chip 中心并限制在气泡内）。
+  ② 抽背处编辑弹窗键盘：点击气泡「编辑该抽背处内容」打开 #clozePopover 后，键盘弹出不得触发 resize/scroll 把弹窗关闭；弹窗输入框可正常聚焦并保持键盘；点完成后关闭并同步收键盘。
+  ③ 知识库左缘右滑返回：仅知识库非初始界面（编辑页/子归纳夹）启用；跟手时克隆当前页作顶层快照，真实上级页同步渲染在屏幕左侧，二者交界线=手指 x；当前页右移、上级页跟进；松手按交界线阈值或速度用缓动向 W 完成返回或向 0 回弹恢复；整个过渡无闪白、无跳变。
+  ④ 单击底部当前导航键不刷新界面；仅快速双击（≤320ms）当前导航键刷新对应视图并给轻提示；知识库导航键显示「返回」时单击仍执行返回；只有显示「知识库」时才有双击刷新。
+  ⑤ 下级页面转场：点击知识库内进入下级页面（归纳夹→子夹、进入编辑页、新建知识点、面包屑/返回键回上级，「我的→设置」与设置返回同理）时，必须是旧页向左平移出屏、新页从屏幕右缘向左平移入场的同步平移过渡（约 320ms，缓动，无闪白/无硬切）。
+  ⑥ 涂鸦板抽背处按多行翻面块处理：同行不显示回车符，并在下一行自动生成带回车符的行；同行仍可输入文字。
+  ⑦ 编辑页收起键盘等操作后底部导航「返回」按钮不得消失/宽度为 0：syncNavPill 在导航或按钮矩形宽 <10px 时直接返回不覆盖缓存；标签切换、键盘收起后 rAF 重新同步胶囊。
+- 关键锚点：APP_VERSION / SCHEMA_VERSION / STORAGE_KEY(yibei_v1_state)=units/folders/boards/trash/history/settings；renderSidebar / renderEditor / renderReviewLanding / renderReviewUnit / finalizeCurrentUnit；exportBackup / importBackupFile；switchView / activateNav / syncNavPill；openClozePopover / closeClozePopover / markSelectionAsChip / savedRange；deleteFolder / restoreTrashEntry / renderTrashModal / purgeTrashEntry / clearTrash；window.__yb137{commit,purgeDraft,moveSelection,folders,selection}；window.__yb138{importBackupMerge}；window.__yb140{dueCount,notifyDue,scrollMem,applyBreathFx,updateNavGlow}；window.__yb141{baseMark,setSavedRange,editChip,deleteFolder}；window.__yb142{navigateFolder,selectUnit,createUnit,switchView,refreshView,currentView,activeFolderId,activeUnitId,commitCurrentUnit,purgeDraft,syncNavPill}；mobile.js: suppressEditor / updateFloating / leaveEditorToList / canGoBackInLibrary / setupEdgeBack / setupPageTransitions / setupNavDoubleTap / setupChipBubble / setupKeyboardUX / setupKeyboardLock / setupSelectionMode / setupFolderLongPress；DOM：#editorWorkspace #editorContent #unitList #folderCrumbs #folderBackSlot #mFloatAdd #newFolderBtn #navPill #reviewStage #reviewContent #clozePopover #importFile .main-nav #mStatusPush #mChipBubble #mKbLockBtn #mSelConfirm .m-folder-grid .m-page-layer。
 `;
 
 function injectBrief(html) {
-  html = html.replace('<title>医背 1.33 · 医学生的抽背备忘录</title>', '<title>医背 1.41 · 医学生的抽背备忘录（移动端）</title>');
-  html = html.replace('医背 1.33 — 面向医学生的知识点备忘录', '医背 1.41 移动端 — 面向医学生的知识点备忘录');
-  html = html.replace('医背 1.33 · 为医学生而作', '医背 1.41 · 为医学生而作');
-  html = html.replace('SETTINGS · V 1.33', 'SETTINGS · V 1.41');
-  html = html.replace('<span class="version-pill">V 1.33</span>', '<span class="version-pill">V 1.41</span>');
-  html = html.replace('<span>VERSION 1.33</span>', '<span>VERSION 1.41</span>');
+  html = html.replace('<title>医背 1.33 · 医学生的抽背备忘录</title>', '<title>医背 1.42 · 医学生的抽背备忘录（移动端）</title>');
+  html = html.replace('医背 1.33 — 面向医学生的知识点备忘录', '医背 1.42 移动端 — 面向医学生的知识点备忘录');
+  html = html.replace('医背 1.33 · 为医学生而作', '医背 1.42 · 为医学生而作');
+  html = html.replace('SETTINGS · V 1.33', 'SETTINGS · V 1.42');
+  html = html.replace('<span class="version-pill">V 1.33</span>', '<span class="version-pill">V 1.42</span>');
+  html = html.replace('<span>VERSION 1.33</span>', '<span>VERSION 1.42</span>');
   const open = /<script type="text\/plain" id="ai-work-brief"[^>]*>/;
   const m = html.match(open);
   must(!!m, '找不到 AI 必读块');
   let head = m[0]
-    .replace('data-version="1.33"', 'data-version="1.41"')
+    .replace('data-version="1.33"', 'data-version="1.42"')
     .replace('data-updated="2026-12-14"', 'data-updated="2026-12-18"');
   html = html.replace(m[0], head);
   const start = html.indexOf(head) + head.length;
@@ -72,11 +74,13 @@ function injectBrief(html) {
   must(end > start, 'AI 必读块结构异常');
   let body = html.slice(start, end);
   body = body.replace('当前只维护网页版。', '当前只维护网页版。【1.34 修订】移动端已单独适配为 PWA 并独立迭代，见第十一节；"桌面优先 / 暂不做移动端"仅针对 1.33 及更早。');
-  body = body.replace('版本：1.33 ｜ 最后更新：2026-12-14 ｜ 形态：单文件 HTML + 原生 JS，无构建', '版本：1.41（移动端）｜基线：桌面 1.33 ｜ 最后更新：2026-12-18 ｜ 形态：单文件 HTML + 原生 JS，无构建');
-  const VER_NEW = '\n- 1.41（当前，移动端）：子归纳夹改为一行 4 个 58×58 方块栅格，知识点在下一行；长按归纳夹 0.7 秒确认删除并进入回收站（可恢复）；键盘态取消底部锁定，打开键盘时文本保持编辑框内原位置；点击挖空/翻面改为指向性气泡，点「编辑该抽背处内容」才弹编辑；编辑工具栏新增记忆式键盘锁定胶囊；无选区点挖空/翻面先进入待选模式，点文字自动选取小段并出现错行确认按钮，拖动选区时确认按钮隐藏。';  const anchor = '游客只能使用免费功能，选订阅会员须先登录，退出登录后主题同步切回免费苔绿。';
+  body = body.replace('版本：1.33 ｜ 最后更新：2026-12-14 ｜ 形态：单文件 HTML + 原生 JS，无构建', '版本：1.42（移动端）｜基线：桌面 1.33 ｜ 最后更新：2026-12-18 ｜ 形态：单文件 HTML + 原生 JS，无构建');
+  const VER_NEW = '\n- 1.42（当前，移动端）：修复抽背处气泡箭头指向与编辑弹窗键盘闪退；知识库左缘右滑改为上下级双页跟手平移返回（松手按阈值/速度完成或回弹）；单击底部当前导航键不刷新、仅快速双击当前导航键刷新（知识库返回态单击仍返回）；下级页面转场改为旧页左移出屏、新页从右缘左移入场；涂鸦板抽背处按多行翻面块处理并自动生成下一行回车行；修复编辑页收起键盘后底部返回按钮消失。\n- 1.41（移动端）：子归纳夹改为一行 4 个 58×58 方块栅格，知识点在下一行；长按归纳夹 0.7 秒确认删除并进入回收站（可恢复）；键盘态取消底部锁定，打开键盘时文本保持编辑框内原位置；点击挖空/翻面改为指向性气泡，点「编辑该抽背处内容」才弹编辑；编辑工具栏新增记忆式键盘锁定胶囊；无选区点挖空/翻面先进入待选模式，点文字自动选取小段并出现错行确认按钮，拖动选区时确认按钮隐藏。';  const anchor = '游客只能使用免费功能，选订阅会员须先登录，退出登录后主题同步切回免费苔绿。';
+  body = body.replace('- 1.42（当前，移动端）', '- 1.42（当前，移动端）');
+  body = body.replace('- 1.41（当前，移动端）', '- 1.41（移动端）');
   body = body.replace('- 1.40（当前，移动端）', '- 1.40（移动端）');
   body = body.replace('- 1.38（当前，移动端）', '- 1.38（移动端）');
-  if (body.indexOf('1.41（当前，移动端）') < 0) {
+  if (body.indexOf('1.42（当前，移动端）') < 0) {
     const i = body.indexOf(anchor);
     if (i > 0) {
       const at = i + anchor.length;
@@ -328,6 +332,8 @@ const HOOK_138 = String.raw`
     if (!active) return;
     const navRect = nav.getBoundingClientRect();
     const btnRect = active.getBoundingClientRect();
+    /* 1.42：导航隐藏或尚未布局时矩形为 0，不能用 0 覆盖胶囊有效宽度（否则返回按钮消失） */
+    if (navRect.width < 10 || btnRect.width < 10) return;
     const toX = btnRect.left - navRect.left - nav.clientLeft;
     const toW = btnRect.width;
     let fromX = Number.isFinite(pill._navX) ? pill._navX : toX;
@@ -833,6 +839,25 @@ const HOOK_139 = String.raw`
         run.push(n);
       });
       flush();
+      /* 1.42：涂鸦板抽背处视为多行翻面块，所在行不显示行末回车符；自动在其下方补一行可输入行 */
+      const boardChips = Array.from(editor.querySelectorAll('.flip-chip.flip-media[data-flip-kind="board"]'));
+      boardChips.forEach((chip) => {
+        let line = chip.parentElement;
+        while (line && line.parentElement !== editor && line !== editor) line = line.parentElement;
+        if (!line || line === editor) return;
+        if (!line.classList.contains('m-board-line')) { line.classList.add('m-board-line'); changed = true; }
+        const next = line.nextElementSibling;
+        if (!next || !/^(DIV|P|LI|H1|H2|H3|H4|BLOCKQUOTE)$/.test(next.tagName)) {
+          const fresh = document.createElement('div');
+          fresh.className = 'm-ed-line';
+          fresh.innerHTML = '<br>';
+          editor.insertBefore(fresh, line.nextSibling);
+          changed = true;
+        } else if (!next.querySelector('br,[data-cloze],[data-flip],img,table') && String(next.textContent || '').trim() === '') {
+          next.innerHTML = '<br>';
+          changed = true;
+        }
+      });
       if (saved && changed) {
         try {
           if (editor.contains(saved.sc) && editor.contains(saved.ec)) {
@@ -1128,6 +1153,74 @@ const HOOK_141 = String.raw`
 `;
 
 
+
+const HOOK_142 = String.raw`
+  /* ========== 1.42 移动端外壳钩子（仍在本 IIFE 闭包内） ========== */
+  function __m142RefreshView(view) {
+    if (!view) return;
+    try {
+      if (view === 'library') {
+        commitCurrentUnit({ silent: true });
+        updateHeader();
+        renderSidebar();
+        renderEditor();
+      } else if (view === 'review') {
+        renderReviewView();
+      } else if (view === 'stats') {
+        renderStats();
+      } else if (view === 'settings') {
+        renderSettings();
+      } else if (view === 'profile') {
+        renderProfile();
+      }
+    } catch (e) {}
+  }
+
+  window.__yb142 = {
+    navigateFolder: function (folderId) { navigateFolder(folderId); },
+    selectUnit: function (id) { selectUnit(id); },
+    createUnit: function () { createUnit(); },
+    switchView: function (view, options) { return switchView(view, options); },
+    refreshView: __m142RefreshView,
+    currentView: function () { return currentView; },
+    activeFolderId: function () { return activeFolderId; },
+    activeUnitId: function () { return activeUnitId; },
+    folderDepth: function (id) {
+      let d = 0; let f = id ? getFolder(id) : null;
+      while (f) { d++; f = f.parentId ? getFolder(f.parentId) : null; }
+      return d;
+    },
+    commitCurrentUnit: function () { try { commitCurrentUnit({ silent: true }); } catch (e) {} },
+    purgeDraft: function (keepId) { try { if (typeof purgeDraftUnits === 'function') purgeDraftUnits(keepId || null); } catch (e) {} },
+    renderSidebar: function () { try { renderSidebar(); } catch (e) {} },
+    renderEditor: function () { try { renderEditor(); } catch (e) {} },
+    updateHeader: function () { try { updateHeader(); } catch (e) {} },
+    syncNavPill: function (animate) { try { if (typeof syncNavPill === 'function') syncNavPill(animate === true); } catch (e) {} },
+    getFolder: function (id) { return getFolder(id); }
+  };
+
+  /* 1.42：抽背首页 → 答题卡 也走「旧页左移、新页从右缘左移入场」的平移转场 */
+  const __m142OrigStartReviewSession = startReviewSession;
+  startReviewSession = function (options) {
+    let ctx = null;
+    try { if (typeof window.__m142BeforeReviewPush === 'function') ctx = window.__m142BeforeReviewPush(); } catch (e) {}
+    const ret = __m142OrigStartReviewSession.apply(this, arguments);
+    try { if (typeof window.__m142AfterReviewPush === 'function') window.__m142AfterReviewPush(ctx); } catch (e) {}
+    return ret;
+  };
+
+  /* 1.42：涂鸦板 chip 插入后立即归一行：当前行隐藏回车符，并在下一行生成新的可输入行 */
+  const __m142OrigEnsureBoardChip = ensureBoardChip;
+  ensureBoardChip = function () {
+    const r = __m142OrigEnsureBoardChip.apply(this, arguments);
+    try {
+      if (typeof scheduleNormalizeEditorLines === 'function') scheduleNormalizeEditorLines();
+      else if (window.__yb140 && typeof window.__yb140.scheduleNormalizeEditorLines === 'function') window.__yb140.scheduleNormalizeEditorLines();
+    } catch (e) {}
+    return r;
+  };
+`;
+
 function patchMobile(html) {
   // 1) 视口：禁止手势/双击放大
   html = replaceOnce(html,
@@ -1397,10 +1490,51 @@ function patchMobile(html) {
     const plan = getMembershipPlan(membershipSelectedTier);`,
     'activateMembership-guest');
 
+  // 9.0) 1.42：移动端新建知识点后不抢在转场动画中聚焦标题（由 mobile.js 在转场结束后再聚焦）
+  html = replaceOnce(html,
+    "    window.setTimeout(() => $('#titleInput')?.focus(), 80);",
+    "    if (!window.matchMedia('(max-width: 820px)').matches) window.setTimeout(() => $('#titleInput')?.focus(), 80);",
+    'createUnit-mobile-focus');
+
+  // 9.1) 1.42：移动端键盘弹出会触发 resize/scroll，不得因此关闭抽背处编辑弹窗（否则键盘瞬间收起）
+  html = replaceOnce(html,
+`    window.addEventListener('resize', () => {
+      closeColorPopover();
+      closeClozePopover();
+    });
+    window.addEventListener('scroll', () => {
+      closeColorPopover();
+      closeClozePopover();
+    }, { passive: true });`,
+`    window.addEventListener('resize', () => {
+      closeColorPopover();
+      if (!window.matchMedia('(max-width: 820px)').matches) closeClozePopover();
+    });
+    window.addEventListener('scroll', () => {
+      closeColorPopover();
+      if (!window.matchMedia('(max-width: 820px)').matches) closeClozePopover();
+    }, { passive: true });`,
+    'mobile-popover-keep');
+
+  // 9.2) 1.42：单击当前主 tab 不刷新（由移动端双击逻辑接管刷新）
+  html = replaceOnce(html,
+`    if (view === currentView && !options.force) {
+      if (view === 'review') renderReviewView();
+      if (view === 'stats') renderStats();
+      if (view === 'settings') renderSettings();
+      if (view === 'profile') renderProfile();
+      return;
+    }`,
+`    if (view === currentView && !options.force) {
+      /* 1.42：同视图单击不刷新；移动端快速双击才刷新当前视图 */
+      return;
+    }`,
+    'same-view-no-single-refresh');
+
   // 10) 注入 1.37 / 1.38 / 1.39 / 1.40 钩子（在 boot() 之前，仍在同一个 IIFE 内，能直接访问闭包里的 state / 函数）
   html = replaceOnce(html,
     '\n  boot();\n})();\n</script>',
-    '\n' + HOOK_137 + '\n' + HOOK_138 + '\n' + HOOK_139 + '\n' + HOOK_141 + '\n  boot();\n})();\n</script>',
+    '\n' + HOOK_137 + '\n' + HOOK_138 + '\n' + HOOK_139 + '\n' + HOOK_141 + '\n' + HOOK_142 + '\n  boot();\n})();\n</script>',
     'hook-137-138');
 
   // 11) 1.38 翻面支持跨行选区：仅取消 isFlip 的多行拦截，选区含已有挖空/翻面仍在前面拒绝
