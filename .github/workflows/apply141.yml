@@ -1,0 +1,60 @@
+name: apply141
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/apply141.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: github.actor != 'github-actions'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch 1.41 source overlay
+        run: |
+          set -e
+          mkdir -p /tmp/ov
+          curl -fsSL --retry 4 --retry-delay 3 --max-time 120 'https://aka.doubaocdn.com/s/7QKPeUV9BU' -o /tmp/ov/transform.js
+          curl -fsSL --retry 4 --retry-delay 3 --max-time 120 'https://aka.doubaocdn.com/s/tWo42gniZz' -o /tmp/ov/mobile.js
+          curl -fsSL --retry 4 --retry-delay 3 --max-time 120 'https://aka.doubaocdn.com/s/z8KNZtY87Q' -o /tmp/ov/mobile.css
+          curl -fsSL --retry 4 --retry-delay 3 --max-time 120 'https://aka.doubaocdn.com/s/UArTbdsDdm' -o /tmp/ov/sw.js
+          curl -fsSL --retry 4 --retry-delay 3 --max-time 120 'https://aka.doubaocdn.com/s/ELlCUH1S1u' -o /tmp/ov/manifest.webmanifest
+          curl -fsSL --retry 4 --retry-delay 3 --max-time 120 'https://aka.doubaocdn.com/s/QO8h2dz7Sm' -o /tmp/ov/README.md
+          cp /tmp/ov/transform.js mobile-src/build/transform.js
+          cp /tmp/ov/mobile.js mobile-src/src/mobile.js
+          cp /tmp/ov/mobile.css mobile-src/src/mobile.css
+          cp /tmp/ov/sw.js mobile-src/sw.js
+          cp /tmp/ov/manifest.webmanifest mobile-src/manifest.webmanifest
+          cp /tmp/ov/README.md mobile-src/README.md
+      - name: build 1.41
+        run: |
+          set -e
+          rm -rf _builder
+          cp -r mobile-src _builder
+          node _builder/build/make-icons.js
+          node _builder/build/transform.js
+          cp _builder/index.html _builder/sw.js .
+          cp _builder/manifest.webmanifest ./manifest.json
+          cp _builder/icon-192.png _builder/icon-512.png .
+          sed -i 's/manifest\.webmanifest/manifest.json/g' index.html sw.js
+          rm -rf mobile-src
+          mkdir -p mobile-src
+          cp -r _builder/build _builder/src _builder/sw.js _builder/manifest.webmanifest _builder/README.md mobile-src/
+          rm -rf _builder
+          touch .nojekyll
+          grep -q '当前 1.41' index.html
+          grep -q 'yibei-1.41-v1' sw.js
+      - name: commit built site
+        run: |
+          git config user.name 'yibei-builder'
+          git config user.email 'builder@users.noreply.github.com'
+          git add -A index.html sw.js manifest.json icon-192.png icon-512.png .nojekyll mobile-src
+          git diff --cached --quiet || git commit -m '发布 1.41 移动版 PWA [skip ci]'
+          git fetch origin main
+          git reset --mixed origin/main
+          git add index.html sw.js manifest.json icon-192.png icon-512.png .nojekyll mobile-src
+          git diff --cached --quiet || git commit --no-edit -m '发布 1.41 移动版 PWA [skip ci]'
+          git push origin HEAD:main
