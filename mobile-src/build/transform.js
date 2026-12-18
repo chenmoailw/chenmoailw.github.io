@@ -29,22 +29,34 @@ function get(url, depth = 0) {
 }
 
 const BRIEF_SECTION = `
-十一、移动端（PWA 形态，独立迭代；当前 1.42）
-- 形态与构建：本文件是移动端 PWA 产物。build/transform.js 从 1.33 单文件源码抓取 → patchMobile() 定点改写 → 注入 src/mobile.css 与 src/mobile.js → index.html；桌面端 1.33 不受影响。只允许改 src/mobile.css、src/mobile.js、manifest.webmanifest、sw.js、build/transform.js、build/make-icons.js；不要直接改源 医背1.33.html。源文件存放在 chenmoailw/chenmoailw.github.io 仓库 mobile-src/，推该仓库 main 触发 Actions 用 mobile-src 重建并发布 Pages。sw 缓存 yibei-1.42-v1，标题/设置/我的版本号同步 1.42。
+十一、移动端（PWA 形态，独立迭代；当前 1.43）
+- 形态与构建：本文件是移动端 PWA 产物。build/transform.js 从 1.33 单文件源码抓取 → patchMobile() 定点改写 → 注入 src/mobile.css + src/theme143.css（1.43 主题层）与 src/mobile.js + src/theme143.js（1.43 文案补丁，若存在则追加在 mobile.js 之后）→ index.html；桌面端 1.33 不受影响。只允许改 src/mobile.css、src/theme143.css、src/mobile.js、src/theme143.js、manifest.webmanifest、sw.js、build/transform.js、build/make-icons.js；不要直接改源 医背1.33.html。源文件存放在 chenmoailw/chenmoailw.github.io 仓库 mobile-src/，推该仓库 main 触发 Actions 用 mobile-src 重建并发布 Pages。sw 缓存 yibei-1.43-v1，标题/设置/我的版本号同步 1.43。
 - 机型基准：iPhone 17（CSS 402×874，安全区上 62 / 下 34），兼容 ≤820px；旧功能保持不回退。
 - 既有规则（勿回退）：
   1) .topbar ≤820px 隐藏；知识库单栅逐层浏览（默认全部归纳夹根层；点夹/面包屑只下钻，点知识点/新建才进编辑），刷新回根层；搜索匹配全部知识点标题 + 归纳夹名并补路径；空草稿 draft 离开/切页/启动自动清除且不进回收站；多选「转移」#mBulkMoveBtn/#mMoveSheet，目标禁用自身与后代。
-  2) 返回：无悬浮返回钮/行内返回条。知识库可返回（编辑页或子夹）时底部导航知识库键图标换 ←、文字换「返回」；离开知识库恢复书本图标+「知识库」。左缘右滑仅知识库非初始界面触发，采用上下级双页跟手平移（当前页与上级页交界线=拇指位置；松手按阈值/速度完成或回弹，见 1.42 专项）；根层/其它主 tab 不触发。悬浮加号 #mFloatAdd（left 28px、56px、纸白底+主题色加号）仅知识库+夹内+列表态+非多选显示，点击复用 #newUnitBtn/createUnit。
+  2) 返回：无悬浮返回钮/行内返回条。知识库可返回（编辑页或子夹）时底部导航知识库键图标换 ←、文字换「返回」；离开知识库恢复书本图标+「知识库」。左缘右滑仅知识库非初始界面触发，采用上下级双页跟手平移（当前页与上级页交界线=拇指位置；松手按阈值/速度完成或回弹，见 1.42 专项）；根层/其它主 tab 不触发。悬浮加号 #mFloatAdd（left 26px、56px、明黄圆章+墨线）仅知识库+夹内+列表态+非多选显示，点击复用 #newUnitBtn/createUnit。
   3) 导航：bottom calc(1px + safe-b)、padding 5 5 8、radius 25、按钮 min-height 53；胶囊 WAAPI 连续滑动（__yb138 重写 syncNavPill，隐藏/宽度为 0 时不得覆盖缓存）；单击当前导航键不刷新，仅快速双击当前导航键刷新当前界面；知识库键显示「返回」时单击执行返回，不参与双击刷新。
   4) 备份导入为合并：__yb138.importBackupMerge 保留现有，仅追加本机没有的归纳夹/知识点/画板/历史，同内容去重、id 冲突换新 id；导入后回知识库根层。
   5) 抽背卡：#reviewStage .recall-card 卡内纵向 flex，.review-content 内部滚动（--m-card-max 由 fitReviewCard 写入），.review-actions 卡底常驻；抽背首页 .recall-hero 与强调色随当前主题（彩虹单独渐变）；答错鼓励 .fx-note 按安全区下移避开刘海/灵动岛。
   6) 输入与选取：所有输入控件字号 ≥16px；禁止缩放（viewport + gesture/多指/dblclick/Ctrl 滚轮快捷键）；展示型文本禁止长按选取，仅 input/textarea/select/[contenteditable]/编辑区可选取。
   7) 主题/会员：THEME_TIER green:free/blue:go/yellow:plus/purple:pro/red:max/gold:ultra/rainbow:ultra；游客 currentTier 恒 free，boot 清 guests，越权回 green；订阅会员须登录；注册必填昵称；游客/登录/退出即时同步主题与会员卡等级样式。
   8) 弹窗：登录/注册单列铺满纵滚；会员 .plan-grid 内部滚动、激活条底部固定；未来 14 天柱状图横向滚动；抽背处编辑弹窗 #clozePopover 在移动端键盘弹出时保持可见可输入，不随 resize/scroll 被关闭。
-  9) 视觉：PRO+ 的 .profile-member 与 .recall-hero 只做颜色/亮度/柔光呼吸（.m-breath，不缩放不改尺寸）；导航灯条固定宽度只呼吸颜色；状态栏提醒 #mStatusPush 与原生 yibeiNotify 通知桥保留；新建归纳夹 #newFolderBtn 加强；主 tab 切换瞬时恢复原滚动位置（.view 无入场动画、scroll-behavior:auto）。
+  9) 视觉：PRO+ 的 .profile-member 与 .recall-hero 只做颜色/亮度/柔光呼吸（.m-breath，不缩放不改尺寸）；导航灯条 1.43 起隐藏（display:none，规则保留可恢复）；状态栏提醒 #mStatusPush 与原生 yibeiNotify 通知桥保留；新建归纳夹 #newFolderBtn 加强；主 tab 切换瞬时恢复原滚动位置（.view 无入场动画、scroll-behavior:auto）。
   10) 挖空/翻面显示与行引导：编辑态 cloze-chip 主题色下划线按字数占位、flip-chip 单行虚线框贴字宽 / 多行成块；多行 flip 后光标在下方新行，单行与多行 cloze 可同行续写；normalizeEditorLines 把顶层裸文本/br 归一为 .m-ed-line，行末 ::after 显示回车符「↵」（不入正文）；选区含已有 data-cloze/data-flip 拒绝；涂鸦板抽背处（flip-media[data-flip-kind="board"]）按多行翻面处理：所在行不显示行末回车符，自动在其下一行生成带回车符的可输入行。
   11) 1.41 已验收规则（勿回退）：子归纳夹为 .m-folder-grid 一行 4 个 58×58 方形栅格（左到右换行、行间零重叠），知识点排在栅格下一行；长按子归纳夹 0.7 秒确认删除并进回收站可恢复；键盘态文本保持编辑框内原位置；编辑工具栏有记忆式键盘锁定胶囊 #mKbLockBtn（yibei_v141_kb_lock），开启时任何点击不拉键盘；无选区点挖空/翻面进入待选模式，自动选取小段并显示错行确认按钮 #mSelConfirm，拖动选区隐藏、停止约 260ms 再出现。
-- 1.42 专项（当前，勿回退）：
+- 1.43 专项（当前，勿回退）：
+  ① 视觉基线「圆章波普」：奶油纸 #FBF6E8 + 18px 点阵、墨线 #181510 1.5–1.8px + 3px 硬投影、圆形图章、明黄 #F7C948 高亮；主题样式单独放在 src/theme143.css（由 transform.js 追加在 mobile.css 之后一起注入），仍全部是 @media(max-width:820px) 段。
+  ② 结构强调色固定明黄：导航选中胶囊、当前夹条、FAB、主 CTA、挖空输入、14 天柱、主题选中框用 --sun；--accent 仍由 applyTheme 驱动，保留在 cloze-chip 下划线、会员卡等细节。主题弹窗原句（导航/柱子/我的卡一起换色）在启动时由 src/theme143.js 改写为「挖空下划线、会员卡与细节强调」，与实际一致。
+  ③ 尺寸锚点不动：58px 子夹栅格、导航 padding/按钮高度、抽背卡 --m-card-max 均未改；圆章 38px 放在 58px 格内。知识库面板仅在 body:not(.m-editor-open) 下 min-height:calc(100dvh - 150px)，编辑态必须让位（1.43 曾因无条件 display:flex!important 覆盖导致编辑区掉到列表下方，已修）。
+  ④ 编辑页一框到底：.editor-panel::after 覆盖 1.6px 墨框；.editor-paper 全宽、无自身边框、顶部虚线分隔；翻面占位用 #editorContent .flip-chip:not(.flip-media) 墨线虚线 + 浅黄底。
+  ⑤ 抽背卡 min-height:min(calc(100dvh - 176px),var(--m-card-max,714px)) 补足空卡高度；hero 标题 em 墨块 line-height 1.16、padding 2/7/3，不裁字、不压上一行。
+  ⑥ body 两层背景必须 repeat,no-repeat，否则顶部黄光每 560px 重复成黄带（已修）。
+  ⑦ 导航顶部呼吸灯条 display:none（与 1.33「灯条只呼吸颜色」不同，为本主题取舍）；恢复时删掉该条规则即可。
+  ⑧ 浮动加号 #mFloatAdd 改明黄圆章（left 26px、56px、墨线 inset + 3px 硬投影），位置逻辑不变。
+
+  ⑩ 版本显示：mobile.js 原文把「我的→版本信息」行尾 V 1.33/36/37/38 统一改写成 V 1.39；1.43 起不改 mobile.js，而由 src/theme143.js 追加补丁把 .profile-menu-value 里的旧版本串（含 V 1.39）统一改写为 V 1.43（MutationObserver 持续兜底），发布前请确认该行显示 V 1.43。
+  ⑨ 布局收口（1.43 收尾）：编辑器「显答案」并入键盘锁一行，工具栏 330→191px；抽背到期说明改为浅黄提示条；卡片硬投影加深到 .34–.42；主题标题改「换一个强调色」，预览只演示真正会变的强调色。
+- 1.42 专项（保留）：
   ① 抽背处气泡箭头：positionChipBubble 的箭头必须指向被点击的抽背处中心（气泡在抽背处下方时箭头朝上，在上方时朝下；箭头 x 对准 chip 中心并限制在气泡内）。
   ② 抽背处编辑弹窗键盘：点击气泡「编辑该抽背处内容」打开 #clozePopover 后，键盘弹出不得触发 resize/scroll 把弹窗关闭；弹窗输入框可正常聚焦并保持键盘；点完成后关闭并同步收键盘。
   ③ 知识库左缘右滑返回：仅知识库非初始界面（编辑页/子归纳夹）启用；跟手时克隆当前页作顶层快照，真实上级页同步渲染在屏幕左侧，二者交界线=手指 x；当前页右移、上级页跟进；松手按交界线阈值或速度用缓动向 W 完成返回或向 0 回弹恢复；整个过渡无闪白、无跳变。
@@ -56,17 +68,17 @@ const BRIEF_SECTION = `
 `;
 
 function injectBrief(html) {
-  html = html.replace('<title>医背 1.33 · 医学生的抽背备忘录</title>', '<title>医背 1.42 · 医学生的抽背备忘录（移动端）</title>');
-  html = html.replace('医背 1.33 — 面向医学生的知识点备忘录', '医背 1.42 移动端 — 面向医学生的知识点备忘录');
-  html = html.replace('医背 1.33 · 为医学生而作', '医背 1.42 · 为医学生而作');
-  html = html.replace('SETTINGS · V 1.33', 'SETTINGS · V 1.42');
-  html = html.replace('<span class="version-pill">V 1.33</span>', '<span class="version-pill">V 1.42</span>');
-  html = html.replace('<span>VERSION 1.33</span>', '<span>VERSION 1.42</span>');
+  html = html.replace('<title>医背 1.33 · 医学生的抽背备忘录</title>', '<title>医背 1.43 · 医学生的抽背备忘录（移动端）</title>');
+  html = html.replace('医背 1.33 — 面向医学生的知识点备忘录', '医背 1.43 移动端 — 面向医学生的知识点备忘录');
+  html = html.replace('医背 1.33 · 为医学生而作', '医背 1.43 · 为医学生而作');
+  html = html.replace('SETTINGS · V 1.33', 'SETTINGS · V 1.43');
+  html = html.replace('<span class="version-pill">V 1.33</span>', '<span class="version-pill">V 1.43</span>');
+  html = html.replace('<span>VERSION 1.33</span>', '<span>VERSION 1.43</span>');
   const open = /<script type="text\/plain" id="ai-work-brief"[^>]*>/;
   const m = html.match(open);
   must(!!m, '找不到 AI 必读块');
   let head = m[0]
-    .replace('data-version="1.33"', 'data-version="1.42"')
+    .replace('data-version="1.33"', 'data-version="1.43"')
     .replace('data-updated="2026-12-14"', 'data-updated="2026-12-18"');
   html = html.replace(m[0], head);
   const start = html.indexOf(head) + head.length;
@@ -74,13 +86,13 @@ function injectBrief(html) {
   must(end > start, 'AI 必读块结构异常');
   let body = html.slice(start, end);
   body = body.replace('当前只维护网页版。', '当前只维护网页版。【1.34 修订】移动端已单独适配为 PWA 并独立迭代，见第十一节；"桌面优先 / 暂不做移动端"仅针对 1.33 及更早。');
-  body = body.replace('版本：1.33 ｜ 最后更新：2026-12-14 ｜ 形态：单文件 HTML + 原生 JS，无构建', '版本：1.42（移动端）｜基线：桌面 1.33 ｜ 最后更新：2026-12-18 ｜ 形态：单文件 HTML + 原生 JS，无构建');
-  const VER_NEW = '\n- 1.42（当前，移动端）：修复抽背处气泡箭头指向与编辑弹窗键盘闪退；知识库左缘右滑改为上下级双页跟手平移返回（松手按阈值/速度完成或回弹）；单击底部当前导航键不刷新、仅快速双击当前导航键刷新（知识库返回态单击仍返回）；下级页面转场改为旧页左移出屏、新页从右缘左移入场；涂鸦板抽背处按多行翻面块处理并自动生成下一行回车行；修复编辑页收起键盘后底部返回按钮消失。\n- 1.41（移动端）：子归纳夹改为一行 4 个 58×58 方块栅格，知识点在下一行；长按归纳夹 0.7 秒确认删除并进入回收站（可恢复）；键盘态取消底部锁定，打开键盘时文本保持编辑框内原位置；点击挖空/翻面改为指向性气泡，点「编辑该抽背处内容」才弹编辑；编辑工具栏新增记忆式键盘锁定胶囊；无选区点挖空/翻面先进入待选模式，点文字自动选取小段并出现错行确认按钮，拖动选区时确认按钮隐藏。';  const anchor = '游客只能使用免费功能，选订阅会员须先登录，退出登录后主题同步切回免费苔绿。';
-  body = body.replace('- 1.42（当前，移动端）', '- 1.42（当前，移动端）');
+  body = body.replace('版本：1.33 ｜ 最后更新：2026-12-14 ｜ 形态：单文件 HTML + 原生 JS，无构建', '版本：1.43（移动端）｜基线：桌面 1.33 ｜ 最后更新：2026-12-18 ｜ 形态：单文件 HTML + 原生 JS，无构建');
+  const VER_NEW = '\n- 1.43（当前，移动端）：换用「圆章波普」视觉——奶油纸点阵、墨线硬投影、圆章图章、明黄结构高亮；逐屏重做知识库/编辑/抽背/档案/设置/我的/弹窗；修复编辑态知识库未隐藏、背景黄光重复、柱状图溢出、主题选中环；逻辑与交互未改。\n- 1.42（移动端）：修复抽背处气泡箭头指向与编辑弹窗键盘闪退；知识库左缘右滑改为上下级双页跟手平移返回（松手按阈值/速度完成或回弹）；单击底部当前导航键不刷新、仅快速双击当前导航键刷新（知识库返回态单击仍返回）；下级页面转场改为旧页左移出屏、新页从右缘左移入场；涂鸦板抽背处按多行翻面块处理并自动生成下一行回车行；修复编辑页收起键盘后底部返回按钮消失。\n- 1.41（移动端）：子归纳夹改为一行 4 个 58×58 方块栅格，知识点在下一行；长按归纳夹 0.7 秒确认删除并进入回收站（可恢复）；键盘态取消底部锁定，打开键盘时文本保持编辑框内原位置；点击挖空/翻面改为指向性气泡，点「编辑该抽背处内容」才弹编辑；编辑工具栏新增记忆式键盘锁定胶囊；无选区点挖空/翻面先进入待选模式，点文字自动选取小段并出现错行确认按钮，拖动选区时确认按钮隐藏。';  const anchor = '游客只能使用免费功能，选订阅会员须先登录，退出登录后主题同步切回免费苔绿。';
+  body = body.replace('- 1.42（当前，移动端）', '- 1.42（移动端）');
   body = body.replace('- 1.41（当前，移动端）', '- 1.41（移动端）');
   body = body.replace('- 1.40（当前，移动端）', '- 1.40（移动端）');
   body = body.replace('- 1.38（当前，移动端）', '- 1.38（移动端）');
-  if (body.indexOf('1.42（当前，移动端）') < 0) {
+  if (body.indexOf('1.43（当前，移动端）') < 0) {
     const i = body.indexOf(anchor);
     if (i > 0) {
       const at = i + anchor.length;
@@ -1571,8 +1583,12 @@ function patchMobile(html) {
 }
 
 async function main() {
-  const css = fs.readFileSync(path.join(ROOT, 'src', 'mobile.css'), 'utf8');
-  const js = fs.readFileSync(path.join(ROOT, 'src', 'mobile.js'), 'utf8');
+  let css = fs.readFileSync(path.join(ROOT, 'src', 'mobile.css'), 'utf8');
+  const themePath = path.join(ROOT, 'src', 'theme143.css');
+  if (fs.existsSync(themePath)) css += '\n' + fs.readFileSync(themePath, 'utf8');
+  let js = fs.readFileSync(path.join(ROOT, 'src', 'mobile.js'), 'utf8');
+  const jsThemePath = path.join(ROOT, 'src', 'theme143.js');
+  if (fs.existsSync(jsThemePath)) js += '\n' + fs.readFileSync(jsThemePath, 'utf8');
 
   console.log('抓取源码 ' + SRC);
   let raw = await get(SRC);
@@ -1601,7 +1617,7 @@ async function main() {
   const head = `
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://miaoda.feishu.cn https://*.feishucdn.com; img-src 'self' data: blob:; font-src 'self' data: https://miaoda.feishu.cn https://*.feishucdn.com; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#17423c">
+<meta name="theme-color" content="#FBF6E8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
