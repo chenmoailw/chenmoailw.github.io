@@ -46,6 +46,13 @@ jobs:
           tar -xJf /tmp/yb144-icons.tar.xz -C _builder
           ls -lh _builder/icon-192.png _builder/icon-512.png _builder/build/make-icons.js
 
+      - name: 叠加 1.44 导航果冻优化补丁（原地优化，不升版本）
+        run: |
+          curl -4 -fsSL --retry 4 --retry-delay 2 --retry-all-errors --connect-timeout 15 --max-time 120 "https://aka.doubaocdn.com/s/VACkdZDHFq" -o /tmp/yb144-nav-jelly.tar.xz
+          tar -tJf /tmp/yb144-nav-jelly.tar.xz
+          tar -xJf /tmp/yb144-nav-jelly.tar.xz -C _builder
+          ls -lh _builder/src/hook144.js _builder/src/theme144.css _builder/build/transform.js _builder/sw.js
+
       - name: 生成图标与页面
         run: |
           node _builder/build/make-icons.js
