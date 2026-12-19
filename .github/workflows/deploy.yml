@@ -26,14 +26,14 @@ jobs:
           cp -r mobile-src _builder
           ls -lh _builder/src/hook144.js _builder/src/theme144.css _builder/build/transform.js _builder/sw.js _builder/icon-192.png _builder/icon-512.png
 
-      - name: 应用 1.44 导航果冻折返与必读微调补丁
+      - name: 应用最终微调补丁（幂等，已是最新则跳过）
         run: |
-          base64 -d .yibei-patches/144-nav-kick62.patch.gz.b64 | gzip -dc > /tmp/yb144-nav-kick62.patch
-          patch -p1 -d _builder < /tmp/yb144-nav-kick62.patch
-          base64 -d .yibei-patches/144-nav-final-tune.patch.gz.b64 | gzip -dc > /tmp/yb144-nav-final-tune.patch
-          patch -p1 -d _builder < /tmp/yb144-nav-final-tune.patch
+          if grep -q "Math.abs(S.x - S.kickOriginX) < 20" _builder/src/hook144.js && grep -q "最少约 100px" _builder/build/transform.js; then
+            base64 -d .yibei-patches/144-nav-final-tune.patch.gz.b64 | gzip -dc > /tmp/yb144-nav-final-tune.patch
+            patch -p1 -d _builder < /tmp/yb144-nav-final-tune.patch
+          fi
           grep -n "kickUntil = now" _builder/src/hook144.js
-          grep -n "最终微调\|kKickOriginX" _builder/src/hook144.js | head -2 || true
+          grep -n "Math.abs(S.x - S.kickOriginX)" _builder/src/hook144.js
           grep -n "最少约 80px" _builder/build/transform.js
 
       - name: 生成图标与页面
