@@ -287,3 +287,29 @@
   #editorWorkspace #editorToolbar #revealBtn{padding:0 5px!important;font-size:10px!important}
   #editorWorkspace #editorToolbar #revealBtn .icon{display:none!important}
 }
+
+/* ==========================================================================
+   1.44 · 底部导航果冻动画（2026-12-20 原地优化，版本号仍为 1.44）
+   - JS 逐帧只写 #navPill 的 transform 与 --nav-glint / --nav-shine
+   - 静态顶部高光 + 随速度滑动的柔光斑，保留明黄圆章底色与墨线描边
+   ========================================================================== */
+.main-nav .nav-pill{
+  transition:none!important;
+  transform-origin:50% 50%!important;
+  will-change:transform!important;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  overflow:hidden;
+}
+.main-nav .nav-pill::before{
+  content:"";position:absolute;inset:1.5px;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.56) 0%,rgba(255,255,255,.16) 36%,rgba(255,255,255,0) 64%);
+  opacity:.68;
+}
+.main-nav .nav-pill::after{
+  content:"";position:absolute;left:12%;top:-58%;width:76%;height:132%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(ellipse at center,rgba(255,255,255,.80) 0%,rgba(255,255,255,.34) 36%,rgba(255,255,255,0) 70%);
+  transform:translate3d(var(--nav-glint,0px),0,0) rotate(-8deg);
+  opacity:calc(.16 + var(--nav-shine,0) * .62);
+  will-change:transform,opacity;
+}

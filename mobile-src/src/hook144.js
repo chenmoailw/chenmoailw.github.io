@@ -1167,12 +1167,335 @@ function __m144BindTrashToggle() {
   }, true);
 }
 
+/* ==========================================================================
+   1.44 · 底部导航「果冻 / 液态弹簧」动画（2026-12-20 原地优化，版本号仍为 1.44）
+   - 点击瞬间更新目标，不再等 rAF 合并目标；保留位置与速度做可打断弹簧
+   - 极速点回原导航键时，先强制向中间目标冲出约 46ms 再折返，保证肉眼看到「先过去、停住、返回」
+   - 逐帧仅修改 pill 的 transform（translate3d + scale）与高光变量，不对 width/left 做动画
+   ========================================================================== */
+const __m144Nav = {
+  ready: false, nav: null, pill: null,
+  targetKey: null, fromKey: null, targetAt: 0, targetX: 0, targetW: 0,
+  baseLeft: 0, baseTop: 0, baseW: 0, baseH: 0, navW: 0,
+  x: 0, v: 0, w: 0, vw: 0,
+  jx: 0, vjx: 0, jy: 0, vjy: 0,
+  raf: 0, lastT: 0,
+  kickOriginX: 0, pendingFinalKey: null, kickUntil: 0,
+  lastGlint: null, lastShine: null
+};
+const __m144NavReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+
+function __m144NavClamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
+function __m144NavGetPill() { return __m144Nav.pill || (__m144Nav.pill = $('#navPill')); }
+function __m144NavGetEl() { return __m144Nav.nav || (__m144Nav.nav = $('.main-nav')); }
+function __m144NavActiveKey() {
+  const a = $('.main-nav .nav-btn.active');
+  return a ? (a.dataset.view || '') : '';
+}
+function __m144NavBtn(key) { return $('.main-nav .nav-btn[data-view="' + key + '"]'); }
+
+function __m144NavMeasure(key) {
+  const nav = __m144NavGetEl();
+  const btn = __m144NavBtn(key);
+  if (!nav || !btn) return null;
+  const nr = nav.getBoundingClientRect();
+  const br = btn.getBoundingClientRect();
+  if (nr.width < 10 || br.width < 10) return null;
+  const left = br.left - nr.left - (nav.clientLeft || 0);
+  const top = br.top - nr.top - (nav.clientTop || 0);
+  const width = br.width;
+  const height = br.height;
+  return { left: left, top: top, width: width, height: height, cx: left + width / 2 };
+}
+
+function __m144NavSetBase(rect) {
+  const S = __m144Nav;
+  const pill = __m144NavGetPill();
+  if (!pill) return;
+  const nav = __m144NavGetEl();
+  if (nav) S.navW = nav.clientWidth || nav.getBoundingClientRect().width || 0;
+  S.baseLeft = rect.left; S.baseTop = rect.top; S.baseW = rect.width; S.baseH = rect.height;
+  pill.style.left = rect.left + 'px';
+  pill.style.top = rect.top + 'px';
+  pill.style.width = rect.width + 'px';
+  pill.style.height = rect.height + 'px';
+  pill.style.bottom = 'auto';
+}
+
+function __m144NavRender() {
+  const S = __m144Nav;
+  const pill = __m144NavGetPill();
+  if (!pill || !S.baseW || !S.baseH) return;
+  const sx = (S.w / S.baseW) * (1 + S.jx);
+  const sy = 1 + S.jy;
+  /* 果冻可以回弹/拉伸，但胶囊外沿始终收在导航条内（左右各留 4px），
+     到两端时由「撞墙挤压」代替越出容器，避免被屏幕或导航边框裁切。 */
+  const drawW = S.baseW * sx;
+  const half = drawW / 2;
+  const inset = 4;
+  let drawX = S.x;
+  if (S.navW > 0) {
+    const minCx = inset + half;
+    const maxCx = S.navW - inset - half;
+    if (maxCx >= minCx) drawX = __m144NavClamp(drawX, minCx, maxCx);
+  }
+  const dx = drawX - (S.baseLeft + S.baseW / 2);
+  pill.style.transform = 'translate3d(' + dx.toFixed(2) + 'px,0,0) scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')';
+  const glint = Math.round(__m144NavClamp(S.jx / 0.12, -1, 1) * 14 * 10) / 10;
+  const shine = Math.round(__m144NavClamp(Math.abs(S.v) / 1900, 0, 1) * 100) / 100;
+  if (S.lastGlint !== glint) {
+    S.lastGlint = glint;
+    pill.style.setProperty('--nav-glint', glint + 'px');
+  }
+  if (S.lastShine !== shine) {
+    S.lastShine = shine;
+    pill.style.setProperty('--nav-shine', String(shine));
+  }
+}
+
+function __m144NavRectDiff(rect) {
+  const S = __m144Nav;
+  return Math.abs(rect.left - S.baseLeft) > 0.35 || Math.abs(rect.top - S.baseTop) > 0.35
+    || Math.abs(rect.width - S.baseW) > 0.35 || Math.abs(rect.height - S.baseH) > 0.35;
+}
+
+function __m144NavSnapTo(key, rect) {
+  const S = __m144Nav;
+  const pill = __m144NavGetPill();
+  if (!pill) return;
+  if (S.raf) { window.cancelAnimationFrame(S.raf); S.raf = 0; }
+  S.fromKey = S.targetKey;
+  S.targetKey = key;
+  S.targetX = rect.cx;
+  S.targetW = rect.width;
+  S.targetAt = performance.now();
+  S.kickOriginX = rect.cx;
+  S.pendingFinalKey = null;
+  S.kickUntil = 0;
+  S.x = rect.cx; S.v = 0; S.w = rect.width; S.vw = 0;
+  S.jx = 0; S.vjx = 0; S.jy = 0; S.vjy = 0;
+  S.lastGlint = 0; S.lastShine = 0;
+  __m144NavSetBase(rect);
+  pill.style.transform = 'translate3d(0,0,0) scale(1,1)';
+  pill.style.setProperty('--nav-glint', '0px');
+  pill.style.setProperty('--nav-shine', '0');
+  pill._navX = rect.left;
+  pill._navW = rect.width;
+  S.ready = true;
+}
+
+/* 只改目标中心/宽度（保留当前 x/v/jx 等状态），同步写一次基础框与 transform，避免换目标瞬间闪跳 */
+function __m144NavApplyTarget(key, rect, now) {
+  const S = __m144Nav;
+  const pill = __m144NavGetPill();
+  if (!pill) return;
+  S.fromKey = S.targetKey;
+  S.targetKey = key;
+  S.targetX = rect.cx;
+  S.targetW = rect.width;
+  S.targetAt = now;
+  S.kickOriginX = S.x;
+  __m144NavSetBase(rect);
+  __m144NavRender();
+  pill._navX = rect.left;
+  pill._navW = rect.width;
+}
+
+function __m144NavTick() {
+  const S = __m144Nav;
+  S.raf = 0;
+  if (!S.ready || !__m144NavGetPill() || !__m144NavGetEl()) return;
+  /* 用真实墙钟而不是 rAF 时间戳：掉帧/首帧绘制后 rAF 时间戳可能滞后，会导致先慢后猛追（闪现感）。
+     同时单帧最多推进 1/50s：即使主线程偶发卡顿，胶囊也只是稍慢一点，绝不跳帧瞬移。 */
+  const now = performance.now();
+  let dt = (now - S.lastT) / 1000;
+  S.lastT = now;
+  if (!(dt > 0)) dt = 1 / 60;
+  if (dt > 1 / 50) dt = 1 / 50;
+
+  /* 极速往返：先让方块朝中间目标冲出约 46ms，再切换回最终目标（保留冲出速度，先减速再折返） */
+  if (S.pendingFinalKey && now >= S.kickUntil) {
+    const finalKey = S.pendingFinalKey;
+    S.pendingFinalKey = null;
+    const rect = __m144NavMeasure(finalKey);
+    if (rect) __m144NavApplyTarget(finalKey, rect, now);
+  }
+
+  const steps = Math.max(1, Math.ceil(dt / (1 / 240)));
+  const h = dt / steps;
+  const KX = 520, CX = 27.5;      /* 位移弹簧：ζ≈0.60，约 9% 回弹，0.5s 左右稳定 */
+  const KW = 420, CW = 24;        /* 宽度弹簧：仅按钮不等宽时参与 */
+  const KJ = 290, CJ = 13.5;      /* 果冻形变弹簧：滞后于速度，带来拉伸/挤压与余韵 */
+  for (let i = 0; i < steps; i++) {
+    S.v += (-KX * (S.x - S.targetX) - CX * S.v) * h;
+    S.x += S.v * h;
+    S.vw += (-KW * (S.w - S.targetW) - CW * S.vw) * h;
+    S.w += S.vw * h;
+    const stretchTarget = 0.105 * Math.tanh(S.v / 1500);
+    const compressTarget = -0.62 * stretchTarget;
+    S.vjx += (-KJ * (S.jx - stretchTarget) - CJ * S.vjx) * h;
+    S.jx += S.vjx * h;
+    S.vjy += (-KJ * (S.jy - compressTarget) - CJ * S.vjy) * h;
+    S.jy += S.vjy * h;
+  }
+  S.v = __m144NavClamp(S.v, -6200, 6200);
+  S.vw = __m144NavClamp(S.vw, -5000, 5000);
+  S.jx = __m144NavClamp(S.jx, -0.16, 0.16);
+  S.jy = __m144NavClamp(S.jy, -0.12, 0.12);
+  __m144NavRender();
+
+  const settled = !S.pendingFinalKey
+    && Math.abs(S.x - S.targetX) < 0.06 && Math.abs(S.v) < 1.2
+    && Math.abs(S.w - S.targetW) < 0.06 && Math.abs(S.vw) < 1.2
+    && Math.abs(S.jx) < 0.0008 && Math.abs(S.vjx) < 0.02
+    && Math.abs(S.jy) < 0.0008 && Math.abs(S.vjy) < 0.02;
+  if (settled) {
+    S.x = S.targetX; S.v = 0; S.w = S.targetW; S.vw = 0;
+    S.jx = 0; S.vjx = 0; S.jy = 0; S.vjy = 0;
+    const pill = __m144NavGetPill();
+    if (pill) {
+      pill.style.transform = 'translate3d(0,0,0) scale(1,1)';
+      pill.style.setProperty('--nav-glint', '0px');
+      pill.style.setProperty('--nav-shine', '0');
+    }
+    S.lastGlint = 0; S.lastShine = 0;
+    return;
+  }
+  S.raf = window.requestAnimationFrame(__m144NavTick);
+}
+
+function __m144NavKickLoop() {
+  const S = __m144Nav;
+  if (S.raf) return;
+  if (__m144NavReduce.matches) {
+    const key = __m144NavActiveKey();
+    const rect = key ? __m144NavMeasure(key) : null;
+    if (rect) __m144NavSnapTo(key, rect);
+    return;
+  }
+  S.lastT = performance.now();
+  S.raf = window.requestAnimationFrame(__m144NavTick);
+}
+
+function __m144NavGo(key) {
+  const S = __m144Nav;
+  if (!key) return;
+  const rect = __m144NavMeasure(key);
+  if (!rect) return;
+  const now = performance.now();
+  if (!S.ready || __m144NavReduce.matches) { __m144NavSnapTo(key, rect); return; }
+
+  if (S.pendingFinalKey) {
+    if (key === S.targetKey) {
+      /* 又点回正在冲出的中间目标：取消折返，继续前往它 */
+      S.pendingFinalKey = null;
+    } else {
+      S.pendingFinalKey = null;
+      __m144NavApplyTarget(key, rect, now);
+      __m144NavKickLoop();
+      return;
+    }
+  }
+
+  if (key === S.targetKey) {
+    if (__m144NavRectDiff(rect)) __m144NavSnapTo(key, rect);
+    return;
+  }
+
+  const targetDist = Math.abs(S.targetX - S.kickOriginX);
+  const isBounceBack = key === S.fromKey && S.targetKey && S.targetKey !== key
+    && (now - S.targetAt) < 60
+    && Math.abs(S.x - S.kickOriginX) < 20
+    && targetDist > 24;
+  if (isBounceBack) {
+    /* 极速点回：目标仍指向中间按钮，先冲出约 46ms，由 tick 切回最终按钮 */
+    S.pendingFinalKey = key;
+    S.kickUntil = now + 46;
+    __m144NavKickLoop();
+    return;
+  }
+
+  __m144NavApplyTarget(key, rect, now);
+  __m144NavKickLoop();
+}
+
+function __m144NavSync(animate) {
+  const S = __m144Nav;
+  const nav = __m144NavGetEl();
+  const pill = __m144NavGetPill();
+  if (!nav || !pill) return;
+  const key = __m144NavActiveKey();
+  if (!key) return;
+  const rect = __m144NavMeasure(key);
+  if (!rect) return;
+  if (!S.ready) { __m144NavSnapTo(key, rect); return; }
+
+  if (S.pendingFinalKey === key) return; /* 折返等待期：不要被 updateHeader 的 sync(false) 打断 */
+  if (S.targetKey !== key) {
+    if (animate === true && !S.pendingFinalKey) __m144NavGo(key);
+    else if (!S.raf && !S.pendingFinalKey) __m144NavSnapTo(key, rect);
+    return;
+  }
+  if (__m144NavRectDiff(rect)) __m144NavSnapTo(key, rect);
+}
+
+function __m144NavResync() {
+  const S = __m144Nav;
+  if (!S.ready) { __m144NavSync(false); return; }
+  const key = __m144NavActiveKey();
+  const rect = key ? __m144NavMeasure(key) : null;
+  if (!rect) return;
+  /* 只有几何真的发生变化（横竖屏 / 视口变化）才落位；初始化延时回调或 ResizeObserver
+     在尺寸未变时不得打断正在播放的切换动画 */
+  if (__m144NavRectDiff(rect) || (S.targetKey && S.targetKey !== key)) {
+    __m144NavSnapTo(key, rect);
+  }
+}
+
+function __m144NavBind() {
+  if (window.__m144NavBound) return;
+  window.__m144NavBound = true;
+  window.addEventListener('resize', function () {
+    window.requestAnimationFrame(__m144NavResync);
+  }, { passive: true });
+  if (window.visualViewport) {
+    try {
+      window.visualViewport.addEventListener('resize', function () {
+        window.requestAnimationFrame(__m144NavResync);
+      }, { passive: true });
+    } catch (e) {}
+  }
+  const nav = __m144NavGetEl();
+  if (nav && typeof ResizeObserver !== 'undefined') {
+    try {
+      new ResizeObserver(function () {
+        if (__m144Nav.ready) __m144NavResync();
+      }).observe(nav);
+    } catch (e) {}
+  }
+}
+
+/* 覆盖激活导航键：同步切换 active 并立刻把目标交给弹簧引擎（不等待 rAF，避免极速连点时目标被合并丢失） */
+activateNav = function (view) {
+  const navView = view === 'settings' ? 'profile' : view;
+  $$('.nav-btn').forEach(function (btn) {
+    btn.classList.toggle('active', btn.dataset.view === navView);
+  });
+  __m144NavGo(navView);
+};
+
+/* 覆盖 syncNavPill：animate=false 只做布局校准，不打断正在进行的果冻动画 */
+syncNavPill = function (animate = true) {
+  __m144NavSync(animate === true);
+};
+
 /* 初始化：等 main boot + mobile.js boot 完成后执行布局调整 */
 function __m144Init() {
   try { __m144SetupLayout(); } catch (e) { console.warn('[医背1.44] layout init failed', e); }
   try { __m144BindTrashToggle(); } catch (e) {}
-  window.setTimeout(function () { try { __m144SetupLayout(); } catch (e) {} }, 180);
-  window.setTimeout(function () { try { __m144SetupLayout(); } catch (e) {} }, 700);
+  try { __m144NavBind(); __m144NavSync(false); } catch (e) {}
+  window.setTimeout(function () { try { __m144SetupLayout(); } catch (e) {} try { __m144NavBind(); __m144NavSync(false); } catch (e) {} }, 180);
+  window.setTimeout(function () { try { __m144SetupLayout(); } catch (e) {} try { __m144NavResync(); } catch (e) {} }, 700);
 }
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', function () { window.setTimeout(__m144Init, 0); });
