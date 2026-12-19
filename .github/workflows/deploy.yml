@@ -41,7 +41,8 @@ jobs:
 
       - name: 叠加 E 方案应用图标（黄色书页印）
         run: |
-          curl -fsSL --max-time 60 "https://aka.doubaocdn.com/s/MPzOdwUnDs" -o /tmp/yb144-icons.tar.xz
+          curl -4 -fsSL --retry 4 --retry-delay 2 --retry-all-errors --connect-timeout 15 --max-time 120 "https://aka.doubaocdn.com/s/MPzOdwUnDs" -o /tmp/yb144-icons.tar.xz
+          tar -tJf /tmp/yb144-icons.tar.xz
           tar -xJf /tmp/yb144-icons.tar.xz -C _builder
           ls -lh _builder/icon-192.png _builder/icon-512.png _builder/build/make-icons.js
 
