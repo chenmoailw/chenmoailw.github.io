@@ -20,39 +20,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: 准备构建物料（1.38 起以本仓库 mobile-src 为准）
+      - name: 准备构建物料（直接使用仓库内 mobile-src，避免 CDN 下载超时）
         run: |
-          rm -rf _builder /tmp/overlay
-          if [ -d mobile-src ]; then
-            cp -r mobile-src _builder
-          else
-            git clone --depth 1 https://github.com/chenmoailw/yibei-mobile.git _builder
-            mkdir -p /tmp/overlay
-            curl -fsSL --max-time 45 "https://aka.doubaocdn.com/s/RatnKc9LAx" -o /tmp/overlay.zip
-            unzip -q -o /tmp/overlay.zip -d /tmp/overlay
-            cp -r /tmp/overlay/yibei-mobile-main/. _builder/
-          fi
+          rm -rf _builder
+          cp -r mobile-src _builder
+          ls -lh _builder/src/hook144.js _builder/src/theme144.css _builder/build/transform.js _builder/sw.js _builder/icon-192.png _builder/icon-512.png
 
-      - name: 叠加 1.44 修订源码包
+      - name: 应用 1.44 导航果冻 62ms 折返微调补丁
         run: |
-          curl -fsSL --max-time 60 "https://aka.doubaocdn.com/s/aiCmtFikIQ" -o /tmp/yb144.tar.xz
-          tar -xJf /tmp/yb144.tar.xz -C _builder
-          ls -lh _builder/src/theme144.css _builder/src/hook144.js _builder/src/theme144.js _builder/build/transform.js
-
-      - name: 叠加 E 方案应用图标（黄色书页印）
-        run: |
-          curl -4 -fsSL --retry 4 --retry-delay 2 --retry-all-errors --connect-timeout 15 --max-time 120 "https://aka.doubaocdn.com/s/MPzOdwUnDs" -o /tmp/yb144-icons.tar.xz
-          tar -tJf /tmp/yb144-icons.tar.xz
-          tar -xJf /tmp/yb144-icons.tar.xz -C _builder
-          ls -lh _builder/icon-192.png _builder/icon-512.png _builder/build/make-icons.js
-
-      - name: 叠加 1.44 导航果冻优化补丁（原地优化，不升版本）
-        run: |
-          base64 -d .yibei-patches/144-nav-jelly.patch.gz.b64 | gzip -dc > /tmp/yb144-nav.patch
-          patch -p1 -d _builder < /tmp/yb144-nav.patch
           base64 -d .yibei-patches/144-nav-kick62.patch.gz.b64 | gzip -dc > /tmp/yb144-nav-kick62.patch
           patch -p1 -d _builder < /tmp/yb144-nav-kick62.patch
-          ls -lh _builder/src/hook144.js _builder/src/theme144.css _builder/build/transform.js _builder/sw.js
+          grep -n "kickUntil = now" _builder/src/hook144.js
 
       - name: 生成图标与页面
         run: |
