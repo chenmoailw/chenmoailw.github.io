@@ -1405,7 +1405,7 @@ function __m144NavGo(key) {
   const targetDist = Math.abs(S.targetX - S.kickOriginX);
   const isBounceBack = key === S.fromKey && S.targetKey && S.targetKey !== key
     && (now - S.targetAt) < 60
-    && Math.abs(S.x - S.kickOriginX) < 20
+    && Math.abs(S.x - S.kickOriginX) < 48
     && targetDist > 24;
   if (isBounceBack) {
     /* 极速点回：目标仍指向中间按钮，先冲出约 62ms，由 tick 切回最终按钮 */
