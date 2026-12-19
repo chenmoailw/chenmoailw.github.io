@@ -33,6 +33,12 @@ jobs:
             cp -r /tmp/overlay/yibei-mobile-main/. _builder/
           fi
 
+      - name: 叠加 1.44 修订源码包
+        run: |
+          curl -fsSL --max-time 60 "https://aka.doubaocdn.com/s/aiCmtFikIQ" -o /tmp/yb144.tar.xz
+          tar -xJf /tmp/yb144.tar.xz -C _builder
+          ls -lh _builder/src/theme144.css _builder/src/hook144.js _builder/src/theme144.js _builder/build/transform.js
+
       - name: 生成图标与页面
         run: |
           node _builder/build/make-icons.js
@@ -55,5 +61,5 @@ jobs:
           git config user.name 'yibei-builder'
           git config user.email 'builder@users.noreply.github.com'
           git add -A index.html sw.js manifest.json icon-192.png icon-512.png .nojekyll mobile-src .github/workflows/deploy.yml
-          git diff --cached --quiet || git commit -m "构建 1.39 移动版 PWA [skip ci]"
+          git diff --cached --quiet || git commit -m "构建 1.44 移动版 PWA [skip ci]"
           git push
