@@ -1,0 +1,289 @@
+/* ==========================================================================
+   1.44 · 圆章波普修订层（在 mobile.css + theme143.css 之后加载）
+   ① 编辑页去 masthead / 独立标题栏：标题进编辑框首行
+   ② 工具栏固定三行、不横向滚动、不重叠（含键盘弹出态）
+   ③ 抽背处气泡提示词可见、前后视觉留白、就地编辑双按钮小容器
+   ④ 隐藏涂鸦入口与已有涂鸦板
+   ⑤ 回收站树形展示
+   ========================================================================== */
+
+  /* ---------- ① 编辑页顶部精简 ---------- */
+  #editorWorkspace .editor-masthead,
+  #editorWorkspace .title-row{display:none!important}
+  #editorWorkspace .editor-panel{padding-top:0!important}
+  #editorWorkspace .editor-workspace{padding-top:0!important}
+
+  /* 归纳夹胶囊：工具栏下方一行 */
+  #mFolderBar{
+    display:flex;align-items:center;gap:7px;
+    padding:7px 12px;background:var(--surface,#FBF6E8);
+    border-bottom:1px dashed rgba(24,21,16,.18);
+    min-width:0;
+  }
+  #mFolderBar .m-folder-bar-label{
+    flex:none;font-size:9.5px;font-weight:800;letter-spacing:.1em;
+    color:var(--ink-3);text-transform:uppercase;
+  }
+  #mFolderBar .title-folder-pick{
+    margin:0!important;min-width:0;max-width:62%;
+    min-height:28px;padding:2px 8px!important;border-radius:99px!important;
+    background:var(--surface-soft)!important;
+    box-shadow:inset 0 0 0 1.25px rgba(24,21,16,.25)!important;
+  }
+  #mFolderBar .folder-select{
+    max-width:100%!important;min-width:0;min-height:22px!important;
+    font-size:11.5px!important;font-weight:750;padding:1px 16px 1px 2px!important;
+  }
+  #mFolderBar .folder-pick-dot{flex:none;width:7px;height:7px}
+  #mFolderBar .m-folder-bar-note{
+    margin-left:auto;flex:none;font-size:9px;color:var(--ink-3);white-space:nowrap;
+  }
+
+  /* 标题即编辑框第一行 */
+  #editorContent > .m-ed-title{
+    font-family:var(--sans)!important;
+    font-size:20px!important;font-weight:800!important;line-height:1.38!important;
+    letter-spacing:-.02em;color:var(--ink)!important;
+    margin:0 0 6px!important;padding:0 0 8px!important;
+    min-height:1.38em;
+    border-bottom:1px dashed rgba(24,21,16,.2);
+    white-space:pre-wrap;word-break:break-word;
+    position:relative;
+  }
+  #editorContent > .m-ed-title::after{content:none!important;display:none!important}
+  #editorContent > .m-ed-title.is-empty::before{
+    content:"给这条知识点起个标题…";
+    color:var(--ink-3);font-weight:700;pointer-events:none;
+  }
+
+  /* ---------- ② 工具栏固定三行：任何状态都不横向滚动、不重叠 ---------- */
+  #editorWorkspace #editorToolbar{
+    display:flex!important;flex-direction:column!important;
+    gap:0!important;padding:5px 8px 7px!important;
+    background:var(--surface-soft)!important;
+    border-bottom:1px solid rgba(24,21,16,.1);
+    max-height:none!important;overflow:visible!important;
+    box-sizing:border-box!important;width:100%!important;
+  }
+  #editorWorkspace #editorToolbar .tool-row,
+  body.m-kb-content #view-library #editorWorkspace #editorToolbar .tool-row,
+  body.m-kb-open #view-library #editorWorkspace #editorToolbar .tool-row{
+    display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;
+    width:100%!important;box-sizing:border-box!important;
+    gap:4px!important;row-gap:0!important;
+    padding:3px 0!important;margin:0!important;
+    overflow:visible!important;
+    flex:0 0 auto!important;
+  }
+  #editorWorkspace #editorToolbar .tool-row + .tool-row{
+    padding-top:3px!important;padding-bottom:3px!important;
+  }
+  #editorWorkspace #editorToolbar .tool-group,
+  body.m-kb-content #view-library #editorWorkspace #editorToolbar .tool-group{
+    display:flex!important;align-items:center!important;flex-wrap:nowrap!important;
+    flex:0 0 auto!important;width:auto!important;min-width:0!important;
+    gap:4px!important;margin:0!important;padding:0 4px 0 0!important;order:0!important;
+    border-right:1px dashed rgba(24,21,16,.2)!important;
+  }
+  #editorWorkspace #editorToolbar .tool-group:last-child{
+    border-right:0!important;padding-right:0!important;
+  }
+  #editorWorkspace #editorToolbar .m-tool-row-144 > .tool-group:last-child:has(#revealBtn){
+    margin-left:auto!important;
+  }
+  #editorWorkspace #editorToolbar .tool-btn,
+  body.m-kb-content #view-library #editorWorkspace #editorToolbar .tool-btn{
+    flex:0 0 auto!important;
+    width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important;
+    padding:0!important;border-radius:50%!important;
+    box-sizing:border-box!important;
+  }
+  #editorWorkspace #editorToolbar .tool-btn .icon{width:14px!important;height:14px!important}
+  #editorWorkspace #editorToolbar .tool-btn:has(span){
+    width:auto!important;min-width:0!important;height:30px!important;min-height:30px!important;
+    padding:0 7px!important;border-radius:99px!important;
+    gap:3px!important;font-size:10.5px!important;line-height:1!important;white-space:nowrap!important;
+  }
+  #editorWorkspace #editorToolbar .tool-btn:has(span) .icon{width:12.5px!important;height:12.5px!important}
+  #editorWorkspace #editorToolbar .tool-select,
+  body.m-kb-content #view-library #editorWorkspace #editorToolbar .tool-select{
+    flex:0 0 auto!important;
+    height:30px!important;min-height:30px!important;max-width:78px!important;width:78px!important;
+    padding:0 1px!important;font-size:10.5px!important;font-weight:750!important;
+    box-sizing:border-box!important;
+  }
+  #editorWorkspace #editorToolbar .color-tool{
+    width:30px!important;min-width:30px!important;height:30px!important;flex:0 0 auto!important;
+  }
+  #editorWorkspace #editorToolbar #mKbLockBtn.m-kb-lock{
+    flex:0 0 auto!important;height:30px!important;min-height:30px!important;
+    padding:0 7px 0 5px!important;margin:0!important;gap:4px!important;
+    font-size:10.5px!important;white-space:nowrap!important;
+  }
+  #editorWorkspace #editorToolbar #mKbLockBtn .m-kb-lock-track{width:26px;height:16px}
+  #editorWorkspace #editorToolbar #mKbLockBtn .m-kb-lock-track i{width:12px;height:12px}
+  #editorWorkspace #editorToolbar #mKbLockBtn.on .m-kb-lock-track i{transform:translateX(10px)}
+  #editorWorkspace #editorToolbar #revealBtn{flex:0 0 auto!important}
+  #editorWorkspace #editorToolbar .table-tools{flex:0 0 auto!important;margin:4px 0 0!important}
+
+  /* 键盘弹出态：保持三行完整，不折叠、不横向滚动、不压缩按钮 */
+  body.m-kb-open #view-library #editorWorkspace .editor-workspace,
+  body.m-kb-content #view-library #editorWorkspace .editor-workspace{
+    display:flex!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important;
+  }
+  body.m-kb-content #view-library #editorWorkspace #editorToolbar,
+  body.m-kb-open #view-library #editorWorkspace #editorToolbar{
+    max-height:none!important;height:auto!important;overflow:visible!important;flex:0 0 auto!important;
+    padding:4px 8px 5px!important;
+  }
+  body.m-kb-content #view-library #editorWorkspace #editorToolbar .tool-row{
+    padding:2px 0!important;gap:4px!important;overflow:visible!important;
+  }
+  body.m-kb-content #view-library #editorWorkspace #editorToolbar .tool-btn{
+    width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important;
+  }
+  body.m-kb-content #view-library #editorWorkspace #editorToolbar .tool-btn:has(span){
+    width:auto!important;min-width:0!important;padding:0 7px!important;
+  }
+  body.m-kb-content #view-library #mFolderBar{padding:5px 10px!important}
+  body.m-kb-content #view-library #mFolderBar .m-folder-bar-note{display:none!important}
+
+  /* ---------- ③ 抽背处：气泡提示词、前后留白、就地编辑 ---------- */
+  #mChipBubble{
+    background:var(--surface,#FBF6E8)!important;color:var(--ink,#181510)!important;
+    box-shadow:inset 0 0 0 1.4px var(--stamp,#181510),2px 2px 0 var(--stamp,#181510)!important;
+  }
+  #mChipBubbleBtn{
+    color:var(--ink,#181510)!important;font-weight:750!important;
+    opacity:1!important;visibility:visible!important;
+  }
+  #mChipBubbleBtn span{color:var(--ink,#181510)!important;opacity:1!important}
+  #mChipBubbleBtn .icon{color:var(--stamp,#181510)!important}
+  .m-chip-bubble-arrow{
+    background:var(--surface,#FBF6E8)!important;box-shadow:none!important;
+    border-left:1.3px solid var(--stamp,#181510);border-top:1.3px solid var(--stamp,#181510);
+  }
+  .m-chip-bubble-arrow.up{border-left:1.3px solid var(--stamp,#181510);border-top:1.3px solid var(--stamp,#181510)}
+
+  /* 抽背处前后约 1~2 个空格视觉留白（不改正文） */
+  #editorContent .cloze-chip,
+  #editorContent .flip-chip{
+    margin-left:.38em!important;margin-right:.38em!important;
+  }
+  #editorContent .cloze-chip.m-chip-editing,
+  #editorContent .flip-chip.m-chip-editing{
+    display:inline-block!important;min-width:2.4em;max-width:100%;
+    padding:1px 6px!important;margin-left:.22em!important;margin-right:.22em!important;
+    border:1.5px solid var(--stamp,#181510)!important;border-radius:7px!important;
+    background:var(--sun-soft,#FBEFC8)!important;color:var(--ink,#181510)!important;
+    box-shadow:1.5px 1.5px 0 rgba(24,21,16,.25)!important;
+    outline:none!important;white-space:pre-wrap;word-break:break-word;
+    vertical-align:baseline;text-decoration:none!important;
+  }
+  #editorContent .cloze-chip.m-chip-editing::before,
+  #editorContent .flip-chip.m-chip-editing::before{content:none!important}
+
+  #mInlineActions{
+    position:fixed;z-index:118;
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    padding:6px;border-radius:14px;
+    background:var(--surface,#FBF6E8);
+    box-shadow:inset 0 0 0 1.5px var(--stamp,#181510),3px 3px 0 rgba(24,21,16,.26),0 10px 24px -12px rgba(24,21,16,.45);
+    box-sizing:border-box;max-width:calc(100vw - 16px);
+  }
+  #mInlineActions[hidden]{display:none!important}
+  #mInlineActions button{
+    flex:none;height:34px;min-height:34px;padding:0 13px;
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;
+    border:0;border-radius:10px;
+    font-family:inherit;font-size:12px;font-weight:800;line-height:1;white-space:nowrap;
+    touch-action:manipulation;box-sizing:border-box;
+  }
+  #mInlineActions #mInlineCancelBtn{
+    background:var(--coral-soft,#f7e3dc)!important;color:var(--coral-deep,#9e3e28)!important;
+    box-shadow:inset 0 0 0 1.3px rgba(158,62,40,.45)!important;
+  }
+  #mInlineActions #mInlineSaveBtn{
+    background:var(--sun,#F7C948)!important;color:var(--stamp,#181510)!important;
+    box-shadow:inset 0 0 0 1.35px var(--stamp,#181510)!important;
+  }
+  #mInlineActions button:active{transform:translate(1px,1px)}
+
+  /* ---------- ④ 隐藏涂鸦入口与已有涂鸦板 ---------- */
+  #boardBtn,
+  #boardDrawer,
+  .flip-chip[data-flip-kind="board"],
+  .flip-chip.flip-media[data-flip-kind="board"],
+  #editorContent [data-flip-kind="board"],
+  #reviewStage [data-flip-kind="board"],
+  #flipBoardPreview{display:none!important}
+
+  /* ---------- ⑤ 回收站树形布局 ---------- */
+  #trashList .trash-item{
+    box-sizing:border-box;gap:7px;padding:9px 9px;
+    margin:6px 0 6px calc(var(--trash-depth,0) * 12px);
+    align-items:center;
+  }
+  #trashList .trash-item.m-trash-folder{
+    background:var(--surface-soft,#F4ECDC);
+    box-shadow:inset 0 0 0 1.25px rgba(24,21,16,.32)!important;
+  }
+  #trashList .trash-item.m-trash-folder .trash-item-copy strong{font-weight:800}
+  #trashList .trash-item.m-trash-unit{background:var(--surface,#FBF6E8)}
+  #trashList .m-trash-toggle{
+    flex:none;width:22px;height:22px;padding:0;border:0;border-radius:6px;
+    display:grid;place-items:center;background:transparent;color:var(--ink-2);
+    transition:transform .16s ease,background .16s ease;
+  }
+  #trashList .m-trash-toggle:active{background:var(--sun-soft)}
+  #trashList .m-trash-toggle .icon{transition:transform .16s ease}
+  #trashList .m-trash-toggle.collapsed .icon{transform:rotate(-90deg)}
+  #trashList .m-trash-toggle-leaf{visibility:hidden;pointer-events:none}
+  #trashList .m-trash-folder-ic,
+  #trashList .m-trash-unit-ic{
+    flex:none;width:24px;height:24px;border-radius:50%;
+    display:grid;place-items:center;
+    background:var(--surface);box-shadow:inset 0 0 0 1.2px rgba(24,21,16,.3);
+    color:var(--ink-2);
+  }
+  #trashList .m-trash-folder-ic{background:var(--sun-soft);color:var(--stamp)}
+  #trashList .trash-item-copy{min-width:0;overflow:hidden}
+  #trashList .trash-item-copy strong{font-size:12.5px;font-weight:750}
+  #trashList .trash-item-copy span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #trashList .m-trash-kind{font-size:8.5px;font-weight:800;border-radius:4px;padding:1px 4px;margin-right:4px}
+  #trashList .m-trash-kind-unit{background:rgba(24,21,16,.08);color:var(--ink-2)}
+  #trashList .trash-item-actions{gap:3px;flex:none}
+  #trashList .trash-restore{
+    min-height:29px;padding:3px 7px;border-radius:8px;font-size:10px;font-weight:800;
+    box-shadow:inset 0 0 0 1.2px rgba(24,21,16,.28);background:var(--sun-soft)!important;color:var(--stamp)!important;
+  }
+  #trashList .trash-purge{
+    width:29px;height:29px;border-radius:8px;color:var(--coral-deep);
+    box-shadow:inset 0 0 0 1.15px rgba(158,62,40,.28);
+  }
+  #trashList .m-trash-children{display:block;position:relative}
+  #trashList .m-trash-children[hidden]{display:none!important}
+  #trashList .m-trash-children::before{
+    content:"";position:absolute;left:10px;top:2px;bottom:8px;
+    border-left:1.3px dashed rgba(24,21,16,.22);pointer-events:none;
+  }
+
+
+@media(max-width:360px){
+  #editorWorkspace #editorToolbar .tool-btn{width:28px!important;min-width:28px!important;height:28px!important;min-height:28px!important}
+  #editorWorkspace #editorToolbar .tool-btn:has(span){width:auto!important;min-width:0!important;padding:0 5px!important}
+  #editorWorkspace #editorToolbar .tool-select{max-width:70px!important;width:70px!important;font-size:10px!important}
+}
+@media(max-width:340px){
+  #editorWorkspace #editorToolbar{padding-left:6px!important;padding-right:6px!important}
+  #editorWorkspace #editorToolbar .tool-row{gap:3px!important}
+  #editorWorkspace #editorToolbar .tool-group{gap:3px!important;padding-right:2px!important}
+  #editorWorkspace #editorToolbar .tool-btn{width:26px!important;min-width:26px!important;height:28px!important;min-height:28px!important}
+  #editorWorkspace #editorToolbar .tool-btn:has(span){width:auto!important;min-width:0!important;padding:0 5px!important;font-size:10px!important}
+  #editorWorkspace #editorToolbar .tool-btn:has(span) .icon{display:none!important}
+  #editorWorkspace #editorToolbar .tool-select{width:64px!important;max-width:64px!important;font-size:10px!important}
+  #editorWorkspace #editorToolbar #mKbLockBtn.m-kb-lock{padding:0 6px!important}
+  #editorWorkspace #editorToolbar #mKbLockBtn .m-kb-lock-text{display:none!important}
+  #editorWorkspace #editorToolbar #revealBtn{padding:0 5px!important;font-size:10px!important}
+  #editorWorkspace #editorToolbar #revealBtn .icon{display:none!important}
+}
