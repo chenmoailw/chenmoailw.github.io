@@ -1,10 +1,10 @@
-/* 1.45 版本号补丁：把「我的」及设置页露出的旧版本号统一为 1.45 */
+/* 1.46 版本号补丁：把「我的」及设置页露出的旧版本号统一为 1.46 */
 (function () {
   function patchVersionNode(node) {
     if (!node) return;
     if (node.nodeType === 3) {
       var s = node.nodeValue || '';
-      if (/V\s*1\.(3[3-9]|4[0-4])/.test(s)) node.nodeValue = s.replace(/V\s*1\.(3[3-9]|4[0-4])/g, 'V 1.45');
+      if (/V\s*1\.(3[3-9]|4[0-5])/.test(s)) node.nodeValue = s.replace(/V\s*1\.(3[3-9]|4[0-5])/g, 'V 1.46');
       return;
     }
     if (node.nodeType !== 1) return;
@@ -13,10 +13,10 @@
       var n;
       while ((n = walker.nextNode())) {
         var v = n.nodeValue || '';
-        if (/V\s*1\.(3[3-9]|4[0-4])/.test(v)) n.nodeValue = v.replace(/V\s*1\.(3[3-9]|4[0-4])/g, 'V 1.45');
+        if (/V\s*1\.(3[3-9]|4[0-5])/.test(v)) n.nodeValue = v.replace(/V\s*1\.(3[3-9]|4[0-5])/g, 'V 1.46');
       }
-    } else if (node.textContent && /V\s*1\.(3[3-9]|4[0-4])/.test(node.textContent)) {
-      node.textContent = node.textContent.replace(/V\s*1\.(3[3-9]|4[0-4])/g, 'V 1.45');
+    } else if (node.textContent && /V\s*1\.(3[3-9]|4[0-5])/.test(node.textContent)) {
+      node.textContent = node.textContent.replace(/V\s*1\.(3[3-9]|4[0-5])/g, 'V 1.46');
     }
   }
   function scan() {

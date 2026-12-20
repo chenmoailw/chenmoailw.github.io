@@ -463,18 +463,16 @@ function __m145NotifyCardHtml() {
     '<div class="settings-body">' +
       '<div class="m145-notify-row">' +
         '<div class="m145-notify-copy"><strong>每日复习提醒</strong><span>默认每天 20:00，可自行修改时间</span></div>' +
-        '<label class="setting-switch" style="position:relative;display:inline-flex;align-items:center;cursor:pointer">' +
-          '<input type="checkbox" id="m145NotifyToggle" ' + (cfg.enabled ? 'checked' : '') + ' style="position:absolute;opacity:0;width:1px;height:1px">' +
-          '<span class="switch-track" aria-hidden="true" style="display:inline-block;width:46px;height:27px;border-radius:99px;border:1.5px solid var(--stamp,#181510);background:' + (cfg.enabled ? 'var(--sun,#F7C948)' : 'rgba(24,21,16,.10)') + ';box-shadow:2px 2px 0 rgba(24,21,16,.18);position:relative;transition:background .18s ease">' +
-            '<span style="position:absolute;top:2px;left:' + (cfg.enabled ? '21px' : '2px') + ';width:20px;height:20px;border-radius:50%;background:#181510;transition:left .18s cubic-bezier(.2,.8,.2,1)"></span>' +
-          '</span>' +
+        '<label class="switch m145-notify-switch">' +
+          '<input type="checkbox" id="m145NotifyToggle" ' + (cfg.enabled ? 'checked' : '') + '>' +
+          '<span class="switch-track" aria-hidden="true"></span>' +
         '</label>' +
       '</div>' +
       '<div class="m145-notify-row">' +
         '<div class="m145-notify-copy"><strong>提醒时间</strong><span>到点仅提醒一次，复习完成后自动取消</span></div>' +
         '<input class="m145-time-input" id="m145NotifyTime" type="time" value="' + cfg.time + '" ' + (cfg.enabled ? '' : 'disabled') + ' aria-label="每日提醒时间">' +
       '</div>' +
-      '<div class="m145-notify-status">' + (native ? '系统定时通知已接入；内容为「今日尚未复习，还有 n 个知识点等着你」，全部完成时不会打扰。' : '当前为网页预览环境：提醒设置会保存，系统定时通知需在 1.45 iOS 自用版生效。') + '</div>' +
+      '<div class="m145-notify-status">' + (native ? '系统定时通知已接入；内容为「今日尚未复习，还有 n 个知识点等着你」，全部完成时不会打扰。' : '当前为网页预览环境：提醒设置会保存，系统定时通知需在 1.46 iOS 自用版生效。') + '</div>' +
     '</div>' +
   '</section>';
 }
@@ -503,10 +501,6 @@ document.addEventListener('change', function (e) {
     saveState();
     const card = $('#m145NotifyCard');
     if (card) {
-      const track = t.closest('label') && t.closest('label').querySelector('.switch-track');
-      const knob = track && track.querySelector('span');
-      if (track) track.style.background = cfg.enabled ? 'var(--sun,#F7C948)' : 'rgba(24,21,16,.10)';
-      if (knob) knob.style.left = cfg.enabled ? '21px' : '2px';
       const ti = card.querySelector('#m145NotifyTime');
       if (ti) ti.disabled = !cfg.enabled;
     }

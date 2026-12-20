@@ -29,8 +29,8 @@ function get(url, depth = 0) {
 }
 
 const BRIEF_SECTION = `
-十一、移动端（PWA 形态，独立迭代；当前 1.45）
-- 形态与构建：本文件是移动端 PWA 产物。build/transform.js 从 1.33 单文件源码抓取 → patchMobile() 定点改写 → 注入 src/mobile.css + src/theme143.css（1.43 主题层）+ src/theme144.css（1.44 修订层）+ src/theme145.css（1.45 修订层）与 src/mobile.js + src/theme143.js + src/theme144.js + src/theme145.js（1.45 文案/版本补丁），并在主 IIFE 的 boot() 前依次注入 src/hook144.js + src/hook145.js（1.45 行为改造）→ index.html；桌面端 1.33 不受影响。只允许改 src/mobile.css、src/theme143.css、src/theme144.css、src/theme145.css、src/mobile.js、src/theme143.js、src/theme144.js、src/theme145.js、src/hook144.js、src/hook145.js、manifest.webmanifest、sw.js、build/transform.js、build/make-icons.js；不要直接改源 医背1.33.html。源文件存放在 chenmoailw/chenmoailw.github.io 仓库 mobile-src/，推该仓库 main 触发 Actions 用 mobile-src 重建并发布 Pages。sw 缓存 yibei-1.45-v1，标题/设置/我的版本号同步 1.45。
+十一、移动端（PWA 形态，独立迭代；当前 1.46）
+- 形态与构建：本文件是移动端 PWA 产物。build/transform.js 从 1.33 单文件源码抓取 → patchMobile() 定点改写 → 注入 src/mobile.css + src/theme143.css（1.43 主题层）+ src/theme144.css（1.44 修订层）+ src/theme145.css（1.45 修订层）与 src/mobile.js + src/theme143.js + src/theme144.js + src/theme145.js（1.45 文案/版本补丁），并在主 IIFE 的 boot() 前依次注入 src/hook144.js + src/hook145.js（1.45 行为改造）→ index.html；桌面端 1.33 不受影响。只允许改 src/mobile.css、src/theme143.css、src/theme144.css、src/theme145.css、src/mobile.js、src/theme143.js、src/theme144.js、src/theme145.js、src/hook144.js、src/hook145.js、manifest.webmanifest、sw.js、build/transform.js、build/make-icons.js；不要直接改源 医背1.33.html。源文件存放在 chenmoailw/chenmoailw.github.io 仓库 mobile-src/，推该仓库 main 触发 Actions 用 mobile-src 重建并发布 Pages。sw 缓存 yibei-1.46-v1，标题/设置/我的版本号同步 1.46。
 - 机型基准：iPhone 17（CSS 402×874，安全区上 62 / 下 34），兼容 ≤820px；旧功能保持不回退。
 - 既有规则（勿回退）：
   1) .topbar ≤820px 隐藏；知识库单栅逐层浏览（默认全部归纳夹根层；点夹/面包屑只下钻，点知识点/新建才进编辑），刷新回根层；搜索匹配全部知识点标题 + 归纳夹名并补路径；空草稿 draft 离开/切页/启动自动清除且不进回收站；多选「转移」#mBulkMoveBtn/#mMoveSheet，目标禁用自身与后代。
@@ -54,7 +54,11 @@ const BRIEF_SECTION = `
   ⑦ 硬投影不得被滚动/裁切容器切平（2026-12-20 原地修复，版本号仍为 1.44，勿回退）：圆章波普外投影（尤其 3px 3px 0 硬投影）必须完整显示；#folderPanel（max-width:520px 时 max-height:168px、overflow:auto）与 .membership-dialog #planGrid（overflow-y:auto/overflow-x:hidden）等裁切容器须给硬投影留 ≥4px 墨影区，采用「负外边距向外借 + 等量 padding 向内补」保持内容位置与宽度分毫不变，且不得新增横向滚动条：#folderPanel 在 ≤820px 下 margin-left/right:-4px、margin-bottom:4px、padding:0 4px 4px（≤520px max-height:172px）；#planGrid 在 ≤820px 下 margin-left/right:-2px、padding-left/right:4px。修复后须跑多视口+多页面 DOM 外投影裁剪审计与截图核对。
   ⑧ 冷启动开机图「夜航」（2026-12-20 新增，版本号仍为 1.44，勿回退）：仅在冷启动/新会话展示一次，页面内热切回、切后台再回来（未重载）不重复展示；判定键为 sessionStorage 的 yibei_splash_seen_v1，新 WebView/新会话为空时展示并立刻写标记，同会话刷新不重复。画面仅保留净化版夜航图（深墨绿星空 + 金色宋体金句“学如逆水行舟，不进则退。” + 橙红大脑灯塔、奶油书页、纸船、纸浪、暖黄光束），不得再出现“医背”名称、副标题、按钮或多余说明文字；原图对应的 JPEG base64 文本 src/splash-night.b64.txt 由 transform.js 拼成 data URI 内嵌进单文件 index.html（不新增外链资源、无需重装 IPA、sw 缓存名随 1.45 升为 yibei-1.45-v1）；顶部安全区保留奶油底 #FBF6E8 以保证原生壳深色状态栏可读，其余铺满；展示约 1.75s 后 0.46s 淡出（合计约 2.2s），轻点可提前跳过（开始 320ms 内不响应）；prefers-reduced-motion 下缩短淡出与停留；切后台立即移除，回来后不再出现。
   ⑨ 编辑页占位提示避让标题（2026-12-20 修正，版本号仍为 1.44，勿回退）：1.44 编辑框首行标题（.m-ed-title）存在且正文为空、编辑区未聚焦时，#editorPlaceholder 必须动态定位在标题块下方（通过标题与 .editor-paper 的 getBoundingClientRect 计算，top 随标题换行/缩放实时更新，至少留 10px 间距），不得压住标题行文字；标题为空、正文有内容或编辑区聚焦时隐藏规则不变；提示词文案与步骤条不变；用 __m144PlacePlaceholder / __m144WatchPlaceholder 与 ResizeObserver 兜底。
-- 1.45 专项（当前，勿回退；需求 13 项中第 8 项按用户要求暂不执行，保留 X+3 / 1+X / 1 天与现有判分，不跑模拟）：
+- 1.46 专项（当前，勿回退）：
+  ① 方案 B 页面转场（替代 1.45 的 24% 视差）：进入下级时旧页留在原位不位移（旧页快照底层仅轻压暗 8%），新页整页置顶从右滑入覆盖；返回时当前子页快照置顶整页向右退出，上级页留在原位，压暗层淡出；时长 440ms / cubic-bezier(.22,.78,.22,1)；底部导航 z-index 70 始终最上层，转场层 66，新页临时层 67；左缘右滑返回改为子页快照跟手右移、上级页原位不动、底页按进度轻压暗；不得再出现旧页左移裁切标题、圆角投影、双边框并排。
+  ② 提醒开关修复：设置页「每日复习提醒」开关改用标准 .switch + .switch-track 结构（只保留一个原生滑块），删除自定义黑点；开启=明黄轨道+右侧单白点，关闭=灰轨道+左侧单白点，不得出现开启后关闭位置残留白点；时间输入禁用/启用与系统通知联动保持。
+  ③ 版本号/标题/缓存升到 1.46，V 1.46 显示；1.45 其余已验收功能全部保留。
+- 1.45 专项（保留，勿回退；需求 13 项中第 8 项按用户要求暂不执行，保留 X+3 / 1+X / 1 天与现有判分，不跑模拟）：
   ① 标题退格隔离：正文（含空正文第一行 <div><br></div>）行首按退格不能进入/合并标题编辑行；只有点击标题行才能编辑标题（keydown + beforeinput 双保险，仅拦紧邻标题的第一条正文块）。
   ② 子归纳夹名称放大：.m-folder-grid 4 列 66px，.folder-row 66×66，图标 34px，名称 12.5px 两行展示。
   ③ 工具栏保持胶囊：键盘弹出（body.m-kb-content）时有文字标签的工具按钮仍 width:auto、border-radius:99px、height:30px、padding 0 8px，不能变成 30px 椭圆/圆形；纯图标按钮保持 30px 圆形。
@@ -62,7 +66,7 @@ const BRIEF_SECTION = `
   ⑤ 抽背处行内排版（新问题 2）：一行内抽背处在文字前面时，后面的文字必须继续填补同一行剩余空位；只有行尾剩余空间不足以容纳整块抽背处时，抽背处整体换到下一行（cloze-chip display:inline-block; max-width:100%; cloze-hidden 保持内联换行）；插入抽背前先 normalizeEditorLines，__m139EnsureChipBlock 需把 chip 前后相邻行内节点与 chip 收进同一 .m-ed-line，禁止拆成三行。
   ⑥ 冷启动开机图全屏：页面 #ybSplash 的 .yb-splash-frame top:0、height:100%（去掉顶部安全区留白），并通过 window.webkit.messageHandlers.yibeiSplash.postMessage({visible}) 通知原生壳在启动图期间隐藏状态栏，淡出后恢复；原生 LaunchScreen 首帧即显示夜航图，从点击图标起不白屏（Web 端无原生桥时纯网页全屏）。
   ⑦ 导航长按拖动果冻：在任意导航键长按约 300ms 进入拖拽（未满 300ms 移动 >10px 取消，不拦截普通点击/滚动）；胶囊用双端弹簧跟随手指水平位置，随移动速度拉伸 1→约 1.30×、慢/停时回圆；手指下的导航键图标轻抬、标签变墨色；滑出导航/上滑约 26px 进入取消态（胶囊缩 0.90、上移 12px、半透明）；松手落在目标键才打开该键，滑出/上滑松手回原位；长按同键松手不刷新；拖动结束吞掉合成 click，同时保留 1.44 点击果冻动画从当前位置接管。双击导航刷新已彻底取消。
-  ⑧ 页面转场支付宝式（440ms，cubic-bezier(.22,.78,.22,1)）：进入下级（归纳夹、编辑页、设置、抽背答题卡）旧页快照向左让出约 24% 屏宽并加圆角/投影/轻微压暗，新页整页从右滑入；返回时子页快照向右退出、父页从 -24% 回到 0；左缘右滑跟手同样按 24% 视差；底部导航固定不参与转场。
+  ⑧ 页面转场（1.45 旧版，1.46 已改为方案 B，作废勿用）：旧版 24% 视差会让旧页裁切标题、双边框并排，禁止回退。
   ⑨ 切页状态保持：切换主 tab 返回原界面时，页面滚动位置、复习档案柱状图横向位置、选中日期/展开状态保持不变；renderStats 计算数据签名，未变且有内容时跳过重绘，重绘前保存 .bar-chart.scrollLeft 等并在重绘后恢复；switchView 前后按 view 捕获/恢复内部滚动容器（hook145）。
   ⑩ 柱状图纵向滚动：.bar-chart touch-action:pan-x pan-y，手指上滑可滚动下方内容，横滑仍滚柱子，overscroll-behavior-x:contain。
   ⑪ 系统定时通知（替换应用内假横幅）：删除 #mStatusPush 及 showStatusPush 展示逻辑；设置页注入「复习提醒」卡（#m145NotifyToggle 默认开、#m145NotifyTime 默认 20:00 可改，保存到 state.settings.notifications）；网页通过 yibeiNotify 发送 {enabled,time,due,total}；原生壳用 UNCalendarNotificationTrigger 按日重复调度，标题「医背」、正文「今日尚未复习，还有n个知识点等着你」（n=due，n=0 不通知并移除待发），关闭/清零移除通知，数据变化、启动、进出后台重排；无原生桥时仅提示 iOS 自用版生效。
@@ -78,34 +82,33 @@ const BRIEF_SECTION = `
   ⑦ 导航顶部呼吸灯条 display:none（与 1.33「灯条只呼吸颜色」不同，为本主题取舍）；恢复时删掉该条规则即可。
   ⑧ 浮动加号 #mFloatAdd 改明黄圆章（left 26px、56px、墨线 inset + 3px 硬投影），位置逻辑不变。
 
-  ⑩ 版本显示：mobile.js 原文把「我的→版本信息」行尾 V 1.33/36/37/38 统一改写成 V 1.39；1.43 起不改 mobile.js，由 src/theme143.js + src/theme144.js + src/theme145.js 追加补丁把 .profile-menu-value 里的旧版本串（含 V 1.39/1.43/1.44）统一改写为 V 1.45（MutationObserver 持续兜底），发布前请确认该行显示 V 1.45。
+  ⑩ 版本显示：mobile.js 原文把「我的→版本信息」行尾 V 1.33/36/37/38 统一改写成 V 1.39；1.43 起不改 mobile.js，由 src/theme143.js + src/theme144.js + src/theme145.js 追加补丁把 .profile-menu-value 里的旧版本串（含 V 1.39/1.43/1.44）统一改写为 V 1.46（MutationObserver 持续兜底），发布前请确认该行显示 V 1.46。
   ⑨ 布局收口（1.43 收尾）：编辑器「显答案」并入键盘锁一行，工具栏 330→191px；抽背到期说明改为浅黄提示条；卡片硬投影加深到 .34–.42；主题标题改「换一个强调色」，预览只演示真正会变的强调色。
 - 1.42 专项（保留）：
   ① 抽背处气泡箭头：positionChipBubble 的箭头必须指向被点击的抽背处中心（气泡在抽背处下方时箭头朝上，在上方时朝下；箭头 x 对准 chip 中心并限制在气泡内）。
   ② 抽背处编辑弹窗键盘：点击气泡「编辑该抽背处内容」打开 #clozePopover 后，键盘弹出不得触发 resize/scroll 把弹窗关闭；弹窗输入框可正常聚焦并保持键盘；点完成后关闭并同步收键盘。
   ③ 知识库左缘右滑返回：仅知识库非初始界面（编辑页/子归纳夹）启用；跟手时克隆当前页作顶层快照，真实上级页同步渲染在屏幕左侧，二者交界线=手指 x；当前页右移、上级页跟进；松手按交界线阈值或速度用缓动向 W 完成返回或向 0 回弹恢复；整个过渡无闪白、无跳变。
   ④ 单击底部当前导航键不刷新界面（1.42 曾加 ≤320ms 双击刷新，1.45 已取消）；知识库导航键显示「返回」时单击仍执行返回。
-  ⑤ 下级页面转场（1.45 已升级为 24% 视差 + 440ms，旧 320ms 整页平移被覆盖，见 1.45 专项 ⑧）：无闪白/无硬切。
+  ⑤ 下级页面转场（1.46 起按方案 B：新页整页从右覆盖原位旧页，见 1.46 专项 ①）：无闪白/无硬切。
   ⑥ 涂鸦板抽背处按多行翻面块处理：同行不显示回车符，并在下一行自动生成带回车符的行；同行仍可输入文字。
   ⑦ 编辑页收起键盘等操作后底部导航「返回」按钮不得消失/宽度为 0：syncNavPill 在导航或按钮矩形宽 <10px 时直接返回不覆盖缓存；标签切换、键盘收起后 rAF 重新同步胶囊。
 - 关键锚点：APP_VERSION / SCHEMA_VERSION / STORAGE_KEY(yibei_v1_state)=units/folders/boards/trash/history/settings；renderSidebar / renderEditor / renderReviewLanding / renderReviewUnit / finalizeCurrentUnit；exportBackup / importBackupFile；switchView / activateNav / syncNavPill；openClozePopover / closeClozePopover / markSelectionAsChip / savedRange；deleteFolder / restoreTrashEntry / renderTrashModal / purgeTrashEntry / clearTrash；window.__yb137{commit,purgeDraft,moveSelection,folders,selection}；window.__yb138{importBackupMerge}；window.__yb140{dueCount,notifyDue,scrollMem,applyBreathFx,updateNavGlow}；window.__yb141{baseMark,setSavedRange,editChip,deleteFolder}；window.__yb142{navigateFolder,selectUnit,createUnit,switchView,refreshView,currentView,activeFolderId,activeUnitId,commitCurrentUnit,purgeDraft,syncNavPill}；mobile.js: suppressEditor / updateFloating / leaveEditorToList / canGoBackInLibrary / setupEdgeBack / setupPageTransitions / setupNavDoubleTap / setupChipBubble / setupKeyboardUX / setupKeyboardLock / setupSelectionMode / setupFolderLongPress；DOM：#editorWorkspace #editorContent #unitList #folderCrumbs #folderBackSlot #mFloatAdd #newFolderBtn #navPill #reviewStage #reviewContent #clozePopover #importFile .main-nav #mStatusPush #mChipBubble #mKbLockBtn #mSelConfirm .m-folder-grid .m-page-layer。
 `;
 
 function injectBrief(html) {
-  html = html.replace('<title>医背 1.33 · 医学生的抽背备忘录</title>', '<title>医背 1.45 · 医学生的抽背备忘录（移动端）</title>');
-  html = html.replace('医背 1.33 — 面向医学生的知识点备忘录', '医背 1.45 移动端 — 面向医学生的知识点备忘录');
-  html = html.replace('医背 1.33 · 为医学生而作', '医背 1.45 · 为医学生而作');
-  html = html.replace('SETTINGS · V 1.33', 'SETTINGS · V 1.45');
-  html = html.replace('<span class="version-pill">V 1.33</span>', '<span class="version-pill">V 1.45</span>');
-  html = html.replace('<span>VERSION 1.33</span>', '<span>VERSION 1.45</span>');
-  html = html.replace("const APP_VERSION = '1.33';", "const APP_VERSION = '1.45';");
-  html = html.replace("SETTINGS · V 1.44", "SETTINGS · V 1.45");
-  html = html.replace("V 1.44</span>", "V 1.45</span>");
+  html = html.replace('<title>医背 1.33 · 医学生的抽背备忘录</title>', '<title>医背 1.46 · 医学生的抽背备忘录（移动端）</title>');
+  html = html.replace('医背 1.33 — 面向医学生的知识点备忘录', '医背 1.46 移动端 — 面向医学生的知识点备忘录');
+  html = html.replace('医背 1.33 · 为医学生而作', '医背 1.46 · 为医学生而作');
+  html = html.replace(/SETTINGS · V 1\.(?:33|34|35|36|37|38|39|4[0-5])/g, 'SETTINGS · V 1.46');
+  html = html.replace('<span class="version-pill">V 1.33</span>', '<span class="version-pill">V 1.46</span>');
+  html = html.replace('<span>VERSION 1.33</span>', '<span>VERSION 1.46</span>');
+  html = html.replace("const APP_VERSION = '1.33';", "const APP_VERSION = '1.46';");
+  html = html.replace(/V 1\.4[0-5]<\/span>/g, 'V 1.46</span>');
   const open = /<script type="text\/plain" id="ai-work-brief"[^>]*>/;
   const m = html.match(open);
   must(!!m, '找不到 AI 必读块');
   let head = m[0]
-    .replace('data-version="1.33"', 'data-version="1.45"')
+    .replace('data-version="1.33"', 'data-version="1.46"')
     .replace('data-updated="2026-12-14"', 'data-updated="2026-12-20"');
   html = html.replace(m[0], head);
   const start = html.indexOf(head) + head.length;
@@ -113,15 +116,15 @@ function injectBrief(html) {
   must(end > start, 'AI 必读块结构异常');
   let body = html.slice(start, end);
   body = body.replace('当前只维护网页版。', '当前只维护网页版。【1.34 修订】移动端已单独适配为 PWA 并独立迭代，见第十一节；"桌面优先 / 暂不做移动端"仅针对 1.33 及更早。');
-  body = body.replace('版本：1.33 ｜ 最后更新：2026-12-14 ｜ 形态：单文件 HTML + 原生 JS，无构建', '版本：1.45（移动端）｜基线：桌面 1.33 ｜ 最后更新：2026-12-20 ｜ 形态：单文件 HTML + 原生 JS，无构建');
-  const VER_NEW = '\n- 1.45（当前，移动端）：完成 13 项需求中除第 8 项（复习排期/评分暂不执行，保留 X+3 / 1+X / 1 天公式）外的 12 项：正文退格不跳标题、子归纳夹名称放大、工具栏保持胶囊、抽背处可并行选字体颜色并在触屏正常响应取消/保存、开机图全屏且无顶部状态栏留白、导航长按 300ms 拖动果冻松手切换、页面转场升级为 24% 视差 440ms、切页保留滚动与柱状图状态、柱状图支持纵向滚动、应用内假通知横幅改为系统定时通知（设置可开关改时间，默认 20:00）、全对提示词加半透明底板、取消双击导航刷新；并修复抽背处行内排版（前方文字后继续填空位，行尾放不下整块才换行）。\n- 1.44（移动端）：编辑页精简为「标题即正文第一行」：取消 NO.序号/保存状态/删除等 masthead 与独立标题栏、取消涂鸦入口并隐藏已有涂鸦板；工具栏重排为固定三行（文字格式 / 段落与显答案 / 键盘锁定与插入），键盘弹出不再横向滚动或按钮重叠；修复抽背处气泡提示词不可见；抽背处前后增加视觉留白；点击编辑改为就地编辑，底部小容器双按钮（取消挖空/翻面、保存修改）；归纳夹删除改为递归带入子夹与知识点进回收站，回收站树形展示并可逐项恢复/彻底删除，恢复父夹会恢复未彻底删除的子内容并回到原位置。2026-12-20 原地优化：底部导航升级为玻璃果冻 2.0——双端液态弹簧胶囊（橡皮糖拉伸 + 压缩回弹）、4 键 3D 果冻圆章图标（选中弹大上浮、返回态箭头圆章）、去掉点击残影，极速往返先冲后返，明黄底色加玻璃高光，不升版本；并写入“每次优化前先讨论”硬性规则。2026-12-20 二次微调（仍 1.44）：3D 图标由 44px 缩至 40px（窄屏 36px），胶囊阻尼由 26/18 降到 21/15、限速 510、拉伸上限 1.34×、纵向压扁系数 0.26，果冻回弹更明显但不越界不盖字；同时清除激活键自带浅色底块，过渡中只显示运动中的明黄胶囊。2026-12-20 原地修复（仍 1.44）：滚动/裁切容器裁切硬投影——知识库「当前位置」明黄条的 3px 硬投影与会员弹窗选中方案卡的 3px 硬投影不再被右侧切平，滚动容器以负外边距外借+等量 padding 内补留白，卡片位置与宽度不变。2026-12-20 三次微调（仍 1.44）：底部导航果冻按目标距离连续变速——1 格轻弹（限速 410px/s、拉伸 1.24×、弹簧稍软）、2 格标准（560px/s、1.29×）、3 格快而长弹（710px/s、1.34×、弹簧略紧），无档位跳变；折返保留远跳冲劲，改目标时速度/拉伸上限平滑收敛不瞬移。2026-12-20 再次原地更新（仍 1.44）：新增冷启动开机图「夜航」——仅冷启动/新会话展示一次（sessionStorage 判定），热切回不重复，约 2.2 秒后淡出、可轻点跳过，画面仅保留夜航图与金句“学如逆水行舟，不进则退。”，不显示应用名/按钮/多余文字；图片以 JPEG data URI 内嵌进单文件 index.html，无需重装 IPA；同时修复编辑页已输入标题与“开始记录这条知识点。”占位提示重叠：标题存在且正文为空时提示自动排在标题下方并随换行/缩放重算位置。\n- 1.43（移动端）：换用「圆章波普」视觉——奶油纸点阵、墨线硬投影、圆章图章、明黄结构高亮；逐屏重做知识库/编辑/抽背/档案/设置/我的/弹窗；修复编辑态知识库未隐藏、背景黄光重复、柱状图溢出、主题选中环；逻辑与交互未改。\n- 1.42（移动端）：修复抽背处气泡箭头指向与编辑弹窗键盘闪退；知识库左缘右滑改为上下级双页跟手平移返回（松手按阈值/速度完成或回弹）；单击底部当前导航键不刷新、仅快速双击当前导航键刷新（知识库返回态单击仍返回）；下级页面转场改为旧页左移出屏、新页从右缘左移入场；涂鸦板抽背处按多行翻面块处理并自动生成下一行回车行；修复编辑页收起键盘后底部返回按钮消失。\n- 1.41（移动端）：子归纳夹改为一行 4 个 58×58 方块栅格，知识点在下一行；长按归纳夹 0.7 秒确认删除并进入回收站（可恢复）；键盘态取消底部锁定，打开键盘时文本保持编辑框内原位置；点击挖空/翻面改为指向性气泡，点「编辑该抽背处内容」才弹编辑；编辑工具栏新增记忆式键盘锁定胶囊；无选区点挖空/翻面先进入待选模式，点文字自动选取小段并出现错行确认按钮，拖动选区时确认按钮隐藏。';  const anchor = '游客只能使用免费功能，选订阅会员须先登录，退出登录后主题同步切回免费苔绿。';
+  body = body.replace('版本：1.33 ｜ 最后更新：2026-12-14 ｜ 形态：单文件 HTML + 原生 JS，无构建', '版本：1.46（移动端）｜基线：桌面 1.33 ｜ 最后更新：2026-12-20 ｜ 形态：单文件 HTML + 原生 JS，无构建');
+  const VER_NEW = '\n- 1.46（当前，移动端）：页面转场改为方案 B（新页整页从右覆盖、旧页原位不动仅轻压暗 8%）；修复设置页每日复习提醒开关重复白点；版本/缓存升 1.46。\n- 1.45（移动端）：完成 13 项需求中除第 8 项（复习排期/评分暂不执行，保留 X+3 / 1+X / 1 天公式）外的 12 项：正文退格不跳标题、子归纳夹名称放大、工具栏保持胶囊、抽背处可并行选字体颜色并在触屏正常响应取消/保存、开机图全屏且无顶部状态栏留白、导航长按 300ms 拖动果冻松手切换、页面转场升级为 24% 视差 440ms、切页保留滚动与柱状图状态、柱状图支持纵向滚动、应用内假通知横幅改为系统定时通知（设置可开关改时间，默认 20:00）、全对提示词加半透明底板、取消双击导航刷新；并修复抽背处行内排版（前方文字后继续填空位，行尾放不下整块才换行）。\n- 1.44（移动端）：编辑页精简为「标题即正文第一行」：取消 NO.序号/保存状态/删除等 masthead 与独立标题栏、取消涂鸦入口并隐藏已有涂鸦板；工具栏重排为固定三行（文字格式 / 段落与显答案 / 键盘锁定与插入），键盘弹出不再横向滚动或按钮重叠；修复抽背处气泡提示词不可见；抽背处前后增加视觉留白；点击编辑改为就地编辑，底部小容器双按钮（取消挖空/翻面、保存修改）；归纳夹删除改为递归带入子夹与知识点进回收站，回收站树形展示并可逐项恢复/彻底删除，恢复父夹会恢复未彻底删除的子内容并回到原位置。2026-12-20 原地优化：底部导航升级为玻璃果冻 2.0——双端液态弹簧胶囊（橡皮糖拉伸 + 压缩回弹）、4 键 3D 果冻圆章图标（选中弹大上浮、返回态箭头圆章）、去掉点击残影，极速往返先冲后返，明黄底色加玻璃高光，不升版本；并写入“每次优化前先讨论”硬性规则。2026-12-20 二次微调（仍 1.44）：3D 图标由 44px 缩至 40px（窄屏 36px），胶囊阻尼由 26/18 降到 21/15、限速 510、拉伸上限 1.34×、纵向压扁系数 0.26，果冻回弹更明显但不越界不盖字；同时清除激活键自带浅色底块，过渡中只显示运动中的明黄胶囊。2026-12-20 原地修复（仍 1.44）：滚动/裁切容器裁切硬投影——知识库「当前位置」明黄条的 3px 硬投影与会员弹窗选中方案卡的 3px 硬投影不再被右侧切平，滚动容器以负外边距外借+等量 padding 内补留白，卡片位置与宽度不变。2026-12-20 三次微调（仍 1.44）：底部导航果冻按目标距离连续变速——1 格轻弹（限速 410px/s、拉伸 1.24×、弹簧稍软）、2 格标准（560px/s、1.29×）、3 格快而长弹（710px/s、1.34×、弹簧略紧），无档位跳变；折返保留远跳冲劲，改目标时速度/拉伸上限平滑收敛不瞬移。2026-12-20 再次原地更新（仍 1.44）：新增冷启动开机图「夜航」——仅冷启动/新会话展示一次（sessionStorage 判定），热切回不重复，约 2.2 秒后淡出、可轻点跳过，画面仅保留夜航图与金句“学如逆水行舟，不进则退。”，不显示应用名/按钮/多余文字；图片以 JPEG data URI 内嵌进单文件 index.html，无需重装 IPA；同时修复编辑页已输入标题与“开始记录这条知识点。”占位提示重叠：标题存在且正文为空时提示自动排在标题下方并随换行/缩放重算位置。\n- 1.43（移动端）：换用「圆章波普」视觉——奶油纸点阵、墨线硬投影、圆章图章、明黄结构高亮；逐屏重做知识库/编辑/抽背/档案/设置/我的/弹窗；修复编辑态知识库未隐藏、背景黄光重复、柱状图溢出、主题选中环；逻辑与交互未改。\n- 1.42（移动端）：修复抽背处气泡箭头指向与编辑弹窗键盘闪退；知识库左缘右滑改为上下级双页跟手平移返回（松手按阈值/速度完成或回弹）；单击底部当前导航键不刷新、仅快速双击当前导航键刷新（知识库返回态单击仍返回）；下级页面转场改为旧页左移出屏、新页从右缘左移入场；涂鸦板抽背处按多行翻面块处理并自动生成下一行回车行；修复编辑页收起键盘后底部返回按钮消失。\n- 1.41（移动端）：子归纳夹改为一行 4 个 58×58 方块栅格，知识点在下一行；长按归纳夹 0.7 秒确认删除并进入回收站（可恢复）；键盘态取消底部锁定，打开键盘时文本保持编辑框内原位置；点击挖空/翻面改为指向性气泡，点「编辑该抽背处内容」才弹编辑；编辑工具栏新增记忆式键盘锁定胶囊；无选区点挖空/翻面先进入待选模式，点文字自动选取小段并出现错行确认按钮，拖动选区时确认按钮隐藏。';  const anchor = '游客只能使用免费功能，选订阅会员须先登录，退出登录后主题同步切回免费苔绿。';
   body = body.replace('- 1.44（当前，移动端）', '- 1.44（移动端）');
   body = body.replace('- 1.43（当前，移动端）', '- 1.43（移动端）');
   body = body.replace('- 1.42（当前，移动端）', '- 1.42（移动端）');
   body = body.replace('- 1.41（当前，移动端）', '- 1.41（移动端）');
   body = body.replace('- 1.40（当前，移动端）', '- 1.40（移动端）');
   body = body.replace('- 1.38（当前，移动端）', '- 1.38（移动端）');
-  if (body.indexOf('1.45（当前，移动端）') < 0) {
+  if (body.indexOf('1.46（当前，移动端）') < 0) {
     const i = body.indexOf(anchor);
     if (i > 0) {
       const at = i + anchor.length;

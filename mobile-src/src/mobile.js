@@ -270,7 +270,7 @@
   var libScrollMem = Object.create(null);
   var PAGE_DUR = 440;
   var PAGE_EASE = 'cubic-bezier(.22,.78,.22,1)';
-  var PAGE_PARALLAX = 0.24;
+  var PAGE_DIM = 0.08; /* 1.46 方案 B：新页覆盖旧页，旧页停留原位仅轻压暗 8% */
 
   function vwWidth() { return window.innerWidth || docEl.clientWidth || 390; }
 
@@ -363,14 +363,28 @@
     ], { duration: duration, easing: easing, fill: 'both' });
   }
 
-  function animatePagePair(elA, fromA, toA, elB, fromB, toB, duration, easing, done) {
+  function makeFadeAnim(el, from, to, duration, easing) {
+    if (!el) return null;
+    el.style.opacity = String(to);
+    if (typeof el.animate !== 'function') return null;
+    return el.animate([
+      { opacity: from },
+      { opacity: to }
+    ], { duration: duration, easing: easing, fill: 'both' });
+  }
+
+  function animatePagePair(elA, fromA, toA, elB, fromB, toB, duration, easing, done, dimEl, dimFrom, dimTo) {
     pageAnimating = true;
     document.body.classList.add('m-page-animating');
     var a1 = makeSlideAnim(elA, fromA, toA, duration, easing);
-    var a2 = makeSlideAnim(elB, fromB, toB, duration, easing);
+    var a2 = elB ? makeSlideAnim(elB, fromB, toB, duration, easing) : null;
+    var aDim = dimEl ? makeFadeAnim(dimEl, dimFrom, dimTo, duration, easing) : null;
     var finished = false;
-    var pending = 2;
+    var pending = 3;
     var timer = 0;
+    if (!a1) pending--;
+    if (!a2) pending--;
+    if (!aDim) pending--;
     function finish() {
       if (finished) return;
       finished = true;
@@ -378,8 +392,10 @@
       /* 先把基础样式设到动画终点，再取消 WAAPI 填充并回调；避免快照/新页在移除前闪回起点 */
       if (elA) elA.style.transform = 'translate3d(' + toA + 'px,0,0)';
       if (elB) elB.style.transform = 'translate3d(' + toB + 'px,0,0)';
+      if (dimEl) dimEl.style.opacity = String(dimTo);
       try { a1 && a1.cancel(); } catch (e) {}
       try { a2 && a2.cancel(); } catch (e) {}
+      try { aDim && aDim.cancel(); } catch (e) {}
       if (done) done();
       if (elA) elA.style.transform = '';
       if (elB) elB.style.transform = '';
@@ -388,28 +404,43 @@
     }
     timer = window.setTimeout(finish, duration + 140);
     function oneDone() { if (--pending <= 0) finish(); }
-    if (a1) { a1.onfinish = oneDone; a1.oncancel = function () {}; } else pending--;
-    if (a2) { a2.onfinish = oneDone; a2.oncancel = function () {}; } else pending--;
+    [a1, a2, aDim].forEach(function (a) {
+      if (a) { a.onfinish = oneDone; a.oncancel = function () {}; }
+    });
     if (pending <= 0) window.setTimeout(finish, 0);
   }
 
-  function pageParallaxPx() {
-    return Math.round(vwWidth() * PAGE_PARALLAX);
+  function makePageDim(layer, aboveClone) {
+    if (!layer) return null;
+    var dim = document.createElement('div');
+    dim.className = 'm145-page-dim';
+    dim.style.opacity = '0';
+    if (aboveClone) layer.appendChild(dim);
+    else if (layer.firstChild) layer.insertBefore(dim, layer.firstChild);
+    else layer.appendChild(dim);
+    return dim;
   }
 
-  /* 1.45 支付宝式视差转场：
-     push：旧页让出约 24% 并轻微压暗/圆角投影，新页整页从右滑入；
-     pop ：子页整页向右退出，父页从 -24% 滑回 0；总时长约 440ms */
+  function addPageCoverBg(layer) {
+    if (!layer) return;
+    layer.classList.add('m146-cover-bg');
+  }
+
+  /* 1.46 方案 B：新页覆盖，旧页不动
+     push：旧页快照原地不动并轻压暗 8%；抓取新页快照包在整页不透明封面层，置顶从右滑入覆盖；
+     pop ：当前子页快照包在整页不透明封面层，整体向右退出；上级页留在原位；
+     底部导航 z-index 70 始终最上层，转场层 z-index 66，新页封面层 z-index 67。 */
   function animateParallaxPair(mode, snap, liveEl, duration, done) {
     if (!snap || !snap.clone || !liveEl) { if (done) done(); return; }
     pageAnimating = true;
     document.body.classList.add('m-page-animating');
     var w = vwWidth();
-    var px = pageParallaxPx();
     var dur = duration || PAGE_DUR;
     var clone = snap.clone;
     var layer = snap.layer;
     var dim = null;
+    var newSnap = null;
+    var moveEl = null;
     var anims = [];
     var finished = false;
     var pending = 0;
@@ -425,48 +456,52 @@
       return a;
     }
     if (mode === 'push') {
-      dim = document.createElement('div');
-      dim.className = 'm145-page-dim';
-      dim.style.opacity = '0';
-      layer.appendChild(dim);
-      clone.classList.add('m145-old-page');
+      /* 旧页快照封面层保持静止；压暗层盖在旧页上、新页之下 */
+      addPageCoverBg(layer);
+      dim = makePageDim(layer, true);
       clone.style.transform = 'translate3d(0,0,0)';
-      liveEl.style.transform = 'translate3d(' + w + 'px,0,0)';
-      void liveEl.offsetWidth;
-      add(clone, [
-        { transform: 'translate3d(0,0,0)', borderRadius: '0px 0px 0px 0px', boxShadow: '0 0 0 rgba(24,21,16,0)' },
-        { transform: 'translate3d(' + (-px) + 'px,0,0)', borderRadius: '0px 20px 20px 0px', boxShadow: '18px 0 32px -20px rgba(24,21,16,.38)' }
-      ], PAGE_EASE);
-      add(dim, [{ opacity: 0 }, { opacity: 0.12 }], PAGE_EASE);
-      add(liveEl, [
-        { transform: 'translate3d(' + w + 'px,0,0)' },
-        { transform: 'translate3d(0,0,0)' }
-      ], PAGE_EASE);
+      /* 新页整体抓成快照，放进独立不透明封面层，避免半透明容器透出旧页文字 */
+      newSnap = makePanelSnapshot(liveEl, document.body);
+      if (newSnap) {
+        addPageCoverBg(newSnap.layer);
+        newSnap.layer.classList.add('m146-front-cover');
+        newSnap.layer.style.zIndex = '67';
+        newSnap.clone.style.transform = 'translate3d(0,0,0)';
+        moveEl = newSnap.layer;
+        moveEl.style.transform = 'translate3d(' + w + 'px,0,0)';
+        void moveEl.offsetWidth;
+        add(dim, [{ opacity: 0 }, { opacity: PAGE_DIM }], PAGE_EASE);
+        add(moveEl, [
+          { transform: 'translate3d(' + w + 'px,0,0)' },
+          { transform: 'translate3d(0,0,0)' }
+        ], PAGE_EASE);
+      } else {
+        add(dim, [{ opacity: 0 }, { opacity: PAGE_DIM }], PAGE_EASE);
+      }
     } else {
-      clone.classList.add('m145-old-page');
+      /* 子页快照封面层整体向右退出；上级页已经渲染在下方且不位移 */
+      addPageCoverBg(layer);
+      layer.classList.add('m146-exit-cover');
       clone.style.transform = 'translate3d(0,0,0)';
-      liveEl.style.transform = 'translate3d(' + (-px) + 'px,0,0)';
-      void liveEl.offsetWidth;
-      add(clone, [
-        { transform: 'translate3d(0,0,0)', borderRadius: '0px 0px 0px 0px', boxShadow: '0 0 0 rgba(24,21,16,0)' },
-        { transform: 'translate3d(' + w + 'px,0,0)', borderRadius: '20px 0px 0px 20px', boxShadow: '-18px 0 32px -20px rgba(24,21,16,.30)' }
-      ], PAGE_EASE);
-      add(liveEl, [
-        { transform: 'translate3d(' + (-px) + 'px,0,0)' },
-        { transform: 'translate3d(0,0,0)' }
+      moveEl = layer;
+      moveEl.style.transform = 'translate3d(0,0,0)';
+      void moveEl.offsetWidth;
+      add(moveEl, [
+        { transform: 'translate3d(0,0,0)' },
+        { transform: 'translate3d(' + w + 'px,0,0)' }
       ], PAGE_EASE);
     }
     function finish() {
       if (finished) return;
       finished = true;
       window.clearTimeout(timer);
-      if (mode === 'push') clone.style.transform = 'translate3d(' + (-px) + 'px,0,0)';
-      else clone.style.transform = 'translate3d(' + w + 'px,0,0)';
-      liveEl.style.transform = 'translate3d(0,0,0)';
+      if (moveEl) moveEl.style.transform = mode === 'push' ? 'translate3d(0,0,0)' : 'translate3d(' + w + 'px,0,0)';
+      if (dim) dim.style.opacity = mode === 'push' ? String(PAGE_DIM) : '0';
       anims.forEach(function (a) { try { a.cancel(); } catch (e) {} });
       if (done) { try { done(); } catch (e) {} }
-      liveEl.style.transform = '';
-      clone.style.transform = '';
+      if (newSnap && newSnap.layer && newSnap.layer.parentNode) {
+        try { newSnap.layer.parentNode.removeChild(newSnap.layer); } catch (e) {}
+      }
       pageAnimating = false;
       document.body.classList.remove('m-page-animating');
     }
@@ -716,14 +751,11 @@
         sw.lastX = t.clientX; sw.lastT = now;
       }
       var w = sw.prep.w || vwWidth();
-      var px = Math.round(w * PAGE_PARALLAX);
       var boundary = Math.max(0, Math.min(w, t.clientX));
       sw.boundary = boundary;
       sw.prep.snap.clone.style.transform = 'translate3d(' + boundary + 'px,0,0)';
-      if (sw.prep.liveEl) {
-        var liveX = -px + px * (boundary / Math.max(1, w));
-        sw.prep.liveEl.style.transform = 'translate3d(' + liveX + 'px,0,0)';
-      }
+      if (sw.prep.dim) sw.prep.dim.style.opacity = String(PAGE_DIM * (boundary / Math.max(1, w)));
+      if (sw.prep.liveEl) sw.prep.liveEl.style.transform = 'translate3d(0,0,0)';
     }, { capture: true, passive: false });
 
     function finishSwipe(e, cancelled) {
@@ -739,25 +771,25 @@
       var vx = cancelled ? 0 : (t ? (t.clientX - sw.lastX) / dt : 0);
       var velocity = Math.max(sw.vx || 0, vx || 0);
       var boundary = sw.boundary || 0;
-      var px = Math.round(w * PAGE_PARALLAX);
-      var liveX = -px + px * (boundary / Math.max(1, w));
+      var dimFrom = PAGE_DIM * (boundary / Math.max(1, w));
       var shouldComplete = !cancelled && (boundary > w * 0.32 || (velocity > 0.45 && boundary > 28));
       if (shouldComplete) {
         animatePagePair(
           prep.snap.clone, boundary, w,
-          prep.liveEl, liveX, 0,
+          prep.liveEl, 0, 0,
           380, PAGE_EASE,
           function () {
             try { prep.snap.layer.remove(); } catch (err) {}
             document.body.classList.remove('m-page-swiping');
             if (prep.finalize) prep.finalize();
             updateFloating();
-          }
+          },
+          prep.dim, dimFrom, 0
         );
       } else {
         animatePagePair(
           prep.snap.clone, boundary, 0,
-          prep.liveEl, liveX, -px,
+          prep.liveEl, 0, 0,
           300, 'cubic-bezier(.2,.8,.3,1)',
           function () {
             /* 先把原页面状态恢复完整，再移除快照，避免闪跳 */
@@ -765,7 +797,8 @@
             try { prep.snap.layer.remove(); } catch (err) {}
             document.body.classList.remove('m-page-swiping');
             updateFloating();
-          }
+          },
+          prep.dim, dimFrom, 0
         );
       }
     }
@@ -837,14 +870,17 @@
     document.body.classList.add('m-page-swiping');
     document.body.classList.add('m-page-animating');
     var w = vwWidth();
-    var px = Math.round(w * PAGE_PARALLAX);
     snap.layer.style.pointerEvents = 'none';
-    /* 初始边界 0：快照盖住原页面，上级页在左侧 -24% 待命（1.45 视差） */
-    snap.clone.classList.add('m145-old-page');
+    /* 1.46 方案 B：上级页留在原位作为底页（不位移），子页快照在上层跟手右移，底页轻微压暗 */
+    var dim = document.createElement('div');
+    dim.className = 'm145-page-dim';
+    dim.style.opacity = '0';
+    snap.layer.insertBefore(dim, snap.clone);
     snap.clone.style.transform = 'translate3d(0px,0,0)';
-    libraryPanel.style.transform = 'translate3d(' + (-px) + 'px,0,0)';
+    libraryPanel.style.transform = 'translate3d(0px,0,0)';
     return {
       snap: snap,
+      dim: dim,
       liveEl: libraryPanel,
       w: w,
       editingNow: editingNow,

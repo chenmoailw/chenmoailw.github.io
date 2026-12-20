@@ -3,19 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="医背 1.45 移动端 — 面向医学生的知识点备忘录、归纳夹、挖空、翻面、涂鸦板与抽背工具">
+<meta name="description" content="医背 1.46 移动端 — 面向医学生的知识点备忘录、归纳夹、挖空、翻面、涂鸦板与抽背工具">
 <!-- ============================================================
      AI_WORK_BRIEF ·  AI 修改前必读（用户不可见，勿删）
      每次改版先读本段，再读实际代码；改完同步更新版本与记录。
      ============================================================ -->
-<script type="text/plain" id="ai-work-brief" data-version="1.45" data-updated="2026-12-20" data-ai-only="true">
+<script type="text/plain" id="ai-work-brief" data-version="1.46" data-updated="2026-12-20" data-ai-only="true">
 【每次工作前先讨论 · 硬性规则（2026-12-20 起，优先级高于速度）】
 - 用户每提出一轮新的优化/修改需求，先不要直接动手改代码。先用简明、直白的话和用户沟通一轮（合作讨论，不单向输出）：① 能不能做（可行性）；② 准备怎么改（思路/方案）；③ 可能出现的问题、取舍或需要用户拍板的选择（有推荐就直接给推荐）。
 - 等用户确认后再动手；用户已确认的方案按确认内容执行。若只是继续已确认的修改或修 bug，不重复讨论。
 - 每次迭代同步更新本 AI 必读，防止长对话遗忘硬性要求；用户说“不产生新版本/原地优化”时不改版本号；改完必须真实运行验证，不破坏既有功能。
 
 医背 · AI 工作必读（内部资料，不向用户展示）
-版本：1.45（移动端）｜基线：桌面 1.33 ｜ 最后更新：2026-12-20 ｜ 形态：单文件 HTML + 原生 JS，无构建
+版本：1.46（移动端）｜基线：桌面 1.33 ｜ 最后更新：2026-12-20 ｜ 形态：单文件 HTML + 原生 JS，无构建
 读取：源码搜索 AI_WORK_BRIEF，或 document.getElementById('ai-work-brief').textContent
 维护规则：修改前先完整阅读本段；每次改版①更新版本号/日期②在“版本记录”追加一条③同步修改受影响的规则与锚点；只增改，不清空历史；本段约 14KB 纯文本，不渲染、不进界面。
 
@@ -107,8 +107,8 @@
 - 1.32：四项圆角底部导航与跨多项连续滑动；归纳夹小型左上返回键；标题专属搜索与列表内紧凑新建键；六档月付/年付会员测试激活及动态展示；我的→设置接通，底部设置键移除。
 - 1.33（当前）：七色主题联动四处；结算改 2 秒；24 句随机鼓励语改为顶部胶囊不挡卡；归纳夹返回键移到新建知识点上方；设置页左上返回；六档会员卡与我的通行证换新；退出登录接通；纯图案图标；底部导航再美化。沿用 app_17kym7c29z8 覆盖升级。
 
-十一、移动端（PWA 形态，独立迭代；当前 1.45）
-- 形态与构建：本文件是移动端 PWA 产物。build/transform.js 从 1.33 单文件源码抓取 → patchMobile() 定点改写 → 注入 src/mobile.css + src/theme143.css（1.43 主题层）+ src/theme144.css（1.44 修订层）+ src/theme145.css（1.45 修订层）与 src/mobile.js + src/theme143.js + src/theme144.js + src/theme145.js（1.45 文案/版本补丁），并在主 IIFE 的 boot() 前依次注入 src/hook144.js + src/hook145.js（1.45 行为改造）→ index.html；桌面端 1.33 不受影响。只允许改 src/mobile.css、src/theme143.css、src/theme144.css、src/theme145.css、src/mobile.js、src/theme143.js、src/theme144.js、src/theme145.js、src/hook144.js、src/hook145.js、manifest.json、sw.js、build/transform.js、build/make-icons.js；不要直接改源 医背1.33.html。源文件存放在 chenmoailw/chenmoailw.github.io 仓库 mobile-src/，推该仓库 main 触发 Actions 用 mobile-src 重建并发布 Pages。sw 缓存 yibei-1.45-v1，标题/设置/我的版本号同步 1.45。
+十一、移动端（PWA 形态，独立迭代；当前 1.46）
+- 形态与构建：本文件是移动端 PWA 产物。build/transform.js 从 1.33 单文件源码抓取 → patchMobile() 定点改写 → 注入 src/mobile.css + src/theme143.css（1.43 主题层）+ src/theme144.css（1.44 修订层）+ src/theme145.css（1.45 修订层）与 src/mobile.js + src/theme143.js + src/theme144.js + src/theme145.js（1.45 文案/版本补丁），并在主 IIFE 的 boot() 前依次注入 src/hook144.js + src/hook145.js（1.45 行为改造）→ index.html；桌面端 1.33 不受影响。只允许改 src/mobile.css、src/theme143.css、src/theme144.css、src/theme145.css、src/mobile.js、src/theme143.js、src/theme144.js、src/theme145.js、src/hook144.js、src/hook145.js、manifest.json、sw.js、build/transform.js、build/make-icons.js；不要直接改源 医背1.33.html。源文件存放在 chenmoailw/chenmoailw.github.io 仓库 mobile-src/，推该仓库 main 触发 Actions 用 mobile-src 重建并发布 Pages。sw 缓存 yibei-1.46-v1，标题/设置/我的版本号同步 1.46。
 - 机型基准：iPhone 17（CSS 402×874，安全区上 62 / 下 34），兼容 ≤820px；旧功能保持不回退。
 - 既有规则（勿回退）：
   1) .topbar ≤820px 隐藏；知识库单栅逐层浏览（默认全部归纳夹根层；点夹/面包屑只下钻，点知识点/新建才进编辑），刷新回根层；搜索匹配全部知识点标题 + 归纳夹名并补路径；空草稿 draft 离开/切页/启动自动清除且不进回收站；多选「转移」#mBulkMoveBtn/#mMoveSheet，目标禁用自身与后代。
@@ -132,7 +132,11 @@
   ⑦ 硬投影不得被滚动/裁切容器切平（2026-12-20 原地修复，版本号仍为 1.44，勿回退）：圆章波普外投影（尤其 3px 3px 0 硬投影）必须完整显示；#folderPanel（max-width:520px 时 max-height:168px、overflow:auto）与 .membership-dialog #planGrid（overflow-y:auto/overflow-x:hidden）等裁切容器须给硬投影留 ≥4px 墨影区，采用「负外边距向外借 + 等量 padding 向内补」保持内容位置与宽度分毫不变，且不得新增横向滚动条：#folderPanel 在 ≤820px 下 margin-left/right:-4px、margin-bottom:4px、padding:0 4px 4px（≤520px max-height:172px）；#planGrid 在 ≤820px 下 margin-left/right:-2px、padding-left/right:4px。修复后须跑多视口+多页面 DOM 外投影裁剪审计与截图核对。
   ⑧ 冷启动开机图「夜航」（2026-12-20 新增，版本号仍为 1.44，勿回退）：仅在冷启动/新会话展示一次，页面内热切回、切后台再回来（未重载）不重复展示；判定键为 sessionStorage 的 yibei_splash_seen_v1，新 WebView/新会话为空时展示并立刻写标记，同会话刷新不重复。画面仅保留净化版夜航图（深墨绿星空 + 金色宋体金句“学如逆水行舟，不进则退。” + 橙红大脑灯塔、奶油书页、纸船、纸浪、暖黄光束），不得再出现“医背”名称、副标题、按钮或多余说明文字；原图对应的 JPEG base64 文本 src/splash-night.b64.txt 由 transform.js 拼成 data URI 内嵌进单文件 index.html（不新增外链资源、无需重装 IPA、sw 缓存名随 1.45 升为 yibei-1.45-v1）；顶部安全区保留奶油底 #FBF6E8 以保证原生壳深色状态栏可读，其余铺满；展示约 1.75s 后 0.46s 淡出（合计约 2.2s），轻点可提前跳过（开始 320ms 内不响应）；prefers-reduced-motion 下缩短淡出与停留；切后台立即移除，回来后不再出现。
   ⑨ 编辑页占位提示避让标题（2026-12-20 修正，版本号仍为 1.44，勿回退）：1.44 编辑框首行标题（.m-ed-title）存在且正文为空、编辑区未聚焦时，#editorPlaceholder 必须动态定位在标题块下方（通过标题与 .editor-paper 的 getBoundingClientRect 计算，top 随标题换行/缩放实时更新，至少留 10px 间距），不得压住标题行文字；标题为空、正文有内容或编辑区聚焦时隐藏规则不变；提示词文案与步骤条不变；用 __m144PlacePlaceholder / __m144WatchPlaceholder 与 ResizeObserver 兜底。
-- 1.45 专项（当前，勿回退；需求 13 项中第 8 项按用户要求暂不执行，保留 X+3 / 1+X / 1 天与现有判分，不跑模拟）：
+- 1.46 专项（当前，勿回退）：
+  ① 方案 B 页面转场（替代 1.45 的 24% 视差）：进入下级时旧页留在原位不位移（旧页快照底层仅轻压暗 8%），新页整页置顶从右滑入覆盖；返回时当前子页快照置顶整页向右退出，上级页留在原位，压暗层淡出；时长 440ms / cubic-bezier(.22,.78,.22,1)；底部导航 z-index 70 始终最上层，转场层 66，新页临时层 67；左缘右滑返回改为子页快照跟手右移、上级页原位不动、底页按进度轻压暗；不得再出现旧页左移裁切标题、圆角投影、双边框并排。
+  ② 提醒开关修复：设置页「每日复习提醒」开关改用标准 .switch + .switch-track 结构（只保留一个原生滑块），删除自定义黑点；开启=明黄轨道+右侧单白点，关闭=灰轨道+左侧单白点，不得出现开启后关闭位置残留白点；时间输入禁用/启用与系统通知联动保持。
+  ③ 版本号/标题/缓存升到 1.46，V 1.46 显示；1.45 其余已验收功能全部保留。
+- 1.45 专项（保留，勿回退；需求 13 项中第 8 项按用户要求暂不执行，保留 X+3 / 1+X / 1 天与现有判分，不跑模拟）：
   ① 标题退格隔离：正文（含空正文第一行 <div><br></div>）行首按退格不能进入/合并标题编辑行；只有点击标题行才能编辑标题（keydown + beforeinput 双保险，仅拦紧邻标题的第一条正文块）。
   ② 子归纳夹名称放大：.m-folder-grid 4 列 66px，.folder-row 66×66，图标 34px，名称 12.5px 两行展示。
   ③ 工具栏保持胶囊：键盘弹出（body.m-kb-content）时有文字标签的工具按钮仍 width:auto、border-radius:99px、height:30px、padding 0 8px，不能变成 30px 椭圆/圆形；纯图标按钮保持 30px 圆形。
@@ -140,7 +144,7 @@
   ⑤ 抽背处行内排版（新问题 2）：一行内抽背处在文字前面时，后面的文字必须继续填补同一行剩余空位；只有行尾剩余空间不足以容纳整块抽背处时，抽背处整体换到下一行（cloze-chip display:inline-block; max-width:100%; cloze-hidden 保持内联换行）；插入抽背前先 normalizeEditorLines，__m139EnsureChipBlock 需把 chip 前后相邻行内节点与 chip 收进同一 .m-ed-line，禁止拆成三行。
   ⑥ 冷启动开机图全屏：页面 #ybSplash 的 .yb-splash-frame top:0、height:100%（去掉顶部安全区留白），并通过 window.webkit.messageHandlers.yibeiSplash.postMessage({visible}) 通知原生壳在启动图期间隐藏状态栏，淡出后恢复；原生 LaunchScreen 首帧即显示夜航图，从点击图标起不白屏（Web 端无原生桥时纯网页全屏）。
   ⑦ 导航长按拖动果冻：在任意导航键长按约 300ms 进入拖拽（未满 300ms 移动 >10px 取消，不拦截普通点击/滚动）；胶囊用双端弹簧跟随手指水平位置，随移动速度拉伸 1→约 1.30×、慢/停时回圆；手指下的导航键图标轻抬、标签变墨色；滑出导航/上滑约 26px 进入取消态（胶囊缩 0.90、上移 12px、半透明）；松手落在目标键才打开该键，滑出/上滑松手回原位；长按同键松手不刷新；拖动结束吞掉合成 click，同时保留 1.44 点击果冻动画从当前位置接管。双击导航刷新已彻底取消。
-  ⑧ 页面转场支付宝式（440ms，cubic-bezier(.22,.78,.22,1)）：进入下级（归纳夹、编辑页、设置、抽背答题卡）旧页快照向左让出约 24% 屏宽并加圆角/投影/轻微压暗，新页整页从右滑入；返回时子页快照向右退出、父页从 -24% 回到 0；左缘右滑跟手同样按 24% 视差；底部导航固定不参与转场。
+  ⑧ 页面转场（1.45 旧版，1.46 已改为方案 B，作废勿用）：旧版 24% 视差会让旧页裁切标题、双边框并排，禁止回退。
   ⑨ 切页状态保持：切换主 tab 返回原界面时，页面滚动位置、复习档案柱状图横向位置、选中日期/展开状态保持不变；renderStats 计算数据签名，未变且有内容时跳过重绘，重绘前保存 .bar-chart.scrollLeft 等并在重绘后恢复；switchView 前后按 view 捕获/恢复内部滚动容器（hook145）。
   ⑩ 柱状图纵向滚动：.bar-chart touch-action:pan-x pan-y，手指上滑可滚动下方内容，横滑仍滚柱子，overscroll-behavior-x:contain。
   ⑪ 系统定时通知（替换应用内假横幅）：删除 #mStatusPush 及 showStatusPush 展示逻辑；设置页注入「复习提醒」卡（#m145NotifyToggle 默认开、#m145NotifyTime 默认 20:00 可改，保存到 state.settings.notifications）；网页通过 yibeiNotify 发送 {enabled,time,due,total}；原生壳用 UNCalendarNotificationTrigger 按日重复调度，标题「医背」、正文「今日尚未复习，还有n个知识点等着你」（n=due，n=0 不通知并移除待发），关闭/清零移除通知，数据变化、启动、进出后台重排；无原生桥时仅提示 iOS 自用版生效。
@@ -156,20 +160,20 @@
   ⑦ 导航顶部呼吸灯条 display:none（与 1.33「灯条只呼吸颜色」不同，为本主题取舍）；恢复时删掉该条规则即可。
   ⑧ 浮动加号 #mFloatAdd 改明黄圆章（left 26px、56px、墨线 inset + 3px 硬投影），位置逻辑不变。
 
-  ⑩ 版本显示：mobile.js 原文把「我的→版本信息」行尾 V 1.33/36/37/38 统一改写成 V 1.39；1.43 起不改 mobile.js，由 src/theme143.js + src/theme144.js + src/theme145.js 追加补丁把 .profile-menu-value 里的旧版本串（含 V 1.39/1.43/1.44）统一改写为 V 1.45（MutationObserver 持续兜底），发布前请确认该行显示 V 1.45。
+  ⑩ 版本显示：mobile.js 原文把「我的→版本信息」行尾 V 1.33/36/37/38 统一改写成 V 1.39；1.43 起不改 mobile.js，由 src/theme143.js + src/theme144.js + src/theme145.js 追加补丁把 .profile-menu-value 里的旧版本串（含 V 1.39/1.43/1.44）统一改写为 V 1.46（MutationObserver 持续兜底），发布前请确认该行显示 V 1.46。
   ⑨ 布局收口（1.43 收尾）：编辑器「显答案」并入键盘锁一行，工具栏 330→191px；抽背到期说明改为浅黄提示条；卡片硬投影加深到 .34–.42；主题标题改「换一个强调色」，预览只演示真正会变的强调色。
 - 1.42 专项（保留）：
   ① 抽背处气泡箭头：positionChipBubble 的箭头必须指向被点击的抽背处中心（气泡在抽背处下方时箭头朝上，在上方时朝下；箭头 x 对准 chip 中心并限制在气泡内）。
   ② 抽背处编辑弹窗键盘：点击气泡「编辑该抽背处内容」打开 #clozePopover 后，键盘弹出不得触发 resize/scroll 把弹窗关闭；弹窗输入框可正常聚焦并保持键盘；点完成后关闭并同步收键盘。
   ③ 知识库左缘右滑返回：仅知识库非初始界面（编辑页/子归纳夹）启用；跟手时克隆当前页作顶层快照，真实上级页同步渲染在屏幕左侧，二者交界线=手指 x；当前页右移、上级页跟进；松手按交界线阈值或速度用缓动向 W 完成返回或向 0 回弹恢复；整个过渡无闪白、无跳变。
   ④ 单击底部当前导航键不刷新界面（1.42 曾加 ≤320ms 双击刷新，1.45 已取消）；知识库导航键显示「返回」时单击仍执行返回。
-  ⑤ 下级页面转场（1.45 已升级为 24% 视差 + 440ms，旧 320ms 整页平移被覆盖，见 1.45 专项 ⑧）：无闪白/无硬切。
+  ⑤ 下级页面转场（1.46 起按方案 B：新页整页从右覆盖原位旧页，见 1.46 专项 ①）：无闪白/无硬切。
   ⑥ 涂鸦板抽背处按多行翻面块处理：同行不显示回车符，并在下一行自动生成带回车符的行；同行仍可输入文字。
   ⑦ 编辑页收起键盘等操作后底部导航「返回」按钮不得消失/宽度为 0：syncNavPill 在导航或按钮矩形宽 <10px 时直接返回不覆盖缓存；标签切换、键盘收起后 rAF 重新同步胶囊。
 - 关键锚点：APP_VERSION / SCHEMA_VERSION / STORAGE_KEY(yibei_v1_state)=units/folders/boards/trash/history/settings；renderSidebar / renderEditor / renderReviewLanding / renderReviewUnit / finalizeCurrentUnit；exportBackup / importBackupFile；switchView / activateNav / syncNavPill；openClozePopover / closeClozePopover / markSelectionAsChip / savedRange；deleteFolder / restoreTrashEntry / renderTrashModal / purgeTrashEntry / clearTrash；window.__yb137{commit,purgeDraft,moveSelection,folders,selection}；window.__yb138{importBackupMerge}；window.__yb140{dueCount,notifyDue,scrollMem,applyBreathFx,updateNavGlow}；window.__yb141{baseMark,setSavedRange,editChip,deleteFolder}；window.__yb142{navigateFolder,selectUnit,createUnit,switchView,refreshView,currentView,activeFolderId,activeUnitId,commitCurrentUnit,purgeDraft,syncNavPill}；mobile.js: suppressEditor / updateFloating / leaveEditorToList / canGoBackInLibrary / setupEdgeBack / setupPageTransitions / setupNavDoubleTap / setupChipBubble / setupKeyboardUX / setupKeyboardLock / setupSelectionMode / setupFolderLongPress；DOM：#editorWorkspace #editorContent #unitList #folderCrumbs #folderBackSlot #mFloatAdd #newFolderBtn #navPill #reviewStage #reviewContent #clozePopover #importFile .main-nav #mStatusPush #mChipBubble #mKbLockBtn #mSelConfirm .m-folder-grid .m-page-layer。
 </script>
 <!-- ===================== AI_WORK_BRIEF 结束 ===================== -->
-<title>医背 1.45 · 医学生的抽背备忘录（移动端）</title>
+<title>医背 1.46 · 医学生的抽背备忘录（移动端）</title>
 <!-- 1.33 纯图案应用图标（无文字）：记忆卡 + 金色标记 -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%2317423c'/%3E%3Cpath d='M20 13h13.5l9.5 9.5V49a3 3 0 0 1-3 3H20a3 3 0 0 1-3-3V16a3 3 0 0 1 3-3Z' fill='%23fbf6e9'/%3E%3Cpath d='M33.5 13v6.5a2 2 0 0 0 2 2H42' fill='%23dcc9a0'/%3E%3Crect x='24' y='29' width='14' height='3.6' rx='1.8' fill='%232b6a5f'/%3E%3Crect x='24' y='36.5' width='9.5' height='3.6' rx='1.8' fill='%23a8c0b6'/%3E%3Crect x='24' y='44' width='14' height='3.6' rx='1.8' fill='%23cbb891'/%3E%3Cpath d='M50 36.5l2.1 5.9 5.9 2.1-5.9 2.1-2.1 5.9-2.1-5.9-5.9-2.1 5.9-2.1Z' fill='%23d8b25f'/%3E%3C/svg%3E">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&amp;family=Noto+Serif+SC:wght@500;600;700;900&amp;display=swap">
@@ -6297,20 +6301,31 @@ html.yb-splash-on,html.yb-splash-on body{
   }
 }
 
-/* ---------- ⑥ 页面转场：旧页视差压暗层与圆角 ---------- */
+/* ---------- ⑥ 页面转场（1.46 方案 B）：新页整页覆盖，旧页原地不动仅轻压暗 ---------- */
 @media(max-width:820px){
   .m-page-layer .m145-page-dim{
     position:absolute;inset:0;pointer-events:none;
     background:#181510;opacity:0;
     will-change:opacity;
   }
-  .m-page-snap.m145-old-page{
-    overflow:hidden!important;
-    will-change:transform,border-radius,box-shadow!important;
-    backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  /* 方案 B 整页封面层：复制奶油点阵背景，随页面整体滑动，避免透明容器透出旧页文字 */
+  .m-page-layer.m146-cover-bg{
+    background-color:var(--paper,#FBF6E8);
+    background-image:
+      radial-gradient(rgba(24,21,16,.07) 1px,transparent 1.15px),
+      radial-gradient(ellipse at 50% -18%,rgba(247,201,72,.34),transparent 62%);
+    background-size:18px 18px,100% 560px;
+    background-position:0 0,center top;
+    background-repeat:repeat,no-repeat;
+    background-attachment:fixed,fixed;
   }
+  /* 转场层 66 在旧页之上、新页封面层 67 之下；底部导航 z-index 70 始终最上层 */
+  body.m-page-animating .m-page-layer{overflow:hidden!important}
   body.m-page-animating .main-nav{pointer-events:none!important}
   body.m-page-swiping .main-nav{pointer-events:none!important}
+  /* 1.46 提醒开关：直接复用标准 .switch 组件，只保留一个滑块，清除旧实验性圆点 */
+  .m145-notify-switch{flex:none}
+  .m145-notify-switch .switch-track::after{box-shadow:inset 0 0 0 1.1px var(--stamp,#181510),1px 1px 0 rgba(24,21,16,.18)}
 }
 
 /* ---------- ⑦ 设置页：系统复习提醒卡 ---------- */
@@ -6442,7 +6457,7 @@ html.yb-splash-on,html.yb-splash-on body{
       </button>
       <div class="top-meta">
         <span class="top-date"><i class="date-dot"></i><span id="todayLabel"></span></span>
-        <span class="version-pill">V 1.45</span>
+        <span class="version-pill">V 1.46</span>
       </div>
     </div>
   </header>
@@ -6737,7 +6752,7 @@ html.yb-splash-on,html.yb-splash-on body{
   </main>
 
   <footer class="app-foot">
-    <span class="foot-brand"><i class="dot"></i>医背 1.45 · 为医学生而作</span>
+    <span class="foot-brand"><i class="dot"></i>医背 1.46 · 为医学生而作</span>
     <span class="foot-note">数据仅保存在本机浏览器 · 可在设置中导出备份</span>
   </footer>
 
@@ -7039,7 +7054,7 @@ html.yb-splash-on,html.yb-splash-on body{
 (() => {
   'use strict';
 
-  const APP_VERSION = '1.45';
+  const APP_VERSION = '1.46';
   const ACCOUNT_STORAGE_KEY = 'yibei_v131_users';
   const SESSION_STORAGE_KEY = 'yibei_v131_session';
   const MEMBERSHIP_STORAGE_KEY = 'yibei_v132_memberships';
@@ -12046,7 +12061,7 @@ html.yb-splash-on,html.yb-splash-on body{
       </div>
       <div class="stats-head">
         <div class="stats-head-copy">
-          <p class="eyebrow">SETTINGS · V 1.45</p>
+          <p class="eyebrow">SETTINGS · V 1.46</p>
           <h1 class="page-title">设置</h1>
           <p class="page-lead">复习规则都在这里。数据只保存在当前浏览器，不会上传服务器。</p>
         </div>
@@ -12167,7 +12182,7 @@ html.yb-splash-on,html.yb-splash-on body{
             <p class="eyebrow">ABOUT · 医背</p>
             <h2>把该记的，<br>慢慢记牢。</h2>
             <p>给医学生用的备忘录和抽背本。先写下知识点，再按错误安排下一次复习。</p>
-            <div class="about-meta"><span>VERSION 1.45</span><span>LOCAL-FIRST</span><span>${state.units.length} UNITS</span></div>
+            <div class="about-meta"><span>VERSION 1.46</span><span>LOCAL-FIRST</span><span>${state.units.length} UNITS</span></div>
           </section>
         </div>
       </div>`;
@@ -16690,18 +16705,16 @@ function __m145NotifyCardHtml() {
     '<div class="settings-body">' +
       '<div class="m145-notify-row">' +
         '<div class="m145-notify-copy"><strong>每日复习提醒</strong><span>默认每天 20:00，可自行修改时间</span></div>' +
-        '<label class="setting-switch" style="position:relative;display:inline-flex;align-items:center;cursor:pointer">' +
-          '<input type="checkbox" id="m145NotifyToggle" ' + (cfg.enabled ? 'checked' : '') + ' style="position:absolute;opacity:0;width:1px;height:1px">' +
-          '<span class="switch-track" aria-hidden="true" style="display:inline-block;width:46px;height:27px;border-radius:99px;border:1.5px solid var(--stamp,#181510);background:' + (cfg.enabled ? 'var(--sun,#F7C948)' : 'rgba(24,21,16,.10)') + ';box-shadow:2px 2px 0 rgba(24,21,16,.18);position:relative;transition:background .18s ease">' +
-            '<span style="position:absolute;top:2px;left:' + (cfg.enabled ? '21px' : '2px') + ';width:20px;height:20px;border-radius:50%;background:#181510;transition:left .18s cubic-bezier(.2,.8,.2,1)"></span>' +
-          '</span>' +
+        '<label class="switch m145-notify-switch">' +
+          '<input type="checkbox" id="m145NotifyToggle" ' + (cfg.enabled ? 'checked' : '') + '>' +
+          '<span class="switch-track" aria-hidden="true"></span>' +
         '</label>' +
       '</div>' +
       '<div class="m145-notify-row">' +
         '<div class="m145-notify-copy"><strong>提醒时间</strong><span>到点仅提醒一次，复习完成后自动取消</span></div>' +
         '<input class="m145-time-input" id="m145NotifyTime" type="time" value="' + cfg.time + '" ' + (cfg.enabled ? '' : 'disabled') + ' aria-label="每日提醒时间">' +
       '</div>' +
-      '<div class="m145-notify-status">' + (native ? '系统定时通知已接入；内容为「今日尚未复习，还有 n 个知识点等着你」，全部完成时不会打扰。' : '当前为网页预览环境：提醒设置会保存，系统定时通知需在 1.45 iOS 自用版生效。') + '</div>' +
+      '<div class="m145-notify-status">' + (native ? '系统定时通知已接入；内容为「今日尚未复习，还有 n 个知识点等着你」，全部完成时不会打扰。' : '当前为网页预览环境：提醒设置会保存，系统定时通知需在 1.46 iOS 自用版生效。') + '</div>' +
     '</div>' +
   '</section>';
 }
@@ -16730,10 +16743,6 @@ document.addEventListener('change', function (e) {
     saveState();
     const card = $('#m145NotifyCard');
     if (card) {
-      const track = t.closest('label') && t.closest('label').querySelector('.switch-track');
-      const knob = track && track.querySelector('span');
-      if (track) track.style.background = cfg.enabled ? 'var(--sun,#F7C948)' : 'rgba(24,21,16,.10)';
-      if (knob) knob.style.left = cfg.enabled ? '21px' : '2px';
       const ti = card.querySelector('#m145NotifyTime');
       if (ti) ti.disabled = !cfg.enabled;
     }
@@ -17407,7 +17416,7 @@ try {
   var libScrollMem = Object.create(null);
   var PAGE_DUR = 440;
   var PAGE_EASE = 'cubic-bezier(.22,.78,.22,1)';
-  var PAGE_PARALLAX = 0.24;
+  var PAGE_DIM = 0.08; /* 1.46 方案 B：新页覆盖旧页，旧页停留原位仅轻压暗 8% */
 
   function vwWidth() { return window.innerWidth || docEl.clientWidth || 390; }
 
@@ -17500,14 +17509,28 @@ try {
     ], { duration: duration, easing: easing, fill: 'both' });
   }
 
-  function animatePagePair(elA, fromA, toA, elB, fromB, toB, duration, easing, done) {
+  function makeFadeAnim(el, from, to, duration, easing) {
+    if (!el) return null;
+    el.style.opacity = String(to);
+    if (typeof el.animate !== 'function') return null;
+    return el.animate([
+      { opacity: from },
+      { opacity: to }
+    ], { duration: duration, easing: easing, fill: 'both' });
+  }
+
+  function animatePagePair(elA, fromA, toA, elB, fromB, toB, duration, easing, done, dimEl, dimFrom, dimTo) {
     pageAnimating = true;
     document.body.classList.add('m-page-animating');
     var a1 = makeSlideAnim(elA, fromA, toA, duration, easing);
-    var a2 = makeSlideAnim(elB, fromB, toB, duration, easing);
+    var a2 = elB ? makeSlideAnim(elB, fromB, toB, duration, easing) : null;
+    var aDim = dimEl ? makeFadeAnim(dimEl, dimFrom, dimTo, duration, easing) : null;
     var finished = false;
-    var pending = 2;
+    var pending = 3;
     var timer = 0;
+    if (!a1) pending--;
+    if (!a2) pending--;
+    if (!aDim) pending--;
     function finish() {
       if (finished) return;
       finished = true;
@@ -17515,8 +17538,10 @@ try {
       /* 先把基础样式设到动画终点，再取消 WAAPI 填充并回调；避免快照/新页在移除前闪回起点 */
       if (elA) elA.style.transform = 'translate3d(' + toA + 'px,0,0)';
       if (elB) elB.style.transform = 'translate3d(' + toB + 'px,0,0)';
+      if (dimEl) dimEl.style.opacity = String(dimTo);
       try { a1 && a1.cancel(); } catch (e) {}
       try { a2 && a2.cancel(); } catch (e) {}
+      try { aDim && aDim.cancel(); } catch (e) {}
       if (done) done();
       if (elA) elA.style.transform = '';
       if (elB) elB.style.transform = '';
@@ -17525,28 +17550,43 @@ try {
     }
     timer = window.setTimeout(finish, duration + 140);
     function oneDone() { if (--pending <= 0) finish(); }
-    if (a1) { a1.onfinish = oneDone; a1.oncancel = function () {}; } else pending--;
-    if (a2) { a2.onfinish = oneDone; a2.oncancel = function () {}; } else pending--;
+    [a1, a2, aDim].forEach(function (a) {
+      if (a) { a.onfinish = oneDone; a.oncancel = function () {}; }
+    });
     if (pending <= 0) window.setTimeout(finish, 0);
   }
 
-  function pageParallaxPx() {
-    return Math.round(vwWidth() * PAGE_PARALLAX);
+  function makePageDim(layer, aboveClone) {
+    if (!layer) return null;
+    var dim = document.createElement('div');
+    dim.className = 'm145-page-dim';
+    dim.style.opacity = '0';
+    if (aboveClone) layer.appendChild(dim);
+    else if (layer.firstChild) layer.insertBefore(dim, layer.firstChild);
+    else layer.appendChild(dim);
+    return dim;
   }
 
-  /* 1.45 支付宝式视差转场：
-     push：旧页让出约 24% 并轻微压暗/圆角投影，新页整页从右滑入；
-     pop ：子页整页向右退出，父页从 -24% 滑回 0；总时长约 440ms */
+  function addPageCoverBg(layer) {
+    if (!layer) return;
+    layer.classList.add('m146-cover-bg');
+  }
+
+  /* 1.46 方案 B：新页覆盖，旧页不动
+     push：旧页快照原地不动并轻压暗 8%；抓取新页快照包在整页不透明封面层，置顶从右滑入覆盖；
+     pop ：当前子页快照包在整页不透明封面层，整体向右退出；上级页留在原位；
+     底部导航 z-index 70 始终最上层，转场层 z-index 66，新页封面层 z-index 67。 */
   function animateParallaxPair(mode, snap, liveEl, duration, done) {
     if (!snap || !snap.clone || !liveEl) { if (done) done(); return; }
     pageAnimating = true;
     document.body.classList.add('m-page-animating');
     var w = vwWidth();
-    var px = pageParallaxPx();
     var dur = duration || PAGE_DUR;
     var clone = snap.clone;
     var layer = snap.layer;
     var dim = null;
+    var newSnap = null;
+    var moveEl = null;
     var anims = [];
     var finished = false;
     var pending = 0;
@@ -17562,48 +17602,52 @@ try {
       return a;
     }
     if (mode === 'push') {
-      dim = document.createElement('div');
-      dim.className = 'm145-page-dim';
-      dim.style.opacity = '0';
-      layer.appendChild(dim);
-      clone.classList.add('m145-old-page');
+      /* 旧页快照封面层保持静止；压暗层盖在旧页上、新页之下 */
+      addPageCoverBg(layer);
+      dim = makePageDim(layer, true);
       clone.style.transform = 'translate3d(0,0,0)';
-      liveEl.style.transform = 'translate3d(' + w + 'px,0,0)';
-      void liveEl.offsetWidth;
-      add(clone, [
-        { transform: 'translate3d(0,0,0)', borderRadius: '0px 0px 0px 0px', boxShadow: '0 0 0 rgba(24,21,16,0)' },
-        { transform: 'translate3d(' + (-px) + 'px,0,0)', borderRadius: '0px 20px 20px 0px', boxShadow: '18px 0 32px -20px rgba(24,21,16,.38)' }
-      ], PAGE_EASE);
-      add(dim, [{ opacity: 0 }, { opacity: 0.12 }], PAGE_EASE);
-      add(liveEl, [
-        { transform: 'translate3d(' + w + 'px,0,0)' },
-        { transform: 'translate3d(0,0,0)' }
-      ], PAGE_EASE);
+      /* 新页整体抓成快照，放进独立不透明封面层，避免半透明容器透出旧页文字 */
+      newSnap = makePanelSnapshot(liveEl, document.body);
+      if (newSnap) {
+        addPageCoverBg(newSnap.layer);
+        newSnap.layer.classList.add('m146-front-cover');
+        newSnap.layer.style.zIndex = '67';
+        newSnap.clone.style.transform = 'translate3d(0,0,0)';
+        moveEl = newSnap.layer;
+        moveEl.style.transform = 'translate3d(' + w + 'px,0,0)';
+        void moveEl.offsetWidth;
+        add(dim, [{ opacity: 0 }, { opacity: PAGE_DIM }], PAGE_EASE);
+        add(moveEl, [
+          { transform: 'translate3d(' + w + 'px,0,0)' },
+          { transform: 'translate3d(0,0,0)' }
+        ], PAGE_EASE);
+      } else {
+        add(dim, [{ opacity: 0 }, { opacity: PAGE_DIM }], PAGE_EASE);
+      }
     } else {
-      clone.classList.add('m145-old-page');
+      /* 子页快照封面层整体向右退出；上级页已经渲染在下方且不位移 */
+      addPageCoverBg(layer);
+      layer.classList.add('m146-exit-cover');
       clone.style.transform = 'translate3d(0,0,0)';
-      liveEl.style.transform = 'translate3d(' + (-px) + 'px,0,0)';
-      void liveEl.offsetWidth;
-      add(clone, [
-        { transform: 'translate3d(0,0,0)', borderRadius: '0px 0px 0px 0px', boxShadow: '0 0 0 rgba(24,21,16,0)' },
-        { transform: 'translate3d(' + w + 'px,0,0)', borderRadius: '20px 0px 0px 20px', boxShadow: '-18px 0 32px -20px rgba(24,21,16,.30)' }
-      ], PAGE_EASE);
-      add(liveEl, [
-        { transform: 'translate3d(' + (-px) + 'px,0,0)' },
-        { transform: 'translate3d(0,0,0)' }
+      moveEl = layer;
+      moveEl.style.transform = 'translate3d(0,0,0)';
+      void moveEl.offsetWidth;
+      add(moveEl, [
+        { transform: 'translate3d(0,0,0)' },
+        { transform: 'translate3d(' + w + 'px,0,0)' }
       ], PAGE_EASE);
     }
     function finish() {
       if (finished) return;
       finished = true;
       window.clearTimeout(timer);
-      if (mode === 'push') clone.style.transform = 'translate3d(' + (-px) + 'px,0,0)';
-      else clone.style.transform = 'translate3d(' + w + 'px,0,0)';
-      liveEl.style.transform = 'translate3d(0,0,0)';
+      if (moveEl) moveEl.style.transform = mode === 'push' ? 'translate3d(0,0,0)' : 'translate3d(' + w + 'px,0,0)';
+      if (dim) dim.style.opacity = mode === 'push' ? String(PAGE_DIM) : '0';
       anims.forEach(function (a) { try { a.cancel(); } catch (e) {} });
       if (done) { try { done(); } catch (e) {} }
-      liveEl.style.transform = '';
-      clone.style.transform = '';
+      if (newSnap && newSnap.layer && newSnap.layer.parentNode) {
+        try { newSnap.layer.parentNode.removeChild(newSnap.layer); } catch (e) {}
+      }
       pageAnimating = false;
       document.body.classList.remove('m-page-animating');
     }
@@ -17853,14 +17897,11 @@ try {
         sw.lastX = t.clientX; sw.lastT = now;
       }
       var w = sw.prep.w || vwWidth();
-      var px = Math.round(w * PAGE_PARALLAX);
       var boundary = Math.max(0, Math.min(w, t.clientX));
       sw.boundary = boundary;
       sw.prep.snap.clone.style.transform = 'translate3d(' + boundary + 'px,0,0)';
-      if (sw.prep.liveEl) {
-        var liveX = -px + px * (boundary / Math.max(1, w));
-        sw.prep.liveEl.style.transform = 'translate3d(' + liveX + 'px,0,0)';
-      }
+      if (sw.prep.dim) sw.prep.dim.style.opacity = String(PAGE_DIM * (boundary / Math.max(1, w)));
+      if (sw.prep.liveEl) sw.prep.liveEl.style.transform = 'translate3d(0,0,0)';
     }, { capture: true, passive: false });
 
     function finishSwipe(e, cancelled) {
@@ -17876,25 +17917,25 @@ try {
       var vx = cancelled ? 0 : (t ? (t.clientX - sw.lastX) / dt : 0);
       var velocity = Math.max(sw.vx || 0, vx || 0);
       var boundary = sw.boundary || 0;
-      var px = Math.round(w * PAGE_PARALLAX);
-      var liveX = -px + px * (boundary / Math.max(1, w));
+      var dimFrom = PAGE_DIM * (boundary / Math.max(1, w));
       var shouldComplete = !cancelled && (boundary > w * 0.32 || (velocity > 0.45 && boundary > 28));
       if (shouldComplete) {
         animatePagePair(
           prep.snap.clone, boundary, w,
-          prep.liveEl, liveX, 0,
+          prep.liveEl, 0, 0,
           380, PAGE_EASE,
           function () {
             try { prep.snap.layer.remove(); } catch (err) {}
             document.body.classList.remove('m-page-swiping');
             if (prep.finalize) prep.finalize();
             updateFloating();
-          }
+          },
+          prep.dim, dimFrom, 0
         );
       } else {
         animatePagePair(
           prep.snap.clone, boundary, 0,
-          prep.liveEl, liveX, -px,
+          prep.liveEl, 0, 0,
           300, 'cubic-bezier(.2,.8,.3,1)',
           function () {
             /* 先把原页面状态恢复完整，再移除快照，避免闪跳 */
@@ -17902,7 +17943,8 @@ try {
             try { prep.snap.layer.remove(); } catch (err) {}
             document.body.classList.remove('m-page-swiping');
             updateFloating();
-          }
+          },
+          prep.dim, dimFrom, 0
         );
       }
     }
@@ -17974,14 +18016,17 @@ try {
     document.body.classList.add('m-page-swiping');
     document.body.classList.add('m-page-animating');
     var w = vwWidth();
-    var px = Math.round(w * PAGE_PARALLAX);
     snap.layer.style.pointerEvents = 'none';
-    /* 初始边界 0：快照盖住原页面，上级页在左侧 -24% 待命（1.45 视差） */
-    snap.clone.classList.add('m145-old-page');
+    /* 1.46 方案 B：上级页留在原位作为底页（不位移），子页快照在上层跟手右移，底页轻微压暗 */
+    var dim = document.createElement('div');
+    dim.className = 'm145-page-dim';
+    dim.style.opacity = '0';
+    snap.layer.insertBefore(dim, snap.clone);
     snap.clone.style.transform = 'translate3d(0px,0,0)';
-    libraryPanel.style.transform = 'translate3d(' + (-px) + 'px,0,0)';
+    libraryPanel.style.transform = 'translate3d(0px,0,0)';
     return {
       snap: snap,
+      dim: dim,
       liveEl: libraryPanel,
       w: w,
       editingNow: editingNow,
@@ -19637,13 +19682,13 @@ try {
   }catch(e){}
 })();
 
-/* 1.45 版本号补丁：把「我的」及设置页露出的旧版本号统一为 1.45 */
+/* 1.46 版本号补丁：把「我的」及设置页露出的旧版本号统一为 1.46 */
 (function () {
   function patchVersionNode(node) {
     if (!node) return;
     if (node.nodeType === 3) {
       var s = node.nodeValue || '';
-      if (/V\s*1\.(3[3-9]|4[0-4])/.test(s)) node.nodeValue = s.replace(/V\s*1\.(3[3-9]|4[0-4])/g, 'V 1.45');
+      if (/V\s*1\.(3[3-9]|4[0-5])/.test(s)) node.nodeValue = s.replace(/V\s*1\.(3[3-9]|4[0-5])/g, 'V 1.46');
       return;
     }
     if (node.nodeType !== 1) return;
@@ -19652,10 +19697,10 @@ try {
       var n;
       while ((n = walker.nextNode())) {
         var v = n.nodeValue || '';
-        if (/V\s*1\.(3[3-9]|4[0-4])/.test(v)) n.nodeValue = v.replace(/V\s*1\.(3[3-9]|4[0-4])/g, 'V 1.45');
+        if (/V\s*1\.(3[3-9]|4[0-5])/.test(v)) n.nodeValue = v.replace(/V\s*1\.(3[3-9]|4[0-5])/g, 'V 1.46');
       }
-    } else if (node.textContent && /V\s*1\.(3[3-9]|4[0-4])/.test(node.textContent)) {
-      node.textContent = node.textContent.replace(/V\s*1\.(3[3-9]|4[0-4])/g, 'V 1.45');
+    } else if (node.textContent && /V\s*1\.(3[3-9]|4[0-5])/.test(node.textContent)) {
+      node.textContent = node.textContent.replace(/V\s*1\.(3[3-9]|4[0-5])/g, 'V 1.46');
     }
   }
   function scan() {
