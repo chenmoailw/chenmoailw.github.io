@@ -870,10 +870,10 @@ function __m144InlineBar() {
   document.body.appendChild(bar);
   const btnC = bar.querySelector('#mInlineCancelBtn');
   const btnS = bar.querySelector('#mInlineSaveBtn');
+  /* 1.45：不再在 touchstart 里 preventDefault（会吞掉 iOS 上的 click，导致取消/保存无响应）；
+     只保留 mousedown 阻止桌面端抢焦点，触屏由 click 正常触发。 */
   btnC.addEventListener('mousedown', (e) => e.preventDefault());
-  btnC.addEventListener('touchstart', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
   btnS.addEventListener('mousedown', (e) => e.preventDefault());
-  btnS.addEventListener('touchstart', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false });
   btnC.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); __m144InlineUnset(); });
   btnS.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); __m144InlineSave(); });
   return bar;
@@ -1087,6 +1087,8 @@ document.addEventListener('pointerdown', function (e) {
   if (!__m144Inline.chip) return;
   const t = e.target;
   if (t && t.closest && (t.closest('#mInlineActions') || t.closest('.m-chip-editing'))) return;
+  /* 1.45：抽背处编辑时允许操作字体颜色按钮/色板，不再被当成点外部而退出编辑 */
+  if (t && t.closest && (t.closest('#colorPopover') || t.closest('#colorBtn'))) return;
   __m144InlineCancelEdit(true);
 }, true);
 document.addEventListener('keydown', function (e) {

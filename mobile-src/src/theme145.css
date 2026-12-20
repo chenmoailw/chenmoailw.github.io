@@ -1,0 +1,237 @@
+/* ==========================================================================
+   1.45 修订层（在 mobile.css + theme143.css + theme144.css 之后加载）
+   1) 子归纳夹名称放大与两行展示
+   2) 键盘态工具栏文字按钮保持胶囊圆角（不再变椭圆）
+   3) 抽背处行内流式排版 + 颜色富文本
+   4) 正确动画提示词半透明磨砂底板
+   5) 复习档案柱状图纵滑放行、切页状态保持的配套样式
+   6) 设置页系统通知提醒卡
+   7) 冷启动开机图全屏铺满
+   8) 导航长按拖动果冻状态
+   ========================================================================== */
+
+/* ---------- ① 子归纳夹：58→66px 格位，名称 10→12.5px，可两行 ---------- */
+@media(max-width:820px){
+  #unitList .m-folder-grid{
+    grid-template-columns:repeat(4,66px)!important;
+    grid-auto-rows:66px!important;
+    gap:10px 0!important;
+  }
+  #unitList .m-folder-grid .folder-row{
+    width:66px!important;height:66px!important;min-height:66px!important;max-height:66px!important;
+    padding:4px 2px 3px!important;gap:3px!important;
+    overflow:visible!important;
+  }
+  #unitList .m-folder-grid .folder-row-icon{
+    width:34px!important;height:34px!important;
+    margin-top:0!important;
+  }
+  #unitList .m-folder-grid .folder-row-icon .icon{width:16px!important;height:16px!important}
+  #unitList .m-folder-grid .folder-row-copy{
+    width:100%!important;min-width:0!important;
+    display:flex!important;align-items:flex-start!important;justify-content:center!important;
+    min-height:1.12em;
+  }
+  #unitList .m-folder-grid .folder-row-name{
+    display:-webkit-box!important;
+    -webkit-box-orient:vertical!important;
+    -webkit-line-clamp:2!important;
+    overflow:hidden!important;
+    white-space:normal!important;
+    text-overflow:clip!important;
+    word-break:break-all!important;
+    font-size:12.5px!important;
+    line-height:1.12!important;
+    font-weight:780!important;
+    letter-spacing:-.015em!important;
+    text-align:center!important;
+    max-width:100%!important;
+    padding:0 1px!important;
+  }
+}
+
+/* ---------- ② 工具栏：键盘拉起后文字按钮仍是等高胶囊，不是椭圆 ---------- */
+@media(max-width:820px){
+  #view-library #editorWorkspace #editorToolbar .tool-btn:has(span),
+  body.m-kb-content #view-library #editorWorkspace #editorToolbar .tool-btn:has(span),
+  body.m-kb-open #view-library #editorWorkspace #editorToolbar .tool-btn:has(span),
+  body.m-kb-content #view-library #editorWorkspace #editorToolbar .tool-btn.tool-pill,
+  body.m-kb-open #view-library #editorWorkspace #editorToolbar .tool-btn.tool-pill{
+    width:auto!important;
+    min-width:0!important;
+    max-width:none!important;
+    height:30px!important;
+    min-height:30px!important;
+    padding:0 8px!important;
+    border-radius:99px!important;
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    flex:0 0 auto!important;
+    white-space:nowrap!important;
+  }
+  body.m-kb-content #view-library #editorWorkspace #editorToolbar .tool-btn:not(:has(span)):not(.tool-pill),
+  body.m-kb-open #view-library #editorWorkspace #editorToolbar .tool-btn:not(:has(span)):not(.tool-pill){
+    width:30px!important;
+    min-width:30px!important;
+    padding:0!important;
+    border-radius:50%!important;
+  }
+}
+
+/* ---------- ③ 抽背处行内排版 ----------
+   1.45 修正：
+   - 挖空 chip 改为不可拆分的 inline-block：在文本前时，后面的文字继续填充同一行剩余空位；
+     只有行尾放不下抽背处整块时，抽背处才整体换到下一行，文字再跟在它后面。
+   - 翻面单行 chip 本来已是 inline-block；这里统一保持 margin 与基线。
+   - 就地编辑 / 富文本颜色：保留 span[style*=color] 的字色。 */
+@media(max-width:820px){
+  #editorContent .cloze-chip{
+    display:inline-block!important;
+    max-width:100%!important;
+    vertical-align:baseline!important;
+    box-sizing:border-box!important;
+    white-space:normal!important;
+    text-align:left;
+  }
+  #editorContent .cloze-chip .cloze-hidden{
+    display:inline!important;
+    white-space:pre-wrap!important;
+    overflow-wrap:anywhere!important;
+    word-break:break-word!important;
+  }
+  #editorContent .flip-chip:not(.flip-media){
+    max-width:100%!important;
+    box-sizing:border-box!important;
+  }
+  #editorContent .cloze-chip.m-chip-editing,
+  #editorContent .flip-chip.m-chip-editing{
+    display:inline-block!important;
+    max-width:100%!important;
+    vertical-align:baseline!important;
+    margin-left:.22em!important;margin-right:.22em!important;
+  }
+  #editorContent .cloze-chip.m-chip-editing span[style*="color"],
+  #editorContent .flip-chip.m-chip-editing span[style*="color"],
+  #editorContent .cloze-chip.m-chip-editing font[color],
+  #editorContent .flip-chip.m-chip-editing font[color]{
+    -webkit-text-fill-color:currentColor!important;
+  }
+  #editorContent.show-answers .cloze-chip .cloze-hidden span[style*="color"],
+  #editorContent.show-answers .cloze-chip .cloze-hidden font[color],
+  #editorContent.show-answers .flip-chip:not(.flip-media) .flip-hidden span[style*="color"],
+  #editorContent.show-answers .flip-chip:not(.flip-media) .flip-hidden font[color],
+  #reviewStage .cloze-chip .cloze-hidden span[style*="color"],
+  #reviewStage .cloze-chip .cloze-hidden font[color],
+  #reviewStage .flip-chip .flip-hidden span[style*="color"],
+  #reviewStage .flip-chip .flip-hidden font[color]{
+    -webkit-text-fill-color:currentColor!important;
+  }
+  /* 颜色弹窗置于就地编辑工具层之上，保证色板可点 */
+  #colorPopover{z-index:132!important}
+  #mInlineActions{z-index:131!important}
+}
+
+/* ---------- ④ 作答全对动画：提示词增加半透明奶油磨砂底板 ---------- */
+@media(max-width:820px){
+  .result-fx.fx-correct .fx-drop-wrap{
+    width:min(300px,calc(100vw - 46px));
+  }
+  .result-fx.fx-correct .fx-copy{
+    margin:14px auto 0;
+    padding:11px 14px 12px;
+    border-radius:16px;
+    background:rgba(255,251,240,.82);
+    border:1px solid rgba(193,152,69,.30);
+    box-shadow:0 10px 26px -18px rgba(24,21,16,.38),inset 0 1px 0 rgba(255,255,255,.65);
+    -webkit-backdrop-filter:blur(10px) saturate(1.08);
+    backdrop-filter:blur(10px) saturate(1.08);
+  }
+  .result-fx.fx-correct .fx-kicker{color:#8a671f}
+  .result-fx.fx-correct .fx-copy strong{color:#181510}
+  .result-fx.fx-correct .fx-copy > span:last-child{color:#5a5b52}
+}
+
+/* ---------- ⑤ 复习档案柱状图：纵横手势都放行（竖滑滚整页，横滑滚柱子） ---------- */
+@media(max-width:820px){
+  .bar-chart{
+    touch-action:pan-x pan-y!important;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior-x:contain;
+  }
+}
+
+/* ---------- ⑥ 页面转场：旧页视差压暗层与圆角 ---------- */
+@media(max-width:820px){
+  .m-page-layer .m145-page-dim{
+    position:absolute;inset:0;pointer-events:none;
+    background:#181510;opacity:0;
+    will-change:opacity;
+  }
+  .m-page-snap.m145-old-page{
+    overflow:hidden!important;
+    will-change:transform,border-radius,box-shadow!important;
+    backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  }
+  body.m-page-animating .main-nav{pointer-events:none!important}
+  body.m-page-swiping .main-nav{pointer-events:none!important}
+}
+
+/* ---------- ⑦ 设置页：系统复习提醒卡 ---------- */
+@media(max-width:820px){
+  .m145-notify-card .settings-body{gap:12px}
+  .m145-notify-row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-top:1px dashed rgba(24,21,16,.14)}
+  .m145-notify-row:first-child{border-top:0;padding-top:2px}
+  .m145-notify-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+  .m145-notify-copy strong{font-size:13px;font-weight:800;color:var(--ink)}
+  .m145-notify-copy span{font-size:11px;line-height:1.55;color:var(--ink-2)}
+  .m145-time-input{
+    flex:none;width:108px;height:36px;padding:0 10px;
+    font-family:inherit;font-size:16px;font-weight:800;color:var(--ink);
+    background:var(--surface,#FBF6E8);border:1.5px solid var(--stamp,#181510);
+    border-radius:10px;box-shadow:2px 2px 0 rgba(24,21,16,.18);
+    box-sizing:border-box;
+  }
+  .m145-time-input:disabled{opacity:.42;box-shadow:none}
+  .m145-notify-status{
+    font-size:10.5px;line-height:1.55;color:var(--ink-3);
+    padding:8px 10px;border-radius:10px;
+    background:color-mix(in srgb,var(--sun,#F7C948) 14%,transparent);
+    border:1px dashed rgba(24,21,16,.16);
+  }
+}
+
+/* ---------- ⑧ 冷启动开机图：去掉顶部安全区留白，整屏铺满 ---------- */
+#ybSplash{background:#0c1d1a!important}
+#ybSplash .yb-splash-frame{
+  top:0!important;
+  height:100%!important;
+}
+
+/* ---------- ⑨ 导航长按拖动果冻 ---------- */
+@media(max-width:820px){
+  .main-nav{
+    touch-action:none;
+    -webkit-user-select:none;user-select:none;
+    -webkit-touch-callout:none;
+  }
+  .main-nav.m145-nav-dragging .nav-pill{
+    transition:none!important;
+    will-change:transform;
+  }
+  .main-nav.m145-nav-dragging .nav-btn .nav-icon-wrap{
+    transition:transform .16s cubic-bezier(.2,.8,.2,1),opacity .16s ease!important;
+  }
+  .main-nav.m145-nav-dragging .nav-btn.m145-nav-hover .nav-icon-wrap{
+    transform:translate3d(0,-6px,0) scale(1.06)!important;
+  }
+  .main-nav.m145-nav-dragging .nav-btn.m145-nav-hover .nav-label{
+    color:var(--ink)!important;
+  }
+  .main-nav.m145-nav-cancel .nav-pill{
+    opacity:.82!important;
+  }
+  .main-nav .nav-btn.m145-nav-hover .m-jelly-ico{
+    filter:brightness(1.04);
+  }
+}

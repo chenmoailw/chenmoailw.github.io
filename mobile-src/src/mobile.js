@@ -268,8 +268,9 @@
   /* ---------- 1.42 下级页平移转场 + 边缘跟手返回 ---------- */
   var pageAnimating = false;
   var libScrollMem = Object.create(null);
-  var PAGE_DUR = 320;
-  var PAGE_EASE = 'cubic-bezier(.22,.75,.25,1)';
+  var PAGE_DUR = 440;
+  var PAGE_EASE = 'cubic-bezier(.22,.78,.22,1)';
+  var PAGE_PARALLAX = 0.24;
 
   function vwWidth() { return window.innerWidth || docEl.clientWidth || 390; }
 
@@ -392,21 +393,104 @@
     if (pending <= 0) window.setTimeout(finish, 0);
   }
 
+  function pageParallaxPx() {
+    return Math.round(vwWidth() * PAGE_PARALLAX);
+  }
+
+  /* 1.45 支付宝式视差转场：
+     push：旧页让出约 24% 并轻微压暗/圆角投影，新页整页从右滑入；
+     pop ：子页整页向右退出，父页从 -24% 滑回 0；总时长约 440ms */
+  function animateParallaxPair(mode, snap, liveEl, duration, done) {
+    if (!snap || !snap.clone || !liveEl) { if (done) done(); return; }
+    pageAnimating = true;
+    document.body.classList.add('m-page-animating');
+    var w = vwWidth();
+    var px = pageParallaxPx();
+    var dur = duration || PAGE_DUR;
+    var clone = snap.clone;
+    var layer = snap.layer;
+    var dim = null;
+    var anims = [];
+    var finished = false;
+    var pending = 0;
+    var timer = 0;
+    function add(el, frames, easing, extra) {
+      if (!el) return;
+      var opts = { duration: dur, easing: easing || PAGE_EASE, fill: 'both' };
+      if (extra) for (var k in extra) opts[k] = extra[k];
+      if (typeof el.animate !== 'function') return null;
+      var a = el.animate(frames, opts);
+      pending++;
+      anims.push(a);
+      return a;
+    }
+    if (mode === 'push') {
+      dim = document.createElement('div');
+      dim.className = 'm145-page-dim';
+      dim.style.opacity = '0';
+      layer.appendChild(dim);
+      clone.classList.add('m145-old-page');
+      clone.style.transform = 'translate3d(0,0,0)';
+      liveEl.style.transform = 'translate3d(' + w + 'px,0,0)';
+      void liveEl.offsetWidth;
+      add(clone, [
+        { transform: 'translate3d(0,0,0)', borderRadius: '0px 0px 0px 0px', boxShadow: '0 0 0 rgba(24,21,16,0)' },
+        { transform: 'translate3d(' + (-px) + 'px,0,0)', borderRadius: '0px 20px 20px 0px', boxShadow: '18px 0 32px -20px rgba(24,21,16,.38)' }
+      ], PAGE_EASE);
+      add(dim, [{ opacity: 0 }, { opacity: 0.12 }], PAGE_EASE);
+      add(liveEl, [
+        { transform: 'translate3d(' + w + 'px,0,0)' },
+        { transform: 'translate3d(0,0,0)' }
+      ], PAGE_EASE);
+    } else {
+      clone.classList.add('m145-old-page');
+      clone.style.transform = 'translate3d(0,0,0)';
+      liveEl.style.transform = 'translate3d(' + (-px) + 'px,0,0)';
+      void liveEl.offsetWidth;
+      add(clone, [
+        { transform: 'translate3d(0,0,0)', borderRadius: '0px 0px 0px 0px', boxShadow: '0 0 0 rgba(24,21,16,0)' },
+        { transform: 'translate3d(' + w + 'px,0,0)', borderRadius: '20px 0px 0px 20px', boxShadow: '-18px 0 32px -20px rgba(24,21,16,.30)' }
+      ], PAGE_EASE);
+      add(liveEl, [
+        { transform: 'translate3d(' + (-px) + 'px,0,0)' },
+        { transform: 'translate3d(0,0,0)' }
+      ], PAGE_EASE);
+    }
+    function finish() {
+      if (finished) return;
+      finished = true;
+      window.clearTimeout(timer);
+      if (mode === 'push') clone.style.transform = 'translate3d(' + (-px) + 'px,0,0)';
+      else clone.style.transform = 'translate3d(' + w + 'px,0,0)';
+      liveEl.style.transform = 'translate3d(0,0,0)';
+      anims.forEach(function (a) { try { a.cancel(); } catch (e) {} });
+      if (done) { try { done(); } catch (e) {} }
+      liveEl.style.transform = '';
+      clone.style.transform = '';
+      pageAnimating = false;
+      document.body.classList.remove('m-page-animating');
+    }
+    if (!pending) { window.setTimeout(finish, 0); return; }
+    anims.forEach(function (a) {
+      a.onfinish = function () { if (--pending <= 0) finish(); };
+      a.oncancel = function () {};
+    });
+    timer = window.setTimeout(finish, dur + 160);
+  }
+
   function setPageAnimatingClass() {
     document.body.classList.add('m-page-animating');
   }
 
   function finishPush(snap, liveEl, done) {
-    var w = vwWidth();
-    animatePagePair(snap.clone, 0, -w, liveEl, w, 0, PAGE_DUR, PAGE_EASE, function () {
+    animateParallaxPair('push', snap, liveEl, PAGE_DUR, function () {
       try { snap.layer.remove(); } catch (e) {}
       if (done) done();
     });
   }
 
   function finishPop(snap, liveEl, done) {
-    var w = vwWidth();
-    animatePagePair(snap.clone, 0, w, liveEl, -w, 0, PAGE_EASE ? PAGE_DUR : PAGE_DUR, PAGE_EASE, function () {
+    animateParallaxPair('pop', snap, liveEl, PAGE_DUR, function () {
       try { snap.layer.remove(); } catch (e) {}
       if (done) done();
     });
@@ -530,8 +614,7 @@
     setScrollInstant(0);
     var live = document.getElementById('settingsStage');
     if (!live) { snap.layer.remove(); settingsAnimating = false; return; }
-    var w = vwWidth();
-    animatePagePair(snap.clone, 0, -w, live, w, 0, PAGE_DUR, PAGE_EASE, function () {
+    animateParallaxPair('push', snap, live, PAGE_DUR, function () {
       try { snap.layer.remove(); } catch (e) {}
       settingsAnimating = false;
       document.body.classList.remove('m-page-animating');
@@ -550,8 +633,7 @@
     setScrollInstant(libScrollMem['view:profile'] || 0);
     var live = document.querySelector('#profileStage .profile-wrap');
     if (!live) { snap.layer.remove(); settingsAnimating = false; return; }
-    var w = vwWidth();
-    animatePagePair(snap.clone, 0, w, live, -w, 0, PAGE_DUR, PAGE_EASE, function () {
+    animateParallaxPair('pop', snap, live, PAGE_DUR, function () {
       try { snap.layer.remove(); } catch (e) {}
       settingsAnimating = false;
       document.body.classList.remove('m-page-animating');
@@ -583,7 +665,7 @@
       try { ctx.snap.layer.remove(); } catch (e) {}
       return;
     }
-    animatePagePair(ctx.snap.clone, 0, -ctx.w, stage, ctx.w, 0, PAGE_DUR, PAGE_EASE, function () {
+    animateParallaxPair('push', ctx.snap, stage, PAGE_DUR, function () {
       try { ctx.snap.layer.remove(); } catch (e) {}
       updateFloating();
       scheduleFit();
@@ -634,10 +716,14 @@
         sw.lastX = t.clientX; sw.lastT = now;
       }
       var w = sw.prep.w || vwWidth();
+      var px = Math.round(w * PAGE_PARALLAX);
       var boundary = Math.max(0, Math.min(w, t.clientX));
       sw.boundary = boundary;
       sw.prep.snap.clone.style.transform = 'translate3d(' + boundary + 'px,0,0)';
-      if (sw.prep.liveEl) sw.prep.liveEl.style.transform = 'translate3d(' + (boundary - w) + 'px,0,0)';
+      if (sw.prep.liveEl) {
+        var liveX = -px + px * (boundary / Math.max(1, w));
+        sw.prep.liveEl.style.transform = 'translate3d(' + liveX + 'px,0,0)';
+      }
     }, { capture: true, passive: false });
 
     function finishSwipe(e, cancelled) {
@@ -653,12 +739,14 @@
       var vx = cancelled ? 0 : (t ? (t.clientX - sw.lastX) / dt : 0);
       var velocity = Math.max(sw.vx || 0, vx || 0);
       var boundary = sw.boundary || 0;
+      var px = Math.round(w * PAGE_PARALLAX);
+      var liveX = -px + px * (boundary / Math.max(1, w));
       var shouldComplete = !cancelled && (boundary > w * 0.32 || (velocity > 0.45 && boundary > 28));
       if (shouldComplete) {
         animatePagePair(
           prep.snap.clone, boundary, w,
-          prep.liveEl, boundary - w, 0,
-          300, PAGE_EASE,
+          prep.liveEl, liveX, 0,
+          380, PAGE_EASE,
           function () {
             try { prep.snap.layer.remove(); } catch (err) {}
             document.body.classList.remove('m-page-swiping');
@@ -669,8 +757,8 @@
       } else {
         animatePagePair(
           prep.snap.clone, boundary, 0,
-          prep.liveEl, boundary - w, -w,
-          260, 'cubic-bezier(.2,.8,.3,1)',
+          prep.liveEl, liveX, -px,
+          300, 'cubic-bezier(.2,.8,.3,1)',
           function () {
             /* 先把原页面状态恢复完整，再移除快照，避免闪跳 */
             if (prep.restore) { try { prep.restore(); } catch (err) {} }
@@ -749,10 +837,12 @@
     document.body.classList.add('m-page-swiping');
     document.body.classList.add('m-page-animating');
     var w = vwWidth();
+    var px = Math.round(w * PAGE_PARALLAX);
     snap.layer.style.pointerEvents = 'none';
-    /* 初始边界 0：快照盖住原页面，上级页在屏幕左侧待命 */
+    /* 初始边界 0：快照盖住原页面，上级页在左侧 -24% 待命（1.45 视差） */
+    snap.clone.classList.add('m145-old-page');
     snap.clone.style.transform = 'translate3d(0px,0,0)';
-    libraryPanel.style.transform = 'translate3d(' + (-w) + 'px,0,0)';
+    libraryPanel.style.transform = 'translate3d(' + (-px) + 'px,0,0)';
     return {
       snap: snap,
       liveEl: libraryPanel,
@@ -1990,48 +2080,11 @@
     }, true);
   }
 
-  /* ---------- 1.39 状态栏提醒：网页通知样式横幅（每日提示今日未完成数量）+ 原生通知桥 ---------- */
-  var pushState = { lastDue: -1, lastSent: 0, timer: 0 };
+  /* 1.45：删除应用内假通知横幅，只保留原生系统定时通知桥（设置页可开关/改时间） */
+  var pushState = { lastDue: -1, lastSent: 0 };
 
-  function pushDayKey() {
-    try {
-      var d = new Date();
-      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    } catch (e) { return ''; }
-  }
-
-  function hasNativeNotifyBridge() {
-    return !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.yibeiNotify);
-  }
-
-  function showStatusPush(due) {
-    if (!mq.matches) return;
-    var host = document.getElementById('mStatusPush');
-    if (!host) {
-      host = document.createElement('div');
-      host.id = 'mStatusPush';
-      host.setAttribute('role', 'status');
-      host.setAttribute('aria-live', 'polite');
-      host.innerHTML = '<span class="m-push-icon"><svg class="icon"><use href="#i-book"></use></svg></span>' +
-        '<span class="m-push-copy"><strong class="m-push-title">今日复习提醒</strong><span class="m-push-body"></span></span>' +
-        '<span class="m-push-time">现在</span>';
-      document.body.appendChild(host);
-    }
-    var body = host.querySelector('.m-push-body');
-    var title = host.querySelector('.m-push-title');
-    if (due > 0) {
-      if (title) title.textContent = '医背 · 今日复习提醒';
-      if (body) body.textContent = '今天还有 ' + due + ' 个知识点尚未完成抽背';
-    } else {
-      if (title) title.textContent = '医背 · 今日进度';
-      if (body) body.textContent = '今天的抽背已全部完成，做得很棒';
-    }
-    host.classList.remove('show');
-    window.clearTimeout(pushState.timer);
-    window.requestAnimationFrame(function () {
-      host.classList.add('show');
-      pushState.timer = window.setTimeout(function () { host.classList.remove('show'); }, 4600);
-    });
+  function showStatusPush() {
+    return;
   }
 
   function notifyDueIfChanged(force) {
@@ -2042,21 +2095,18 @@
     pushState.lastDue = due;
     pushState.lastSent = Date.now();
     try { window.__yb139.notifyDue(); } catch (e) {}
-    if (hasNativeNotifyBridge()) return; /* 原生壳会用系统通知/角标负责，避免重复横幅 */
-    var dayKey = pushDayKey();
-    var key = 'yibei_v139_push';
-    var rec = readJSON(key, null);
-    var today = dayKey + '|' + due;
-    if (!force && rec && rec.key === today) return;
-    writeJSON(key, { key: today, at: Date.now() });
-    window.setTimeout(function () { showStatusPush(due); }, 900);
   }
 
   function setupStatusPush() {
     if (!mq.matches) return;
-    window.setTimeout(function () { notifyDueIfChanged(false); }, 1200);
+    try { var old = document.getElementById('mStatusPush'); if (old) old.remove(); } catch (e) {}
+    window.setTimeout(function () { notifyDueIfChanged(true); }, 1200);
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) window.setTimeout(function () { notifyDueIfChanged(false); }, 500);
+      if (!document.hidden) window.setTimeout(function () { notifyDueIfChanged(true); }, 400);
+      else {
+        /* 进入后台前同步一次到期数量，原生壳据此重排定时通知 */
+        try { window.__yb139.notifyDue(); } catch (e) {}
+      }
     });
   }
 
@@ -2065,14 +2115,10 @@
     return node && node.closest ? node.closest(selector) : null;
   }
 
-  /* 1.42：底部导航单击当前键不刷新；320ms 内快速双击才刷新当前视图 */
-  var navTapState = { view: null, at: 0 };
+  /* 1.42：底部导航单击当前键不刷新；快速双击刷新当前视图
+     1.45：取消双击刷新（长按拖动由 hook145 接管，松手切换由本监听配合） */
   function refreshViewWithFeedback(view) {
-    var h = window.__yb142;
-    if (!h || !view) return;
-    try { h.refreshView(view); } catch (e) {}
-    try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
-    toast('已刷新当前界面', 'info', 1100);
+    /* 1.45 保留空实现，避免旧调用路径意外触发刷新 */
   }
 
   function onDocumentClick(event) {
@@ -2097,16 +2143,21 @@
     /* 2) 行内删除键（知识点 / 归纳夹）：只走删除（两次点击确认），不切换编辑态、不误开夹 */
     if (chosen(t, '[data-delete-id]') || chosen(t, '.unit-delete') || chosen(t, '.folder-row-del') || chosen(t, '[data-folder-del]')) return;
 
-    /* 3) 底部导航：当前键单击不刷新、快速双击刷新；知识库返回态单击仍执行返回 */
+    /* 3) 底部导航：当前键单击不刷新（1.45 已取消双击刷新）；知识库返回态单击仍执行返回 */
     var navBtn = chosen(t, '.nav-btn[data-view]');
     if (navBtn) {
+      if (window.__m145NavDragSuppressUntil && Date.now() < window.__m145NavDragSuppressUntil) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+        return;
+      }
       var view = navBtn.getAttribute('data-view') || '';
       var curView = h && h.currentView ? h.currentView() : '';
       if (view === 'library' && inLibraryView() && canGoBackInLibrary()) {
         event.preventDefault();
         event.stopPropagation();
         if (event.stopImmediatePropagation) event.stopImmediatePropagation();
-        navTapState = { view: null, at: 0 };
         goBackInLibraryAnimated();
         return;
       }
@@ -2114,7 +2165,6 @@
         event.preventDefault();
         event.stopPropagation();
         if (event.stopImmediatePropagation) event.stopImmediatePropagation();
-        navTapState = { view: null, at: 0 };
         popSettingsView();
         return;
       }
@@ -2122,16 +2172,8 @@
         event.preventDefault();
         event.stopPropagation();
         if (event.stopImmediatePropagation) event.stopImmediatePropagation();
-        var now = Date.now();
-        if (navTapState.view === view && (now - navTapState.at) <= 320) {
-          navTapState = { view: null, at: 0 };
-          refreshViewWithFeedback(view);
-        } else {
-          navTapState = { view: view, at: now };
-        }
         return;
       }
-      navTapState = { view: null, at: 0 };
       return;
     }
 
