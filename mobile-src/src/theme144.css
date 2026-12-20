@@ -410,3 +410,33 @@ body.m-nav-back .main-nav .nav-btn[data-view="library"] .m-jelly-back{display:bl
   .main-nav .m-jelly-ico{width:36px;height:36px;margin:-18px 0 0 -18px}
   .main-nav .nav-btn.active .m-jelly-ico{transform:translate3d(0,-7px,0) scale(1.08) rotate(0deg)}
 }
+
+/* ==========================================================================
+   1.44 原地修复：滚动/裁切容器不要再切掉硬投影（版本号仍为 1.44）
+   问题：圆章波普的硬投影（3px 3px 0）超出卡片边框；当卡片处于 overflow:auto/hidden
+   的滚动容器里且容器无右侧/底部留白时，会被裁成笔直切边，像被遮挡。
+   方案：滚动容器向外借负外边距、向内补 padding，保持内容位置/宽度分毫不变，
+   只把裁剪边界让出 4px 给硬投影。
+   ========================================================================== */
+@media(max-width:820px){
+  /* 知识库：归纳夹滚动面板 (#folderPanel) 内的「当前位置」明黄条 3px 硬投影 */
+  .folder-panel{
+    margin-left:-4px!important;
+    margin-right:-4px!important;
+    margin-bottom:4px!important;
+    padding-left:4px!important;
+    padding-right:4px!important;
+    padding-bottom:4px!important;
+  }
+  /* 会员弹窗：方案列表 (#planGrid) 纵向滚动，选中方案卡的 3px 硬投影 */
+  .membership-dialog #planGrid{
+    margin-left:-2px!important;
+    margin-right:-2px!important;
+    padding-left:4px!important;
+    padding-right:4px!important;
+  }
+}
+@media(max-width:520px){
+  /* 与 base 的 max-height:168px 对齐：多出的 4px 是底部硬投影留白，避免误触发纵向滚动 */
+  .folder-panel{max-height:172px!important}
+}
