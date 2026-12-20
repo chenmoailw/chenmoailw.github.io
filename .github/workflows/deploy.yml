@@ -24,9 +24,13 @@ jobs:
         run: |
           rm -rf _builder
           cp -r mobile-src _builder
-          ls -lh _builder/src/hook144.js _builder/src/theme144.css _builder/build/transform.js _builder/sw.js _builder/icon-192.png _builder/icon-512.png
+          if [ ! -s _builder/src/splash-night.b64.txt ]; then
+            curl -fsSL --retry 3 --connect-timeout 15 'https://aka.doubaocdn.com/s/F6wA3bq3Dy' -o _builder/src/splash-night.b64.txt
+          fi
+          test -s _builder/src/splash-night.b64.txt
+          ls -lh _builder/src/hook144.js _builder/src/theme144.css _builder/src/splash-night.b64.txt _builder/build/transform.js _builder/sw.js _builder/icon-192.png _builder/icon-512.png
 
-      - name: 应用 1.44 导航补丁（幂等，已是最新则跳过）
+      - name: 应用 1.44 源码补丁（幂等，已是最新则跳过）
         run: |
           if ! grep -q "__m144JellyIcons" _builder/src/hook144.js; then
             base64 -d .yibei-patches/144-nav-jelly21.patch.gz.b64 | gzip -dc > /tmp/yb144-nav-jelly21.patch
@@ -39,6 +43,10 @@ jobs:
           if ! grep -q "__m144NavProfile" _builder/src/hook144.js; then
             base64 -d .yibei-patches/144-nav-distance.patch.gz.b64 | gzip -dc > /tmp/yb144-nav-distance.patch
             patch -p1 -d _builder < /tmp/yb144-nav-distance.patch
+          fi
+          if ! grep -q "__YB_SPLASH_SRC__" _builder/src/hook144.js; then
+            base64 -d .yibei-patches/144-splash-placeholder.patch.gz.b64 | gzip -dc > /tmp/yb144-splash-placeholder.patch
+            patch -p1 -d _builder < /tmp/yb144-splash-placeholder.patch
           fi
           grep -q "__m144JellyIcons" _builder/src/hook144.js
           grep -q "__m144NavMountIcons" _builder/src/hook144.js
@@ -60,7 +68,16 @@ jobs:
           grep -q "pointer-events:none!important" _builder/src/theme144.css
           grep -q "width:40px;height:40px" _builder/src/theme144.css
           grep -q "高亮只由移动的明黄胶囊承担" _builder/src/theme144.css
-          echo "nav jelly distance adaptive verified"
+          grep -q "__YB_SPLASH_SRC__" _builder/src/hook144.js
+          grep -q "ybSplash" _builder/src/hook144.js
+          grep -q "yb-splash" _builder/src/theme144.css
+          grep -q "splash-night.b64.txt" _builder/build/transform.js
+          grep -q "data:image/jpeg;base64," _builder/build/transform.js
+          grep -q "__m144PlacePlaceholder" _builder/src/hook144.js
+          grep -q "冷启动开机图「夜航」" _builder/build/transform.js
+          grep -q "编辑页占位提示避让标题" _builder/build/transform.js
+          test -s _builder/src/splash-night.b64.txt
+          echo "nav jelly distance adaptive + splash + placeholder verify"
 
       - name: 生成图标与页面
         run: |
