@@ -31,6 +31,12 @@ jobs:
             base64 -d .yibei-patches/145-all.patch.gz.b64 | gzip -dc > /tmp/yb145-all.patch
             patch -p1 -d _builder < /tmp/yb145-all.patch
           fi
+          if ! grep -q "width:132px" _builder/src/theme145.css; then
+            curl -fsSL --retry 3 --max-time 60 'https://aka.doubaocdn.com/s/0vgQHO33AZ' -o /tmp/yb145-cssfix.b64
+            base64 -d /tmp/yb145-cssfix.b64 | gzip -dc > /tmp/yb145-cssfix.patch
+            patch -p1 -d _builder < /tmp/yb145-cssfix.patch
+          fi
+          grep -q "width:132px" _builder/src/theme145.css
           test -s _builder/src/splash-night.b64.txt
           test -s _builder/src/hook145.js
           test -s _builder/src/theme145.css
