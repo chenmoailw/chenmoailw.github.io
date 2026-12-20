@@ -87,3 +87,5 @@ jobs:
           git add -A index.html sw.js manifest.json icon-192.png icon-512.png .nojekyll mobile-src .github/workflows/deploy.yml
           git diff --cached --quiet || git commit -m "构建 1.44 移动版 PWA [skip ci]"
           git push
+
+# retry 2026-12-20: 重新触发构建
