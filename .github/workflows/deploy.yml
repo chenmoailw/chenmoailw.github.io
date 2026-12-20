@@ -32,6 +32,10 @@ jobs:
             base64 -d .yibei-patches/144-nav-jelly21.patch.gz.b64 | gzip -dc > /tmp/yb144-nav-jelly21.patch
             patch -p1 -d _builder < /tmp/yb144-nav-jelly21.patch
           fi
+          if ! grep -q "硬投影不得被滚动/裁切容器切平" _builder/build/transform.js; then
+            base64 -d .yibei-patches/144-clip-shadow.patch.gz.b64 | gzip -dc > /tmp/yb144-clip-shadow.patch
+            patch -p1 -d _builder < /tmp/yb144-clip-shadow.patch
+          fi
           grep -q "__m144JellyIcons" _builder/src/hook144.js
           grep -q "__m144NavMountIcons" _builder/src/hook144.js
           grep -q "KL = 560, CL = 21" _builder/src/hook144.js
@@ -39,7 +43,10 @@ jobs:
           grep -q "VMAX = 510" _builder/src/hook144.js
           grep -q "maxW = baseW \* 1.34" _builder/src/hook144.js
           grep -q "sy = __m144NavClamp(1 - 0.26" _builder/src/hook144.js
-          grep -q "yibei-1.44-v4" _builder/sw.js
+          grep -q "yibei-1.44-v5" _builder/sw.js
+          grep -q "硬投影不得被滚动/裁切容器切平" _builder/build/transform.js
+          grep -q "margin-right:-4px!important" _builder/src/theme144.css
+          grep -q "membership-dialog #planGrid" _builder/src/theme144.css
           grep -q "玻璃果冻 2.0" _builder/build/transform.js
           grep -q "每次工作前先讨论" _builder/build/transform.js
           grep -q "pointer-events:none!important" _builder/src/theme144.css
