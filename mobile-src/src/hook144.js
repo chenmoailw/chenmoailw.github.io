@@ -1310,6 +1310,7 @@ const __m144Nav = {
   targetL: 0, targetR: 0, targetCX: 0, targetW: 0, moveDir: 0,
   baseLeft: 0, baseTop: 0, baseW: 0, baseH: 0, navW: 0,
   L: 0, R: 0, vL: 0, vR: 0,
+  vmaxCap: 0, stretchCur: 1, stretchGoal: 1, profile: null,
   raf: 0, lastT: 0,
   kickOriginX: 0, pendingFinalKey: null, kickUntil: 0,
   lastGlint: null, lastShine: null
@@ -1325,6 +1326,28 @@ function __m144NavActiveKey() {
 }
 function __m144NavBtn(key) { return $('.main-nav .nav-btn[data-view="' + key + '"]'); }
 function __m144NavCurCX() { return ((__m144Nav.L + __m144Nav.R) / 2); }
+function __m144NavPitch() {
+  const btns = document.querySelectorAll('.main-nav .nav-btn');
+  if (btns.length > 1) {
+    const a = btns[0].getBoundingClientRect();
+    const b = btns[1].getBoundingClientRect();
+    const p = Math.abs((b.left + b.right - a.left - a.right) / 2);
+    if (p > 10) return p;
+  }
+  return (__m144Nav.baseW || 88) * 1.02;
+}
+/* 按目标距离连续插值：1 格轻弹 / 2 格标准 / 3 格快而长弹；无档位跳变 */
+function __m144NavProfile(dist) {
+  const steps = __m144NavClamp(dist / __m144NavPitch(), 0, 3);
+  const t = __m144NavClamp((steps - 1) / 2, 0, 1);
+  const u = t * t * (3 - 2 * t);
+  const L = function (a, b) { return a + (b - a) * u; };
+  return {
+    KL: L(480, 640), CL: L(19, 23),
+    KT: L(220, 280), CT: L(13.8, 16.2),
+    VMAX: L(410, 710), STRETCH: L(1.24, 1.34)
+  };
+}
 
 function __m144NavMountIcons() {
   if (window.__m144JellyMounted) return;
@@ -1387,7 +1410,7 @@ function __m144NavRender() {
   const pill = __m144NavGetPill();
   if (!pill || !S.baseW || !S.baseH) return;
   const baseW = S.baseW;
-  const maxW = baseW * 1.34;
+  const maxW = baseW * __m144NavClamp(S.stretchCur || 1.34, 0.80, 1.34);
   const minW = baseW * 0.80;
   let l = S.L, r = S.R;
   /* 渲染兜底：宽度与位置始终收在安全范围（物理层已同样约束） */
@@ -1446,6 +1469,7 @@ function __m144NavSnapTo(key, rect) {
   S.pendingFinalKey = null;
   S.kickUntil = 0;
   S.L = S.targetL; S.R = S.targetR; S.vL = 0; S.vR = 0;
+  S.vmaxCap = 0; S.stretchCur = 1; S.stretchGoal = 1; S.profile = null;
   S.moveDir = 0;
   S.lastGlint = 0; S.lastShine = 0;
   __m144NavSetBase(rect);
@@ -1463,6 +1487,16 @@ function __m144NavApplyTarget(key, rect, now) {
   const pill = __m144NavGetPill();
   if (!pill) return;
   const curCX = __m144NavCurCX();
+  const cvc = Math.abs((S.vL + S.vR) / 2);
+  /* 目标距离取「当前位置→新目标」与「上一目标→新目标」的较大值：
+     极速折返保留远跳的冲劲；正常换键按实际位移连续插值；改目标不阶跃降速 */
+  const dCur = Math.abs(rect.cx - curCX);
+  const dPrev = S.targetKey ? Math.abs(rect.cx - S.targetCX) : 0;
+  const prof = __m144NavProfile(Math.max(dCur, dPrev));
+  S.profile = prof;
+  S.vmaxCap = Math.max(prof.VMAX, cvc);
+  S.stretchGoal = prof.STRETCH;
+  S.stretchCur = Math.max(prof.STRETCH, Math.min(1.34, (S.R - S.L) / (S.baseW || 1)));
   S.fromKey = S.targetKey;
   S.targetKey = key;
   S.targetL = rect.left;
@@ -1499,20 +1533,25 @@ function __m144NavTick() {
 
   const steps = Math.max(1, Math.ceil(dt / (1 / 240)));
   const h = dt / steps;
-  const KL = 560, CL = 21;       /* 领先端：响应快，带明显回弹（微调：阻尼 26→21，回弹过冲更足） */
-  const KT = 250, CT = 15;       /* 拖尾端：慢一拍追上，形成橡皮糖拉伸（微调：阻尼 18→15，回弹更 Q） */
-  const VMAX = 510;              /* 整块胶囊限速（px/s）：远跳仍约 0.5s 到站，不会闪过去也不会拖沓 */
+  const prof = S.profile || { KL: 560, CL: 21, KT: 250, CT: 15, VMAX: 510, STRETCH: 1.34 };
   const baseW = S.baseW || 1;
-  const maxW = baseW * 1.34;
   const minW = baseW * 0.80;
+  if (!(S.vmaxCap > 0)) S.vmaxCap = prof.VMAX;
+  if (!(S.stretchCur > 0)) S.stretchCur = S.stretchGoal || 1;
   for (let i = 0; i < steps; i++) {
+    /* 改目标/折返时速度上限、拉伸上限逐小步平滑靠拢，避免瞬态卡一下 */
+    const ease = 1 - Math.exp(-h * 8);
+    S.vmaxCap += (prof.VMAX - S.vmaxCap) * ease;
+    S.stretchCur += (S.stretchGoal - S.stretchCur) * ease;
+    const VMAX = S.vmaxCap;
+    const maxW = baseW * __m144NavClamp(S.stretchCur, 0.80, 1.34);
     const curCX = (S.L + S.R) / 2;
     const dCX = S.targetCX - curCX;
     if (Math.abs(S.vL + S.vR) < 40 && Math.abs(dCX) > 0.5) S.moveDir = dCX > 0 ? 1 : -1;
     const dir = S.moveDir;
     const ledL = dir <= 0, ledR = dir >= 0;
-    const kL = ledL ? KL : KT, cL = ledL ? CL : CT;
-    const kR = ledR ? KL : KT, cR = ledR ? CL : CT;
+    const kL = ledL ? prof.KL : prof.KT, cL = ledL ? prof.CL : prof.CT;
+    const kR = ledR ? prof.KL : prof.KT, cR = ledR ? prof.CL : prof.CT;
     S.vL += (-kL * (S.L - S.targetL) - cL * S.vL) * h;
     S.L += S.vL * h;
     S.vR += (-kR * (S.R - S.targetR) - cR * S.vR) * h;
@@ -1558,6 +1597,7 @@ function __m144NavTick() {
     && Math.abs(S.vL) < 3.2 && Math.abs(S.vR) < 3.2;
   if (settled) {
     S.L = S.targetL; S.R = S.targetR; S.vL = 0; S.vR = 0; S.moveDir = 0;
+    S.stretchCur = 1; S.stretchGoal = 1; S.vmaxCap = 0;
     const pill = __m144NavGetPill();
     if (pill) {
       pill.style.transform = 'translate3d(0,0,0) scale(1,1)';
