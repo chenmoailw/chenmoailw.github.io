@@ -186,7 +186,7 @@
   .m145-notify-copy strong{font-size:13px;font-weight:800;color:var(--ink)}
   .m145-notify-copy span{font-size:11px;line-height:1.55;color:var(--ink-2)}
   .m145-time-input{
-    flex:none;width:108px;height:36px;padding:0 10px;
+    flex:none;width:132px;min-width:132px;height:36px;padding:0 8px 0 10px;
     font-family:inherit;font-size:16px;font-weight:800;color:var(--ink);
     background:var(--surface,#FBF6E8);border:1.5px solid var(--stamp,#181510);
     border-radius:10px;box-shadow:2px 2px 0 rgba(24,21,16,.18);
