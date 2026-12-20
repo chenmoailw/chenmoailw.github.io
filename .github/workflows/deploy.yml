@@ -37,26 +37,38 @@ jobs:
             patch -p1 -d _builder < /tmp/yb145-cssfix.patch
           fi
           grep -q "width:132px" _builder/src/theme145.css
+          if ! grep -q "yibei-1.46-v1" _builder/sw.js; then
+            if [ ! -s .yibei-patches/146-all.patch.gz.b64 ]; then
+              curl -fsSL --retry 3 --max-time 60 'https://aka.doubaocdn.com/s/KPsUut9qvG' -o .yibei-patches/146-all.patch.gz.b64
+            fi
+            base64 -d .yibei-patches/146-all.patch.gz.b64 | gzip -dc > /tmp/yb146-all.patch
+            patch -p1 -d _builder < /tmp/yb146-all.patch
+          fi
+          grep -q "yibei-1.46-v1" _builder/sw.js
           test -s _builder/src/splash-night.b64.txt
           test -s _builder/src/hook145.js
           test -s _builder/src/theme145.css
           test -s _builder/src/theme145.js
-          grep -q "yibei-1.45-v1" _builder/sw.js
-          grep -q "1.45 专项" _builder/build/transform.js
+          grep -q "1.46 专项" _builder/build/transform.js
           grep -q "hook145.js" _builder/build/transform.js
           grep -q "theme145.css" _builder/build/transform.js
+          grep -q "m146-cover-bg" _builder/src/mobile.js
+          grep -q "m146-cover-bg" _builder/src/theme145.css
+          grep -q "m146-front-cover" _builder/src/mobile.js
+          grep -q "m145-notify-switch" _builder/src/hook145.js
+          grep -q "m145-notify-switch" _builder/src/theme145.css
           grep -q "__m145SetupNavDrag\|m145-nav-dragging" _builder/src/hook145.js
           grep -q "animateParallaxPair" _builder/src/mobile.js
           grep -q "data-answer-html" _builder/build/transform.js
           grep -q "data-answer-html" _builder/src/hook145.js
           grep -q "m145-notify-card" _builder/src/theme145.css
-          echo "1.45 source verify ok"
+          echo "1.46 source verify ok"
 
       - name: 生成图标与页面
         run: |
           node _builder/build/make-icons.js
           node _builder/build/transform.js
-          grep -q "医背 1.45" _builder/index.html
+          grep -q "医背 1.46" _builder/index.html
 
       - name: 拷到站点根目录并回写 mobile-src
         run: |
@@ -76,5 +88,5 @@ jobs:
           git config user.name 'yibei-builder'
           git config user.email 'builder@users.noreply.github.com'
           git add -A index.html sw.js manifest.json icon-192.png icon-512.png .nojekyll mobile-src .github/workflows/deploy.yml .yibei-patches
-          git diff --cached --quiet || git commit -m "构建 1.45 移动版 PWA [skip ci]"
+          git diff --cached --quiet || git commit -m "构建 1.46 移动版 PWA [skip ci]"
           git push
