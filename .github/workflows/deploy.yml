@@ -26,15 +26,20 @@ jobs:
           cp -r mobile-src _builder
           ls -lh _builder/src/hook144.js _builder/src/theme144.css _builder/build/transform.js _builder/sw.js _builder/icon-192.png _builder/icon-512.png
 
-      - name: 应用最终微调补丁（幂等，已是最新则跳过）
+      - name: 应用导航玻璃果冻 2.0 补丁（幂等，已是最新则跳过）
         run: |
-          if grep -q "Math.abs(S.x - S.kickOriginX) < 20" _builder/src/hook144.js && grep -q "最少约 100px" _builder/build/transform.js; then
-            base64 -d .yibei-patches/144-nav-final-tune.patch.gz.b64 | gzip -dc > /tmp/yb144-nav-final-tune.patch
-            patch -p1 -d _builder < /tmp/yb144-nav-final-tune.patch
+          if ! grep -q "__m144JellyIcons" _builder/src/hook144.js; then
+            base64 -d .yibei-patches/144-nav-jelly2.patch.gz.b64 | gzip -dc > /tmp/yb144-nav-jelly2.patch
+            patch -p1 -d _builder < /tmp/yb144-nav-jelly2.patch
           fi
-          grep -n "kickUntil = now" _builder/src/hook144.js
-          grep -n "Math.abs(S.x - S.kickOriginX)" _builder/src/hook144.js
-          grep -n "最少约 80px" _builder/build/transform.js
+          grep -q "__m144JellyIcons" _builder/src/hook144.js
+          grep -q "__m144NavMountIcons" _builder/src/hook144.js
+          grep -q "VMAX = 500" _builder/src/hook144.js
+          grep -q "yibei-1.44-v3" _builder/sw.js
+          grep -q "玻璃果冻 2.0" _builder/build/transform.js
+          grep -q "每次工作前先讨论" _builder/build/transform.js
+          grep -q "pointer-events:none!important" _builder/src/theme144.css
+          echo "nav jelly 2.0 verified"
 
       - name: 生成图标与页面
         run: |
