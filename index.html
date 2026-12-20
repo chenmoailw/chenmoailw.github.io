@@ -108,7 +108,7 @@
 - 1.33（当前）：七色主题联动四处；结算改 2 秒；24 句随机鼓励语改为顶部胶囊不挡卡；归纳夹返回键移到新建知识点上方；设置页左上返回；六档会员卡与我的通行证换新；退出登录接通；纯图案图标；底部导航再美化。沿用 app_17kym7c29z8 覆盖升级。
 
 十一、移动端（PWA 形态，独立迭代；当前 1.44）
-- 形态与构建：本文件是移动端 PWA 产物。build/transform.js 从 1.33 单文件源码抓取 → patchMobile() 定点改写 → 注入 src/mobile.css + src/theme143.css（1.43 主题层）+ src/theme144.css（1.44 修订层）与 src/mobile.js + src/theme143.js + src/theme144.js（1.44 文案/版本补丁），并在主 IIFE 的 boot() 前注入 src/hook144.js（1.44 行为改造）→ index.html；桌面端 1.33 不受影响。只允许改 src/mobile.css、src/theme143.css、src/theme144.css、src/mobile.js、src/theme143.js、src/theme144.js、src/hook144.js、manifest.json、sw.js、build/transform.js、build/make-icons.js；不要直接改源 医背1.33.html。源文件存放在 chenmoailw/chenmoailw.github.io 仓库 mobile-src/，推该仓库 main 触发 Actions 用 mobile-src 重建并发布 Pages。sw 缓存 yibei-1.44-v3（1.44 原地优化后只换缓存标识，不升版本），标题/设置/我的版本号同步 1.44。
+- 形态与构建：本文件是移动端 PWA 产物。build/transform.js 从 1.33 单文件源码抓取 → patchMobile() 定点改写 → 注入 src/mobile.css + src/theme143.css（1.43 主题层）+ src/theme144.css（1.44 修订层）与 src/mobile.js + src/theme143.js + src/theme144.js（1.44 文案/版本补丁），并在主 IIFE 的 boot() 前注入 src/hook144.js（1.44 行为改造）→ index.html；桌面端 1.33 不受影响。只允许改 src/mobile.css、src/theme143.css、src/theme144.css、src/mobile.js、src/theme143.js、src/theme144.js、src/hook144.js、manifest.json、sw.js、build/transform.js、build/make-icons.js；不要直接改源 医背1.33.html。源文件存放在 chenmoailw/chenmoailw.github.io 仓库 mobile-src/，推该仓库 main 触发 Actions 用 mobile-src 重建并发布 Pages。sw 缓存 yibei-1.44-v4（1.44 原地微调后只换缓存标识，不升版本），标题/设置/我的版本号同步 1.44。
 - 机型基准：iPhone 17（CSS 402×874，安全区上 62 / 下 34），兼容 ≤820px；旧功能保持不回退。
 - 既有规则（勿回退）：
   1) .topbar ≤820px 隐藏；知识库单栅逐层浏览（默认全部归纳夹根层；点夹/面包屑只下钻，点知识点/新建才进编辑），刷新回根层；搜索匹配全部知识点标题 + 归纳夹名并补路径；空草稿 draft 离开/切页/启动自动清除且不进回收站；多选「转移」#mBulkMoveBtn/#mMoveSheet，目标禁用自身与后代。
@@ -128,7 +128,7 @@
   ③ 抽背处气泡修复：主题层下 #mChipBubbleBtn 文字颜色必须为墨色（不可用白色），箭头底色与表面一致；点击「编辑该抽背处内容」不再打开 #clozePopover，改为原地编辑 chip（显示原文）并在其下方/上方弹出小容器 #mInlineActions：取消挖空/取消翻面 + 保存修改，等高、间距适中；开启键盘锁定也允许就地编辑；Escape/点空白取消并还原。
   ④ 抽背处前后留白：编辑态 cloze-chip / flip-chip 左右 margin 约 .38em，仅视觉不改正文。
   ⑤ 归纳夹递归删除与回收站树形恢复：删除 A 连同所有后代归纳夹与知识点一并进入 state.trash（每条含可重建父子关系与顺序的 trashContext）；父删子同步隐藏；回收站树形缩进展示，可单独恢复/彻底删除；彻底删除父夹弹窗声明连带子夹/知识点一起永久删除；恢复父夹连带恢复未被彻底删除的后代并回原位置（原父夹不存在则回到根层）。normalizeTrashList 必须兼容并保留 kind:'folder' 条目与 trashContext。
-  ⑥ 底部导航「玻璃果冻 2.0」（2026-12-20 原地优化，版本号仍为 1.44，勿回退）：选中胶囊用左右边缘双端弹簧（领先端 KL=540/CL=26、拖尾端 KT=245/CT=18，整块限速 VMAX=500px/s）形成橡皮糖式拉伸，到站压缩回弹并略压扁/变高；保留明黄圆章底色、玻璃顶部高光与随速度滑动柔光斑。胶囊为全圆角 26px、明黄玻璃渐变+墨线内沿；四个导航键各配一枚 3D 果冻圆章图标（pointer-events:none 不挡点击，知识库墨绿书本 / 抽背珊瑚靶心 / 复习档案靛蓝柱状图 / 我的墨黑笑脸，可返回时知识库换墨绿箭头圆章）：选中图标弹大上浮（约 44px×1.10、上移 9px，窄屏 40px×1.08 上移 7px，可略超出胶囊顶且不压住标签），旧图标缩小退场；去掉 iOS 灰色点击残影与整键缩放。胶囊全程收在导航条内（左右各留 4px），拉伸上限 1.30×、压缩下限 0.82×（超限时保中心速度收拢、不衰减整块速度），连点/折返不得失控或盖住相邻文字；点击瞬间同步换目标、可打断并保留当前速度；极速「知识库→我的→知识库」先向我的方向冲出可见距离（约 30%~100%，最少约 80px）再折返（极速点回保留 78ms 冲出）；真实时钟步进、单帧最多推进 1/50s（卡顿帧不追帧不瞬移），逐帧只改 #navPill 的 transform 与 --nav-glint/--nav-shine，不对 width/left 做动画；初始化延时与 ResizeObserver 仅在按钮几何真的变化时才能落位，不得打断正在播放的动画；支持 prefers-reduced-motion 直接落位。核心锚点 src/hook144.js 的 __m144Nav* / __m144JellyIcons / __m144NavMountIcons 与 src/theme144.css 末尾 .main-nav .m-jelly-ico / .main-nav .nav-pill::before/::after。
+  ⑥ 底部导航「玻璃果冻 2.0」（2026-12-20 原地优化，同日二次微调，版本号仍为 1.44，勿回退）：选中胶囊用左右边缘双端弹簧（微调后：领先端 KL=560/CL=21、拖尾端 KT=250/CT=15，整块限速 VMAX=510px/s）形成橡皮糖式拉伸，到站压缩回弹更明显并略压扁/变高（纵向体积系数 0.26，压扁下限 0.88、变高上限 1.06）；保留明黄圆章底色、玻璃顶部高光与随速度滑动柔光斑。胶囊为全圆角 26px、明黄玻璃渐变+墨线内沿；四个导航键各配一枚 3D 果冻圆章图标（pointer-events:none 不挡点击，知识库墨绿书本 / 抽背珊瑚靶心 / 复习档案靛蓝柱状图 / 我的墨黑笑脸，可返回时知识库换墨绿箭头圆章）：微调后图标底尺寸 40px×40px、选中 1.10 倍并上移 8px（最终约 44px，窄屏 36px×1.08 上移 7px），图标弹起用更 Q 的 cubic-bezier(.16,1.72,.30,1) 0.48s，可略超出胶囊顶且不压住标签；旧图标缩小退场；去掉 iOS 灰色点击残影、整键缩放与激活键自带的浅色底块（高亮只由移动胶囊承担，拉伸/压扁时不会露出方块）。胶囊全程收在导航条内（左右各留 4px），拉伸上限 1.34×、压缩下限 0.80×（超限时保中心速度收拢、不衰减整块速度），连点/折返不得失控或盖住相邻文字；点击瞬间同步换目标、可打断并保留当前速度；极速「知识库→我的→知识库」先向我的方向冲出可见距离（约 30%~100%，最少约 80px）再折返（极速点回保留 78ms 冲出）；真实时钟步进、单帧最多推进 1/50s（卡顿帧不追帧不瞬移），逐帧只改 #navPill 的 transform 与 --nav-glint/--nav-shine，不对 width/left 做动画；初始化延时与 ResizeObserver 仅在按钮几何真的变化时才能落位，不得打断正在播放的动画；支持 prefers-reduced-motion 直接落位。核心锚点 src/hook144.js 的 __m144Nav* / __m144JellyIcons / __m144NavMountIcons 与 src/theme144.css 末尾 .main-nav .m-jelly-ico / .main-nav .nav-pill::before/::after。
 - 1.43 专项（保留）：
   ① 视觉基线「圆章波普」：奶油纸 #FBF6E8 + 18px 点阵、墨线 #181510 1.5–1.8px + 3px 硬投影、圆形图章、明黄 #F7C948 高亮；主题样式单独放在 src/theme143.css（由 transform.js 追加在 mobile.css 之后一起注入），仍全部是 @media(max-width:820px) 段。
   ② 结构强调色固定明黄：导航选中胶囊、当前夹条、FAB、主 CTA、挖空输入、14 天柱、主题选中框用 --sun；--accent 仍由 applyTheme 驱动，保留在 cloze-chip 下划线、会员卡等细节。主题弹窗原句（导航/柱子/我的卡一起换色）在启动时由 src/theme143.js 改写为「挖空下划线、会员卡与细节强调」，与实际一致。
@@ -5955,9 +5955,9 @@ body{
 }
 
 /* ==========================================================================
-   1.44 · 底部导航「玻璃果冻 2.0」+ 3D 果冻圆章图标（2026-12-20 原地优化）
+   1.44 · 底部导航「玻璃果冻 2.0」+ 3D 果冻圆章图标（2026-12-20 原地优化；微调：图标 44→40px、弹性略加强）
    - 胶囊：明黄玻璃底 + 墨线内描边 + 顶部高光 + 随速度滑动柔光斑
-   - 图标：每键一枚 3D 果冻圆章（选中弹大上浮，旧图标缩小退场）；返回态换箭头圆章
+   - 图标：每键一枚 3D 果冻圆章（40×40 微缩版，选中弹起 1.10 倍并更 Q 弹；旧图标缩小退场）；返回态换箭头圆章
    - 去掉 iOS 灰色点击残影与整键缩放，只保留胶囊/图标自身的弹性反馈
    ========================================================================== */
 .main-nav{
@@ -5975,6 +5975,13 @@ body{
 .main-nav .nav-btn.m-nav-tap{
   transform:none!important;
   background:transparent!important;
+}
+/* 选中高亮只由移动的明黄胶囊承担：清掉激活键自身的浅色底块，避免胶囊拉伸/压扁时露出方块残影 */
+.main-nav .nav-btn.active,
+.main-nav .nav-btn.active:hover,
+.main-nav .nav-btn.active:focus-visible{
+  background:transparent!important;
+  box-shadow:none!important;
 }
 .main-nav .nav-btn.m-nav-tap .nav-icon-wrap{transform:none!important}
 .main-nav .nav-btn .nav-icon-wrap{
@@ -5998,12 +6005,12 @@ body{
 /* 3D 果冻圆章图标层：不参与布局，允许向上浮出胶囊一点点（像支付宝选中图标） */
 .main-nav .m-jelly-ico{
   position:absolute;left:50%;top:50%;
-  width:44px;height:44px;margin:-22px 0 0 -22px;
+  width:40px;height:40px;margin:-20px 0 0 -20px;
   display:block;pointer-events:none;z-index:4;
   opacity:0;
-  transform:translate3d(0,3px,0) scale(.46) rotate(-6deg);
+  transform:translate3d(0,3px,0) scale(.42) rotate(-7deg);
   transform-origin:50% 60%;
-  transition:transform .34s cubic-bezier(.2,1.32,.32,1),opacity .14s ease;
+  transition:transform .34s cubic-bezier(.2,1.4,.32,1),opacity .14s ease;
   will-change:transform,opacity;
   overflow:visible;
 }
@@ -6011,8 +6018,8 @@ body{
 .main-nav .m-jelly-ico .jelly-svg{display:block;width:100%;height:100%;overflow:visible}
 .main-nav .nav-btn.active .m-jelly-ico{
   opacity:1;
-  transform:translate3d(0,-9px,0) scale(1.10) rotate(0deg);
-  transition:transform .46s cubic-bezier(.18,1.55,.32,1),opacity .12s ease;
+  transform:translate3d(0,-8px,0) scale(1.10) rotate(0deg);
+  transition:transform .48s cubic-bezier(.16,1.72,.30,1),opacity .12s ease;
 }
 /* 知识库可返回时，选中圆章切成「返回箭头」果冻圆章 */
 .main-nav .nav-btn .m-jelly-back{display:none}
@@ -6040,7 +6047,7 @@ body.m-nav-back .main-nav .nav-btn[data-view="library"] .m-jelly-back{display:bl
 }
 
 @media(max-width:360px){
-  .main-nav .m-jelly-ico{width:40px;height:40px;margin:-20px 0 0 -20px}
+  .main-nav .m-jelly-ico{width:36px;height:36px;margin:-18px 0 0 -18px}
   .main-nav .nav-btn.active .m-jelly-ico{transform:translate3d(0,-7px,0) scale(1.08) rotate(0deg)}
 }
 
@@ -15404,8 +15411,8 @@ function __m144NavRender() {
   const pill = __m144NavGetPill();
   if (!pill || !S.baseW || !S.baseH) return;
   const baseW = S.baseW;
-  const maxW = baseW * 1.30;
-  const minW = baseW * 0.82;
+  const maxW = baseW * 1.34;
+  const minW = baseW * 0.80;
   let l = S.L, r = S.R;
   /* 渲染兜底：宽度与位置始终收在安全范围（物理层已同样约束） */
   if (r - l > maxW) { const c = (l + r) / 2; l = c - maxW / 2; r = c + maxW / 2; }
@@ -15422,8 +15429,8 @@ function __m144NavRender() {
   }
   const w = Math.max(4, r - l);
   const sx = w / baseW;
-  /* 横向拉长时纵向略压扁，压缩时略微回弹变高，产生橡皮糖的体积感 */
-  const sy = __m144NavClamp(1 - 0.22 * (sx - 1), 0.90, 1.045);
+  /* 横向拉长时纵向略压扁，压缩时略微回弹变高，产生橡皮糖的体积感（微调：幅度 0.26，Q 弹更明显） */
+  const sy = __m144NavClamp(1 - 0.26 * (sx - 1), 0.88, 1.06);
   const cxCur = (l + r) / 2;
   const cxBase = S.baseLeft + baseW / 2;
   const dx = cxCur - cxBase;
@@ -15516,12 +15523,12 @@ function __m144NavTick() {
 
   const steps = Math.max(1, Math.ceil(dt / (1 / 240)));
   const h = dt / steps;
-  const KL = 540, CL = 26;       /* 领先端：响应快，带轻微回弹（低阻尼 → 到站压扁再弹回） */
-  const KT = 245, CT = 18;       /* 拖尾端：慢一拍追上，形成橡皮糖拉伸 */
-  const VMAX = 500;              /* 整块胶囊限速（px/s）：3 格远跳也在约 0.5s 内到站，不会闪过去也不会拖沓 */
+  const KL = 560, CL = 21;       /* 领先端：响应快，带明显回弹（微调：阻尼 26→21，回弹过冲更足） */
+  const KT = 250, CT = 15;       /* 拖尾端：慢一拍追上，形成橡皮糖拉伸（微调：阻尼 18→15，回弹更 Q） */
+  const VMAX = 510;              /* 整块胶囊限速（px/s）：远跳仍约 0.5s 到站，不会闪过去也不会拖沓 */
   const baseW = S.baseW || 1;
-  const maxW = baseW * 1.30;
-  const minW = baseW * 0.82;
+  const maxW = baseW * 1.34;
+  const minW = baseW * 0.80;
   for (let i = 0; i < steps; i++) {
     const curCX = (S.L + S.R) / 2;
     const dCX = S.targetCX - curCX;

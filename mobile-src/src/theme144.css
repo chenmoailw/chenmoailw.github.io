@@ -315,9 +315,9 @@
 }
 
 /* ==========================================================================
-   1.44 · 底部导航「玻璃果冻 2.0」+ 3D 果冻圆章图标（2026-12-20 原地优化）
+   1.44 · 底部导航「玻璃果冻 2.0」+ 3D 果冻圆章图标（2026-12-20 原地优化；微调：图标 44→40px、弹性略加强）
    - 胶囊：明黄玻璃底 + 墨线内描边 + 顶部高光 + 随速度滑动柔光斑
-   - 图标：每键一枚 3D 果冻圆章（选中弹大上浮，旧图标缩小退场）；返回态换箭头圆章
+   - 图标：每键一枚 3D 果冻圆章（40×40 微缩版，选中弹起 1.10 倍并更 Q 弹；旧图标缩小退场）；返回态换箭头圆章
    - 去掉 iOS 灰色点击残影与整键缩放，只保留胶囊/图标自身的弹性反馈
    ========================================================================== */
 .main-nav{
@@ -335,6 +335,13 @@
 .main-nav .nav-btn.m-nav-tap{
   transform:none!important;
   background:transparent!important;
+}
+/* 选中高亮只由移动的明黄胶囊承担：清掉激活键自身的浅色底块，避免胶囊拉伸/压扁时露出方块残影 */
+.main-nav .nav-btn.active,
+.main-nav .nav-btn.active:hover,
+.main-nav .nav-btn.active:focus-visible{
+  background:transparent!important;
+  box-shadow:none!important;
 }
 .main-nav .nav-btn.m-nav-tap .nav-icon-wrap{transform:none!important}
 .main-nav .nav-btn .nav-icon-wrap{
@@ -358,12 +365,12 @@
 /* 3D 果冻圆章图标层：不参与布局，允许向上浮出胶囊一点点（像支付宝选中图标） */
 .main-nav .m-jelly-ico{
   position:absolute;left:50%;top:50%;
-  width:44px;height:44px;margin:-22px 0 0 -22px;
+  width:40px;height:40px;margin:-20px 0 0 -20px;
   display:block;pointer-events:none;z-index:4;
   opacity:0;
-  transform:translate3d(0,3px,0) scale(.46) rotate(-6deg);
+  transform:translate3d(0,3px,0) scale(.42) rotate(-7deg);
   transform-origin:50% 60%;
-  transition:transform .34s cubic-bezier(.2,1.32,.32,1),opacity .14s ease;
+  transition:transform .34s cubic-bezier(.2,1.4,.32,1),opacity .14s ease;
   will-change:transform,opacity;
   overflow:visible;
 }
@@ -371,8 +378,8 @@
 .main-nav .m-jelly-ico .jelly-svg{display:block;width:100%;height:100%;overflow:visible}
 .main-nav .nav-btn.active .m-jelly-ico{
   opacity:1;
-  transform:translate3d(0,-9px,0) scale(1.10) rotate(0deg);
-  transition:transform .46s cubic-bezier(.18,1.55,.32,1),opacity .12s ease;
+  transform:translate3d(0,-8px,0) scale(1.10) rotate(0deg);
+  transition:transform .48s cubic-bezier(.16,1.72,.30,1),opacity .12s ease;
 }
 /* 知识库可返回时，选中圆章切成「返回箭头」果冻圆章 */
 .main-nav .nav-btn .m-jelly-back{display:none}
@@ -400,6 +407,6 @@ body.m-nav-back .main-nav .nav-btn[data-view="library"] .m-jelly-back{display:bl
 }
 
 @media(max-width:360px){
-  .main-nav .m-jelly-ico{width:40px;height:40px;margin:-20px 0 0 -20px}
+  .main-nav .m-jelly-ico{width:36px;height:36px;margin:-18px 0 0 -18px}
   .main-nav .nav-btn.active .m-jelly-ico{transform:translate3d(0,-7px,0) scale(1.08) rotate(0deg)}
 }

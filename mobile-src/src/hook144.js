@@ -1387,8 +1387,8 @@ function __m144NavRender() {
   const pill = __m144NavGetPill();
   if (!pill || !S.baseW || !S.baseH) return;
   const baseW = S.baseW;
-  const maxW = baseW * 1.30;
-  const minW = baseW * 0.82;
+  const maxW = baseW * 1.34;
+  const minW = baseW * 0.80;
   let l = S.L, r = S.R;
   /* 渲染兜底：宽度与位置始终收在安全范围（物理层已同样约束） */
   if (r - l > maxW) { const c = (l + r) / 2; l = c - maxW / 2; r = c + maxW / 2; }
@@ -1405,8 +1405,8 @@ function __m144NavRender() {
   }
   const w = Math.max(4, r - l);
   const sx = w / baseW;
-  /* 横向拉长时纵向略压扁，压缩时略微回弹变高，产生橡皮糖的体积感 */
-  const sy = __m144NavClamp(1 - 0.22 * (sx - 1), 0.90, 1.045);
+  /* 横向拉长时纵向略压扁，压缩时略微回弹变高，产生橡皮糖的体积感（微调：幅度 0.26，Q 弹更明显） */
+  const sy = __m144NavClamp(1 - 0.26 * (sx - 1), 0.88, 1.06);
   const cxCur = (l + r) / 2;
   const cxBase = S.baseLeft + baseW / 2;
   const dx = cxCur - cxBase;
@@ -1499,12 +1499,12 @@ function __m144NavTick() {
 
   const steps = Math.max(1, Math.ceil(dt / (1 / 240)));
   const h = dt / steps;
-  const KL = 540, CL = 26;       /* 领先端：响应快，带轻微回弹（低阻尼 → 到站压扁再弹回） */
-  const KT = 245, CT = 18;       /* 拖尾端：慢一拍追上，形成橡皮糖拉伸 */
-  const VMAX = 500;              /* 整块胶囊限速（px/s）：3 格远跳也在约 0.5s 内到站，不会闪过去也不会拖沓 */
+  const KL = 560, CL = 21;       /* 领先端：响应快，带明显回弹（微调：阻尼 26→21，回弹过冲更足） */
+  const KT = 250, CT = 15;       /* 拖尾端：慢一拍追上，形成橡皮糖拉伸（微调：阻尼 18→15，回弹更 Q） */
+  const VMAX = 510;              /* 整块胶囊限速（px/s）：远跳仍约 0.5s 到站，不会闪过去也不会拖沓 */
   const baseW = S.baseW || 1;
-  const maxW = baseW * 1.30;
-  const minW = baseW * 0.82;
+  const maxW = baseW * 1.34;
+  const minW = baseW * 0.80;
   for (let i = 0; i < steps; i++) {
     const curCX = (S.L + S.R) / 2;
     const dCX = S.targetCX - curCX;
