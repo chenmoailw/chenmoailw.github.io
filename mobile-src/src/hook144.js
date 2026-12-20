@@ -4,7 +4,89 @@
    2) 归纳夹递归删除 + 回收站树形展示 / 逐项恢复 / 连带彻底删除
    3) 抽背处就地编辑（小容器双按钮），气泡提示词颜色修复由 theme144.css 负责
    4) 工具栏三行重排、移除涂鸦入口
+   5) 冷启动开机图「夜航」（仅新会话展示一次，JPEG data URI 内嵌）
+   6) 编辑页占位提示避让首行标题（标题换行/缩放时动态重算位置）
    ========================================================================== */
+
+/* ---------- ⓪ 冷启动开机图「夜航」：仅新会话展示一次，热切回 / 页内刷新不重复 ---------- */
+const __m144SplashSrc = '__YB_SPLASH_SRC__';
+function __m144BootSplash() {
+  const KEY = 'yibei_splash_seen_v1';
+  try {
+    if (sessionStorage.getItem(KEY) === '1') return;
+    sessionStorage.setItem(KEY, '1');
+  } catch (e) {}
+  const mount = function () {
+    if (!document.body || !__m144SplashSrc || __m144SplashSrc.indexOf('data:image/') !== 0) return;
+    if (document.getElementById('ybSplash')) return;
+    const root = document.createElement('div');
+    root.id = 'ybSplash';
+    root.setAttribute('aria-hidden', 'true');
+    const frame = document.createElement('div');
+    frame.className = 'yb-splash-frame';
+    const img = document.createElement('img');
+    img.className = 'yb-splash-img';
+    img.alt = '';
+    img.decoding = 'async';
+    img.draggable = false;
+    img.src = __m144SplashSrc;
+    frame.appendChild(img);
+    root.appendChild(frame);
+    document.body.appendChild(root);
+    document.documentElement.classList.add('yb-splash-on');
+    const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const FADE = reduce ? 80 : 460;
+    const HOLD = reduce ? 1400 : 1750;
+    const now = function () {
+      return (window.performance && typeof performance.now === 'function') ? performance.now() : Date.now();
+    };
+    const born = now();
+    let done = false;
+    let hideTimer = 0;
+    let removeTimer = 0;
+    const removeNow = function () {
+      done = true;
+      window.clearTimeout(hideTimer);
+      window.clearTimeout(removeTimer);
+      if (root.parentNode) root.parentNode.removeChild(root);
+      document.documentElement.classList.remove('yb-splash-on');
+    };
+    const finish = function () {
+      if (done) return;
+      done = true;
+      window.clearTimeout(hideTimer);
+      root.classList.add('is-leaving');
+      const remove = function () {
+        if (root.parentNode) root.parentNode.removeChild(root);
+        document.documentElement.classList.remove('yb-splash-on');
+      };
+      removeTimer = window.setTimeout(remove, FADE + 90);
+      root.addEventListener('transitionend', function (ev) {
+        if (ev.target !== root) return;
+        window.clearTimeout(removeTimer);
+        remove();
+      });
+    };
+    const skip = function () {
+      if (done || now() - born < 320) return;
+      finish();
+    };
+    root.addEventListener('click', skip, { passive: true });
+    root.addEventListener('touchend', function (ev) {
+      if (done || now() - born < 320) return;
+      if (ev.cancelable) ev.preventDefault();
+      finish();
+    }, { passive: false });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) removeNow();
+    });
+    if (document.hidden) { removeNow(); return; }
+    hideTimer = window.setTimeout(finish, HOLD);
+  };
+  if (document.body) mount();
+  else document.addEventListener('DOMContentLoaded', mount, { once: true });
+}
+try { __m144BootSplash(); } catch (e) {}
 
 /* ---------- ① 回收站数据兼容：保留归纳夹条目及其父子关系 ---------- */
 normalizeTrashList = function (rawList, activeUnits) {
@@ -602,6 +684,46 @@ updateEditorStats = function () {
     : `已设置 ${blanks} 处挖空、${flips} 张翻面；抽背时会分别变成填空题和翻面卡`;
 };
 
+/* 1.44 修正：标题存在且正文为空时，占位提示必须落在标题行下方，不能压住已输入的标题；
+   正文有内容 / 标题为空 / 编辑区聚焦时保持隐藏。 */
+function __m144PlacePlaceholder() {
+  const content = $('#editorContent');
+  const placeholder = $('#editorPlaceholder');
+  if (!content || !placeholder) return;
+  const title = content.querySelector(':scope > [data-ed-title]');
+  if (!title || !__m144TitleText()) {
+    placeholder.style.top = '';
+    return;
+  }
+  const paper = placeholder.parentElement;
+  if (!paper) return;
+  const pr = paper.getBoundingClientRect();
+  const tr = title.getBoundingClientRect();
+  if (!pr.height || !tr.height) {
+    placeholder.style.top = '';
+    return;
+  }
+  const top = Math.max(0, Math.round(tr.bottom - pr.top + 10));
+  placeholder.style.top = top + 'px';
+}
+let __m144PhRO = null;
+function __m144WatchPlaceholder() {
+  if (typeof ResizeObserver === 'undefined') return;
+  const placeholder = $('#editorPlaceholder');
+  const paper = placeholder && placeholder.parentElement;
+  const title = $('#editorContent') && $('#editorContent').querySelector(':scope > [data-ed-title]');
+  if (!paper || !title) return;
+  if (!__m144PhRO) {
+    __m144PhRO = new ResizeObserver(function () { try { __m144PlacePlaceholder(); } catch (e) {} });
+  }
+  if (__m144PhRO.__paper !== paper || __m144PhRO.__title !== title) {
+    __m144PhRO.disconnect();
+    __m144PhRO.observe(paper);
+    __m144PhRO.observe(title);
+    __m144PhRO.__paper = paper;
+    __m144PhRO.__title = title;
+  }
+}
 const __m144OrigUpdatePlaceholder = updatePlaceholder;
 updatePlaceholder = function () {
   const content = $('#editorContent');
@@ -613,7 +735,13 @@ updatePlaceholder = function () {
   const titleEmpty = !__m144TitleText();
   placeholder.style.opacity = hasBody || titleEmpty || document.activeElement === content ? '0' : '';
   placeholder.style.pointerEvents = 'none';
+  __m144PlacePlaceholder();
+  __m144WatchPlaceholder();
+  window.requestAnimationFrame(function () { try { __m144PlacePlaceholder(); } catch (e) {} });
 };
+window.addEventListener('resize', function () {
+  window.requestAnimationFrame(function () { try { __m144PlacePlaceholder(); } catch (e) {} });
+}, { passive: true });
 
 const __m144OrigScheduleSave = scheduleSave;
 scheduleSave = function () {
