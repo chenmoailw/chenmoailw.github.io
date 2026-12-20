@@ -108,7 +108,7 @@
 - 1.33（当前）：七色主题联动四处；结算改 2 秒；24 句随机鼓励语改为顶部胶囊不挡卡；归纳夹返回键移到新建知识点上方；设置页左上返回；六档会员卡与我的通行证换新；退出登录接通；纯图案图标；底部导航再美化。沿用 app_17kym7c29z8 覆盖升级。
 
 十一、移动端（PWA 形态，独立迭代；当前 1.44）
-- 形态与构建：本文件是移动端 PWA 产物。build/transform.js 从 1.33 单文件源码抓取 → patchMobile() 定点改写 → 注入 src/mobile.css + src/theme143.css（1.43 主题层）+ src/theme144.css（1.44 修订层）与 src/mobile.js + src/theme143.js + src/theme144.js（1.44 文案/版本补丁），并在主 IIFE 的 boot() 前注入 src/hook144.js（1.44 行为改造）→ index.html；桌面端 1.33 不受影响。只允许改 src/mobile.css、src/theme143.css、src/theme144.css、src/mobile.js、src/theme143.js、src/theme144.js、src/hook144.js、manifest.json、sw.js、build/transform.js、build/make-icons.js；不要直接改源 医背1.33.html。源文件存放在 chenmoailw/chenmoailw.github.io 仓库 mobile-src/，推该仓库 main 触发 Actions 用 mobile-src 重建并发布 Pages。sw 缓存 yibei-1.44-v2（1.44 原地优化后只换缓存标识，不升版本），标题/设置/我的版本号同步 1.44。
+- 形态与构建：本文件是移动端 PWA 产物。build/transform.js 从 1.33 单文件源码抓取 → patchMobile() 定点改写 → 注入 src/mobile.css + src/theme143.css（1.43 主题层）+ src/theme144.css（1.44 修订层）与 src/mobile.js + src/theme143.js + src/theme144.js（1.44 文案/版本补丁），并在主 IIFE 的 boot() 前注入 src/hook144.js（1.44 行为改造）→ index.html；桌面端 1.33 不受影响。只允许改 src/mobile.css、src/theme143.css、src/theme144.css、src/mobile.js、src/theme143.js、src/theme144.js、src/hook144.js、manifest.json、sw.js、build/transform.js、build/make-icons.js；不要直接改源 医背1.33.html。源文件存放在 chenmoailw/chenmoailw.github.io 仓库 mobile-src/，推该仓库 main 触发 Actions 用 mobile-src 重建并发布 Pages。sw 缓存 yibei-1.44-v3（1.44 原地优化后只换缓存标识，不升版本），标题/设置/我的版本号同步 1.44。
 - 机型基准：iPhone 17（CSS 402×874，安全区上 62 / 下 34），兼容 ≤820px；旧功能保持不回退。
 - 既有规则（勿回退）：
   1) .topbar ≤820px 隐藏；知识库单栅逐层浏览（默认全部归纳夹根层；点夹/面包屑只下钻，点知识点/新建才进编辑），刷新回根层；搜索匹配全部知识点标题 + 归纳夹名并补路径；空草稿 draft 离开/切页/启动自动清除且不进回收站；多选「转移」#mBulkMoveBtn/#mMoveSheet，目标禁用自身与后代。
@@ -128,7 +128,7 @@
   ③ 抽背处气泡修复：主题层下 #mChipBubbleBtn 文字颜色必须为墨色（不可用白色），箭头底色与表面一致；点击「编辑该抽背处内容」不再打开 #clozePopover，改为原地编辑 chip（显示原文）并在其下方/上方弹出小容器 #mInlineActions：取消挖空/取消翻面 + 保存修改，等高、间距适中；开启键盘锁定也允许就地编辑；Escape/点空白取消并还原。
   ④ 抽背处前后留白：编辑态 cloze-chip / flip-chip 左右 margin 约 .38em，仅视觉不改正文。
   ⑤ 归纳夹递归删除与回收站树形恢复：删除 A 连同所有后代归纳夹与知识点一并进入 state.trash（每条含可重建父子关系与顺序的 trashContext）；父删子同步隐藏；回收站树形缩进展示，可单独恢复/彻底删除；彻底删除父夹弹窗声明连带子夹/知识点一起永久删除；恢复父夹连带恢复未被彻底删除的后代并回原位置（原父夹不存在则回到根层）。normalizeTrashList 必须兼容并保留 kind:'folder' 条目与 trashContext。
-  ⑥ 底部导航「玻璃果冻」动画（2026-12-20 原地优化，版本号仍为 1.44，勿回退）：两个不同导航键切换时，明黄选中胶囊平移并带 Q 弹果冻形变（位移+宽度弹簧、速度驱动拉伸/挤压、位移略回弹约 8%、玻璃顶部高光+随速度滑动的柔光斑，保留明黄圆章底色与墨线边）；点击瞬间同步换目标、可打断且保留当前速度；极速「知识库→我的→知识库」先向我的方向冲出可见距离（约 30%~100%，最少约 80px；常见手速约 50%~100%）再折返，不能原地不动或闪现；胶囊形变/回弹全程必须收在导航条内（左右各留约 4px，两端以撞墙挤压代替越界，不得被导航边框或屏幕裁切）；必须用真实时钟步进、单帧最多推进 1/50s（卡顿帧不追帧不瞬移），逐帧只改 #navPill 的 transform 与 --nav-glint/--nav-shine，不对 width/left 做动画；初始化延时与 ResizeObserver 仅在按钮几何真的变化时才能落位，不得打断正在播放的动画；支持 prefers-reduced-motion 直接落位。核心锚点 src/hook144.js 的 __m144Nav* 与 src/theme144.css 末尾 .main-nav .nav-pill::before/::after。
+  ⑥ 底部导航「玻璃果冻 2.0」（2026-12-20 原地优化，版本号仍为 1.44，勿回退）：选中胶囊用左右边缘双端弹簧（领先端 KL=540/CL=26、拖尾端 KT=245/CT=18，整块限速 VMAX=500px/s）形成橡皮糖式拉伸，到站压缩回弹并略压扁/变高；保留明黄圆章底色、玻璃顶部高光与随速度滑动柔光斑。胶囊为全圆角 26px、明黄玻璃渐变+墨线内沿；四个导航键各配一枚 3D 果冻圆章图标（pointer-events:none 不挡点击，知识库墨绿书本 / 抽背珊瑚靶心 / 复习档案靛蓝柱状图 / 我的墨黑笑脸，可返回时知识库换墨绿箭头圆章）：选中图标弹大上浮（约 44px×1.10、上移 9px，窄屏 40px×1.08 上移 7px，可略超出胶囊顶且不压住标签），旧图标缩小退场；去掉 iOS 灰色点击残影与整键缩放。胶囊全程收在导航条内（左右各留 4px），拉伸上限 1.30×、压缩下限 0.82×（超限时保中心速度收拢、不衰减整块速度），连点/折返不得失控或盖住相邻文字；点击瞬间同步换目标、可打断并保留当前速度；极速「知识库→我的→知识库」先向我的方向冲出可见距离（约 30%~100%，最少约 80px）再折返（极速点回保留 78ms 冲出）；真实时钟步进、单帧最多推进 1/50s（卡顿帧不追帧不瞬移），逐帧只改 #navPill 的 transform 与 --nav-glint/--nav-shine，不对 width/left 做动画；初始化延时与 ResizeObserver 仅在按钮几何真的变化时才能落位，不得打断正在播放的动画；支持 prefers-reduced-motion 直接落位。核心锚点 src/hook144.js 的 __m144Nav* / __m144JellyIcons / __m144NavMountIcons 与 src/theme144.css 末尾 .main-nav .m-jelly-ico / .main-nav .nav-pill::before/::after。
 - 1.43 专项（保留）：
   ① 视觉基线「圆章波普」：奶油纸 #FBF6E8 + 18px 点阵、墨线 #181510 1.5–1.8px + 3px 硬投影、圆形图章、明黄 #F7C948 高亮；主题样式单独放在 src/theme143.css（由 transform.js 追加在 mobile.css 之后一起注入），仍全部是 @media(max-width:820px) 段。
   ② 结构强调色固定明黄：导航选中胶囊、当前夹条、FAB、主 CTA、挖空输入、14 天柱、主题选中框用 --sun；--accent 仍由 applyTheme 驱动，保留在 cloze-chip 下划线、会员卡等细节。主题弹窗原句（导航/柱子/我的卡一起换色）在启动时由 src/theme143.js 改写为「挖空下划线、会员卡与细节强调」，与实际一致。
@@ -5952,6 +5952,96 @@ body{
   transform:translate3d(var(--nav-glint,0px),0,0) rotate(-8deg);
   opacity:calc(.16 + var(--nav-shine,0) * .62);
   will-change:transform,opacity;
+}
+
+/* ==========================================================================
+   1.44 · 底部导航「玻璃果冻 2.0」+ 3D 果冻圆章图标（2026-12-20 原地优化）
+   - 胶囊：明黄玻璃底 + 墨线内描边 + 顶部高光 + 随速度滑动柔光斑
+   - 图标：每键一枚 3D 果冻圆章（选中弹大上浮，旧图标缩小退场）；返回态换箭头圆章
+   - 去掉 iOS 灰色点击残影与整键缩放，只保留胶囊/图标自身的弹性反馈
+   ========================================================================== */
+.main-nav{
+  overflow:visible!important;
+  -webkit-tap-highlight-color:transparent;
+}
+.main-nav .nav-btn{
+  -webkit-tap-highlight-color:transparent!important;
+  -webkit-touch-callout:none;
+  user-select:none;-webkit-user-select:none;
+  outline:none;
+}
+.main-nav .nav-btn:active,
+.main-nav .nav-btn.m-nav-press,
+.main-nav .nav-btn.m-nav-tap{
+  transform:none!important;
+  background:transparent!important;
+}
+.main-nav .nav-btn.m-nav-tap .nav-icon-wrap{transform:none!important}
+.main-nav .nav-btn .nav-icon-wrap{
+  position:relative;overflow:visible!important;
+  transition:none!important;
+}
+.main-nav .nav-btn.active .nav-icon-wrap{transform:none!important}
+.main-nav .nav-btn .nav-icon-wrap > .icon{
+  transition:opacity .15s ease,transform .34s cubic-bezier(.2,1.32,.32,1)!important;
+  will-change:transform,opacity;
+}
+.main-nav .nav-btn.active .nav-icon-wrap > .icon{
+  opacity:0!important;
+  transform:scale(.52) translateY(2px)!important;
+}
+.main-nav .nav-btn .nav-label{
+  position:relative;z-index:3;
+  transition:color .18s ease,font-weight .18s ease!important;
+}
+
+/* 3D 果冻圆章图标层：不参与布局，允许向上浮出胶囊一点点（像支付宝选中图标） */
+.main-nav .m-jelly-ico{
+  position:absolute;left:50%;top:50%;
+  width:44px;height:44px;margin:-22px 0 0 -22px;
+  display:block;pointer-events:none;z-index:4;
+  opacity:0;
+  transform:translate3d(0,3px,0) scale(.46) rotate(-6deg);
+  transform-origin:50% 60%;
+  transition:transform .34s cubic-bezier(.2,1.32,.32,1),opacity .14s ease;
+  will-change:transform,opacity;
+  overflow:visible;
+}
+.main-nav .m-jelly-ico,.main-nav .m-jelly-ico *{pointer-events:none!important}
+.main-nav .m-jelly-ico .jelly-svg{display:block;width:100%;height:100%;overflow:visible}
+.main-nav .nav-btn.active .m-jelly-ico{
+  opacity:1;
+  transform:translate3d(0,-9px,0) scale(1.10) rotate(0deg);
+  transition:transform .46s cubic-bezier(.18,1.55,.32,1),opacity .12s ease;
+}
+/* 知识库可返回时，选中圆章切成「返回箭头」果冻圆章 */
+.main-nav .nav-btn .m-jelly-back{display:none}
+body.m-nav-back .main-nav .nav-btn[data-view="library"] .m-jelly-main{display:none}
+body.m-nav-back .main-nav .nav-btn[data-view="library"] .m-jelly-back{display:block}
+/* 角标保持在 3D 图标之上 */
+.main-nav .nav-badge{z-index:6!important}
+
+/* 胶囊加一层内沿玻璃与底部厚度，保持明黄圆章底色 */
+.main-nav .nav-pill{
+  border-radius:26px!important;
+  background:linear-gradient(160deg,#FFDD73 0%,var(--sun,#F7C948) 46%,#EFB731 100%)!important;
+  box-shadow:
+    inset 0 0 0 1.8px var(--stamp,#181510),
+    inset 0 2px 1px rgba(255,255,255,.62),
+    inset 0 -5px 8px rgba(146,92,0,.20),
+    0 6px 12px -8px rgba(24,21,16,.55)!important;
+}
+.main-nav .nav-pill::before{
+  opacity:.82!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.70) 0%,rgba(255,255,255,.22) 34%,rgba(255,255,255,0) 62%)!important;
+}
+.main-nav .nav-pill::after{
+  opacity:calc(.18 + var(--nav-shine,0) * .60)!important;
+}
+
+@media(max-width:360px){
+  .main-nav .m-jelly-ico{width:40px;height:40px;margin:-20px 0 0 -20px}
+  .main-nav .nav-btn.active .m-jelly-ico{transform:translate3d(0,-7px,0) scale(1.08) rotate(0deg)}
 }
 
 </style>
@@ -15095,17 +15185,148 @@ function __m144BindTrashToggle() {
 }
 
 /* ==========================================================================
-   1.44 · 底部导航「果冻 / 液态弹簧」动画（2026-12-20 原地优化，版本号仍为 1.44）
-   - 点击瞬间更新目标，不再等 rAF 合并目标；保留位置与速度做可打断弹簧
-   - 极速点回原导航键时，先强制向中间目标冲出约 62ms 再折返，保证肉眼看到「先过去、停住、返回」
-   - 逐帧仅修改 pill 的 transform（translate3d + scale）与高光变量，不对 width/left 做动画
+   1.44 · 底部导航「玻璃果冻 2.0」双端液态弹簧 + 3D 果冻图标
+   （2026-12-20 原地优化，版本号仍为 1.44，勿回退）
+   - 选中胶囊左右边缘各自跑弹簧：移动方向的领先端先到、拖尾端滞后，形成橡皮糖式拉伸，
+     到站后拖尾追上并轻微压缩回弹（替代单点 x + 宽度弹簧）
+   - 胶囊全程收在导航条内（左右各 4px），拉伸上限 1.30×、压缩下限 0.82×，整块限速 500px/s，
+     连点/折返也不失控、不盖住相邻文字；图标 pointer-events:none 不挡点击，纯 transform 合成
+   - 四个导航键各配一枚 3D 果冻圆章图标（知识库/抽背/复习档案/我的，另含返回箭头）：
+     选中弹出放大并上浮，旧图标缩小退场，选中态文字与胶囊联动
+   - 逐帧只改 #navPill 的 transform 与 --nav-glint / --nav-shine；真实时钟步进、
+     单帧最多推进 1/50s（卡顿帧不追帧不瞬移）；保留极速点回「先冲出再折返」
    ========================================================================== */
+const __m144JellyIcons = {
+  library: `<svg class="jelly-svg" viewBox="0 0 64 64" aria-hidden="true">
+    <defs>
+      <radialGradient id="jlibBody" cx="32%" cy="22%" r="82%">
+        <stop offset="0" stop-color="#5FE0C1"/><stop offset=".38" stop-color="#20A188"/>
+        <stop offset=".72" stop-color="#0E6657"/><stop offset="1" stop-color="#073C35"/>
+      </radialGradient>
+      <linearGradient id="jlibPageL" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#FFFDF1"/><stop offset=".62" stop-color="#FFF1C8"/><stop offset="1" stop-color="#EAC77B"/>
+      </linearGradient>
+      <linearGradient id="jlibPageR" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#FFFEF7"/><stop offset=".58" stop-color="#FBE8B4"/><stop offset="1" stop-color="#DDB362"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="32" cy="57.2" rx="21" ry="4.1" fill="#181510" opacity=".26"/>
+    <path d="M32 4.6 C47 4.6 59.6 15.2 59.6 30.4 C59.6 46.8 49 59.3 32.4 59.3 C15.8 59.3 4.5 49 4.5 32.2 C4.5 15.8 16.2 4.6 32 4.6Z" fill="url(#jlibBody)" stroke="#181510" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M11.8 22.6 C14.8 13.4 22 8.4 30.8 8.2 C23.4 10.8 17.8 16.4 15.3 24.4 C14.4 27.4 10.8 25.8 11.8 22.6Z" fill="#fff" opacity=".56"/>
+    <ellipse cx="15.2" cy="30.8" rx="2" ry="3.4" fill="#fff" opacity=".34" transform="rotate(24 15.2 30.8)"/>
+    <path d="M16.4 49.2 C23.2 54.6 41.8 54.8 48.4 48.8" fill="none" stroke="#B8FFF0" stroke-width="1.8" stroke-linecap="round" opacity=".22"/>
+    <ellipse cx="32" cy="44.2" rx="17.8" ry="3.2" fill="#042A24" opacity=".34"/>
+    <path d="M32 20.2 C26.6 17.3 20.8 16.6 15.6 18.3 V40.8 C20.8 39.2 26.6 40.1 32 43.3Z" fill="url(#jlibPageL)" stroke="#181510" stroke-width="2.3" stroke-linejoin="round"/>
+    <path d="M32 20.2 C37.4 17.3 43.2 16.6 48.4 18.3 V40.8 C43.2 39.2 37.4 40.1 32 43.3Z" fill="url(#jlibPageR)" stroke="#181510" stroke-width="2.3" stroke-linejoin="round"/>
+    <path d="M32 20.6 V43" fill="none" stroke="#181510" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M20.2 24.3 C23.2 23.6 26.1 24 28.5 25.1 M20.2 29.2 C23.2 28.5 26.1 28.9 28.5 30 M20.2 34.1 C22.4 33.6 24.6 33.8 26.4 34.5" fill="none" stroke="#1C7664" stroke-width="1.7" stroke-linecap="round" opacity=".78"/>
+    <path d="M36 24.9 C38.6 23.8 41.6 23.5 44.5 24.1 M36 29.7 C39.4 28.6 42.5 28.4 44.8 28.9 M36 34.6 C38.2 33.9 40.4 33.7 42.5 34" fill="none" stroke="#8A6424" stroke-width="1.7" stroke-linecap="round" opacity=".62"/>
+    <path d="M37.2 16.6 L43.6 17.9 V29.6 L40.4 27.1 L37.2 29.1Z" fill="#F26A4B" stroke="#181510" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M49.2 12.2 l1.5 3.3 3.5 .5 -2.6 2.4 .7 3.5 -3.1 -1.7 -3.1 1.7 .7 -3.5 -2.6 -2.4 3.5 -.5Z" fill="#F7C948" stroke="#181510" stroke-width="1.25" stroke-linejoin="round"/>
+    <path d="M49 13.8 l.8 1.7 1.8 .3" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".75"/>
+  </svg>`,
+  review: `<svg class="jelly-svg" viewBox="0 0 64 64" aria-hidden="true">
+    <defs>
+      <radialGradient id="jrevBody" cx="32%" cy="22%" r="82%">
+        <stop offset="0" stop-color="#FFC09A"/><stop offset=".36" stop-color="#FA7A59"/>
+        <stop offset=".72" stop-color="#DC4B32"/><stop offset="1" stop-color="#9D281A"/>
+      </radialGradient>
+      <radialGradient id="jrevOuter" cx="35%" cy="28%" r="75%">
+        <stop offset="0" stop-color="#FFFEF6"/><stop offset=".64" stop-color="#FFF3D3"/><stop offset="1" stop-color="#E6C070"/>
+      </radialGradient>
+      <linearGradient id="jrevGold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#FFE89B"/><stop offset=".5" stop-color="#F7C948"/><stop offset="1" stop-color="#D7981D"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="32" cy="57.2" rx="21" ry="4.1" fill="#181510" opacity=".26"/>
+    <path d="M32 4.6 C47 4.6 59.6 15.2 59.6 30.4 C59.6 46.8 49 59.3 32.4 59.3 C15.8 59.3 4.5 49 4.5 32.2 C4.5 15.8 16.2 4.6 32 4.6Z" fill="url(#jrevBody)" stroke="#181510" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M11.8 22.6 C14.8 13.4 22 8.4 30.8 8.2 C23.4 10.8 17.8 16.4 15.3 24.4 C14.4 27.4 10.8 25.8 11.8 22.6Z" fill="#fff" opacity=".58"/>
+    <ellipse cx="15.2" cy="30.8" rx="2" ry="3.4" fill="#fff" opacity=".34" transform="rotate(24 15.2 30.8)"/>
+    <path d="M16.4 49.2 C23.2 54.6 41.8 54.8 48.4 48.8" fill="none" stroke="#FFE1D2" stroke-width="1.8" stroke-linecap="round" opacity=".25"/>
+    <ellipse cx="31.5" cy="46.4" rx="15.4" ry="3" fill="#711A10" opacity=".36"/>
+    <circle cx="31.5" cy="32.2" r="15.2" fill="url(#jrevOuter)" stroke="#181510" stroke-width="2.5"/>
+    <circle cx="31.5" cy="31" r="10.9" fill="url(#jrevGold)" stroke="#181510" stroke-width="2"/>
+    <circle cx="31.5" cy="30.6" r="7.2" fill="#FFF6DC" stroke="#181510" stroke-width="1.8"/>
+    <circle cx="31.5" cy="30.4" r="3.3" fill="#181510"/>
+    <path d="M22.8 25.6 C24.2 22.4 26.8 20.2 30.2 19.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+    <circle cx="33.2" cy="28.6" r=".95" fill="#fff" opacity=".85"/>
+    <path d="M47.6 13.8 l1.8 4 4.2 .6 -3.1 2.9 .8 4.2 -3.7 -2.1 -3.7 2.1 .8 -4.2 -3.1 -2.9 4.2 -.6Z" fill="#F7C948" stroke="#181510" stroke-width="1.35" stroke-linejoin="round"/>
+    <path d="M46.8 16.2 l.9 2 2.1 .3" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".8"/>
+  </svg>`,
+  stats: `<svg class="jelly-svg" viewBox="0 0 64 64" aria-hidden="true">
+    <defs>
+      <radialGradient id="jstaBody" cx="32%" cy="22%" r="82%">
+        <stop offset="0" stop-color="#8FB9FF"/><stop offset=".36" stop-color="#5686DB"/>
+        <stop offset=".72" stop-color="#2D519A"/><stop offset="1" stop-color="#162C58"/>
+      </radialGradient>
+      <linearGradient id="jstaBar1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB399"/><stop offset=".55" stop-color="#F26A4B"/><stop offset="1" stop-color="#C33D25"/></linearGradient>
+      <linearGradient id="jstaBar2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFEF7"/><stop offset=".6" stop-color="#FFF0C5"/><stop offset="1" stop-color="#DDB565"/></linearGradient>
+      <linearGradient id="jstaBar3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF0A8"/><stop offset=".55" stop-color="#F7C948"/><stop offset="1" stop-color="#D29418"/></linearGradient>
+    </defs>
+    <ellipse cx="32" cy="57.2" rx="21" ry="4.1" fill="#181510" opacity=".26"/>
+    <path d="M32 4.6 C47 4.6 59.6 15.2 59.6 30.4 C59.6 46.8 49 59.3 32.4 59.3 C15.8 59.3 4.5 49 4.5 32.2 C4.5 15.8 16.2 4.6 32 4.6Z" fill="url(#jstaBody)" stroke="#181510" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M11.8 22.6 C14.8 13.4 22 8.4 30.8 8.2 C23.4 10.8 17.8 16.4 15.3 24.4 C14.4 27.4 10.8 25.8 11.8 22.6Z" fill="#fff" opacity=".56"/>
+    <ellipse cx="15.2" cy="30.8" rx="2" ry="3.4" fill="#fff" opacity=".34" transform="rotate(24 15.2 30.8)"/>
+    <path d="M16.4 49.2 C23.2 54.6 41.8 54.8 48.4 48.8" fill="none" stroke="#CBE1FF" stroke-width="1.8" stroke-linecap="round" opacity=".24"/>
+    <ellipse cx="32" cy="46.6" rx="19" ry="3.3" fill="#0B1B3A" opacity=".42"/>
+    <rect x="14.6" y="32.6" width="10" height="13.2" rx="4" fill="url(#jstaBar1)" stroke="#181510" stroke-width="2.2"/>
+    <rect x="27" y="25" width="10" height="20.8" rx="4" fill="url(#jstaBar2)" stroke="#181510" stroke-width="2.2"/>
+    <rect x="39.4" y="15.8" width="10" height="30" rx="4" fill="url(#jstaBar3)" stroke="#181510" stroke-width="2.2"/>
+    <path d="M17.6 36.6 V41 M30 29 V41.2 M42.4 20 V41.4" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" opacity=".62"/>
+    <path d="M36.4 13.2 l1.7 3.7 3.9 .5 -2.9 2.7 .7 3.9 -3.4 -1.9 -3.4 1.9 .7 -3.9 -2.9 -2.7 3.9 -.5Z" fill="#FFF7DF" stroke="#181510" stroke-width="1.35" stroke-linejoin="round"/>
+  </svg>`,
+  profile: `<svg class="jelly-svg" viewBox="0 0 64 64" aria-hidden="true">
+    <defs>
+      <radialGradient id="jproBody" cx="32%" cy="22%" r="82%">
+        <stop offset="0" stop-color="#8A7359"/><stop offset=".32" stop-color="#4A3B2D"/>
+        <stop offset=".7" stop-color="#241C15"/><stop offset="1" stop-color="#0D0A07"/>
+      </radialGradient>
+      <linearGradient id="jproGold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#FFF9E3"/><stop offset=".45" stop-color="#FFDF8B"/><stop offset="1" stop-color="#E7A72B"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="32" cy="57.2" rx="21" ry="4.1" fill="#181510" opacity=".26"/>
+    <path d="M32 4.6 C47 4.6 59.6 15.2 59.6 30.4 C59.6 46.8 49 59.3 32.4 59.3 C15.8 59.3 4.5 49 4.5 32.2 C4.5 15.8 16.2 4.6 32 4.6Z" fill="url(#jproBody)" stroke="#181510" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M11.8 22.6 C14.8 13.4 22 8.4 30.8 8.2 C23.4 10.8 17.8 16.4 15.3 24.4 C14.4 27.4 10.8 25.8 11.8 22.6Z" fill="#fff" opacity=".42"/>
+    <ellipse cx="15.2" cy="30.8" rx="2" ry="3.4" fill="#fff" opacity=".24" transform="rotate(24 15.2 30.8)"/>
+    <path d="M16.4 49.2 C23.2 54.6 41.8 54.8 48.4 48.8" fill="none" stroke="#FFE8B5" stroke-width="1.8" stroke-linecap="round" opacity=".2"/>
+    <ellipse cx="32" cy="47.2" rx="16.2" ry="2.8" fill="#050403" opacity=".5"/>
+    <path d="M18.6 45.4 C19.2 37 24.8 33.2 32 33.2 C39.2 33.2 44.8 37 45.4 45.4 C45.6 47.4 44.1 48.6 42.1 48.6 H21.9 C19.9 48.6 18.4 47.4 18.6 45.4Z" fill="url(#jproGold)" stroke="#181510" stroke-width="2.3" stroke-linejoin="round"/>
+    <circle cx="32" cy="25.2" r="8.2" fill="url(#jproGold)" stroke="#181510" stroke-width="2.3"/>
+    <path d="M26.8 22.2 C27.8 19.8 30 18.2 32.5 18" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".85"/>
+    <circle cx="29.2" cy="24.6" r="1.05" fill="#181510"/><circle cx="34.8" cy="24.6" r="1.05" fill="#181510"/>
+    <path d="M29.4 28.2 C30.5 29.4 33.5 29.4 34.6 28.2" fill="none" stroke="#181510" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M22.6 39.2 C24 37.8 25.3 37.2 26.8 36.8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".62"/>
+    <circle cx="47.2" cy="16.2" r="5.6" fill="#F26A4B" stroke="#181510" stroke-width="1.8"/>
+    <path d="M47.2 13.4 l.9 1.9 2.1 .3 -1.5 1.4 .4 2 -1.9 -1 -1.9 1 .4 -2 -1.5 -1.4 2.1 -.3Z" fill="#FFF3CE"/>
+  </svg>`,
+  back: `<svg class="jelly-svg" viewBox="0 0 64 64" aria-hidden="true">
+    <defs>
+      <radialGradient id="jbkBody" cx="32%" cy="22%" r="82%">
+        <stop offset="0" stop-color="#5FE0C1"/><stop offset=".38" stop-color="#20A188"/>
+        <stop offset=".72" stop-color="#0E6657"/><stop offset="1" stop-color="#073C35"/>
+      </radialGradient>
+      <linearGradient id="jbkArrow" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#FFFEF7"/><stop offset=".48" stop-color="#FFE9A8"/><stop offset="1" stop-color="#E7AD30"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="32" cy="57.2" rx="21" ry="4.1" fill="#181510" opacity=".26"/>
+    <path d="M32 4.6 C47 4.6 59.6 15.2 59.6 30.4 C59.6 46.8 49 59.3 32.4 59.3 C15.8 59.3 4.5 49 4.5 32.2 C4.5 15.8 16.2 4.6 32 4.6Z" fill="url(#jbkBody)" stroke="#181510" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M11.8 22.6 C14.8 13.4 22 8.4 30.8 8.2 C23.4 10.8 17.8 16.4 15.3 24.4 C14.4 27.4 10.8 25.8 11.8 22.6Z" fill="#fff" opacity=".56"/>
+    <ellipse cx="15.2" cy="30.8" rx="2" ry="3.4" fill="#fff" opacity=".34" transform="rotate(24 15.2 30.8)"/>
+    <ellipse cx="32" cy="47.4" rx="16" ry="2.8" fill="#042A24" opacity=".4"/>
+    <path d="M40.6 24.2 H30.4 V16.4 L13.8 32 L30.4 47.6 V39.8 H40.6 C43 39.8 44.4 38.4 44.4 36 V28 C44.4 25.6 43 24.2 40.6 24.2Z" fill="url(#jbkArrow)" stroke="#181510" stroke-width="2.3" stroke-linejoin="round"/>
+    <path d="M31.8 20.8 L19.8 32 L31.8 43.2" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".62"/>
+    <path d="M35 27.6 H40.2" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" opacity=".55"/>
+    <path d="M49.6 13.2 l1.4 3 3.2 .5 -2.4 2.2 .6 3.2 -2.8 -1.6 -2.8 1.6 .6 -3.2 -2.4 -2.2 3.2 -.5Z" fill="#F7C948" stroke="#181510" stroke-width="1.25" stroke-linejoin="round"/>
+  </svg>`
+};
 const __m144Nav = {
   ready: false, nav: null, pill: null,
-  targetKey: null, fromKey: null, targetAt: 0, targetX: 0, targetW: 0,
+  targetKey: null, fromKey: null, targetAt: 0,
+  targetL: 0, targetR: 0, targetCX: 0, targetW: 0, moveDir: 0,
   baseLeft: 0, baseTop: 0, baseW: 0, baseH: 0, navW: 0,
-  x: 0, v: 0, w: 0, vw: 0,
-  jx: 0, vjx: 0, jy: 0, vjy: 0,
+  L: 0, R: 0, vL: 0, vR: 0,
   raf: 0, lastT: 0,
   kickOriginX: 0, pendingFinalKey: null, kickUntil: 0,
   lastGlint: null, lastShine: null
@@ -15120,6 +15341,35 @@ function __m144NavActiveKey() {
   return a ? (a.dataset.view || '') : '';
 }
 function __m144NavBtn(key) { return $('.main-nav .nav-btn[data-view="' + key + '"]'); }
+function __m144NavCurCX() { return ((__m144Nav.L + __m144Nav.R) / 2); }
+
+function __m144NavMountIcons() {
+  if (window.__m144JellyMounted) return;
+  window.__m144JellyMounted = true;
+  const nav = __m144NavGetEl();
+  if (!nav) return;
+  nav.querySelectorAll('.nav-btn').forEach(function (btn) {
+    const key = btn.dataset.view || '';
+    const wrap = btn.querySelector('.nav-icon-wrap');
+    if (!wrap) return;
+    if (__m144JellyIcons[key]) {
+      const s = document.createElement('span');
+      s.className = 'm-jelly-ico m-jelly-main';
+      s.dataset.jelly = key;
+      s.setAttribute('aria-hidden', 'true');
+      s.innerHTML = __m144JellyIcons[key];
+      wrap.appendChild(s);
+    }
+    if (key === 'library' && __m144JellyIcons.back) {
+      const b = document.createElement('span');
+      b.className = 'm-jelly-ico m-jelly-back';
+      b.dataset.jelly = 'back';
+      b.setAttribute('aria-hidden', 'true');
+      b.innerHTML = __m144JellyIcons.back;
+      wrap.appendChild(b);
+    }
+  });
+}
 
 function __m144NavMeasure(key) {
   const nav = __m144NavGetEl();
@@ -15153,23 +15403,34 @@ function __m144NavRender() {
   const S = __m144Nav;
   const pill = __m144NavGetPill();
   if (!pill || !S.baseW || !S.baseH) return;
-  const sx = (S.w / S.baseW) * (1 + S.jx);
-  const sy = 1 + S.jy;
-  /* 果冻可以回弹/拉伸，但胶囊外沿始终收在导航条内（左右各留 4px），
-     到两端时由「撞墙挤压」代替越出容器，避免被屏幕或导航边框裁切。 */
-  const drawW = S.baseW * sx;
-  const half = drawW / 2;
-  const inset = 4;
-  let drawX = S.x;
+  const baseW = S.baseW;
+  const maxW = baseW * 1.30;
+  const minW = baseW * 0.82;
+  let l = S.L, r = S.R;
+  /* 渲染兜底：宽度与位置始终收在安全范围（物理层已同样约束） */
+  if (r - l > maxW) { const c = (l + r) / 2; l = c - maxW / 2; r = c + maxW / 2; }
+  if (r - l < minW) { const c = (l + r) / 2; l = c - minW / 2; r = c + minW / 2; }
   if (S.navW > 0) {
-    const minCx = inset + half;
-    const maxCx = S.navW - inset - half;
-    if (maxCx >= minCx) drawX = __m144NavClamp(drawX, minCx, maxCx);
+    const inset = 4, maxR = S.navW - inset;
+    if (l < inset) l = inset;
+    if (r > maxR) r = maxR;
+    if (r - l > maxW) { const c = __m144NavClamp((l + r) / 2, inset + maxW / 2, maxR - maxW / 2); l = c - maxW / 2; r = c + maxW / 2; }
+    if (r - l < minW) {
+      if (l <= inset + 0.05) r = Math.min(maxR, l + minW);
+      else l = Math.max(inset, r - minW);
+    }
   }
-  const dx = drawX - (S.baseLeft + S.baseW / 2);
+  const w = Math.max(4, r - l);
+  const sx = w / baseW;
+  /* 横向拉长时纵向略压扁，压缩时略微回弹变高，产生橡皮糖的体积感 */
+  const sy = __m144NavClamp(1 - 0.22 * (sx - 1), 0.90, 1.045);
+  const cxCur = (l + r) / 2;
+  const cxBase = S.baseLeft + baseW / 2;
+  const dx = cxCur - cxBase;
   pill.style.transform = 'translate3d(' + dx.toFixed(2) + 'px,0,0) scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')';
-  const glint = Math.round(__m144NavClamp(S.jx / 0.12, -1, 1) * 14 * 10) / 10;
-  const shine = Math.round(__m144NavClamp(Math.abs(S.v) / 1900, 0, 1) * 100) / 100;
+  const vC = (S.vL + S.vR) / 2;
+  const glint = Math.round(__m144NavClamp(vC / 2400, -1, 1) * 14 * 10) / 10;
+  const shine = Math.round(__m144NavClamp(Math.abs(vC) / 2100, 0, 1) * 100) / 100;
   if (S.lastGlint !== glint) {
     S.lastGlint = glint;
     pill.style.setProperty('--nav-glint', glint + 'px');
@@ -15193,14 +15454,16 @@ function __m144NavSnapTo(key, rect) {
   if (S.raf) { window.cancelAnimationFrame(S.raf); S.raf = 0; }
   S.fromKey = S.targetKey;
   S.targetKey = key;
-  S.targetX = rect.cx;
+  S.targetL = rect.left;
+  S.targetR = rect.left + rect.width;
+  S.targetCX = rect.cx;
   S.targetW = rect.width;
   S.targetAt = performance.now();
   S.kickOriginX = rect.cx;
   S.pendingFinalKey = null;
   S.kickUntil = 0;
-  S.x = rect.cx; S.v = 0; S.w = rect.width; S.vw = 0;
-  S.jx = 0; S.vjx = 0; S.jy = 0; S.vjy = 0;
+  S.L = S.targetL; S.R = S.targetR; S.vL = 0; S.vR = 0;
+  S.moveDir = 0;
   S.lastGlint = 0; S.lastShine = 0;
   __m144NavSetBase(rect);
   pill.style.transform = 'translate3d(0,0,0) scale(1,1)';
@@ -15211,17 +15474,21 @@ function __m144NavSnapTo(key, rect) {
   S.ready = true;
 }
 
-/* 只改目标中心/宽度（保留当前 x/v/jx 等状态），同步写一次基础框与 transform，避免换目标瞬间闪跳 */
+/* 只改目标左右边缘（保留当前左右位置与速度，可打断并继承速度），同步写一次基础框与 transform */
 function __m144NavApplyTarget(key, rect, now) {
   const S = __m144Nav;
   const pill = __m144NavGetPill();
   if (!pill) return;
+  const curCX = __m144NavCurCX();
   S.fromKey = S.targetKey;
   S.targetKey = key;
-  S.targetX = rect.cx;
+  S.targetL = rect.left;
+  S.targetR = rect.left + rect.width;
+  S.targetCX = rect.cx;
   S.targetW = rect.width;
   S.targetAt = now;
-  S.kickOriginX = S.x;
+  S.kickOriginX = curCX;
+  S.moveDir = rect.cx > curCX ? 1 : (rect.cx < curCX ? -1 : 0);
   __m144NavSetBase(rect);
   __m144NavRender();
   pill._navX = rect.left;
@@ -15232,15 +15499,14 @@ function __m144NavTick() {
   const S = __m144Nav;
   S.raf = 0;
   if (!S.ready || !__m144NavGetPill() || !__m144NavGetEl()) return;
-  /* 用真实墙钟而不是 rAF 时间戳：掉帧/首帧绘制后 rAF 时间戳可能滞后，会导致先慢后猛追（闪现感）。
-     同时单帧最多推进 1/50s：即使主线程偶发卡顿，胶囊也只是稍慢一点，绝不跳帧瞬移。 */
+  /* 真实时钟 + 单帧上限 1/50s：卡顿帧不追帧、不瞬移 */
   const now = performance.now();
   let dt = (now - S.lastT) / 1000;
   S.lastT = now;
   if (!(dt > 0)) dt = 1 / 60;
   if (dt > 1 / 50) dt = 1 / 50;
 
-  /* 极速往返：先让方块朝中间目标冲出约 46ms，再切换回最终目标（保留冲出速度，先减速再折返） */
+  /* 极速往返：先朝中间目标冲出约 78ms，再切回最终目标（保留冲出速度再折返） */
   if (S.pendingFinalKey && now >= S.kickUntil) {
     const finalKey = S.pendingFinalKey;
     S.pendingFinalKey = null;
@@ -15250,35 +15516,65 @@ function __m144NavTick() {
 
   const steps = Math.max(1, Math.ceil(dt / (1 / 240)));
   const h = dt / steps;
-  const KX = 520, CX = 27.5;      /* 位移弹簧：ζ≈0.60，约 9% 回弹，0.5s 左右稳定 */
-  const KW = 420, CW = 24;        /* 宽度弹簧：仅按钮不等宽时参与 */
-  const KJ = 290, CJ = 13.5;      /* 果冻形变弹簧：滞后于速度，带来拉伸/挤压与余韵 */
+  const KL = 540, CL = 26;       /* 领先端：响应快，带轻微回弹（低阻尼 → 到站压扁再弹回） */
+  const KT = 245, CT = 18;       /* 拖尾端：慢一拍追上，形成橡皮糖拉伸 */
+  const VMAX = 500;              /* 整块胶囊限速（px/s）：3 格远跳也在约 0.5s 内到站，不会闪过去也不会拖沓 */
+  const baseW = S.baseW || 1;
+  const maxW = baseW * 1.30;
+  const minW = baseW * 0.82;
   for (let i = 0; i < steps; i++) {
-    S.v += (-KX * (S.x - S.targetX) - CX * S.v) * h;
-    S.x += S.v * h;
-    S.vw += (-KW * (S.w - S.targetW) - CW * S.vw) * h;
-    S.w += S.vw * h;
-    const stretchTarget = 0.105 * Math.tanh(S.v / 1500);
-    const compressTarget = -0.62 * stretchTarget;
-    S.vjx += (-KJ * (S.jx - stretchTarget) - CJ * S.vjx) * h;
-    S.jx += S.vjx * h;
-    S.vjy += (-KJ * (S.jy - compressTarget) - CJ * S.vjy) * h;
-    S.jy += S.vjy * h;
+    const curCX = (S.L + S.R) / 2;
+    const dCX = S.targetCX - curCX;
+    if (Math.abs(S.vL + S.vR) < 40 && Math.abs(dCX) > 0.5) S.moveDir = dCX > 0 ? 1 : -1;
+    const dir = S.moveDir;
+    const ledL = dir <= 0, ledR = dir >= 0;
+    const kL = ledL ? KL : KT, cL = ledL ? CL : CT;
+    const kR = ledR ? KL : KT, cR = ledR ? CL : CT;
+    S.vL += (-kL * (S.L - S.targetL) - cL * S.vL) * h;
+    S.L += S.vL * h;
+    S.vR += (-kR * (S.R - S.targetR) - cR * S.vR) * h;
+    S.R += S.vR * h;
+
+    /* 软约束：拉伸/压缩不超过安全倍率，超出时向中心收拢（保留整块速度，不拖慢滑行） */
+    let w = S.R - S.L;
+    if (w > maxW || w < minW) {
+      const c = (S.L + S.R) / 2;
+      const nw = __m144NavClamp(w, minW, maxW);
+      S.L = c - nw / 2; S.R = c + nw / 2;
+    }
+    /* 整块限速：中心速度超过 VMAX 时整体降速，保留两端相对速度（拉伸/压缩手感不变） */
+    {
+      const vc = (S.vL + S.vR) / 2, vr = S.vR - S.vL;
+      if (Math.abs(vc) > VMAX) {
+        const nvc = vc > 0 ? VMAX : -VMAX;
+        S.vL = nvc - vr / 2; S.vR = nvc + vr / 2;
+      }
+    }
+    /* 容器边界：左右各留 4px，撞到边界时挤压而不是越出导航条 */
+    if (S.navW > 0) {
+      const inset = 4, maxR = S.navW - inset;
+      if (S.L < inset) { S.L = inset; if (S.vL < 0) S.vL = 0; }
+      if (S.R > maxR) { S.R = maxR; if (S.vR > 0) S.vR = 0; }
+      w = S.R - S.L;
+      if (w < minW) {
+        if (S.L <= inset + 0.05) { S.R = Math.min(maxR, S.L + minW); if (S.vR > 0) S.vR = 0; }
+        else { S.L = Math.max(inset, S.R - minW); if (S.vL < 0) S.vL = 0; }
+      }
+      if (w > maxW) {
+        const c = __m144NavClamp((S.L + S.R) / 2, inset + maxW / 2, maxR - maxW / 2);
+        S.L = c - maxW / 2; S.R = c + maxW / 2;
+      }
+    }
   }
-  S.v = __m144NavClamp(S.v, -6200, 6200);
-  S.vw = __m144NavClamp(S.vw, -5000, 5000);
-  S.jx = __m144NavClamp(S.jx, -0.16, 0.16);
-  S.jy = __m144NavClamp(S.jy, -0.12, 0.12);
+  S.vL = __m144NavClamp(S.vL, -7000, 7000);
+  S.vR = __m144NavClamp(S.vR, -7000, 7000);
   __m144NavRender();
 
   const settled = !S.pendingFinalKey
-    && Math.abs(S.x - S.targetX) < 0.06 && Math.abs(S.v) < 1.2
-    && Math.abs(S.w - S.targetW) < 0.06 && Math.abs(S.vw) < 1.2
-    && Math.abs(S.jx) < 0.0008 && Math.abs(S.vjx) < 0.02
-    && Math.abs(S.jy) < 0.0008 && Math.abs(S.vjy) < 0.02;
+    && Math.abs(S.L - S.targetL) < 0.30 && Math.abs(S.R - S.targetR) < 0.30
+    && Math.abs(S.vL) < 3.2 && Math.abs(S.vR) < 3.2;
   if (settled) {
-    S.x = S.targetX; S.v = 0; S.w = S.targetW; S.vw = 0;
-    S.jx = 0; S.vjx = 0; S.jy = 0; S.vjy = 0;
+    S.L = S.targetL; S.R = S.targetR; S.vL = 0; S.vR = 0; S.moveDir = 0;
     const pill = __m144NavGetPill();
     if (pill) {
       pill.style.transform = 'translate3d(0,0,0) scale(1,1)';
@@ -15329,15 +15625,16 @@ function __m144NavGo(key) {
     return;
   }
 
-  const targetDist = Math.abs(S.targetX - S.kickOriginX);
+  const curCX = __m144NavCurCX();
+  const targetDist = Math.abs(S.targetCX - S.kickOriginX);
   const isBounceBack = key === S.fromKey && S.targetKey && S.targetKey !== key
-    && (now - S.targetAt) < 60
-    && Math.abs(S.x - S.kickOriginX) < 48
+    && (now - S.targetAt) < 75
+    && Math.abs(curCX - S.kickOriginX) < 52
     && targetDist > 24;
   if (isBounceBack) {
-    /* 极速点回：目标仍指向中间按钮，先冲出约 62ms，由 tick 切回最终按钮 */
+    /* 极速点回：目标仍指向中间按钮，先冲出约 78ms，由 tick 切回最终按钮 */
     S.pendingFinalKey = key;
-    S.kickUntil = now + 62;
+    S.kickUntil = now + 78;
     __m144NavKickLoop();
     return;
   }
@@ -15380,6 +15677,7 @@ function __m144NavResync() {
 }
 
 function __m144NavBind() {
+  __m144NavMountIcons();
   if (window.__m144NavBound) return;
   window.__m144NavBound = true;
   window.addEventListener('resize', function () {
@@ -15402,7 +15700,7 @@ function __m144NavBind() {
   }
 }
 
-/* 覆盖激活导航键：同步切换 active 并立刻把目标交给弹簧引擎（不等待 rAF，避免极速连点时目标被合并丢失） */
+/* 覆盖激活导航键：同步切换 active（触发 3D 图标弹跳）并立刻把目标交给双端弹簧引擎 */
 activateNav = function (view) {
   const navView = view === 'settings' ? 'profile' : view;
   $$('.nav-btn').forEach(function (btn) {
@@ -15429,6 +15727,7 @@ if (document.readyState === 'loading') {
 } else {
   window.setTimeout(__m144Init, 0);
 }
+
   boot();
 })();
 </script>

@@ -313,3 +313,93 @@
   opacity:calc(.16 + var(--nav-shine,0) * .62);
   will-change:transform,opacity;
 }
+
+/* ==========================================================================
+   1.44 · 底部导航「玻璃果冻 2.0」+ 3D 果冻圆章图标（2026-12-20 原地优化）
+   - 胶囊：明黄玻璃底 + 墨线内描边 + 顶部高光 + 随速度滑动柔光斑
+   - 图标：每键一枚 3D 果冻圆章（选中弹大上浮，旧图标缩小退场）；返回态换箭头圆章
+   - 去掉 iOS 灰色点击残影与整键缩放，只保留胶囊/图标自身的弹性反馈
+   ========================================================================== */
+.main-nav{
+  overflow:visible!important;
+  -webkit-tap-highlight-color:transparent;
+}
+.main-nav .nav-btn{
+  -webkit-tap-highlight-color:transparent!important;
+  -webkit-touch-callout:none;
+  user-select:none;-webkit-user-select:none;
+  outline:none;
+}
+.main-nav .nav-btn:active,
+.main-nav .nav-btn.m-nav-press,
+.main-nav .nav-btn.m-nav-tap{
+  transform:none!important;
+  background:transparent!important;
+}
+.main-nav .nav-btn.m-nav-tap .nav-icon-wrap{transform:none!important}
+.main-nav .nav-btn .nav-icon-wrap{
+  position:relative;overflow:visible!important;
+  transition:none!important;
+}
+.main-nav .nav-btn.active .nav-icon-wrap{transform:none!important}
+.main-nav .nav-btn .nav-icon-wrap > .icon{
+  transition:opacity .15s ease,transform .34s cubic-bezier(.2,1.32,.32,1)!important;
+  will-change:transform,opacity;
+}
+.main-nav .nav-btn.active .nav-icon-wrap > .icon{
+  opacity:0!important;
+  transform:scale(.52) translateY(2px)!important;
+}
+.main-nav .nav-btn .nav-label{
+  position:relative;z-index:3;
+  transition:color .18s ease,font-weight .18s ease!important;
+}
+
+/* 3D 果冻圆章图标层：不参与布局，允许向上浮出胶囊一点点（像支付宝选中图标） */
+.main-nav .m-jelly-ico{
+  position:absolute;left:50%;top:50%;
+  width:44px;height:44px;margin:-22px 0 0 -22px;
+  display:block;pointer-events:none;z-index:4;
+  opacity:0;
+  transform:translate3d(0,3px,0) scale(.46) rotate(-6deg);
+  transform-origin:50% 60%;
+  transition:transform .34s cubic-bezier(.2,1.32,.32,1),opacity .14s ease;
+  will-change:transform,opacity;
+  overflow:visible;
+}
+.main-nav .m-jelly-ico,.main-nav .m-jelly-ico *{pointer-events:none!important}
+.main-nav .m-jelly-ico .jelly-svg{display:block;width:100%;height:100%;overflow:visible}
+.main-nav .nav-btn.active .m-jelly-ico{
+  opacity:1;
+  transform:translate3d(0,-9px,0) scale(1.10) rotate(0deg);
+  transition:transform .46s cubic-bezier(.18,1.55,.32,1),opacity .12s ease;
+}
+/* 知识库可返回时，选中圆章切成「返回箭头」果冻圆章 */
+.main-nav .nav-btn .m-jelly-back{display:none}
+body.m-nav-back .main-nav .nav-btn[data-view="library"] .m-jelly-main{display:none}
+body.m-nav-back .main-nav .nav-btn[data-view="library"] .m-jelly-back{display:block}
+/* 角标保持在 3D 图标之上 */
+.main-nav .nav-badge{z-index:6!important}
+
+/* 胶囊加一层内沿玻璃与底部厚度，保持明黄圆章底色 */
+.main-nav .nav-pill{
+  border-radius:26px!important;
+  background:linear-gradient(160deg,#FFDD73 0%,var(--sun,#F7C948) 46%,#EFB731 100%)!important;
+  box-shadow:
+    inset 0 0 0 1.8px var(--stamp,#181510),
+    inset 0 2px 1px rgba(255,255,255,.62),
+    inset 0 -5px 8px rgba(146,92,0,.20),
+    0 6px 12px -8px rgba(24,21,16,.55)!important;
+}
+.main-nav .nav-pill::before{
+  opacity:.82!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.70) 0%,rgba(255,255,255,.22) 34%,rgba(255,255,255,0) 62%)!important;
+}
+.main-nav .nav-pill::after{
+  opacity:calc(.18 + var(--nav-shine,0) * .60)!important;
+}
+
+@media(max-width:360px){
+  .main-nav .m-jelly-ico{width:40px;height:40px;margin:-20px 0 0 -20px}
+  .main-nav .nav-btn.active .m-jelly-ico{transform:translate3d(0,-7px,0) scale(1.08) rotate(0deg)}
+}

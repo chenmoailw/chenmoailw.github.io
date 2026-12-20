@@ -1168,17 +1168,148 @@ function __m144BindTrashToggle() {
 }
 
 /* ==========================================================================
-   1.44 · 底部导航「果冻 / 液态弹簧」动画（2026-12-20 原地优化，版本号仍为 1.44）
-   - 点击瞬间更新目标，不再等 rAF 合并目标；保留位置与速度做可打断弹簧
-   - 极速点回原导航键时，先强制向中间目标冲出约 62ms 再折返，保证肉眼看到「先过去、停住、返回」
-   - 逐帧仅修改 pill 的 transform（translate3d + scale）与高光变量，不对 width/left 做动画
+   1.44 · 底部导航「玻璃果冻 2.0」双端液态弹簧 + 3D 果冻图标
+   （2026-12-20 原地优化，版本号仍为 1.44，勿回退）
+   - 选中胶囊左右边缘各自跑弹簧：移动方向的领先端先到、拖尾端滞后，形成橡皮糖式拉伸，
+     到站后拖尾追上并轻微压缩回弹（替代单点 x + 宽度弹簧）
+   - 胶囊全程收在导航条内（左右各 4px），拉伸上限 1.30×、压缩下限 0.82×，整块限速 500px/s，
+     连点/折返也不失控、不盖住相邻文字；图标 pointer-events:none 不挡点击，纯 transform 合成
+   - 四个导航键各配一枚 3D 果冻圆章图标（知识库/抽背/复习档案/我的，另含返回箭头）：
+     选中弹出放大并上浮，旧图标缩小退场，选中态文字与胶囊联动
+   - 逐帧只改 #navPill 的 transform 与 --nav-glint / --nav-shine；真实时钟步进、
+     单帧最多推进 1/50s（卡顿帧不追帧不瞬移）；保留极速点回「先冲出再折返」
    ========================================================================== */
+const __m144JellyIcons = {
+  library: `<svg class="jelly-svg" viewBox="0 0 64 64" aria-hidden="true">
+    <defs>
+      <radialGradient id="jlibBody" cx="32%" cy="22%" r="82%">
+        <stop offset="0" stop-color="#5FE0C1"/><stop offset=".38" stop-color="#20A188"/>
+        <stop offset=".72" stop-color="#0E6657"/><stop offset="1" stop-color="#073C35"/>
+      </radialGradient>
+      <linearGradient id="jlibPageL" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#FFFDF1"/><stop offset=".62" stop-color="#FFF1C8"/><stop offset="1" stop-color="#EAC77B"/>
+      </linearGradient>
+      <linearGradient id="jlibPageR" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#FFFEF7"/><stop offset=".58" stop-color="#FBE8B4"/><stop offset="1" stop-color="#DDB362"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="32" cy="57.2" rx="21" ry="4.1" fill="#181510" opacity=".26"/>
+    <path d="M32 4.6 C47 4.6 59.6 15.2 59.6 30.4 C59.6 46.8 49 59.3 32.4 59.3 C15.8 59.3 4.5 49 4.5 32.2 C4.5 15.8 16.2 4.6 32 4.6Z" fill="url(#jlibBody)" stroke="#181510" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M11.8 22.6 C14.8 13.4 22 8.4 30.8 8.2 C23.4 10.8 17.8 16.4 15.3 24.4 C14.4 27.4 10.8 25.8 11.8 22.6Z" fill="#fff" opacity=".56"/>
+    <ellipse cx="15.2" cy="30.8" rx="2" ry="3.4" fill="#fff" opacity=".34" transform="rotate(24 15.2 30.8)"/>
+    <path d="M16.4 49.2 C23.2 54.6 41.8 54.8 48.4 48.8" fill="none" stroke="#B8FFF0" stroke-width="1.8" stroke-linecap="round" opacity=".22"/>
+    <ellipse cx="32" cy="44.2" rx="17.8" ry="3.2" fill="#042A24" opacity=".34"/>
+    <path d="M32 20.2 C26.6 17.3 20.8 16.6 15.6 18.3 V40.8 C20.8 39.2 26.6 40.1 32 43.3Z" fill="url(#jlibPageL)" stroke="#181510" stroke-width="2.3" stroke-linejoin="round"/>
+    <path d="M32 20.2 C37.4 17.3 43.2 16.6 48.4 18.3 V40.8 C43.2 39.2 37.4 40.1 32 43.3Z" fill="url(#jlibPageR)" stroke="#181510" stroke-width="2.3" stroke-linejoin="round"/>
+    <path d="M32 20.6 V43" fill="none" stroke="#181510" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M20.2 24.3 C23.2 23.6 26.1 24 28.5 25.1 M20.2 29.2 C23.2 28.5 26.1 28.9 28.5 30 M20.2 34.1 C22.4 33.6 24.6 33.8 26.4 34.5" fill="none" stroke="#1C7664" stroke-width="1.7" stroke-linecap="round" opacity=".78"/>
+    <path d="M36 24.9 C38.6 23.8 41.6 23.5 44.5 24.1 M36 29.7 C39.4 28.6 42.5 28.4 44.8 28.9 M36 34.6 C38.2 33.9 40.4 33.7 42.5 34" fill="none" stroke="#8A6424" stroke-width="1.7" stroke-linecap="round" opacity=".62"/>
+    <path d="M37.2 16.6 L43.6 17.9 V29.6 L40.4 27.1 L37.2 29.1Z" fill="#F26A4B" stroke="#181510" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M49.2 12.2 l1.5 3.3 3.5 .5 -2.6 2.4 .7 3.5 -3.1 -1.7 -3.1 1.7 .7 -3.5 -2.6 -2.4 3.5 -.5Z" fill="#F7C948" stroke="#181510" stroke-width="1.25" stroke-linejoin="round"/>
+    <path d="M49 13.8 l.8 1.7 1.8 .3" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".75"/>
+  </svg>`,
+  review: `<svg class="jelly-svg" viewBox="0 0 64 64" aria-hidden="true">
+    <defs>
+      <radialGradient id="jrevBody" cx="32%" cy="22%" r="82%">
+        <stop offset="0" stop-color="#FFC09A"/><stop offset=".36" stop-color="#FA7A59"/>
+        <stop offset=".72" stop-color="#DC4B32"/><stop offset="1" stop-color="#9D281A"/>
+      </radialGradient>
+      <radialGradient id="jrevOuter" cx="35%" cy="28%" r="75%">
+        <stop offset="0" stop-color="#FFFEF6"/><stop offset=".64" stop-color="#FFF3D3"/><stop offset="1" stop-color="#E6C070"/>
+      </radialGradient>
+      <linearGradient id="jrevGold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#FFE89B"/><stop offset=".5" stop-color="#F7C948"/><stop offset="1" stop-color="#D7981D"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="32" cy="57.2" rx="21" ry="4.1" fill="#181510" opacity=".26"/>
+    <path d="M32 4.6 C47 4.6 59.6 15.2 59.6 30.4 C59.6 46.8 49 59.3 32.4 59.3 C15.8 59.3 4.5 49 4.5 32.2 C4.5 15.8 16.2 4.6 32 4.6Z" fill="url(#jrevBody)" stroke="#181510" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M11.8 22.6 C14.8 13.4 22 8.4 30.8 8.2 C23.4 10.8 17.8 16.4 15.3 24.4 C14.4 27.4 10.8 25.8 11.8 22.6Z" fill="#fff" opacity=".58"/>
+    <ellipse cx="15.2" cy="30.8" rx="2" ry="3.4" fill="#fff" opacity=".34" transform="rotate(24 15.2 30.8)"/>
+    <path d="M16.4 49.2 C23.2 54.6 41.8 54.8 48.4 48.8" fill="none" stroke="#FFE1D2" stroke-width="1.8" stroke-linecap="round" opacity=".25"/>
+    <ellipse cx="31.5" cy="46.4" rx="15.4" ry="3" fill="#711A10" opacity=".36"/>
+    <circle cx="31.5" cy="32.2" r="15.2" fill="url(#jrevOuter)" stroke="#181510" stroke-width="2.5"/>
+    <circle cx="31.5" cy="31" r="10.9" fill="url(#jrevGold)" stroke="#181510" stroke-width="2"/>
+    <circle cx="31.5" cy="30.6" r="7.2" fill="#FFF6DC" stroke="#181510" stroke-width="1.8"/>
+    <circle cx="31.5" cy="30.4" r="3.3" fill="#181510"/>
+    <path d="M22.8 25.6 C24.2 22.4 26.8 20.2 30.2 19.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+    <circle cx="33.2" cy="28.6" r=".95" fill="#fff" opacity=".85"/>
+    <path d="M47.6 13.8 l1.8 4 4.2 .6 -3.1 2.9 .8 4.2 -3.7 -2.1 -3.7 2.1 .8 -4.2 -3.1 -2.9 4.2 -.6Z" fill="#F7C948" stroke="#181510" stroke-width="1.35" stroke-linejoin="round"/>
+    <path d="M46.8 16.2 l.9 2 2.1 .3" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".8"/>
+  </svg>`,
+  stats: `<svg class="jelly-svg" viewBox="0 0 64 64" aria-hidden="true">
+    <defs>
+      <radialGradient id="jstaBody" cx="32%" cy="22%" r="82%">
+        <stop offset="0" stop-color="#8FB9FF"/><stop offset=".36" stop-color="#5686DB"/>
+        <stop offset=".72" stop-color="#2D519A"/><stop offset="1" stop-color="#162C58"/>
+      </radialGradient>
+      <linearGradient id="jstaBar1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB399"/><stop offset=".55" stop-color="#F26A4B"/><stop offset="1" stop-color="#C33D25"/></linearGradient>
+      <linearGradient id="jstaBar2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFEF7"/><stop offset=".6" stop-color="#FFF0C5"/><stop offset="1" stop-color="#DDB565"/></linearGradient>
+      <linearGradient id="jstaBar3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF0A8"/><stop offset=".55" stop-color="#F7C948"/><stop offset="1" stop-color="#D29418"/></linearGradient>
+    </defs>
+    <ellipse cx="32" cy="57.2" rx="21" ry="4.1" fill="#181510" opacity=".26"/>
+    <path d="M32 4.6 C47 4.6 59.6 15.2 59.6 30.4 C59.6 46.8 49 59.3 32.4 59.3 C15.8 59.3 4.5 49 4.5 32.2 C4.5 15.8 16.2 4.6 32 4.6Z" fill="url(#jstaBody)" stroke="#181510" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M11.8 22.6 C14.8 13.4 22 8.4 30.8 8.2 C23.4 10.8 17.8 16.4 15.3 24.4 C14.4 27.4 10.8 25.8 11.8 22.6Z" fill="#fff" opacity=".56"/>
+    <ellipse cx="15.2" cy="30.8" rx="2" ry="3.4" fill="#fff" opacity=".34" transform="rotate(24 15.2 30.8)"/>
+    <path d="M16.4 49.2 C23.2 54.6 41.8 54.8 48.4 48.8" fill="none" stroke="#CBE1FF" stroke-width="1.8" stroke-linecap="round" opacity=".24"/>
+    <ellipse cx="32" cy="46.6" rx="19" ry="3.3" fill="#0B1B3A" opacity=".42"/>
+    <rect x="14.6" y="32.6" width="10" height="13.2" rx="4" fill="url(#jstaBar1)" stroke="#181510" stroke-width="2.2"/>
+    <rect x="27" y="25" width="10" height="20.8" rx="4" fill="url(#jstaBar2)" stroke="#181510" stroke-width="2.2"/>
+    <rect x="39.4" y="15.8" width="10" height="30" rx="4" fill="url(#jstaBar3)" stroke="#181510" stroke-width="2.2"/>
+    <path d="M17.6 36.6 V41 M30 29 V41.2 M42.4 20 V41.4" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" opacity=".62"/>
+    <path d="M36.4 13.2 l1.7 3.7 3.9 .5 -2.9 2.7 .7 3.9 -3.4 -1.9 -3.4 1.9 .7 -3.9 -2.9 -2.7 3.9 -.5Z" fill="#FFF7DF" stroke="#181510" stroke-width="1.35" stroke-linejoin="round"/>
+  </svg>`,
+  profile: `<svg class="jelly-svg" viewBox="0 0 64 64" aria-hidden="true">
+    <defs>
+      <radialGradient id="jproBody" cx="32%" cy="22%" r="82%">
+        <stop offset="0" stop-color="#8A7359"/><stop offset=".32" stop-color="#4A3B2D"/>
+        <stop offset=".7" stop-color="#241C15"/><stop offset="1" stop-color="#0D0A07"/>
+      </radialGradient>
+      <linearGradient id="jproGold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#FFF9E3"/><stop offset=".45" stop-color="#FFDF8B"/><stop offset="1" stop-color="#E7A72B"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="32" cy="57.2" rx="21" ry="4.1" fill="#181510" opacity=".26"/>
+    <path d="M32 4.6 C47 4.6 59.6 15.2 59.6 30.4 C59.6 46.8 49 59.3 32.4 59.3 C15.8 59.3 4.5 49 4.5 32.2 C4.5 15.8 16.2 4.6 32 4.6Z" fill="url(#jproBody)" stroke="#181510" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M11.8 22.6 C14.8 13.4 22 8.4 30.8 8.2 C23.4 10.8 17.8 16.4 15.3 24.4 C14.4 27.4 10.8 25.8 11.8 22.6Z" fill="#fff" opacity=".42"/>
+    <ellipse cx="15.2" cy="30.8" rx="2" ry="3.4" fill="#fff" opacity=".24" transform="rotate(24 15.2 30.8)"/>
+    <path d="M16.4 49.2 C23.2 54.6 41.8 54.8 48.4 48.8" fill="none" stroke="#FFE8B5" stroke-width="1.8" stroke-linecap="round" opacity=".2"/>
+    <ellipse cx="32" cy="47.2" rx="16.2" ry="2.8" fill="#050403" opacity=".5"/>
+    <path d="M18.6 45.4 C19.2 37 24.8 33.2 32 33.2 C39.2 33.2 44.8 37 45.4 45.4 C45.6 47.4 44.1 48.6 42.1 48.6 H21.9 C19.9 48.6 18.4 47.4 18.6 45.4Z" fill="url(#jproGold)" stroke="#181510" stroke-width="2.3" stroke-linejoin="round"/>
+    <circle cx="32" cy="25.2" r="8.2" fill="url(#jproGold)" stroke="#181510" stroke-width="2.3"/>
+    <path d="M26.8 22.2 C27.8 19.8 30 18.2 32.5 18" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".85"/>
+    <circle cx="29.2" cy="24.6" r="1.05" fill="#181510"/><circle cx="34.8" cy="24.6" r="1.05" fill="#181510"/>
+    <path d="M29.4 28.2 C30.5 29.4 33.5 29.4 34.6 28.2" fill="none" stroke="#181510" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M22.6 39.2 C24 37.8 25.3 37.2 26.8 36.8" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".62"/>
+    <circle cx="47.2" cy="16.2" r="5.6" fill="#F26A4B" stroke="#181510" stroke-width="1.8"/>
+    <path d="M47.2 13.4 l.9 1.9 2.1 .3 -1.5 1.4 .4 2 -1.9 -1 -1.9 1 .4 -2 -1.5 -1.4 2.1 -.3Z" fill="#FFF3CE"/>
+  </svg>`,
+  back: `<svg class="jelly-svg" viewBox="0 0 64 64" aria-hidden="true">
+    <defs>
+      <radialGradient id="jbkBody" cx="32%" cy="22%" r="82%">
+        <stop offset="0" stop-color="#5FE0C1"/><stop offset=".38" stop-color="#20A188"/>
+        <stop offset=".72" stop-color="#0E6657"/><stop offset="1" stop-color="#073C35"/>
+      </radialGradient>
+      <linearGradient id="jbkArrow" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#FFFEF7"/><stop offset=".48" stop-color="#FFE9A8"/><stop offset="1" stop-color="#E7AD30"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="32" cy="57.2" rx="21" ry="4.1" fill="#181510" opacity=".26"/>
+    <path d="M32 4.6 C47 4.6 59.6 15.2 59.6 30.4 C59.6 46.8 49 59.3 32.4 59.3 C15.8 59.3 4.5 49 4.5 32.2 C4.5 15.8 16.2 4.6 32 4.6Z" fill="url(#jbkBody)" stroke="#181510" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M11.8 22.6 C14.8 13.4 22 8.4 30.8 8.2 C23.4 10.8 17.8 16.4 15.3 24.4 C14.4 27.4 10.8 25.8 11.8 22.6Z" fill="#fff" opacity=".56"/>
+    <ellipse cx="15.2" cy="30.8" rx="2" ry="3.4" fill="#fff" opacity=".34" transform="rotate(24 15.2 30.8)"/>
+    <ellipse cx="32" cy="47.4" rx="16" ry="2.8" fill="#042A24" opacity=".4"/>
+    <path d="M40.6 24.2 H30.4 V16.4 L13.8 32 L30.4 47.6 V39.8 H40.6 C43 39.8 44.4 38.4 44.4 36 V28 C44.4 25.6 43 24.2 40.6 24.2Z" fill="url(#jbkArrow)" stroke="#181510" stroke-width="2.3" stroke-linejoin="round"/>
+    <path d="M31.8 20.8 L19.8 32 L31.8 43.2" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".62"/>
+    <path d="M35 27.6 H40.2" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" opacity=".55"/>
+    <path d="M49.6 13.2 l1.4 3 3.2 .5 -2.4 2.2 .6 3.2 -2.8 -1.6 -2.8 1.6 .6 -3.2 -2.4 -2.2 3.2 -.5Z" fill="#F7C948" stroke="#181510" stroke-width="1.25" stroke-linejoin="round"/>
+  </svg>`
+};
 const __m144Nav = {
   ready: false, nav: null, pill: null,
-  targetKey: null, fromKey: null, targetAt: 0, targetX: 0, targetW: 0,
+  targetKey: null, fromKey: null, targetAt: 0,
+  targetL: 0, targetR: 0, targetCX: 0, targetW: 0, moveDir: 0,
   baseLeft: 0, baseTop: 0, baseW: 0, baseH: 0, navW: 0,
-  x: 0, v: 0, w: 0, vw: 0,
-  jx: 0, vjx: 0, jy: 0, vjy: 0,
+  L: 0, R: 0, vL: 0, vR: 0,
   raf: 0, lastT: 0,
   kickOriginX: 0, pendingFinalKey: null, kickUntil: 0,
   lastGlint: null, lastShine: null
@@ -1193,6 +1324,35 @@ function __m144NavActiveKey() {
   return a ? (a.dataset.view || '') : '';
 }
 function __m144NavBtn(key) { return $('.main-nav .nav-btn[data-view="' + key + '"]'); }
+function __m144NavCurCX() { return ((__m144Nav.L + __m144Nav.R) / 2); }
+
+function __m144NavMountIcons() {
+  if (window.__m144JellyMounted) return;
+  window.__m144JellyMounted = true;
+  const nav = __m144NavGetEl();
+  if (!nav) return;
+  nav.querySelectorAll('.nav-btn').forEach(function (btn) {
+    const key = btn.dataset.view || '';
+    const wrap = btn.querySelector('.nav-icon-wrap');
+    if (!wrap) return;
+    if (__m144JellyIcons[key]) {
+      const s = document.createElement('span');
+      s.className = 'm-jelly-ico m-jelly-main';
+      s.dataset.jelly = key;
+      s.setAttribute('aria-hidden', 'true');
+      s.innerHTML = __m144JellyIcons[key];
+      wrap.appendChild(s);
+    }
+    if (key === 'library' && __m144JellyIcons.back) {
+      const b = document.createElement('span');
+      b.className = 'm-jelly-ico m-jelly-back';
+      b.dataset.jelly = 'back';
+      b.setAttribute('aria-hidden', 'true');
+      b.innerHTML = __m144JellyIcons.back;
+      wrap.appendChild(b);
+    }
+  });
+}
 
 function __m144NavMeasure(key) {
   const nav = __m144NavGetEl();
@@ -1226,23 +1386,34 @@ function __m144NavRender() {
   const S = __m144Nav;
   const pill = __m144NavGetPill();
   if (!pill || !S.baseW || !S.baseH) return;
-  const sx = (S.w / S.baseW) * (1 + S.jx);
-  const sy = 1 + S.jy;
-  /* 果冻可以回弹/拉伸，但胶囊外沿始终收在导航条内（左右各留 4px），
-     到两端时由「撞墙挤压」代替越出容器，避免被屏幕或导航边框裁切。 */
-  const drawW = S.baseW * sx;
-  const half = drawW / 2;
-  const inset = 4;
-  let drawX = S.x;
+  const baseW = S.baseW;
+  const maxW = baseW * 1.30;
+  const minW = baseW * 0.82;
+  let l = S.L, r = S.R;
+  /* 渲染兜底：宽度与位置始终收在安全范围（物理层已同样约束） */
+  if (r - l > maxW) { const c = (l + r) / 2; l = c - maxW / 2; r = c + maxW / 2; }
+  if (r - l < minW) { const c = (l + r) / 2; l = c - minW / 2; r = c + minW / 2; }
   if (S.navW > 0) {
-    const minCx = inset + half;
-    const maxCx = S.navW - inset - half;
-    if (maxCx >= minCx) drawX = __m144NavClamp(drawX, minCx, maxCx);
+    const inset = 4, maxR = S.navW - inset;
+    if (l < inset) l = inset;
+    if (r > maxR) r = maxR;
+    if (r - l > maxW) { const c = __m144NavClamp((l + r) / 2, inset + maxW / 2, maxR - maxW / 2); l = c - maxW / 2; r = c + maxW / 2; }
+    if (r - l < minW) {
+      if (l <= inset + 0.05) r = Math.min(maxR, l + minW);
+      else l = Math.max(inset, r - minW);
+    }
   }
-  const dx = drawX - (S.baseLeft + S.baseW / 2);
+  const w = Math.max(4, r - l);
+  const sx = w / baseW;
+  /* 横向拉长时纵向略压扁，压缩时略微回弹变高，产生橡皮糖的体积感 */
+  const sy = __m144NavClamp(1 - 0.22 * (sx - 1), 0.90, 1.045);
+  const cxCur = (l + r) / 2;
+  const cxBase = S.baseLeft + baseW / 2;
+  const dx = cxCur - cxBase;
   pill.style.transform = 'translate3d(' + dx.toFixed(2) + 'px,0,0) scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')';
-  const glint = Math.round(__m144NavClamp(S.jx / 0.12, -1, 1) * 14 * 10) / 10;
-  const shine = Math.round(__m144NavClamp(Math.abs(S.v) / 1900, 0, 1) * 100) / 100;
+  const vC = (S.vL + S.vR) / 2;
+  const glint = Math.round(__m144NavClamp(vC / 2400, -1, 1) * 14 * 10) / 10;
+  const shine = Math.round(__m144NavClamp(Math.abs(vC) / 2100, 0, 1) * 100) / 100;
   if (S.lastGlint !== glint) {
     S.lastGlint = glint;
     pill.style.setProperty('--nav-glint', glint + 'px');
@@ -1266,14 +1437,16 @@ function __m144NavSnapTo(key, rect) {
   if (S.raf) { window.cancelAnimationFrame(S.raf); S.raf = 0; }
   S.fromKey = S.targetKey;
   S.targetKey = key;
-  S.targetX = rect.cx;
+  S.targetL = rect.left;
+  S.targetR = rect.left + rect.width;
+  S.targetCX = rect.cx;
   S.targetW = rect.width;
   S.targetAt = performance.now();
   S.kickOriginX = rect.cx;
   S.pendingFinalKey = null;
   S.kickUntil = 0;
-  S.x = rect.cx; S.v = 0; S.w = rect.width; S.vw = 0;
-  S.jx = 0; S.vjx = 0; S.jy = 0; S.vjy = 0;
+  S.L = S.targetL; S.R = S.targetR; S.vL = 0; S.vR = 0;
+  S.moveDir = 0;
   S.lastGlint = 0; S.lastShine = 0;
   __m144NavSetBase(rect);
   pill.style.transform = 'translate3d(0,0,0) scale(1,1)';
@@ -1284,17 +1457,21 @@ function __m144NavSnapTo(key, rect) {
   S.ready = true;
 }
 
-/* 只改目标中心/宽度（保留当前 x/v/jx 等状态），同步写一次基础框与 transform，避免换目标瞬间闪跳 */
+/* 只改目标左右边缘（保留当前左右位置与速度，可打断并继承速度），同步写一次基础框与 transform */
 function __m144NavApplyTarget(key, rect, now) {
   const S = __m144Nav;
   const pill = __m144NavGetPill();
   if (!pill) return;
+  const curCX = __m144NavCurCX();
   S.fromKey = S.targetKey;
   S.targetKey = key;
-  S.targetX = rect.cx;
+  S.targetL = rect.left;
+  S.targetR = rect.left + rect.width;
+  S.targetCX = rect.cx;
   S.targetW = rect.width;
   S.targetAt = now;
-  S.kickOriginX = S.x;
+  S.kickOriginX = curCX;
+  S.moveDir = rect.cx > curCX ? 1 : (rect.cx < curCX ? -1 : 0);
   __m144NavSetBase(rect);
   __m144NavRender();
   pill._navX = rect.left;
@@ -1305,15 +1482,14 @@ function __m144NavTick() {
   const S = __m144Nav;
   S.raf = 0;
   if (!S.ready || !__m144NavGetPill() || !__m144NavGetEl()) return;
-  /* 用真实墙钟而不是 rAF 时间戳：掉帧/首帧绘制后 rAF 时间戳可能滞后，会导致先慢后猛追（闪现感）。
-     同时单帧最多推进 1/50s：即使主线程偶发卡顿，胶囊也只是稍慢一点，绝不跳帧瞬移。 */
+  /* 真实时钟 + 单帧上限 1/50s：卡顿帧不追帧、不瞬移 */
   const now = performance.now();
   let dt = (now - S.lastT) / 1000;
   S.lastT = now;
   if (!(dt > 0)) dt = 1 / 60;
   if (dt > 1 / 50) dt = 1 / 50;
 
-  /* 极速往返：先让方块朝中间目标冲出约 46ms，再切换回最终目标（保留冲出速度，先减速再折返） */
+  /* 极速往返：先朝中间目标冲出约 78ms，再切回最终目标（保留冲出速度再折返） */
   if (S.pendingFinalKey && now >= S.kickUntil) {
     const finalKey = S.pendingFinalKey;
     S.pendingFinalKey = null;
@@ -1323,35 +1499,65 @@ function __m144NavTick() {
 
   const steps = Math.max(1, Math.ceil(dt / (1 / 240)));
   const h = dt / steps;
-  const KX = 520, CX = 27.5;      /* 位移弹簧：ζ≈0.60，约 9% 回弹，0.5s 左右稳定 */
-  const KW = 420, CW = 24;        /* 宽度弹簧：仅按钮不等宽时参与 */
-  const KJ = 290, CJ = 13.5;      /* 果冻形变弹簧：滞后于速度，带来拉伸/挤压与余韵 */
+  const KL = 540, CL = 26;       /* 领先端：响应快，带轻微回弹（低阻尼 → 到站压扁再弹回） */
+  const KT = 245, CT = 18;       /* 拖尾端：慢一拍追上，形成橡皮糖拉伸 */
+  const VMAX = 500;              /* 整块胶囊限速（px/s）：3 格远跳也在约 0.5s 内到站，不会闪过去也不会拖沓 */
+  const baseW = S.baseW || 1;
+  const maxW = baseW * 1.30;
+  const minW = baseW * 0.82;
   for (let i = 0; i < steps; i++) {
-    S.v += (-KX * (S.x - S.targetX) - CX * S.v) * h;
-    S.x += S.v * h;
-    S.vw += (-KW * (S.w - S.targetW) - CW * S.vw) * h;
-    S.w += S.vw * h;
-    const stretchTarget = 0.105 * Math.tanh(S.v / 1500);
-    const compressTarget = -0.62 * stretchTarget;
-    S.vjx += (-KJ * (S.jx - stretchTarget) - CJ * S.vjx) * h;
-    S.jx += S.vjx * h;
-    S.vjy += (-KJ * (S.jy - compressTarget) - CJ * S.vjy) * h;
-    S.jy += S.vjy * h;
+    const curCX = (S.L + S.R) / 2;
+    const dCX = S.targetCX - curCX;
+    if (Math.abs(S.vL + S.vR) < 40 && Math.abs(dCX) > 0.5) S.moveDir = dCX > 0 ? 1 : -1;
+    const dir = S.moveDir;
+    const ledL = dir <= 0, ledR = dir >= 0;
+    const kL = ledL ? KL : KT, cL = ledL ? CL : CT;
+    const kR = ledR ? KL : KT, cR = ledR ? CL : CT;
+    S.vL += (-kL * (S.L - S.targetL) - cL * S.vL) * h;
+    S.L += S.vL * h;
+    S.vR += (-kR * (S.R - S.targetR) - cR * S.vR) * h;
+    S.R += S.vR * h;
+
+    /* 软约束：拉伸/压缩不超过安全倍率，超出时向中心收拢（保留整块速度，不拖慢滑行） */
+    let w = S.R - S.L;
+    if (w > maxW || w < minW) {
+      const c = (S.L + S.R) / 2;
+      const nw = __m144NavClamp(w, minW, maxW);
+      S.L = c - nw / 2; S.R = c + nw / 2;
+    }
+    /* 整块限速：中心速度超过 VMAX 时整体降速，保留两端相对速度（拉伸/压缩手感不变） */
+    {
+      const vc = (S.vL + S.vR) / 2, vr = S.vR - S.vL;
+      if (Math.abs(vc) > VMAX) {
+        const nvc = vc > 0 ? VMAX : -VMAX;
+        S.vL = nvc - vr / 2; S.vR = nvc + vr / 2;
+      }
+    }
+    /* 容器边界：左右各留 4px，撞到边界时挤压而不是越出导航条 */
+    if (S.navW > 0) {
+      const inset = 4, maxR = S.navW - inset;
+      if (S.L < inset) { S.L = inset; if (S.vL < 0) S.vL = 0; }
+      if (S.R > maxR) { S.R = maxR; if (S.vR > 0) S.vR = 0; }
+      w = S.R - S.L;
+      if (w < minW) {
+        if (S.L <= inset + 0.05) { S.R = Math.min(maxR, S.L + minW); if (S.vR > 0) S.vR = 0; }
+        else { S.L = Math.max(inset, S.R - minW); if (S.vL < 0) S.vL = 0; }
+      }
+      if (w > maxW) {
+        const c = __m144NavClamp((S.L + S.R) / 2, inset + maxW / 2, maxR - maxW / 2);
+        S.L = c - maxW / 2; S.R = c + maxW / 2;
+      }
+    }
   }
-  S.v = __m144NavClamp(S.v, -6200, 6200);
-  S.vw = __m144NavClamp(S.vw, -5000, 5000);
-  S.jx = __m144NavClamp(S.jx, -0.16, 0.16);
-  S.jy = __m144NavClamp(S.jy, -0.12, 0.12);
+  S.vL = __m144NavClamp(S.vL, -7000, 7000);
+  S.vR = __m144NavClamp(S.vR, -7000, 7000);
   __m144NavRender();
 
   const settled = !S.pendingFinalKey
-    && Math.abs(S.x - S.targetX) < 0.06 && Math.abs(S.v) < 1.2
-    && Math.abs(S.w - S.targetW) < 0.06 && Math.abs(S.vw) < 1.2
-    && Math.abs(S.jx) < 0.0008 && Math.abs(S.vjx) < 0.02
-    && Math.abs(S.jy) < 0.0008 && Math.abs(S.vjy) < 0.02;
+    && Math.abs(S.L - S.targetL) < 0.30 && Math.abs(S.R - S.targetR) < 0.30
+    && Math.abs(S.vL) < 3.2 && Math.abs(S.vR) < 3.2;
   if (settled) {
-    S.x = S.targetX; S.v = 0; S.w = S.targetW; S.vw = 0;
-    S.jx = 0; S.vjx = 0; S.jy = 0; S.vjy = 0;
+    S.L = S.targetL; S.R = S.targetR; S.vL = 0; S.vR = 0; S.moveDir = 0;
     const pill = __m144NavGetPill();
     if (pill) {
       pill.style.transform = 'translate3d(0,0,0) scale(1,1)';
@@ -1402,15 +1608,16 @@ function __m144NavGo(key) {
     return;
   }
 
-  const targetDist = Math.abs(S.targetX - S.kickOriginX);
+  const curCX = __m144NavCurCX();
+  const targetDist = Math.abs(S.targetCX - S.kickOriginX);
   const isBounceBack = key === S.fromKey && S.targetKey && S.targetKey !== key
-    && (now - S.targetAt) < 60
-    && Math.abs(S.x - S.kickOriginX) < 48
+    && (now - S.targetAt) < 75
+    && Math.abs(curCX - S.kickOriginX) < 52
     && targetDist > 24;
   if (isBounceBack) {
-    /* 极速点回：目标仍指向中间按钮，先冲出约 62ms，由 tick 切回最终按钮 */
+    /* 极速点回：目标仍指向中间按钮，先冲出约 78ms，由 tick 切回最终按钮 */
     S.pendingFinalKey = key;
-    S.kickUntil = now + 62;
+    S.kickUntil = now + 78;
     __m144NavKickLoop();
     return;
   }
@@ -1453,6 +1660,7 @@ function __m144NavResync() {
 }
 
 function __m144NavBind() {
+  __m144NavMountIcons();
   if (window.__m144NavBound) return;
   window.__m144NavBound = true;
   window.addEventListener('resize', function () {
@@ -1475,7 +1683,7 @@ function __m144NavBind() {
   }
 }
 
-/* 覆盖激活导航键：同步切换 active 并立刻把目标交给弹簧引擎（不等待 rAF，避免极速连点时目标被合并丢失） */
+/* 覆盖激活导航键：同步切换 active（触发 3D 图标弹跳）并立刻把目标交给双端弹簧引擎 */
 activateNav = function (view) {
   const navView = view === 'settings' ? 'profile' : view;
   $$('.nav-btn').forEach(function (btn) {
