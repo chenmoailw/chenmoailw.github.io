@@ -26,9 +26,9 @@ jobs:
           cp -r mobile-src _builder
           ls -lh _builder/src/hook144.js _builder/src/theme144.css _builder/build/transform.js _builder/sw.js _builder/icon-192.png _builder/icon-512.png
 
-      - name: 应用导航玻璃果冻微调补丁（幂等，已是最新则跳过）
+      - name: 应用 1.44 导航补丁（幂等，已是最新则跳过）
         run: |
-          if ! grep -q "KL = 560, CL = 21" _builder/src/hook144.js; then
+          if ! grep -q "__m144JellyIcons" _builder/src/hook144.js; then
             base64 -d .yibei-patches/144-nav-jelly21.patch.gz.b64 | gzip -dc > /tmp/yb144-nav-jelly21.patch
             patch -p1 -d _builder < /tmp/yb144-nav-jelly21.patch
           fi
@@ -36,15 +36,23 @@ jobs:
             base64 -d .yibei-patches/144-clip-shadow.patch.gz.b64 | gzip -dc > /tmp/yb144-clip-shadow.patch
             patch -p1 -d _builder < /tmp/yb144-clip-shadow.patch
           fi
+          if ! grep -q "__m144NavProfile" _builder/src/hook144.js; then
+            base64 -d .yibei-patches/144-nav-distance.patch.gz.b64 | gzip -dc > /tmp/yb144-nav-distance.patch
+            patch -p1 -d _builder < /tmp/yb144-nav-distance.patch
+          fi
           grep -q "__m144JellyIcons" _builder/src/hook144.js
           grep -q "__m144NavMountIcons" _builder/src/hook144.js
-          grep -q "KL = 560, CL = 21" _builder/src/hook144.js
-          grep -q "KT = 250, CT = 15" _builder/src/hook144.js
-          grep -q "VMAX = 510" _builder/src/hook144.js
-          grep -q "maxW = baseW \* 1.34" _builder/src/hook144.js
+          grep -q "__m144NavProfile" _builder/src/hook144.js
+          grep -q "__m144NavPitch" _builder/src/hook144.js
+          grep -q "KL: L(480, 640)" _builder/src/hook144.js
+          grep -q "KT: L(220, 280)" _builder/src/hook144.js
+          grep -q "VMAX: L(410, 710)" _builder/src/hook144.js
+          grep -q "STRETCH: L(1.24, 1.34)" _builder/src/hook144.js
+          grep -q "maxW = baseW \* __m144NavClamp(S.stretchCur" _builder/src/hook144.js
           grep -q "sy = __m144NavClamp(1 - 0.26" _builder/src/hook144.js
-          grep -q "yibei-1.44-v5" _builder/sw.js
+          grep -q "yibei-1.44-v6" _builder/sw.js
           grep -q "硬投影不得被滚动/裁切容器切平" _builder/build/transform.js
+          grep -q "按目标距离连续变速" _builder/build/transform.js
           grep -q "margin-right:-4px!important" _builder/src/theme144.css
           grep -q "membership-dialog #planGrid" _builder/src/theme144.css
           grep -q "玻璃果冻 2.0" _builder/build/transform.js
@@ -52,7 +60,7 @@ jobs:
           grep -q "pointer-events:none!important" _builder/src/theme144.css
           grep -q "width:40px;height:40px" _builder/src/theme144.css
           grep -q "高亮只由移动的明黄胶囊承担" _builder/src/theme144.css
-          echo "nav jelly 2.1 verified"
+          echo "nav jelly distance adaptive verified"
 
       - name: 生成图标与页面
         run: |
