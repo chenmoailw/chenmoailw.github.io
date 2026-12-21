@@ -54,12 +54,12 @@
   var TIER_ORDER = { free: 0, go: 1, plus: 2, pro: 3, max: 4, ultra: 5 };
   var TIER_LABEL = { free: '免费版', go: 'GO', plus: 'PLUS', pro: 'PRO', max: 'MAX', ultra: 'ULTRA' };
   var TIER_THEME_LINE = {
-    free: '主题：苔绿',
-    go: '主题：+ 深海蓝',
-    plus: '主题：+ 杏黄',
-    pro: '主题：+ 暮紫',
-    max: '主题：+ 砖红',
-    ultra: '主题：+ 香槟金 · 七彩'
+    free: '外观：静笺 6 色 / 经典双主题',
+    go: '外观：静笺 6 色 / 经典双主题',
+    plus: '外观：静笺 6 色 / 经典双主题',
+    pro: '外观：静笺 6 色 / 经典双主题 + 会员卡呼吸光',
+    max: '外观：静笺 6 色 / 经典双主题 + 会员卡呼吸光',
+    ultra: '外观：静笺 6 色 / 经典双主题 + 会员卡呼吸光'
   };
 
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -268,9 +268,9 @@
   /* ---------- 1.42 下级页平移转场 + 边缘跟手返回 ---------- */
   var pageAnimating = false;
   var libScrollMem = Object.create(null);
-  var PAGE_DUR = 440;
+  var PAGE_DUR = 340;
   var PAGE_EASE = 'cubic-bezier(.22,.78,.22,1)';
-  var PAGE_DIM = 0.08; /* 1.46 方案 B：新页覆盖旧页，旧页停留原位仅轻压暗 8% */
+  var PAGE_DIM = 0.08; /* 1.46 遗留常量（1.47 起转场不再压暗整页）；保留定义防止旧引用报错 */
 
   function vwWidth() { return window.innerWidth || docEl.clientWidth || 390; }
 
@@ -426,91 +426,72 @@
     layer.classList.add('m146-cover-bg');
   }
 
-  /* 1.46 方案 B：新页覆盖，旧页不动
-     push：旧页快照原地不动并轻压暗 8%；抓取新页快照包在整页不透明封面层，置顶从右滑入覆盖；
-     pop ：当前子页快照包在整页不透明封面层，整体向右退出；上级页留在原位；
-     底部导航 z-index 70 始终最上层，转场层 z-index 66，新页封面层 z-index 67。 */
+  /* 1.47 · 轻量交叉淡切（取代 1.46 方案 B 全屏封面）：
+     push：旧页快照向左轻移 28px 并淡出（300ms）；新页原位从右侧 46px 滑入并淡入（340ms）；
+     pop ：旧页快照向右 42px 滑出并淡出；上级页从左侧 -24px 归位并淡入（340ms）；
+     不再抓取新页整页封面、不再整页压暗，透明容器直接可见自身底色。 */
   function animateParallaxPair(mode, snap, liveEl, duration, done) {
     if (!snap || !snap.clone || !liveEl) { if (done) done(); return; }
     pageAnimating = true;
     document.body.classList.add('m-page-animating');
-    var w = vwWidth();
     var dur = duration || PAGE_DUR;
     var clone = snap.clone;
     var layer = snap.layer;
-    var dim = null;
-    var newSnap = null;
-    var moveEl = null;
-    var anims = [];
+    var isPush = mode === 'push';
+    var cleaned = false;
+    var cleanup = function () {
+      if (cleaned) return;
+      cleaned = true;
+      try { snap.layer.remove(); } catch (e) {}
+      try { liveEl.style.transform = ''; liveEl.style.opacity = ''; liveEl.style.willChange = ''; liveEl.style.transition = ''; } catch (e) {}
+      try { liveEl.classList.remove('m147-in'); } catch (e) {}
+      try { clone.style.transform = ''; clone.style.opacity = ''; } catch (e) {}
+      pageAnimating = false;
+      document.body.classList.remove('m-page-animating');
+      if (done) { try { done(); } catch (e) {} }
+    };
+    if (typeof liveEl.animate !== 'function') { window.setTimeout(cleanup, 0); return; }
+    layer.classList.remove('m146-cover-bg');
+    layer.style.zIndex = '66';
+    layer.style.pointerEvents = 'none';
+    clone.style.transform = 'translate3d(0,0,0)';
+    clone.style.opacity = '1';
+    liveEl.style.transition = 'none';
+    liveEl.style.willChange = 'transform, opacity';
+    liveEl.style.transform = isPush ? 'translate3d(46px,0,0)' : 'translate3d(-24px,0,0)';
+    liveEl.style.opacity = '0';
+    if (isPush) liveEl.classList.add('m147-in');
+    void liveEl.offsetWidth;
+    var aLive = liveEl.animate(isPush ? [
+      { transform: 'translate3d(46px,0,0)', opacity: 0 },
+      { transform: 'translate3d(0,0,0)', opacity: 1 }
+    ] : [
+      { transform: 'translate3d(-24px,0,0)', opacity: 0 },
+      { transform: 'translate3d(0,0,0)', opacity: 1 }
+    ], { duration: dur, easing: PAGE_EASE, fill: 'both' });
+    var aSnap = clone.animate(isPush ? [
+      { transform: 'translate3d(0,0,0)', opacity: 1 },
+      { transform: 'translate3d(-28px,0,0)', opacity: 0 }
+    ] : [
+      { transform: 'translate3d(0,0,0)', opacity: 1 },
+      { transform: 'translate3d(42px,0,0)', opacity: 0 }
+    ], { duration: Math.max(200, dur - 30), easing: PAGE_EASE, fill: 'both' });
     var finished = false;
-    var pending = 0;
+    var pending = 2;
     var timer = 0;
-    function add(el, frames, easing, extra) {
-      if (!el) return;
-      var opts = { duration: dur, easing: easing || PAGE_EASE, fill: 'both' };
-      if (extra) for (var k in extra) opts[k] = extra[k];
-      if (typeof el.animate !== 'function') return null;
-      var a = el.animate(frames, opts);
-      pending++;
-      anims.push(a);
-      return a;
-    }
-    if (mode === 'push') {
-      /* 旧页快照封面层保持静止；压暗层盖在旧页上、新页之下 */
-      addPageCoverBg(layer);
-      dim = makePageDim(layer, true);
-      clone.style.transform = 'translate3d(0,0,0)';
-      /* 新页整体抓成快照，放进独立不透明封面层，避免半透明容器透出旧页文字 */
-      newSnap = makePanelSnapshot(liveEl, document.body);
-      if (newSnap) {
-        addPageCoverBg(newSnap.layer);
-        newSnap.layer.classList.add('m146-front-cover');
-        newSnap.layer.style.zIndex = '67';
-        newSnap.clone.style.transform = 'translate3d(0,0,0)';
-        moveEl = newSnap.layer;
-        moveEl.style.transform = 'translate3d(' + w + 'px,0,0)';
-        void moveEl.offsetWidth;
-        add(dim, [{ opacity: 0 }, { opacity: PAGE_DIM }], PAGE_EASE);
-        add(moveEl, [
-          { transform: 'translate3d(' + w + 'px,0,0)' },
-          { transform: 'translate3d(0,0,0)' }
-        ], PAGE_EASE);
-      } else {
-        add(dim, [{ opacity: 0 }, { opacity: PAGE_DIM }], PAGE_EASE);
-      }
-    } else {
-      /* 子页快照封面层整体向右退出；上级页已经渲染在下方且不位移 */
-      addPageCoverBg(layer);
-      layer.classList.add('m146-exit-cover');
-      clone.style.transform = 'translate3d(0,0,0)';
-      moveEl = layer;
-      moveEl.style.transform = 'translate3d(0,0,0)';
-      void moveEl.offsetWidth;
-      add(moveEl, [
-        { transform: 'translate3d(0,0,0)' },
-        { transform: 'translate3d(' + w + 'px,0,0)' }
-      ], PAGE_EASE);
-    }
-    function finish() {
+    var end = function () {
       if (finished) return;
       finished = true;
       window.clearTimeout(timer);
-      if (moveEl) moveEl.style.transform = mode === 'push' ? 'translate3d(0,0,0)' : 'translate3d(' + w + 'px,0,0)';
-      if (dim) dim.style.opacity = mode === 'push' ? String(PAGE_DIM) : '0';
-      anims.forEach(function (a) { try { a.cancel(); } catch (e) {} });
-      if (done) { try { done(); } catch (e) {} }
-      if (newSnap && newSnap.layer && newSnap.layer.parentNode) {
-        try { newSnap.layer.parentNode.removeChild(newSnap.layer); } catch (e) {}
-      }
-      pageAnimating = false;
-      document.body.classList.remove('m-page-animating');
-    }
-    if (!pending) { window.setTimeout(finish, 0); return; }
-    anims.forEach(function (a) {
-      a.onfinish = function () { if (--pending <= 0) finish(); };
-      a.oncancel = function () {};
-    });
-    timer = window.setTimeout(finish, dur + 160);
+      try { aLive.cancel(); } catch (e) {}
+      try { aSnap.cancel(); } catch (e) {}
+      cleanup();
+    };
+    aLive.onfinish = function () { if (--pending <= 0) end(); };
+    aSnap.onfinish = function () { if (--pending <= 0) end(); };
+    aLive.oncancel = function () {};
+    aSnap.oncancel = function () {};
+    timer = window.setTimeout(end, dur + 160);
   }
 
   function setPageAnimatingClass() {
@@ -753,9 +734,13 @@
       var w = sw.prep.w || vwWidth();
       var boundary = Math.max(0, Math.min(w, t.clientX));
       sw.boundary = boundary;
+      /* 1.47：子层快照跟手右移；上级层 -24px→0 归位、由 0.35→1 浮现（不再压暗） */
+      var progMove = Math.max(0, Math.min(1, boundary / Math.max(1, w)));
       sw.prep.snap.clone.style.transform = 'translate3d(' + boundary + 'px,0,0)';
-      if (sw.prep.dim) sw.prep.dim.style.opacity = String(PAGE_DIM * (boundary / Math.max(1, w)));
-      if (sw.prep.liveEl) sw.prep.liveEl.style.transform = 'translate3d(0,0,0)';
+      if (sw.prep.liveEl) {
+        sw.prep.liveEl.style.transform = 'translate3d(' + (-24 + 24 * progMove) + 'px,0,0)';
+        sw.prep.liveEl.style.opacity = String(0.35 + 0.65 * progMove);
+      }
     }, { capture: true, passive: false });
 
     function finishSwipe(e, cancelled) {
@@ -771,35 +756,84 @@
       var vx = cancelled ? 0 : (t ? (t.clientX - sw.lastX) / dt : 0);
       var velocity = Math.max(sw.vx || 0, vx || 0);
       var boundary = sw.boundary || 0;
-      var dimFrom = PAGE_DIM * (boundary / Math.max(1, w));
-      var shouldComplete = !cancelled && (boundary > w * 0.32 || (velocity > 0.45 && boundary > 28));
+      var prog = Math.max(0, Math.min(1, boundary / Math.max(1, w)));
+      /* 1.47：位移 > 96px 或速度 > 0.45px/ms 视为完成；完成 250ms 收尾 / 回弹 260ms */
+      var shouldComplete = !cancelled && (boundary > 96 || (velocity > 0.45 && boundary > 28));
+      var clearLive = function () {
+        if (!prep.liveEl) return;
+        try {
+          prep.liveEl.style.transform = '';
+          prep.liveEl.style.opacity = '';
+          prep.liveEl.style.willChange = '';
+          prep.liveEl.style.transition = '';
+        } catch (err) {}
+      };
+      var canAnimate = typeof prep.snap.clone.animate === 'function';
+      if (!canAnimate) {
+        if (shouldComplete) {
+          try { prep.snap.layer.remove(); } catch (err) {}
+          document.body.classList.remove('m-page-swiping', 'm-page-animating');
+          if (prep.finalize) { try { prep.finalize(); } catch (err) {} }
+        } else {
+          if (prep.restore) { try { prep.restore(); } catch (err) {} }
+          try { prep.snap.layer.remove(); } catch (err) {}
+          document.body.classList.remove('m-page-swiping', 'm-page-animating');
+        }
+        clearLive();
+        updateFloating();
+        return;
+      }
       if (shouldComplete) {
-        animatePagePair(
-          prep.snap.clone, boundary, w,
-          prep.liveEl, 0, 0,
-          380, PAGE_EASE,
-          function () {
-            try { prep.snap.layer.remove(); } catch (err) {}
-            document.body.classList.remove('m-page-swiping');
-            if (prep.finalize) prep.finalize();
-            updateFloating();
-          },
-          prep.dim, dimFrom, 0
-        );
+        var a1 = prep.snap.clone.animate([
+          { transform: 'translate3d(' + boundary + 'px,0,0)', opacity: 1 },
+          { transform: 'translate3d(' + w + 'px,0,0)', opacity: 0 }
+        ], { duration: 250, easing: PAGE_EASE, fill: 'both' });
+        var a2 = prep.liveEl ? prep.liveEl.animate([
+          { transform: 'translate3d(' + (-24 + 24 * prog) + 'px,0,0)', opacity: 0.35 + 0.65 * prog },
+          { transform: 'translate3d(0,0,0)', opacity: 1 }
+        ], { duration: 280, easing: PAGE_EASE, fill: 'both' }) : null;
+        var doneC = false;
+        var endC = function () {
+          if (doneC) return;
+          doneC = true;
+          try { a1.cancel(); } catch (err) {}
+          if (a2) { try { a2.cancel(); } catch (err) {} }
+          try { prep.snap.layer.remove(); } catch (err) {}
+          document.body.classList.remove('m-page-swiping', 'm-page-animating');
+          if (prep.finalize) { try { prep.finalize(); } catch (err) {} }
+          clearLive();
+          updateFloating();
+        };
+        var pC = a2 ? 2 : 1;
+        a1.onfinish = function () { if (--pC <= 0) endC(); };
+        if (a2) a2.onfinish = function () { if (--pC <= 0) endC(); };
+        window.setTimeout(endC, 420);
       } else {
-        animatePagePair(
-          prep.snap.clone, boundary, 0,
-          prep.liveEl, 0, 0,
-          300, 'cubic-bezier(.2,.8,.3,1)',
-          function () {
-            /* 先把原页面状态恢复完整，再移除快照，避免闪跳 */
-            if (prep.restore) { try { prep.restore(); } catch (err) {} }
-            try { prep.snap.layer.remove(); } catch (err) {}
-            document.body.classList.remove('m-page-swiping');
-            updateFloating();
-          },
-          prep.dim, dimFrom, 0
-        );
+        var b1 = prep.snap.clone.animate([
+          { transform: 'translate3d(' + boundary + 'px,0,0)', opacity: 1 },
+          { transform: 'translate3d(0,0,0)', opacity: 1 }
+        ], { duration: 260, easing: PAGE_EASE, fill: 'both' });
+        var b2 = prep.liveEl ? prep.liveEl.animate([
+          { transform: 'translate3d(' + (-24 + 24 * prog) + 'px,0,0)', opacity: 0.35 + 0.65 * prog },
+          { transform: 'translate3d(-24px,0,0)', opacity: 0.35 }
+        ], { duration: 220, easing: PAGE_EASE, fill: 'both' }) : null;
+        var doneB = false;
+        var endB = function () {
+          if (doneB) return;
+          doneB = true;
+          try { b1.cancel(); } catch (err) {}
+          if (b2) { try { b2.cancel(); } catch (err) {} }
+          /* 先把原页面状态恢复完整，再移除快照，避免闪跳 */
+          if (prep.restore) { try { prep.restore(); } catch (err) {} }
+          try { prep.snap.layer.remove(); } catch (err) {}
+          document.body.classList.remove('m-page-swiping', 'm-page-animating');
+          clearLive();
+          updateFloating();
+        };
+        var pB = b2 ? 2 : 1;
+        b1.onfinish = function () { if (--pB <= 0) endB(); };
+        if (b2) b2.onfinish = function () { if (--pB <= 0) endB(); };
+        window.setTimeout(endB, 420);
       }
     }
     document.addEventListener('touchend', function (e) { finishSwipe(e, false); }, { capture: true, passive: true });
@@ -871,16 +905,16 @@
     document.body.classList.add('m-page-animating');
     var w = vwWidth();
     snap.layer.style.pointerEvents = 'none';
-    /* 1.46 方案 B：上级页留在原位作为底页（不位移），子页快照在上层跟手右移，底页轻微压暗 */
-    var dim = document.createElement('div');
-    dim.className = 'm145-page-dim';
-    dim.style.opacity = '0';
-    snap.layer.insertBefore(dim, snap.clone);
+    snap.layer.style.zIndex = '66';
+    /* 1.47：上级页在快照下方 -24px / 0.35 起步，随手指进度归位浮现；不再建压暗层 */
     snap.clone.style.transform = 'translate3d(0px,0,0)';
-    libraryPanel.style.transform = 'translate3d(0px,0,0)';
+    libraryPanel.style.transition = 'none';
+    libraryPanel.style.willChange = 'transform, opacity';
+    libraryPanel.style.transform = 'translate3d(-24px,0,0)';
+    libraryPanel.style.opacity = '0.35';
     return {
       snap: snap,
-      dim: dim,
+      dim: null,
       liveEl: libraryPanel,
       w: w,
       editingNow: editingNow,
@@ -999,7 +1033,9 @@
   var lastReverted = '';
 
   function enforceTheme() {
-    if (!mq.matches) return;
+    /* 1.47：外观主题改为「静笺 / 经典」双主题 + 静笺 6 色，由 hook147 统一管理，不再按会员等级限制 */
+    lastReverted = '';
+    return;
     var saved = '';
     try { saved = localStorage.getItem(THEME_KEY) || ''; } catch (e) { /* ignore */ }
     if (!saved || saved === 'green') { lastReverted = ''; return; }
@@ -1016,6 +1052,8 @@
   }
 
   function decorateThemeGrid() {
+    /* 1.47：主题弹窗由 hook147 的 __m147RenderThemeGrid 接管（外观卡片 + 强调色），此处不再注入会员锁定角标 */
+    return;
     var grid = document.getElementById('themeGrid');
     if (!grid) return;
     var tier = currentTier();
@@ -1134,11 +1172,17 @@
     });
     var themeRow = stage.querySelector('[data-profile-action="theme"] .profile-menu-value');
     if (themeRow) {
-      var saved = '';
-      try { saved = localStorage.getItem(THEME_KEY) || ''; } catch (e) { /* ignore */ }
-      if (THEME_TITLES[saved]) {
-        var label = THEME_TITLES[saved] + '主题';
-        if (themeRow.textContent !== label) themeRow.textContent = label;
+      /* 1.47：外观主题文案由 hook147 提供（静笺·松青 / 经典） */
+      var label147 = (typeof window.__yb147ThemeRowLabel === 'function') ? window.__yb147ThemeRowLabel() : '';
+      if (label147) {
+        if (themeRow.textContent !== label147) themeRow.textContent = label147;
+      } else {
+        var saved = '';
+        try { saved = localStorage.getItem(THEME_KEY) || ''; } catch (e) { /* ignore */ }
+        if (THEME_TITLES[saved]) {
+          var label = THEME_TITLES[saved] + '主题';
+          if (themeRow.textContent !== label) themeRow.textContent = label;
+        }
       }
     }
     /* 游客：订阅会员行标注「需登录」 */

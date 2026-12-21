@@ -3,177 +3,58 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="医背 1.46 移动端 — 面向医学生的知识点备忘录、归纳夹、挖空、翻面、涂鸦板与抽背工具">
+<meta name="description" content="医背 1.47 移动端 — 面向医学生的知识点备忘录、归纳夹、挖空、翻面、涂鸦板与抽背工具">
 <!-- ============================================================
      AI_WORK_BRIEF ·  AI 修改前必读（用户不可见，勿删）
      每次改版先读本段，再读实际代码；改完同步更新版本与记录。
      ============================================================ -->
-<script type="text/plain" id="ai-work-brief" data-version="1.46" data-updated="2026-12-20" data-ai-only="true">
+<script type="text/plain" id="ai-work-brief" data-version="1.47" data-updated="2026-12-21" data-ai-only="true">
 【每次工作前先讨论 · 硬性规则（2026-12-20 起，优先级高于速度）】
 - 用户每提出一轮新的优化/修改需求，先不要直接动手改代码。先用简明、直白的话和用户沟通一轮（合作讨论，不单向输出）：① 能不能做（可行性）；② 准备怎么改（思路/方案）；③ 可能出现的问题、取舍或需要用户拍板的选择（有推荐就直接给推荐）。
 - 等用户确认后再动手；用户已确认的方案按确认内容执行。若只是继续已确认的修改或修 bug，不重复讨论。
 - 每次迭代同步更新本 AI 必读，防止长对话遗忘硬性要求；用户说“不产生新版本/原地优化”时不改版本号；改完必须真实运行验证，不破坏既有功能。
 
-医背 · AI 工作必读（内部资料，不向用户展示）
-版本：1.46（移动端）｜基线：桌面 1.33 ｜ 最后更新：2026-12-20 ｜ 形态：单文件 HTML + 原生 JS，无构建
-读取：源码搜索 AI_WORK_BRIEF，或 document.getElementById('ai-work-brief').textContent
-维护规则：修改前先完整阅读本段；每次改版①更新版本号/日期②在“版本记录”追加一条③同步修改受影响的规则与锚点；只增改，不清空历史；本段约 14KB 纯文本，不渲染、不进界面。
+医背 · AI 工作必读（1.47 移动端交接版）
+最后更新：2026-12-21 ｜ 形态：单文件 PWA + 可离线重建源码 + iOS WebView 壳
+读取方式：搜索 AI_WORK_BRIEF，或读取 #ai-work-brief 的 textContent。完整交接说明见包内 AI_HANDOFF.md。
 
-一、产品与硬约束
-- 医学生抽背备忘录：记录知识点、药物剂量/用法，并把重点做成填空或翻面复习。
-- 五视图：知识库 / 抽背 / 复习档案 / 设置 / 我的；暖纸色+深墨绿+珊瑚+金色；简洁、医学名词不擅自改写。1.32 底部四项导航不含设置，设置由“我的”进入；滑动胶囊连续跨项过渡。
-- 序号=一个抽背单位；序号只用于知识库排序与单位划分，抽背时不显示序号，只显示标题（如“A药”）。
-- 桌面端优先；1.3 用户明确暂不做移动端。交付路线：先网页迭代，最终拍板后再做桌面应用；当前只维护网页版。【1.34 修订】移动端已单独适配为 PWA 并独立迭代，见第十一节；"桌面优先 / 暂不做移动端"仅针对 1.33 及更早。每个按钮、每个单位的排期必须准确；有歧义先问，不静默改语义。
+一、硬规则（每轮先讨论）
+- 用户每轮提出新优化/修改需求，先别改代码：用简明直白的话说明①能否做②打算怎么改③风险/取舍并给推荐，等用户确认再动手；已确认方案续改或修 bug 不重复讨论。
+- 改动前先读本段与实际代码，不凭记忆猜锚点；改完必须真实运行验证、无报错、不破坏既有功能；每次迭代同步更新本段与版本号（用户说“原地优化/不升版本”时不改版本号）。
+- 保留用户数据：不清 localStorage、不重置回收站/备份；不要建议用户清除网站数据（会丢知识点）。
+- 桌面端停在 1.33，不与移动端强制同步；移动端只维护 PWA 与 iOS 壳；医学名词不擅自改写，文案保持口语、不模板腔。
+- 当前版本 1.47：页面标题「医背 1.47」、设置/我的显示 V 1.47、SW 缓存 yibei-1.47-v1。1.47 只发网页版；IPA 等用户另行通知再重打，ios-shell/Yibei/web 仍是 1.46 离线兜底。
 
-二、核心复习规则（不可随意改）
-- 题目=挖空填空 + 文本/图片/涂鸦翻面；表格内也可挖空。
-- 填空错误按“本次曾错的唯一空 + 结束时仍未答对的空”计数；答对会清零该空累计错误（遗留字段），本次 everWrong 保留到结算。
-- 翻面自评：记得 0 / 模糊 1 / 忘记 2 个错误点；未评价按忘记 2 计。总 errors = 填空错误点 + 翻面折算点。
-- X=本次完成前的 reviewCount；errors=0→间隔 X+3 天；errors=1→X+1 天；errors≥2→1 天；nextReview=今日+间隔；完成后 reviewCount=X+1。
-- 今日到期、多选知识点、最近记录再抽背、未来 14 天提前抽背共用同一套结算；今日已抽过的可从最近记录再次抽。
-- 复习档案未来 14 天柱状图可点柱查看并提前抽背；最近记录主区最多 4 条，超出用“查看更多”弹窗，弹窗每页 6 条，行内可“再抽背”。
-- 第三次错（同一空累计 errors≥3）：直接永久显示该空答案并锁定输入，不再出现提示气泡/5 秒倒计时，自动聚焦下一个未完成作答区；只针对不会的空，仍计 1 个错误点。
-- 全对且所有翻面已评价→900ms 自动收束；否则可手动“结束本知识点”，未填/未评价按错误计入。
-- 结算：结果卡与正确/错误动画同时开始倒计时（1.33 起 2 秒），到时自动进入下一个知识点；最后一个进入总结。
+二、架构与源码入口
+- 生成链：build/base-1.33.html（只读基线）→ build/transform.js 的 patchMobile() 定点改写 → 注入 CSS：mobile + theme143 + theme144 + theme145 + theme147；JS：mobile.js + theme143/144/145/147.js；并在 boot() 前注入 hook137…hook145 + hook147 → 生成 index.html。禁止直接改生成后的 index.html；改 src/* 或 build/transform.js 后执行 node build/transform.js 重建（有本地基线时无需联网）。
+- 1.47 新增文件：src/theme147.css（“静笺”外观层 + 全站新动效）、src/theme147.js（版本补丁）、src/hook147.js（外观主题管理 / 记忆分排期 / 设置文案 / 导航线性图标）、build/sim-scheduler.js（排期模拟，不参与构建）、build/sim-report-1.47.txt（模拟报告）。
+- 发布：源码在 chenmoailw/chenmoailw.github.io 仓库 mobile-src/，推 main 触发 Actions 重建并发布 GitHub Pages；线上成品 https://chenmoailw.github.io/ 。iOS 壳仓库 chenmoailw/yibei-ios（壳联网启动自动下载线上 index 到 ApplicationSupport/web/index.html，网页升级无需重打 IPA）。
+- 关键数据键：state 用 localStorage yibei_v1_state（schema 3；1.47 新增 unit.sched={s,d,reps,last} 与 lastResult.score/history.score，向后兼容）；账号 yibei_v131_users / yibei_v131_session；会员 yibei_v132_memberships；外观 yibei_v147_style={theme:'folio'|'classic',accent}（yibei_v133_theme 自 1.47 起废弃不再写入）；键盘锁 yibei_v141_kb_lock；开机图 sessionStorage yibei_splash_seen_v1。
 
-三、1.2 基础功能（仍保留）
-- 答对动画：印章落下+圆环+纸屑；1.2 有地面反弹，1.3 已取消反弹，只保留重力/阻尼/旋转并落出视口；尊重 reduced-motion。
-- 错误动画：“再看一眼”便签弹入+嫩芽+暖色点；每个单位结束都播放，不是只最后播。
-- 知识归纳夹：可嵌套、不同底色、递归计数；可新建/删除；1.2 删除时子夹上移一层，直属知识点回“未归类”，不删知识点。
-- “开始今日抽背”打开四种入口菜单：今日到期 / 多选知识点 / 最近记录 / 未来 14 天。
-- 涂鸦板：钢笔/荧光笔/橡皮/选择，矩形/椭圆/箭头/直线，图形可拖拽/缩放，颜色/粗细，撤销/重做/清空/删除图形；展开有自然动画；整板作为一张翻面卡；每单位通常一张板。
-- 图片：本地插入，仅作翻面卡；最大 8MB，长边缩至 1200；评价后正文保留小缩略图。
-- 编辑器基础：分点/编号、字体颜色/字号、加粗/斜体/下划线/删除线、表格及表格内挖空、选区挖空/翻面；快捷两击删除 + 多选批删 + 回收站恢复。结果卡不显示下次抽背时间；安排去复习档案看。
-- 备份：导出 JSON，文件名“医背1.33备份-YYYY-MM-DD-HHmm.json”；优先 showSaveFilePicker(startIn:'desktop')，不支持则浏览器下载；导入覆盖前确认。
+三、核心复习规则（1.47 起）
+- 五视图、单位、挖空/翻面、同一空错≥3 次直显、翻面 0/1/2、未评价按忘记、全对 900ms 收束、2 秒自动下一题、归纳夹嵌套/回收站/多选转移/备份增量合并，均同 1.46。
+- 记忆分（0–100）：填空一次答对 1 分、答错后补对或看提示 0.4 分、未答对 0；翻面 记得 1 / 模糊 0.5 / 忘记或未评价 0；score=round(100×Σ÷题数)。档位：稳固≥90 / 良好≥75 / 及格≥60 / 薄弱≥40 / 生疏<40。
+- 稳定性排期（unit.sched={s,d,reps}，公式见 hook147.__m147ScheduleAfterReview，与 sim-scheduler.js 完全一致）：首次：score≥60 → S=0.4+2.3·q²，否则 S=0.8；之后及格：Smax=max(8,23−1.35D)，grow=q^1.5·(2.05−0.11D)·max(0,1−S/Smax)，score<75 时 grow×0.3，逾期惩罚 1−min(.30,.07×逾期天数)，S'=S·max(1,(1+grow)·penalty)；不及格：S'=clamp(S·(0.25+0.002·score),0.5,1.2) 次日重来；D 更新：≥85 −0.2 / ≥60 −0.03 / 其余 +0.25+0.75·(60−score)/60，clamp 1–10；interval=clamp(round(S'),1,365)。旧数据无 sched 时用 lastResult.interval 或 reviewCount 推导。用户 1.45 暂缓的“第 8 项（评分+排期+模拟）”已在 1.47 按用户明确要求实施，公式即以上，勿擅自再改。
+- 模拟结论（12000 条 × 365 天，build/sim-report-1.47.txt）：稳态保持率 90.9% vs 旧 89.8%、年末回忆率 95.1% vs 93.7%、总复习 −19%、日负荷 P95 −48%、日峰值 −38%。
 
-四、1.3 增改（仍保留）
-- 归纳夹与知识点为父子层级：当前层先列子归纳夹（按 createdAt 升序）再列直属知识点；根层只显示归纳夹与旧版未归类知识点；无归纳夹或未打开归纳夹不能新建知识点（新建键引导建夹/提示先打开）；新建归纳夹底色自动随机、同级尽量不重复，不再手选。
-- 归纳夹取消快捷删除，保留多选；多选可同时选归纳夹和知识点，删除后知识点进回收站；未选中的子夹/知识点上移到最近未删除祖先。根层旧数据仍兼容，编辑区“所属归纳夹”不再提供“未归类”新选择。
-- 翻面卡：3D 翻转 0.72s，双面 backface/translateZ/阴影处理，正面内容可滚动，避免穿模；评价仍记得 0/模糊 1/忘记 2。
-- 结算：正确/错误动画与倒计时同步（1.33 起 2 秒）；错误鼓励语已扩至 24 句随机不重复；彩带不落地反弹，持续下落并淡出。
-- 1.3 曾为顶部导航；1.31 已移到页面底部，仍用滑动胶囊与轻微果冻回弹。
-- 知识点安排：3 行窗口匀速持续滚动（约 16px/s，鼠标悬停/按下暂停），不再每 2.8 秒跳一行。
-- 最近记录：主区最多 4 条；超过显示“查看更多”，弹窗每页 6 条、可上一页/下一页，并可直接再抽背。
-- 文案去模板腔：设置页、关于、错误鼓励语等改为更口语的表达；新增/改版时保持这种语气。
+四、1.47 主题与动效（勿回退）
+1) 两套外观：folio「静笺」（默认：象牙纸 #F4F1E7 + 细线软阴影 + 松青主色，可换 6 种强调色 teal/indigo/plum/clay/olive/ink）与 classic「经典」（原 1.46 圆章波普全套外观 + 3D 果冻导航）。原 7 套颜色主题已删除。主题弹窗＝外观卡片 + 静笺强调色；存储 yibei_v147_style；applyTheme/currentTheme/renderThemeGrid/setupTheme 已由 hook147 重写。
+2) 动效统一为新体系（两主题共用）：页面转场＝轻量交叉淡切（push 新页右移 46px 淡入 340ms / 旧页快照 −28px 淡出；pop 上级页 −24px→0 淡入 / 子页 +42px 淡出）；左缘右滑＝子层跟手右移、上级层 −24px→0 且 0.35→1 浮现，阈值 96px 或 0.45px/ms，结束清 inline；Tab 切换＝淡入上浮；答题判定＝绿勾/红叉抖动+旁注答案；翻面卡＝3D 感翻入；开关＝松青回弹+时间框联动；柱图＝错峰生长；prefers-reduced-motion 全降级。
+3) 1.46 专项（方案 B 全屏封面转场 / 提醒开关明黄轨）已按用户要求废止，禁止回退：不再用全屏封面与整页压暗；开关开态为松青轨（保留标准 label.switch.m145-notify-switch + .switch-track 单 ::after 白点结构）。
+4) 其他已验收体验不得回退：底部导航（classic=果冻 3D 图标引擎 hook144/145；folio=线性图标 .m147-nav-ico + 松青胶囊，长按拖动/滑出取消/返回键变← 保留）、知识库逐层下钻、编辑页标题即正文首行与三行工具栏、抽背处就地编辑与 data-answer-html、全对磨砂底板、未来 14 天图表横纵滚、切 tab 恢复滚动、冷启动夜航开机图、圆章波普/静笺外观、会员档位。
+5) 系统提醒（1.47 修）：web 发送 {enabled,time,due,total,dueToday,nextDue,nextDate}；due=今日到期数，为 0 时用“最近未来到期日”的数量兜底（修复当天清空→取消每日提醒→次日无通知）。iOS 壳源码同步增强（启动即申请权限、状态回传 window.__yb147NotifyStatus），1.47 未重打 IPA；旧 1.45 壳联网启动拉取线上网页即可受益。
 
-五、1.31 增改（仍保留）
-- 归纳夹当前层级卡、面包屑与统一 navigateFolder；抽背方式为独立 #startModeModalRoot，遮罩/Escape 关闭，hover/按下反馈有别。
-- 本机账号：登录/注册在 #authModalRoot；注册必填用户名、密码、再次密码、邮箱、4 位图形验证码。用户名/邮箱去重，密码 6–64 位；注册后自动登录，支持用户名或邮箱登录、密码显隐、刷新保持会话。
-- 账号与知识点分键：users=yibei_v131_users，session=yibei_v131_session；密码按用户 salt 哈希（优先 SHA-256），不存明文、不随知识点 JSON 导出、不上传服务器。本地方案不是生产认证。
+五、常用代码锚点（改前搜索确认）
+- hook147.js：__m147ApplyStyle / __m147ScoreAttempt / __m147ScheduleAfterReview / normalizeSched / __m147RenderThemeGrid / __m147PatchSettingsCopy / __m147NavIcons。hook145.js：__m145SendSystemNotify / __m145UpcomingDue / #m145NotifyCard。
+- mobile.js：animateParallaxPair（1.47 已改写为轻量交叉淡切，PAGE_DUR=340）/ beginInteractiveBack / finishSwipe / setupEdgeBack；hook144.js：__m144Nav* 导航引擎。
+- 复习：finalizeCurrentUnit（调用 __m147ScheduleAfterReview）、computeAttemptCounts、FLIP_POINTS、nextUnit；数据：loadState、normalizeUnit、normalizeHistory、exportBackup、__yb138.importBackupMerge。
 
-六、1.33 当前增改（优先读）
-- 主题：7 套配色（苔绿/深海蓝/暮紫/砖红/杏黄/香槟金/七彩），键 yibei_v133_theme；applyTheme 写 body[data-theme] 并设 --accent 系列变量，只联动四处：编辑态挖空 chip、导航选中胶囊、14 天柱状图柱、我的信息卡；其余中性色不动。弹窗 #themeModalRoot，入口在我的→切换主题，boot 最先应用防闪色。
-- 结算节奏 3 秒→2 秒：autoAdvanceTimer / celebrateTimer 均 2000，结果文案、进度条动画、设置说明同步改“2 秒”。
-- 错误鼓励：ERROR_PRAISES 24 句（名言+口语），nextErrorPraise 随机且不与上一条重复；展示为视口顶部居中细胶囊（top 9px，宽 min(680px,100vw-26px)），只盖顶栏空白，不压抽背卡。
-- 归纳夹返回键：由夹名左侧小方块改为“列表工具区”与“新建知识点”之间的整行按钮（左箭头+返回上一级+父夹名，31px 高），仍 data-folder-back→navigateFolder。
-- 设置页左上角新增 .view-back-row/.view-back-btn（data-settings-back→switchView('profile')）。
-- 会员视觉换新：卡片含光晕、巨型序号水印、徽章、角标、年省标签、hover 扫光；free 极简→go 柔光→plus 旋转徽章环→pro 渐变描边→max 脉冲红条→ultra 彩虹描边+星点。我的页改通行证样式（色条/光晕/徽章/右下等级），ultra 七彩流转、max 脉冲。价格与六档配色未变。
-- 退出登录：仅已登录可点，走 confirmDialog 二次确认→清 yibei_v131_session→重渲染+toast；知识点/会员仍在本机；未登录该行禁用并显示“当前未登录”。
-- 图标：纯图案无文字（深绿圆角块+米白记忆卡+金色闪光）；favicon 为内联 SVG，品牌标 .brand-glyph 同图案，旧“背”字与十字伪元素已关。
-- 导航美化：四项玻璃胶囊、30px 圆角、三层 accent 渐变选中块+内高光，syncNavPill 逻辑不变；页脚 .app-foot 留 104px 底部空间防遮挡。
-
-七、1.32 增改（保留）
-- 底部四项导航（知识库/抽背/复习档案/我的）；syncNavPill 用 Web Animations 读实时 transform 接续，跨项单一连续动画，不闪跳。
-- 搜索移到原新建键位置，只匹配标题；新建知识点为列表工具区 34px 整行按钮。
-- 我的→订阅会员 #membershipModalRoot：免费/GO/PLUS/PRO/MAX/ULTRA，月付 0/12/25/40/68/98，年付 0/98/198/328/548/788，暂定测试价，不支付不限功能；键 yibei_v132_memberships 按用户 id 或 guest 分存。
-- 我的→设置接通 switchView('settings')；设置键已从导航移除。
-
-八、代码锚点（改动前搜索确认，不凭本段猜代码）
-- 常量 APP_VERSION / SCHEMA_VERSION / STORAGE_KEY / MAX_* 在脚本开头；FLIP_POINTS={remember:0,fuzzy:1,forgot:2}。
-- 数据：localStorage 键 yibei_v1_state，schema 3；loadState 兼容 1.1（无 folders/boards），做父级存在/防环校验；导入导出含 units/folders/boards/trash/history。
-- 抽背：startReviewSession / startSelectedReview / startFutureReview；finalizeCurrentUnit；computeAttemptCounts；updateReviewProgress（900ms 自动收束）；showResultFx / hideResultFx；nextUnit（3 秒自动）。
-- 1.3 新锚点：revealAnswerPermanently / focusNextReviewControl（第三次错直显答案）；pickFolderColor / deleteSelectedItems / removeFoldersFromState（归纳夹层级与批量删除）；setupTickerWindow（rAF 匀速）；syncNavPill（导航胶囊）；renderHistoryModal / openHistoryModal / closeHistoryModal（最近记录分页）。
-- 知识库与档案：renderFolderPanel / renderFolderSelect / createFolder / deleteFolder；setupBoard / persistBoardData；exportBackup / importBackupFile。
-- 1.31/1.32 锚点：navigateFolder / renderFolderPanel；toggleStartModeMenu / hideStartModeMenu；renderProfile / setupProfile / openAuthModal / registerLocalAccount / loginLocalAccount / drawCaptcha；MEMBERSHIP_PLANS / currentMembership / renderMembershipModal / openMembershipModal / activateMembership；visibleUnitIds；ACCOUNT_STORAGE_KEY / SESSION_STORAGE_KEY / MEMBERSHIP_STORAGE_KEY。
-- 关键 DOM：reviewContent、unitResult、celebrateLayer、folderPanel、folderLocation、folderBackSlot、startModeModalRoot、startModeMenu、scheduleTicker、futureModalRoot、historyModalRoot、boardDrawer、drawingBoard、navPill、profileStage、authModalRoot、membershipModalRoot、planGrid、themeModalRoot。
-- 1.33 新锚点：THEMES / THEME_STORAGE_KEY / currentTheme / themeLabel / applyTheme / renderThemeGrid / openThemeModal / setupTheme；ERROR_PRAISES / nextErrorPraise / lastErrorPraise；logoutLocalAccount；autoAdvanceTimer、celebrateTimer（均 2000）。
-
-九、已定现状/待确认（不要静默“修正”）
-- 1.1 起“一处错→1+X天”与最初口头“明天抽”在 X>0 时不同；当前按代码公式，未经用户确认不要改。
-- 翻面 0/1/2、未评价按忘记 2、全对 900ms 自动收束，均为现实现，用户未逐条拍板。
-- 网页不能静默写桌面，只能让“另存为”定位桌面；用户已知晓该折中。
-- 图片只能翻面；涂鸦整板一张翻面卡；一单位多画板未开放。
-- 1.3 删除归纳夹采用批量删除：未选中的子夹/知识点上移到最近未删除祖先；用户未明确拍板该策略。
-- 1.3 根层旧知识点仍显示，标注“未归类知识点”，可归入归纳夹；用户未确认是否要强制迁移。
-- 1.3 第三次错直显答案不再有旧提示气泡/5 秒倒计时；旧 revealHint 代码保留但无入口，属死代码。
-- 1.33 主题只改四处强调色，不改中性底色与字体；退出登录只清会话，不删本机账号与知识点。
-
-十、版本记录（后续只追加）
-- 1.0：单页备忘录、挖空/表格/翻面、提示、按序号单位排期、导出；在线应用 app_17kwwak0nus。
-- 1.1：标题显示、快捷删除/多选/回收站、翻面自评、答对印章动画；在线应用 app_17kwykdtdtb。
-- 1.2：物理纸屑与错误动画、自动跳转、3 行滚动、嵌套归纳夹、多选/最近/未来 14 天抽背、涂鸦板、图片翻面、桌面另存；在线应用 app_17kxa4sgfbx。修订：加入本 AI 工作必读段（2026-12-14）。
-- 1.3：归纳夹父子布局、自动配色、无夹禁止新建；第三次错直显答案；翻面动画、3 秒结算、鼓励语轮换、彩带不反弹；导航果冻胶囊、匀速 ticker、最近记录 4 条+分页、文案去模板腔。在线应用 app_17kym7c29z8。
-- 1.31：归纳夹层级入口、独立抽背方式弹窗、悬浮底部五键导航、“我的”页面、本机登录/注册与图形验证码。
-- 1.32：四项圆角底部导航与跨多项连续滑动；归纳夹小型左上返回键；标题专属搜索与列表内紧凑新建键；六档月付/年付会员测试激活及动态展示；我的→设置接通，底部设置键移除。
-- 1.33（当前）：七色主题联动四处；结算改 2 秒；24 句随机鼓励语改为顶部胶囊不挡卡；归纳夹返回键移到新建知识点上方；设置页左上返回；六档会员卡与我的通行证换新；退出登录接通；纯图案图标；底部导航再美化。沿用 app_17kym7c29z8 覆盖升级。
-
-十一、移动端（PWA 形态，独立迭代；当前 1.46）
-- 形态与构建：本文件是移动端 PWA 产物。build/transform.js 从 1.33 单文件源码抓取 → patchMobile() 定点改写 → 注入 src/mobile.css + src/theme143.css（1.43 主题层）+ src/theme144.css（1.44 修订层）+ src/theme145.css（1.45 修订层）与 src/mobile.js + src/theme143.js + src/theme144.js + src/theme145.js（1.45 文案/版本补丁），并在主 IIFE 的 boot() 前依次注入 src/hook144.js + src/hook145.js（1.45 行为改造）→ index.html；桌面端 1.33 不受影响。只允许改 src/mobile.css、src/theme143.css、src/theme144.css、src/theme145.css、src/mobile.js、src/theme143.js、src/theme144.js、src/theme145.js、src/hook144.js、src/hook145.js、manifest.json、sw.js、build/transform.js、build/make-icons.js；不要直接改源 医背1.33.html。源文件存放在 chenmoailw/chenmoailw.github.io 仓库 mobile-src/，推该仓库 main 触发 Actions 用 mobile-src 重建并发布 Pages。sw 缓存 yibei-1.46-v1，标题/设置/我的版本号同步 1.46。
-- 机型基准：iPhone 17（CSS 402×874，安全区上 62 / 下 34），兼容 ≤820px；旧功能保持不回退。
-- 既有规则（勿回退）：
-  1) .topbar ≤820px 隐藏；知识库单栅逐层浏览（默认全部归纳夹根层；点夹/面包屑只下钻，点知识点/新建才进编辑），刷新回根层；搜索匹配全部知识点标题 + 归纳夹名并补路径；空草稿 draft 离开/切页/启动自动清除且不进回收站；多选「转移」#mBulkMoveBtn/#mMoveSheet，目标禁用自身与后代。
-  2) 返回：无悬浮返回钮/行内返回条。知识库可返回（编辑页或子夹）时底部导航知识库键图标换 ←、文字换「返回」；离开知识库恢复书本图标+「知识库」。左缘右滑仅知识库非初始界面触发，采用上下级双页跟手平移（当前页与上级页交界线=拇指位置；松手按阈值/速度完成或回弹，见 1.42 专项）；根层/其它主 tab 不触发。悬浮加号 #mFloatAdd（left 26px、56px、明黄圆章+墨线）仅知识库+夹内+列表态+非多选显示，点击复用 #newUnitBtn/createUnit。
-  3) 导航：bottom calc(1px + safe-b)、padding 5 5 8、radius 25、按钮 min-height 53；胶囊 1.44 起改为自研弹簧果冻引擎（见 1.44 专项 ⑥，旧 WAAPI 动画已被覆盖，仅保留隐藏/宽度为 0 不覆盖缓存的兜底与几何测量）；单击当前导航键不刷新；1.45 起已取消双击刷新（长按 300ms 进入拖动果冻、松手所在键才打开、滑出/上滑取消）；知识库键显示「返回」时单击执行返回。
-  4) 备份导入为合并：__yb138.importBackupMerge 保留现有，仅追加本机没有的归纳夹/知识点/画板/历史，同内容去重、id 冲突换新 id；导入后回知识库根层。
-  5) 抽背卡：#reviewStage .recall-card 卡内纵向 flex，.review-content 内部滚动（--m-card-max 由 fitReviewCard 写入），.review-actions 卡底常驻；抽背首页 .recall-hero 与强调色随当前主题（彩虹单独渐变）；答错鼓励 .fx-note 按安全区下移避开刘海/灵动岛。
-  6) 输入与选取：所有输入控件字号 ≥16px；禁止缩放（viewport + gesture/多指/dblclick/Ctrl 滚轮快捷键）；展示型文本禁止长按选取，仅 input/textarea/select/[contenteditable]/编辑区可选取。
-  7) 主题/会员：THEME_TIER green:free/blue:go/yellow:plus/purple:pro/red:max/gold:ultra/rainbow:ultra；游客 currentTier 恒 free，boot 清 guests，越权回 green；订阅会员须登录；注册必填昵称；游客/登录/退出即时同步主题与会员卡等级样式。
-  8) 弹窗：登录/注册单列铺满纵滚；会员 .plan-grid 内部滚动、激活条底部固定；未来 14 天柱状图横向滚动；抽背处编辑弹窗 #clozePopover 在移动端键盘弹出时保持可见可输入，不随 resize/scroll 被关闭。
-  9) 视觉：PRO+ 的 .profile-member 与 .recall-hero 只做颜色/亮度/柔光呼吸（.m-breath，不缩放不改尺寸）；导航灯条 1.43 起隐藏（display:none，规则保留可恢复）；状态栏提醒 #mStatusPush 与原生 yibeiNotify 通知桥保留；新建归纳夹 #newFolderBtn 加强；主 tab 切换瞬时恢复原滚动位置（.view 无入场动画、scroll-behavior:auto）。
-  10) 挖空/翻面显示与行引导：编辑态 cloze-chip 主题色下划线按字数占位、flip-chip 单行虚线框贴字宽 / 多行成块；多行 flip 后光标在下方新行，单行与多行 cloze 可同行续写；normalizeEditorLines 把顶层裸文本/br 归一为 .m-ed-line，行末 ::after 显示回车符「↵」（不入正文）；选区含已有 data-cloze/data-flip 拒绝；涂鸦板抽背处（flip-media[data-flip-kind="board"]）按多行翻面处理：所在行不显示行末回车符，自动在其下一行生成带回车符的可输入行。
-  11) 1.41 已验收规则（勿回退）：子归纳夹为 .m-folder-grid 一行 4 个 58×58 方形栅格（左到右换行、行间零重叠），知识点排在栅格下一行；长按子归纳夹 0.7 秒确认删除并进回收站可恢复；键盘态文本保持编辑框内原位置；编辑工具栏有记忆式键盘锁定胶囊 #mKbLockBtn（yibei_v141_kb_lock），开启时任何点击不拉键盘；无选区点挖空/翻面进入待选模式，自动选取小段并显示错行确认按钮 #mSelConfirm，拖动选区隐藏、停止约 260ms 再出现。
-- 1.44 专项（1.44 保留，勿回退）：
-  ① 编辑页标题即正文第一行：隐藏 .editor-masthead（NO.序号/上下移/保存状态/删除按钮）与 .title-row 独立标题输入；标题保存在 .m-ed-title（编辑框第一行，默认 20px/800 标题字号），committed 时从第一行抽取 unit.title，正文 html 不含标题行；所属归纳夹仅保留工具栏下方紧凑胶囊 #mFolderBar。
-  ② 工具栏固定三行、禁止横向滚动：第一行 撤销/重做｜B I U S｜颜色/高亮/清除格式；第二行 字号｜分点/序号/缩进/反缩进｜显答案；第三行 键盘锁定｜表格/挖空/翻面/图片（移除涂鸦 #boardBtn，隐藏 #boardDrawer 与已有 board 翻面卡）。键盘弹出时仍保持三行完整、不换行溢出、不重叠，工具按钮 30px、行内不允许收缩。
-  ③ 抽背处气泡修复：主题层下 #mChipBubbleBtn 文字颜色必须为墨色（不可用白色），箭头底色与表面一致；点击「编辑该抽背处内容」不再打开 #clozePopover，改为原地编辑 chip（显示原文）并在其下方/上方弹出小容器 #mInlineActions：取消挖空/取消翻面 + 保存修改，等高、间距适中；开启键盘锁定也允许就地编辑；Escape/点空白取消并还原。
-  ④ 抽背处前后留白：编辑态 cloze-chip / flip-chip 左右 margin 约 .38em，仅视觉不改正文。
-  ⑤ 归纳夹递归删除与回收站树形恢复：删除 A 连同所有后代归纳夹与知识点一并进入 state.trash（每条含可重建父子关系与顺序的 trashContext）；父删子同步隐藏；回收站树形缩进展示，可单独恢复/彻底删除；彻底删除父夹弹窗声明连带子夹/知识点一起永久删除；恢复父夹连带恢复未被彻底删除的后代并回原位置（原父夹不存在则回到根层）。normalizeTrashList 必须兼容并保留 kind:'folder' 条目与 trashContext。
-  ⑥ 底部导航「玻璃果冻 2.0」（2026-12-20 原地优化，同日二次/三次微调，版本号仍为 1.44，勿回退）：选中胶囊用左右边缘双端弹簧（三次优化：按目标距离连续变速——以按钮中心间距为 1 格，距离 1/2/3 格连续 smoothstep 插值：领先端 KL 480→560→640、CL 19→21→23；拖尾端 KT 220→250→280、CT 13.8→15→16.2；整块限速 VMAX 410→560→710px/s；拉伸上限 1.24×→1.29×→1.34×，硬上限仍 1.34×）形成橡皮糖式拉伸，到站压缩回弹更明显并略压扁/变高（纵向体积系数 0.26，压扁下限 0.88、变高上限 1.06）；保留明黄圆章底色、玻璃顶部高光与随速度滑动柔光斑。胶囊为全圆角 26px、明黄玻璃渐变+墨线内沿；四个导航键各配一枚 3D 果冻圆章图标（pointer-events:none 不挡点击，知识库墨绿书本 / 抽背珊瑚靶心 / 复习档案靛蓝柱状图 / 我的墨黑笑脸，可返回时知识库换墨绿箭头圆章）：微调后图标底尺寸 40px×40px、选中 1.10 倍并上移 8px（最终约 44px，窄屏 36px×1.08 上移 7px），图标弹起用更 Q 的 cubic-bezier(.16,1.72,.30,1) 0.48s，可略超出胶囊顶且不压住标签；旧图标缩小退场；去掉 iOS 灰色点击残影、整键缩放与激活键自带的浅色底块（高亮只由移动胶囊承担，拉伸/压扁时不会露出方块）。胶囊全程收在导航条内（左右各留 4px），拉伸上限 1.34×、压缩下限 0.80×（超限时保中心速度收拢、不衰减整块速度），连点/折返不得失控或盖住相邻文字；点击瞬间同步换目标、可打断并保留当前速度；极速「知识库→我的→知识库」先向我的方向冲出可见距离（约 30%~100%，最少约 80px）再折返（极速点回保留 78ms 冲出）；真实时钟步进、单帧最多推进 1/50s（卡顿帧不追帧不瞬移），逐帧只改 #navPill 的 transform 与 --nav-glint/--nav-shine，不对 width/left 做动画；初始化延时与 ResizeObserver 仅在按钮几何真的变化时才能落位，不得打断正在播放的动画；支持 prefers-reduced-motion 直接落位。核心锚点 src/hook144.js 的 __m144Nav* / __m144JellyIcons / __m144NavMountIcons 与 src/theme144.css 末尾 .main-nav .m-jelly-ico / .main-nav .nav-pill::before/::after。三次微调补充（按距离变速，勿回退）：目标距离取 max(当前胶囊中心→新目标, 上一目标→新目标)，极速折返保留远跳冲劲；改目标时 vmaxCap/stretchCur 逐小步平滑收敛并保留当前速度，禁止速度或拉伸阶跃、瞬移；参数插值锚点 __m144NavPitch/__m144NavProfile 与 S.profile/vmaxCap/stretchCur；1 格轻弹、2 格标准、3 格快而长弹，实际速度需在 60/120Hz 与多视口下慢放核对。
-  ⑦ 硬投影不得被滚动/裁切容器切平（2026-12-20 原地修复，版本号仍为 1.44，勿回退）：圆章波普外投影（尤其 3px 3px 0 硬投影）必须完整显示；#folderPanel（max-width:520px 时 max-height:168px、overflow:auto）与 .membership-dialog #planGrid（overflow-y:auto/overflow-x:hidden）等裁切容器须给硬投影留 ≥4px 墨影区，采用「负外边距向外借 + 等量 padding 向内补」保持内容位置与宽度分毫不变，且不得新增横向滚动条：#folderPanel 在 ≤820px 下 margin-left/right:-4px、margin-bottom:4px、padding:0 4px 4px（≤520px max-height:172px）；#planGrid 在 ≤820px 下 margin-left/right:-2px、padding-left/right:4px。修复后须跑多视口+多页面 DOM 外投影裁剪审计与截图核对。
-  ⑧ 冷启动开机图「夜航」（2026-12-20 新增，版本号仍为 1.44，勿回退）：仅在冷启动/新会话展示一次，页面内热切回、切后台再回来（未重载）不重复展示；判定键为 sessionStorage 的 yibei_splash_seen_v1，新 WebView/新会话为空时展示并立刻写标记，同会话刷新不重复。画面仅保留净化版夜航图（深墨绿星空 + 金色宋体金句“学如逆水行舟，不进则退。” + 橙红大脑灯塔、奶油书页、纸船、纸浪、暖黄光束），不得再出现“医背”名称、副标题、按钮或多余说明文字；原图对应的 JPEG base64 文本 src/splash-night.b64.txt 由 transform.js 拼成 data URI 内嵌进单文件 index.html（不新增外链资源、无需重装 IPA、sw 缓存名随 1.45 升为 yibei-1.45-v1）；顶部安全区保留奶油底 #FBF6E8 以保证原生壳深色状态栏可读，其余铺满；展示约 1.75s 后 0.46s 淡出（合计约 2.2s），轻点可提前跳过（开始 320ms 内不响应）；prefers-reduced-motion 下缩短淡出与停留；切后台立即移除，回来后不再出现。
-  ⑨ 编辑页占位提示避让标题（2026-12-20 修正，版本号仍为 1.44，勿回退）：1.44 编辑框首行标题（.m-ed-title）存在且正文为空、编辑区未聚焦时，#editorPlaceholder 必须动态定位在标题块下方（通过标题与 .editor-paper 的 getBoundingClientRect 计算，top 随标题换行/缩放实时更新，至少留 10px 间距），不得压住标题行文字；标题为空、正文有内容或编辑区聚焦时隐藏规则不变；提示词文案与步骤条不变；用 __m144PlacePlaceholder / __m144WatchPlaceholder 与 ResizeObserver 兜底。
-- 1.46 专项（当前，勿回退）：
-  ① 方案 B 页面转场（替代 1.45 的 24% 视差）：进入下级时旧页留在原位不位移（旧页快照底层仅轻压暗 8%），新页整页置顶从右滑入覆盖；返回时当前子页快照置顶整页向右退出，上级页留在原位，压暗层淡出；时长 440ms / cubic-bezier(.22,.78,.22,1)；底部导航 z-index 70 始终最上层，转场层 66，新页临时层 67；左缘右滑返回改为子页快照跟手右移、上级页原位不动、底页按进度轻压暗；不得再出现旧页左移裁切标题、圆角投影、双边框并排。
-  ② 提醒开关修复：设置页「每日复习提醒」开关改用标准 .switch + .switch-track 结构（只保留一个原生滑块），删除自定义黑点；开启=明黄轨道+右侧单白点，关闭=灰轨道+左侧单白点，不得出现开启后关闭位置残留白点；时间输入禁用/启用与系统通知联动保持。
-  ③ 版本号/标题/缓存升到 1.46，V 1.46 显示；1.45 其余已验收功能全部保留。
-- 1.45 专项（保留，勿回退；需求 13 项中第 8 项按用户要求暂不执行，保留 X+3 / 1+X / 1 天与现有判分，不跑模拟）：
-  ① 标题退格隔离：正文（含空正文第一行 <div><br></div>）行首按退格不能进入/合并标题编辑行；只有点击标题行才能编辑标题（keydown + beforeinput 双保险，仅拦紧邻标题的第一条正文块）。
-  ② 子归纳夹名称放大：.m-folder-grid 4 列 66px，.folder-row 66×66，图标 34px，名称 12.5px 两行展示。
-  ③ 工具栏保持胶囊：键盘弹出（body.m-kb-content）时有文字标签的工具按钮仍 width:auto、border-radius:99px、height:30px、padding 0 8px，不能变成 30px 椭圆/圆形；纯图标按钮保持 30px 圆形。
-  ④ 抽背处就地编辑：点编辑进入 chip 原地编辑时，可点字体颜色打开 #colorPopover 选色且不退出编辑；选色作用于 chip 选区（无选区则整块），保存时保留 <span style="color:..."> 等富文本到 data-answer-html，明文仍存 data-answer 供判分；#mInlineCancelBtn / #mInlineSaveBtn 在触屏上必须响应 click（禁止 touchstart preventDefault 吞点击）；编辑期不得被自动保存打断。
-  ⑤ 抽背处行内排版（新问题 2）：一行内抽背处在文字前面时，后面的文字必须继续填补同一行剩余空位；只有行尾剩余空间不足以容纳整块抽背处时，抽背处整体换到下一行（cloze-chip display:inline-block; max-width:100%; cloze-hidden 保持内联换行）；插入抽背前先 normalizeEditorLines，__m139EnsureChipBlock 需把 chip 前后相邻行内节点与 chip 收进同一 .m-ed-line，禁止拆成三行。
-  ⑥ 冷启动开机图全屏：页面 #ybSplash 的 .yb-splash-frame top:0、height:100%（去掉顶部安全区留白），并通过 window.webkit.messageHandlers.yibeiSplash.postMessage({visible}) 通知原生壳在启动图期间隐藏状态栏，淡出后恢复；原生 LaunchScreen 首帧即显示夜航图，从点击图标起不白屏（Web 端无原生桥时纯网页全屏）。
-  ⑦ 导航长按拖动果冻：在任意导航键长按约 300ms 进入拖拽（未满 300ms 移动 >10px 取消，不拦截普通点击/滚动）；胶囊用双端弹簧跟随手指水平位置，随移动速度拉伸 1→约 1.30×、慢/停时回圆；手指下的导航键图标轻抬、标签变墨色；滑出导航/上滑约 26px 进入取消态（胶囊缩 0.90、上移 12px、半透明）；松手落在目标键才打开该键，滑出/上滑松手回原位；长按同键松手不刷新；拖动结束吞掉合成 click，同时保留 1.44 点击果冻动画从当前位置接管。双击导航刷新已彻底取消。
-  ⑧ 页面转场（1.45 旧版，1.46 已改为方案 B，作废勿用）：旧版 24% 视差会让旧页裁切标题、双边框并排，禁止回退。
-  ⑨ 切页状态保持：切换主 tab 返回原界面时，页面滚动位置、复习档案柱状图横向位置、选中日期/展开状态保持不变；renderStats 计算数据签名，未变且有内容时跳过重绘，重绘前保存 .bar-chart.scrollLeft 等并在重绘后恢复；switchView 前后按 view 捕获/恢复内部滚动容器（hook145）。
-  ⑩ 柱状图纵向滚动：.bar-chart touch-action:pan-x pan-y，手指上滑可滚动下方内容，横滑仍滚柱子，overscroll-behavior-x:contain。
-  ⑪ 系统定时通知（替换应用内假横幅）：删除 #mStatusPush 及 showStatusPush 展示逻辑；设置页注入「复习提醒」卡（#m145NotifyToggle 默认开、#m145NotifyTime 默认 20:00 可改，保存到 state.settings.notifications）；网页通过 yibeiNotify 发送 {enabled,time,due,total}；原生壳用 UNCalendarNotificationTrigger 按日重复调度，标题「医背」、正文「今日尚未复习，还有n个知识点等着你」（n=due，n=0 不通知并移除待发），关闭/清零移除通知，数据变化、启动、进出后台重排；无原生桥时仅提示 iOS 自用版生效。
-  ⑫ 全对动画提示词加半透明奶油磨砂底板（.fx-correct .fx-copy），不与抽背内容直接重叠。
-  ⑬ 第 8 项（复习时间逻辑+评分系统+模拟）用户明确 1.45 暂不执行：严禁改公式或运行模拟。
-- 1.43 专项（保留）：
-  ① 视觉基线「圆章波普」：奶油纸 #FBF6E8 + 18px 点阵、墨线 #181510 1.5–1.8px + 3px 硬投影、圆形图章、明黄 #F7C948 高亮；主题样式单独放在 src/theme143.css（由 transform.js 追加在 mobile.css 之后一起注入），仍全部是 @media(max-width:820px) 段。
-  ② 结构强调色固定明黄：导航选中胶囊、当前夹条、FAB、主 CTA、挖空输入、14 天柱、主题选中框用 --sun；--accent 仍由 applyTheme 驱动，保留在 cloze-chip 下划线、会员卡等细节。主题弹窗原句（导航/柱子/我的卡一起换色）在启动时由 src/theme143.js 改写为「挖空下划线、会员卡与细节强调」，与实际一致。
-  ③ 尺寸锚点不动：58px 子夹栅格、导航 padding/按钮高度、抽背卡 --m-card-max 均未改；圆章 38px 放在 58px 格内。知识库面板仅在 body:not(.m-editor-open) 下 min-height:calc(100dvh - 150px)，编辑态必须让位（1.43 曾因无条件 display:flex!important 覆盖导致编辑区掉到列表下方，已修）。
-  ④ 编辑页一框到底：.editor-panel::after 覆盖 1.6px 墨框；.editor-paper 全宽、无自身边框、顶部虚线分隔；翻面占位用 #editorContent .flip-chip:not(.flip-media) 墨线虚线 + 浅黄底。
-  ⑤ 抽背卡 min-height:min(calc(100dvh - 176px),var(--m-card-max,714px)) 补足空卡高度；hero 标题 em 墨块 line-height 1.16、padding 2/7/3，不裁字、不压上一行。
-  ⑥ body 两层背景必须 repeat,no-repeat，否则顶部黄光每 560px 重复成黄带（已修）。
-  ⑦ 导航顶部呼吸灯条 display:none（与 1.33「灯条只呼吸颜色」不同，为本主题取舍）；恢复时删掉该条规则即可。
-  ⑧ 浮动加号 #mFloatAdd 改明黄圆章（left 26px、56px、墨线 inset + 3px 硬投影），位置逻辑不变。
-
-  ⑩ 版本显示：mobile.js 原文把「我的→版本信息」行尾 V 1.33/36/37/38 统一改写成 V 1.39；1.43 起不改 mobile.js，由 src/theme143.js + src/theme144.js + src/theme145.js 追加补丁把 .profile-menu-value 里的旧版本串（含 V 1.39/1.43/1.44）统一改写为 V 1.46（MutationObserver 持续兜底），发布前请确认该行显示 V 1.46。
-  ⑨ 布局收口（1.43 收尾）：编辑器「显答案」并入键盘锁一行，工具栏 330→191px；抽背到期说明改为浅黄提示条；卡片硬投影加深到 .34–.42；主题标题改「换一个强调色」，预览只演示真正会变的强调色。
-- 1.42 专项（保留）：
-  ① 抽背处气泡箭头：positionChipBubble 的箭头必须指向被点击的抽背处中心（气泡在抽背处下方时箭头朝上，在上方时朝下；箭头 x 对准 chip 中心并限制在气泡内）。
-  ② 抽背处编辑弹窗键盘：点击气泡「编辑该抽背处内容」打开 #clozePopover 后，键盘弹出不得触发 resize/scroll 把弹窗关闭；弹窗输入框可正常聚焦并保持键盘；点完成后关闭并同步收键盘。
-  ③ 知识库左缘右滑返回：仅知识库非初始界面（编辑页/子归纳夹）启用；跟手时克隆当前页作顶层快照，真实上级页同步渲染在屏幕左侧，二者交界线=手指 x；当前页右移、上级页跟进；松手按交界线阈值或速度用缓动向 W 完成返回或向 0 回弹恢复；整个过渡无闪白、无跳变。
-  ④ 单击底部当前导航键不刷新界面（1.42 曾加 ≤320ms 双击刷新，1.45 已取消）；知识库导航键显示「返回」时单击仍执行返回。
-  ⑤ 下级页面转场（1.46 起按方案 B：新页整页从右覆盖原位旧页，见 1.46 专项 ①）：无闪白/无硬切。
-  ⑥ 涂鸦板抽背处按多行翻面块处理：同行不显示回车符，并在下一行自动生成带回车符的行；同行仍可输入文字。
-  ⑦ 编辑页收起键盘等操作后底部导航「返回」按钮不得消失/宽度为 0：syncNavPill 在导航或按钮矩形宽 <10px 时直接返回不覆盖缓存；标签切换、键盘收起后 rAF 重新同步胶囊。
-- 关键锚点：APP_VERSION / SCHEMA_VERSION / STORAGE_KEY(yibei_v1_state)=units/folders/boards/trash/history/settings；renderSidebar / renderEditor / renderReviewLanding / renderReviewUnit / finalizeCurrentUnit；exportBackup / importBackupFile；switchView / activateNav / syncNavPill；openClozePopover / closeClozePopover / markSelectionAsChip / savedRange；deleteFolder / restoreTrashEntry / renderTrashModal / purgeTrashEntry / clearTrash；window.__yb137{commit,purgeDraft,moveSelection,folders,selection}；window.__yb138{importBackupMerge}；window.__yb140{dueCount,notifyDue,scrollMem,applyBreathFx,updateNavGlow}；window.__yb141{baseMark,setSavedRange,editChip,deleteFolder}；window.__yb142{navigateFolder,selectUnit,createUnit,switchView,refreshView,currentView,activeFolderId,activeUnitId,commitCurrentUnit,purgeDraft,syncNavPill}；mobile.js: suppressEditor / updateFloating / leaveEditorToList / canGoBackInLibrary / setupEdgeBack / setupPageTransitions / setupNavDoubleTap / setupChipBubble / setupKeyboardUX / setupKeyboardLock / setupSelectionMode / setupFolderLongPress；DOM：#editorWorkspace #editorContent #unitList #folderCrumbs #folderBackSlot #mFloatAdd #newFolderBtn #navPill #reviewStage #reviewContent #clozePopover #importFile .main-nav #mStatusPush #mChipBubble #mKbLockBtn #mSelConfirm .m-folder-grid .m-page-layer。
+六、交接提示
+- 改后验收：node build/transform.js；node build/verify.js；node build/sim-scheduler.js（应全 PASS）；本地起静态服务，402×874 验证：两套外观+6 色切换、知识库下钻/返回/左缘右滑、抽背判分与记忆分结果卡、通知 payload（模拟 webkit 桥）、无 console/page error。
+- 若手机仍显示旧版：关掉重开 1–2 次或带 ?v=147 访问，看到 V 1.47 即可；不要清除网站数据。
 </script>
 <!-- ===================== AI_WORK_BRIEF 结束 ===================== -->
-<title>医背 1.46 · 医学生的抽背备忘录（移动端）</title>
+<title>医背 1.47 · 医学生的抽背备忘录（移动端）</title>
 <!-- 1.33 纯图案应用图标（无文字）：记忆卡 + 金色标记 -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%2317423c'/%3E%3Cpath d='M20 13h13.5l9.5 9.5V49a3 3 0 0 1-3 3H20a3 3 0 0 1-3-3V16a3 3 0 0 1 3-3Z' fill='%23fbf6e9'/%3E%3Cpath d='M33.5 13v6.5a2 2 0 0 0 2 2H42' fill='%23dcc9a0'/%3E%3Crect x='24' y='29' width='14' height='3.6' rx='1.8' fill='%232b6a5f'/%3E%3Crect x='24' y='36.5' width='9.5' height='3.6' rx='1.8' fill='%23a8c0b6'/%3E%3Crect x='24' y='44' width='14' height='3.6' rx='1.8' fill='%23cbb891'/%3E%3Cpath d='M50 36.5l2.1 5.9 5.9 2.1-5.9 2.1-2.1 5.9-2.1-5.9-5.9-2.1 5.9-2.1Z' fill='%23d8b25f'/%3E%3C/svg%3E">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&amp;family=Noto+Serif+SC:wght@500;600;700;900&amp;display=swap">
@@ -6386,6 +6267,854 @@ html.yb-splash-on,html.yb-splash-on body{
     filter:brightness(1.04);
   }
 }
+/* ==========================================================================
+   1.47 · 「静笺 Quiet Folio」外观层（folio）+ 全站新动效 + 主题弹窗新 UI
+   作用域：
+     - body[data-yb-theme="folio"] ...  ：静笺外观（象牙纸 / 细线 / 软阴影 / 主色 = --f-primary）
+     - #themeModalRoot 相关新类 .m147-*  ：两套主题共用的新主题弹窗
+     - 无前缀的动效块：两套主题共用的新交互动画（1.47 起取代旧动效）
+   ========================================================================== */
+
+/* ==========================================================================
+   一、静笺设计令牌（覆盖 theme143 的圆章波普变量）
+   ========================================================================== */
+body[data-yb-theme="folio"]{
+  --paper:#F4F1E7; --paper-deep:#ECE7D8;
+  --surface:#FDFBF6; --surface-soft:#F6F2E7;
+  --ink:#1B211D; --ink-2:#49534C; --ink-3:#87908A;
+  --line:rgba(27,33,29,.10); --line-strong:rgba(27,33,29,.18);
+  --teal:var(--f-primary,#1F6F61); --teal-deep:var(--f-primary-deep,#164F45); --teal-dark:var(--f-primary-deep,#164F45);
+  --teal-soft:var(--f-primary-soft,#E2F0EB); --teal-mist:var(--f-primary-mist,#CFE5DE);
+  --coral:#C5584C; --coral-soft:#F8E6E2; --coral-deep:#9E4237;
+  --gold:#B0822A; --gold-soft:#F7EBCB; --green:#2E7D5C; --green-soft:#E1F1E8;
+  --blue:#3A5FA0; --purple:#7A5391;
+  --shadow-sm:0 1px 2px rgba(45,36,14,.05),0 6px 14px -10px rgba(45,36,14,.12);
+  --shadow-md:0 2px 6px rgba(45,36,14,.06),0 14px 28px -16px rgba(45,36,14,.16);
+  --shadow-lg:0 4px 10px rgba(45,36,14,.06),0 24px 44px -22px rgba(45,36,14,.22);
+  --radius-sm:12px; --radius:16px; --radius-lg:20px;
+  --stamp:rgba(27,33,29,.14);
+  --sun:#F3D88C; --sun-deep:#C8963C; --sun-soft:#F7EBCB;
+  --accent:var(--f-primary,#1F6F61); --accent-deep:var(--f-primary-deep,#164F45);
+  --accent-soft:var(--f-primary-soft,#E2F0EB); --accent-mist:var(--f-primary-mist,#CFE5DE);
+  --accent-hero-a:#FDFBF6; --accent-hero-b:#F4EFE2;
+}
+html:has(body[data-yb-theme="folio"]){background:#F4F1E7}
+body[data-yb-theme="folio"]{
+  background-color:#F4F1E7!important;
+  background-image:
+    radial-gradient(rgba(27,33,29,.05) 1px,transparent 1.2px),
+    radial-gradient(ellipse at 50% -18%,rgba(246,212,136,.20),transparent 62%)!important;
+  background-size:21px 21px,100% 560px!important;
+  background-position:5px 7px,center top!important;
+  background-attachment:fixed,fixed!important;
+  color:var(--ink);
+}
+body[data-yb-theme="folio"] ::selection{background:var(--sun);color:var(--ink)}
+
+@media(max-width:820px){
+  /* ---------- 通用：无衬线粗标题 + 墨色 ---------- */
+  body[data-yb-theme="folio"] .panel-heading h1,
+  body[data-yb-theme="folio"] .folder-current-name,
+  body[data-yb-theme="folio"] .folder-title,
+  body[data-yb-theme="folio"] .page-title,
+  body[data-yb-theme="folio"] .modal-title,
+  body[data-yb-theme="folio"] .membership-title,
+  body[data-yb-theme="folio"] .profile-section-title,
+  body[data-yb-theme="folio"] .m-sheet-head h3{font-family:var(--sans)!important;letter-spacing:-.01em;color:var(--ink)}
+  body[data-yb-theme="folio"] .page-title{font-size:27px;font-weight:800;line-height:1.28}
+  body[data-yb-theme="folio"] .eyebrow{color:var(--ink-3)!important;font-size:9.5px;font-weight:750;letter-spacing:.18em}
+  body[data-yb-theme="folio"] .eyebrow::before{
+    width:8px;height:8px;border-radius:2.5px;background:var(--sun)!important;
+    box-shadow:none!important;
+  }
+
+  /* ==========================================================================
+     二、底部导航（folio：线性图标 + 主色胶囊）
+     ========================================================================== */
+  body[data-yb-theme="folio"] .main-nav{
+    background:rgba(253,251,246,.9)!important;
+    border:1px solid rgba(27,33,29,.08)!important;
+    box-shadow:0 14px 34px -14px rgba(35,30,15,.35),0 2px 6px rgba(35,30,15,.06)!important;
+    border-radius:31px!important;
+    padding:6px!important;
+    backdrop-filter:blur(18px) saturate(1.15)!important;-webkit-backdrop-filter:blur(18px) saturate(1.15)!important;
+  }
+  body[data-yb-theme="folio"] .main-nav::after{display:none!important}
+  body[data-yb-theme="folio"] .main-nav::before{box-shadow:none!important}
+  body[data-yb-theme="folio"] .main-nav .nav-pill{
+    background:linear-gradient(180deg,color-mix(in srgb,var(--f-primary,#1F6F61) 90%,#fff 10%),var(--f-primary-deep,#164F45))!important;
+    box-shadow:0 10px 18px -10px color-mix(in srgb,var(--f-primary-deep,#164F45) 70%,transparent),inset 0 1px 0 rgba(255,255,255,.18)!important;
+    border-radius:25px!important;
+  }
+  body[data-yb-theme="folio"] .main-nav .nav-pill::before{opacity:.2!important;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 55%)!important}
+  body[data-yb-theme="folio"] .main-nav .nav-pill::after{display:none!important}
+  body[data-yb-theme="folio"] .main-nav .m-jelly-ico{display:none!important}
+  body[data-yb-theme="folio"] .main-nav .nav-btn .nav-icon-wrap > .icon{opacity:0!important;transform:none!important}
+  body[data-yb-theme="folio"] .main-nav .nav-btn{color:#7D867F!important;background:transparent!important;box-shadow:none!important}
+  body[data-yb-theme="folio"] .main-nav .nav-btn.active{color:#FBF8EF!important}
+  body[data-yb-theme="folio"] .main-nav .nav-btn.active .nav-label{color:#FBF8EF!important}
+  body[data-yb-theme="folio"] .main-nav .nav-btn.active .m147-nav-ico{color:#FBF8EF!important}
+  body[data-yb-theme="folio"] .main-nav .nav-btn .nav-label{color:inherit!important}
+  body[data-yb-theme="folio"] .main-nav .nav-btn .nav-label{font-size:10.5px;font-weight:650;letter-spacing:.03em}
+  body[data-yb-theme="folio"] .main-nav .nav-btn.active .nav-label{font-weight:750}
+  body[data-yb-theme="folio"] .main-nav .m147-nav-ico{
+    display:block;position:absolute;left:50%;top:50%;
+    width:22px;height:22px;margin:-12px 0 0 -11px;z-index:4;pointer-events:none;
+    fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;
+    transition:transform .3s cubic-bezier(.34,1.4,.44,1);
+  }
+  body[data-yb-theme="folio"] .main-nav .nav-btn.active .m147-nav-ico{animation:m147NavPop .42s cubic-bezier(.34,1.4,.44,1) both}
+  body[data-yb-theme="folio"] .main-nav .nav-badge{
+    background:var(--coral)!important;color:#fff!important;box-shadow:none!important;
+    border:0!important;z-index:6!important;
+  }
+  body[data-yb-theme="folio"] .main-nav.m145-nav-dragging .nav-btn.m145-nav-hover .nav-label{color:var(--ink)!important}
+
+  /* ==========================================================================
+     三、知识库
+     ========================================================================== */
+  body[data-yb-theme="folio"] .library-panel{
+    background:var(--surface)!important;
+    border:0!important;border-radius:24px!important;
+    box-shadow:0 1px 2px rgba(45,36,14,.05),0 10px 28px -16px rgba(45,36,14,.18)!important;
+    padding:16px 14px 10px!important;
+  }
+  body[data-yb-theme="folio"] .panel-heading{padding:0 2px 12px!important}
+  body[data-yb-theme="folio"] .panel-heading h1{font-size:23px!important;font-weight:800!important}
+  body[data-yb-theme="folio"] .count-pill{
+    background:var(--f-primary-soft,#E2F0EB)!important;color:var(--f-primary-deep,#164F45)!important;
+    box-shadow:none!important;border-radius:99px!important;padding:0 11px!important;height:26px;font-weight:750!important;
+  }
+  body[data-yb-theme="folio"] .search-wrap{margin:2px 0 11px!important}
+  body[data-yb-theme="folio"] .search-wrap .icon{
+    left:12px!important;width:18px!important;height:18px!important;padding:0!important;
+    background:transparent!important;color:var(--f-primary,#1F6F61)!important;
+    box-shadow:none!important;border-radius:0!important;
+  }
+  body[data-yb-theme="folio"] .search-input{
+    height:44px!important;padding:8px 14px 8px 38px!important;
+    border:0!important;border-radius:15px!important;
+    background:var(--surface)!important;
+    box-shadow:inset 0 0 0 1px rgba(27,33,29,.12),0 1px 2px rgba(45,36,14,.04)!important;
+    font-size:13px!important;font-weight:600!important;color:var(--ink)!important;
+  }
+  body[data-yb-theme="folio"] .search-input::placeholder{color:var(--ink-3)!important;font-size:13px!important;font-weight:500!important}
+  body[data-yb-theme="folio"] .search-input:focus{box-shadow:inset 0 0 0 1.5px var(--f-primary,#1F6F61),0 0 0 3px color-mix(in srgb,var(--f-primary,#1F6F61) 13%,transparent)!important}
+
+  body[data-yb-theme="folio"] .folder-head{padding:4px 2px 8px!important}
+  body[data-yb-theme="folio"] .folder-title{font-size:13px!important;font-weight:800!important;color:var(--ink)!important}
+  body[data-yb-theme="folio"] .folder-title .icon{color:var(--f-primary,#1F6F61)!important}
+  body[data-yb-theme="folio"] .folder-new-btn{
+    background:var(--f-primary-soft,#E2F0EB)!important;color:var(--f-primary-deep,#164F45)!important;
+    box-shadow:none!important;border-radius:12px!important;min-height:34px;padding:3px 12px!important;
+    font-size:12px!important;font-weight:750!important;
+  }
+  body[data-yb-theme="folio"] .folder-new-btn:active{transform:scale(.95)!important}
+  body[data-yb-theme="folio"] .folder-new-btn:hover{background:var(--f-primary-soft,#E2F0EB)!important}
+
+  /* 当前归纳夹：主色软卡（不再是大面积明黄条） */
+  body[data-yb-theme="folio"] .folder-current{
+    background:var(--surface)!important;
+    border:1px solid var(--line)!important;border-radius:20px!important;
+    box-shadow:0 1px 2px rgba(45,36,14,.05),0 8px 20px -12px rgba(45,36,14,.14)!important;
+    padding:12px 13px!important;gap:11px!important;
+  }
+  body[data-yb-theme="folio"] .folder-current-icon{
+    width:42px!important;height:42px!important;border-radius:14px!important;
+    background:var(--f-primary-soft,#E2F0EB)!important;color:var(--f-primary,#1F6F61)!important;
+    box-shadow:none!important;
+  }
+  body[data-yb-theme="folio"] .folder-current-label{color:var(--ink-3)!important;font-size:10.5px!important;letter-spacing:.05em!important;font-weight:650!important}
+  body[data-yb-theme="folio"] .folder-current-label::before{background:var(--f-primary,#1F6F61)!important;width:5px;height:5px}
+  body[data-yb-theme="folio"] .folder-current-name{font-size:17px!important;font-weight:750!important;color:var(--ink)!important}
+  body[data-yb-theme="folio"] .folder-current-count{
+    padding:5px 11px!important;border-radius:99px!important;font-size:11.5px!important;font-weight:750!important;
+    color:var(--f-primary-deep,#164F45)!important;background:var(--f-primary-soft,#E2F0EB)!important;box-shadow:none!important;
+  }
+  body[data-yb-theme="folio"] .folder-crumbs{gap:6px!important;padding:10px 3px 8px!important}
+  body[data-yb-theme="folio"] .folder-crumb{
+    min-height:26px;padding:3px 9px!important;border-radius:8px!important;
+    background:transparent!important;color:var(--f-primary,#1F6F61)!important;
+    box-shadow:none!important;font-size:12px!important;font-weight:650!important;
+  }
+  body[data-yb-theme="folio"] .folder-crumb.active{
+    background:linear-gradient(transparent 64%,var(--sun) 64%,var(--sun) 94%,transparent 94%)!important;
+    color:var(--ink)!important;font-weight:750!important;border-radius:2px!important;
+  }
+  body[data-yb-theme="folio"] .folder-crumb-sep{color:var(--ink-3)!important}
+
+  body[data-yb-theme="folio"] .list-tools{padding:2px 2px 8px!important}
+  body[data-yb-theme="folio"] .list-tool{
+    min-height:32px;padding:5px 12px!important;border-radius:99px!important;
+    background:var(--surface)!important;color:var(--ink-2)!important;
+    box-shadow:inset 0 0 0 1px var(--line),0 2px 6px -3px rgba(45,36,14,.12)!important;
+    font-size:12px!important;font-weight:650!important;
+  }
+  body[data-yb-theme="folio"] .list-tool:active{transform:scale(.96)!important}
+  body[data-yb-theme="folio"] .trash-count{background:var(--ink)!important;color:var(--sun)!important}
+  body[data-yb-theme="folio"] .bulk-bar{
+    border-radius:16px!important;background:var(--surface)!important;
+    box-shadow:inset 0 0 0 1px var(--line),var(--shadow-md)!important;
+  }
+  body[data-yb-theme="folio"] .bulk-btn{
+    border-radius:99px!important;background:var(--surface-soft)!important;color:var(--ink)!important;
+    box-shadow:inset 0 0 0 1px var(--line)!important;font-weight:700!important;
+  }
+  body[data-yb-theme="folio"] .bulk-btn.m-bulk-move{background:var(--f-primary-soft,#E2F0EB)!important;color:var(--f-primary-deep,#164F45)!important;box-shadow:none!important}
+  body[data-yb-theme="folio"] .bulk-btn.review{background:var(--f-primary,#1F6F61)!important;color:#FBF8EF!important;box-shadow:none!important}
+  body[data-yb-theme="folio"] .bulk-btn.danger{background:var(--coral-soft)!important;color:var(--coral-deep)!important;box-shadow:none!important}
+
+  body[data-yb-theme="folio"] .new-unit-btn{
+    height:46px!important;border:0!important;border-radius:16px!important;
+    background:var(--surface)!important;color:var(--ink)!important;
+    box-shadow:inset 0 0 0 1px var(--line-strong),0 1px 2px rgba(45,36,14,.04)!important;
+    font-size:13.5px!important;font-weight:750!important;padding:0 13px!important;
+  }
+  body[data-yb-theme="folio"] .new-unit-btn .plus-box{
+    width:24px!important;height:24px!important;border-radius:9px!important;
+    background:var(--f-primary-soft,#E2F0EB)!important;color:var(--f-primary,#1F6F61)!important;
+    box-shadow:none!important;
+  }
+  body[data-yb-theme="folio"] .new-unit-btn:active{transform:scale(.985)!important}
+
+  body[data-yb-theme="folio"] .list-section-label{color:var(--ink-3)!important;letter-spacing:.14em!important}
+  body[data-yb-theme="folio"] .list-section-label .icon{color:var(--f-primary,#1F6F61)!important}
+
+  /* 子归纳夹方块栅格（保持 66px 4 列，只换皮：圆角柔和方块 + 文件夹色淡底） */
+  body[data-yb-theme="folio"] #unitList .m-folder-grid .folder-row{
+    border-radius:18px!important;
+    background:transparent!important;box-shadow:none!important;
+  }
+  body[data-yb-theme="folio"] #unitList .m-folder-grid .folder-row:hover,
+  body[data-yb-theme="folio"] #unitList .m-folder-grid .folder-row:active{background:transparent!important}
+  body[data-yb-theme="folio"] #unitList .m-folder-grid .folder-row:active .folder-row-icon{transform:scale(.94)}
+  body[data-yb-theme="folio"] #unitList .m-folder-grid .folder-row-icon{
+    width:52px!important;height:52px!important;border-radius:17px!important;
+    background:color-mix(in srgb,var(--folder-color,#1d6e64) 12%,#FDFBF6)!important;
+    color:var(--folder-color,#1d6e64)!important;
+    box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--folder-color,#1d6e64) 22%,transparent),0 8px 16px -12px color-mix(in srgb,var(--folder-color,#1d6e64) 55%,transparent)!important;
+    transition:transform .2s cubic-bezier(.34,1.4,.44,1);
+  }
+  body[data-yb-theme="folio"] #unitList .m-folder-grid .folder-row-icon .icon{color:var(--folder-color,#1d6e64)!important;width:24px!important;height:24px!important}
+  body[data-yb-theme="folio"] #unitList .m-folder-grid .folder-row-name{font-size:11.5px!important;font-weight:650!important;color:var(--ink-2)!important}
+  body[data-yb-theme="folio"] #unitList .m-folder-grid .folder-row .unit-select-box{
+    background:var(--surface)!important;box-shadow:inset 0 0 0 1.2px var(--line-strong)!important;border-radius:6px!important;
+  }
+
+  /* 知识点列表：细线软卡 + 主色淡底序号 */
+  body[data-yb-theme="folio"] .unit-item,
+  body[data-yb-theme="folio"] .unit-item.has-folder{
+    margin:8px 0!important;padding:12px 13px!important;
+    border:0!important;border-radius:18px!important;
+    background:var(--surface)!important;
+    box-shadow:inset 0 0 0 1px var(--line),0 1px 2px rgba(45,36,14,.04),0 8px 20px -14px rgba(45,36,14,.14)!important;
+    transition:transform .16s ease,box-shadow .2s ease;
+  }
+  body[data-yb-theme="folio"] .unit-item:active{transform:scale(.987)}
+  body[data-yb-theme="folio"] .unit-item.active{
+    background:var(--surface)!important;
+    box-shadow:inset 0 0 0 1.5px var(--f-primary,#1F6F61),0 12px 24px -16px color-mix(in srgb,var(--f-primary,#1F6F61) 55%,transparent)!important;
+  }
+  body[data-yb-theme="folio"] .unit-index{
+    width:36px!important;height:36px!important;border-radius:12px!important;
+    background:var(--f-primary-soft,#E2F0EB)!important;color:var(--f-primary-deep,#164F45)!important;
+    box-shadow:none!important;font-size:12.5px!important;font-weight:800!important;
+  }
+  body[data-yb-theme="folio"] .unit-item.active .unit-index{background:var(--f-primary-soft,#E2F0EB)!important;box-shadow:none!important}
+  body[data-yb-theme="folio"] .unit-name{font-size:15px!important;font-weight:700!important;letter-spacing:0!important;color:var(--ink)!important}
+  body[data-yb-theme="folio"] .unit-sub{font-size:11.5px!important;color:var(--ink-3)!important}
+  body[data-yb-theme="folio"] .unit-signal.due{background:var(--coral)!important;box-shadow:0 0 0 3px rgba(197,88,76,.15)!important}
+  body[data-yb-theme="folio"] .unit-signal.future{background:var(--f-primary,#1F6F61)!important}
+  body[data-yb-theme="folio"] .unit-signal.unblank{background:var(--sun-deep)!important}
+  body[data-yb-theme="folio"] .unit-delete{
+    width:30px!important;height:30px!important;border-radius:10px!important;
+    background:transparent!important;color:var(--ink-3)!important;box-shadow:inset 0 0 0 1px var(--line)!important;
+  }
+  body[data-yb-theme="folio"] .unit-delete:active{background:var(--coral-soft)!important;color:var(--coral-deep)!important;box-shadow:none!important}
+
+  /* 浮动加号：主色圆钮 + 软阴影 */
+  body[data-yb-theme="folio"] #mFloatAdd{
+    background:linear-gradient(180deg,color-mix(in srgb,var(--f-primary,#1F6F61) 90%,#fff 10%),var(--f-primary-deep,#164F45))!important;
+    color:#FBF8EF!important;border:0!important;border-radius:20px!important;
+    box-shadow:0 16px 26px -14px color-mix(in srgb,var(--f-primary-deep,#164F45) 70%,transparent),inset 0 1px 0 rgba(255,255,255,.2)!important;
+  }
+  body[data-yb-theme="folio"] #mFloatAdd:active{transform:scale(.94)!important}
+  body[data-yb-theme="folio"] .side-foot{color:var(--ink-3)!important}
+
+  /* ==========================================================================
+     四、编辑页
+     ========================================================================== */
+  body[data-yb-theme="folio"] .editor-panel{
+    background:var(--surface)!important;border:0!important;border-radius:24px!important;
+    box-shadow:0 1px 2px rgba(45,36,14,.05),0 10px 28px -16px rgba(45,36,14,.18)!important;
+  }
+  body[data-yb-theme="folio"] .editor-masthead{border-bottom:1px solid var(--line)!important}
+  body[data-yb-theme="folio"] .order-seal{background:var(--f-primary-soft,#E2F0EB)!important;color:var(--f-primary-deep,#164F45)!important;box-shadow:none!important;border-radius:12px!important}
+  body[data-yb-theme="folio"] .icon-button{box-shadow:inset 0 0 0 1px var(--line)!important;background:var(--surface-soft)!important;color:var(--ink-2)!important}
+  body[data-yb-theme="folio"] .mast-label{color:var(--ink-3)!important;letter-spacing:.14em!important}
+  body[data-yb-theme="folio"] .mast-meta{color:var(--ink-3)!important}
+  body[data-yb-theme="folio"] #editorWorkspace #editorToolbar{
+    background:var(--surface)!important;border-bottom:1px solid var(--line)!important;padding:7px 8px 8px!important;
+  }
+  body[data-yb-theme="folio"] #editorWorkspace #editorToolbar .tool-group{border-right:1px solid var(--line)!important}
+  body[data-yb-theme="folio"] #editorWorkspace #editorToolbar .tool-btn{
+    background:transparent!important;color:var(--ink-2)!important;box-shadow:none!important;
+    border-radius:10px!important;transition:background .15s,transform .12s;
+  }
+  body[data-yb-theme="folio"] #editorWorkspace #editorToolbar .tool-btn:has(span){border-radius:99px!important}
+  body[data-yb-theme="folio"] #editorWorkspace #editorToolbar .tool-btn:active{transform:scale(.92)!important}
+  body[data-yb-theme="folio"] #editorWorkspace #editorToolbar .tool-btn.on,
+  body[data-yb-theme="folio"] #editorWorkspace #editorToolbar .tool-btn.active{
+    background:var(--f-primary-soft,#E2F0EB)!important;color:var(--f-primary-deep,#164F45)!important;box-shadow:none!important;
+  }
+  body[data-yb-theme="folio"] #editorWorkspace #editorToolbar .cloze-btn{color:var(--f-primary-deep,#164F45)!important}
+  body[data-yb-theme="folio"] #editorWorkspace #editorToolbar .flip-btn{color:var(--amber-deep,#8A6720)!important}
+  body[data-yb-theme="folio"] #editorWorkspace #editorToolbar .tool-select{
+    background:var(--surface-soft)!important;box-shadow:inset 0 0 0 1px var(--line)!important;border-radius:10px!important;color:var(--ink-2)!important;
+  }
+  body[data-yb-theme="folio"] .m-kb-lock{background:var(--surface-soft)!important;box-shadow:inset 0 0 0 1px var(--line)!important;border-radius:99px!important}
+  body[data-yb-theme="folio"] #mFolderBar{background:var(--surface)!important;border-bottom:1px solid var(--line)!important}
+  body[data-yb-theme="folio"] #mFolderBar .title-folder-pick{background:var(--surface-soft)!important;box-shadow:inset 0 0 0 1px var(--line)!important;border-radius:99px!important}
+  body[data-yb-theme="folio"] .editor-paper{background:var(--surface)!important;box-shadow:none!important}
+  body[data-yb-theme="folio"] #editorWorkspace .editor-paper{background:transparent!important}
+  body[data-yb-theme="folio"] .editor-foot{border-top:1px solid var(--line)!important}
+  body[data-yb-theme="folio"] #editorContent th{
+    background:var(--f-primary-soft,#E2F0EB)!important;color:var(--f-primary-deep,#164F45)!important;
+    font-weight:700!important;border-color:var(--line)!important;
+  }
+  body[data-yb-theme="folio"] #editorContent td{border-color:var(--line)!important}
+  body[data-yb-theme="folio"] #editorContent blockquote{
+    background:var(--surface-soft)!important;border-left:3px solid var(--sun)!important;border-radius:0 12px 12px 0!important;
+    color:var(--ink-2)!important;
+  }
+  body[data-yb-theme="folio"] .editor-content.show-answers .cloze-hidden,
+  body[data-yb-theme="folio"] .editor-content.show-answers .flip-hidden{color:var(--f-primary-deep,#164F45)!important}
+  body[data-yb-theme="folio"] #editorContent .cloze-chip{
+    background:var(--f-primary-soft,#E2F0EB)!important;color:var(--f-primary-deep,#164F45)!important;
+    border-bottom:1.5px solid color-mix(in srgb,var(--f-primary,#1F6F61) 50%,transparent)!important;border-radius:7px 7px 4px 4px!important;
+  }
+  body[data-yb-theme="folio"] .flip-chip{
+    background:var(--amber-soft,#F7EBCB)!important;color:var(--amber-deep,#8A6720)!important;
+    border:1px dashed rgba(200,150,60,.6)!important;border-radius:99px!important;box-shadow:none!important;
+  }
+  body[data-yb-theme="folio"] .editor-empty .empty-kicker{color:var(--amber-deep,#8A6720)!important}
+  body[data-yb-theme="folio"] .editor-empty .empty-title{color:var(--ink)!important;font-family:var(--serif)!important}
+  body[data-yb-theme="folio"] .btn-teal{
+    background:linear-gradient(180deg,color-mix(in srgb,var(--f-primary,#1F6F61) 90%,#fff 10%),var(--f-primary-deep,#164F45))!important;
+    color:#FBF8EF!important;border:0!important;border-radius:16px!important;
+    box-shadow:0 12px 22px -14px color-mix(in srgb,var(--f-primary-deep,#164F45) 70%,transparent)!important;
+  }
+  body[data-yb-theme="folio"] .btn-ghost{
+    background:var(--surface)!important;color:var(--ink)!important;border:0!important;border-radius:16px!important;
+    box-shadow:inset 0 0 0 1px var(--line-strong),0 1px 2px rgba(45,36,14,.04)!important;
+  }
+  body[data-yb-theme="folio"] .btn-danger{background:var(--coral)!important;color:#fff!important;border:0!important;border-radius:16px!important;box-shadow:none!important}
+
+  /* ==========================================================================
+     五、抽背首页 + 答题
+     ========================================================================== */
+  body[data-yb-theme="folio"] .recall-hero{
+    position:relative;background:var(--surface)!important;color:var(--ink)!important;
+    border-radius:26px!important;border:0!important;
+    padding:20px 19px 18px!important;
+    box-shadow:0 2px 6px rgba(45,36,14,.06),0 22px 44px -22px rgba(45,36,14,.22)!important;
+    overflow:hidden;
+  }
+  body[data-yb-theme="folio"] .recall-hero::after{display:none!important}
+  body[data-yb-theme="folio"] .recall-hero::before{
+    content:"";position:absolute;right:-70px;top:-78px;width:210px;height:210px;border-radius:50%;
+    pointer-events:none;z-index:0;
+    background:radial-gradient(closest-side,color-mix(in srgb,var(--f-primary,#1F6F61) 13%,transparent),transparent 72%);
+  }
+  body[data-yb-theme="folio"] .hero-eyebrow{color:var(--ink-3)!important;font-size:10px!important;letter-spacing:.15em!important}
+  body[data-yb-theme="folio"] .hero-eyebrow .gold-dot{background:var(--sun)!important;border-radius:2.5px!important;box-shadow:none!important}
+  body[data-yb-theme="folio"] .hero-title{
+    font-family:var(--serif)!important;font-size:29px!important;font-weight:700!important;line-height:1.34!important;
+    letter-spacing:.02em!important;color:var(--ink)!important;margin:13px 0 9px!important;
+  }
+  body[data-yb-theme="folio"] .hero-title em{
+    font-style:normal;color:var(--ink)!important;background:linear-gradient(transparent 62%,var(--sun) 62%,var(--sun) 94%,transparent 94%)!important;
+    padding:0 2px!important;border-radius:0!important;
+  }
+  body[data-yb-theme="folio"] .hero-sub{color:var(--ink-2)!important;font-size:13px!important;line-height:1.8!important}
+  body[data-yb-theme="folio"] .hero-chip{
+    background:var(--surface-soft)!important;border:0!important;border-radius:99px!important;
+    box-shadow:none!important;color:var(--ink-2)!important;font-size:11px!important;font-weight:650!important;padding:5px 10px!important;
+  }
+  body[data-yb-theme="folio"] .hero-chip .icon{color:var(--f-primary,#1F6F61)!important;width:13px;height:13px}
+  body[data-yb-theme="folio"] #view-review .hero-start,
+  body[data-yb-theme="folio"] .hero-start{
+    background:linear-gradient(180deg,color-mix(in srgb,var(--f-primary,#1F6F61) 90%,#fff 10%),var(--f-primary-deep,#164F45))!important;
+    color:#FBF8EF!important;border:0!important;border-radius:17px!important;
+    box-shadow:0 14px 24px -14px color-mix(in srgb,var(--f-primary-deep,#164F45) 70%,transparent),inset 0 1px 0 rgba(255,255,255,.16)!important;
+    min-height:52px!important;font-weight:750!important;font-size:15.5px!important;letter-spacing:0!important;
+  }
+  body[data-yb-theme="folio"] #view-review .hero-start .icon{color:#FBF8EF!important}
+  body[data-yb-theme="folio"] #view-review .hero-start:active{transform:scale(.975)!important;box-shadow:0 6px 12px -8px color-mix(in srgb,var(--f-primary-deep,#164F45) 70%,transparent)!important}
+  body[data-yb-theme="folio"] .hero-secondary{
+    background:var(--surface)!important;color:var(--ink)!important;border:0!important;border-radius:16px!important;
+    box-shadow:inset 0 0 0 1px var(--line-strong),0 1px 2px rgba(45,36,14,.04)!important;
+    min-height:46px!important;font-weight:750!important;font-size:14px!important;
+  }
+  body[data-yb-theme="folio"] .hero-secondary:active{transform:scale(.975)!important}
+  body[data-yb-theme="folio"] .hero-stat{
+    background:var(--surface-soft)!important;border-radius:16px!important;
+    box-shadow:inset 0 0 0 1px var(--line)!important;color:var(--ink)!important;
+    padding:10px 13px!important;
+  }
+  body[data-yb-theme="folio"] .hero-stat-number{font-family:var(--sans)!important;font-weight:800!important;color:var(--ink)!important;font-size:32px!important}
+  body[data-yb-theme="folio"] .hero-stat-unit{color:var(--ink-3)!important}
+  body[data-yb-theme="folio"] .hero-next{color:var(--ink-3)!important}
+  body[data-yb-theme="folio"] .hero-next strong{color:var(--ink)!important}
+  body[data-yb-theme="folio"] #view-review .pill-teal{
+    background:var(--amber-soft,#F7EBCB)!important;color:var(--amber-deep,#8A6720)!important;box-shadow:none!important;font-weight:750!important;
+  }
+  body[data-yb-theme="folio"] #view-review .due-card{
+    background:var(--surface)!important;border:0!important;border-radius:20px!important;
+    box-shadow:inset 0 0 0 1px var(--line),0 1px 2px rgba(45,36,14,.04),0 8px 20px -14px rgba(45,36,14,.14)!important;
+  }
+  body[data-yb-theme="folio"] #view-review .due-row{border-bottom:1px solid var(--line)!important;padding:13px 14px!important}
+  body[data-yb-theme="folio"] #view-review .due-mark{
+    width:36px!important;height:36px!important;border-radius:12px!important;
+    background:var(--f-primary-soft,#E2F0EB)!important;color:var(--f-primary,#1F6F61)!important;box-shadow:none!important;
+  }
+  body[data-yb-theme="folio"] .due-title{font-size:15px!important;font-weight:650!important}
+  body[data-yb-theme="folio"] .due-sub{font-size:11.5px!important;color:var(--ink-3)!important}
+  body[data-yb-theme="folio"] #view-review .landing-note{color:var(--ink-3)!important}
+
+  /* 抽背卡 */
+  body[data-yb-theme="folio"] #reviewStage .recall-card{
+    background:var(--surface)!important;border:0!important;border-radius:24px!important;
+    box-shadow:0 2px 6px rgba(45,36,14,.06),0 22px 44px -22px rgba(45,36,14,.22)!important;
+  }
+  body[data-yb-theme="folio"] #reviewStage .recall-card-top{border-bottom:1px solid var(--line)!important}
+  body[data-yb-theme="folio"] #reviewStage .blank-counter{
+    background:var(--f-primary-soft,#E2F0EB)!important;color:var(--f-primary-deep,#164F45)!important;
+    border:0!important;border-radius:99px!important;box-shadow:none!important;font-weight:750!important;
+  }
+  body[data-yb-theme="folio"] #reviewStage .question-title-block{background:transparent!important;border-bottom:1px solid var(--line)!important}
+  body[data-yb-theme="folio"] #reviewStage .question-title-label{
+    background:transparent!important;color:var(--ink-3)!important;border:1px solid var(--line-strong)!important;border-radius:7px!important;box-shadow:none!important;
+  }
+  body[data-yb-theme="folio"] #reviewStage .question-title-text{font-family:var(--serif)!important;font-size:21px!important;font-weight:700!important;letter-spacing:.02em!important}
+  body[data-yb-theme="folio"] #reviewStage .blank-input{
+    border-radius:10px!important;background:#F3EFE2!important;
+    box-shadow:inset 0 0 0 1.5px rgba(27,33,29,.22)!important;
+    transition:box-shadow .2s ease,background .2s ease;
+  }
+  body[data-yb-theme="folio"] #reviewStage .blank-input:focus{
+    background:#fff!important;box-shadow:inset 0 0 0 1.5px var(--f-primary,#1F6F61),0 0 0 4px color-mix(in srgb,var(--f-primary,#1F6F61) 13%,transparent)!important;
+  }
+  body[data-yb-theme="folio"] #reviewStage .blank-wrap.correct .blank-input{
+    background:var(--green-soft,#E1F1E8)!important;color:#1D5B43!important;
+    box-shadow:inset 0 0 0 1.5px var(--green,#2E7D5C),0 0 0 4px rgba(46,125,92,.10)!important;
+  }
+  body[data-yb-theme="folio"] #reviewStage .blank-wrap.wrong .blank-input,
+  body[data-yb-theme="folio"] #reviewStage .blank-wrap.missing .blank-input{
+    background:var(--coral-soft,#F8E6E2)!important;color:var(--coral-deep)!important;
+    box-shadow:inset 0 0 0 1.5px var(--coral,#C5584C),0 0 0 4px rgba(197,88,76,.10)!important;
+  }
+  body[data-yb-theme="folio"] #reviewStage .review-actions{background:transparent!important;border-top:0!important}
+  body[data-yb-theme="folio"] #reviewStage .review-actions::before{
+    background:linear-gradient(to top,rgba(244,241,231,.97) 58%,rgba(244,241,231,0))!important;
+  }
+  body[data-yb-theme="folio"] #reviewStage .action-buttons .btn{border-radius:16px!important;font-weight:750}
+  body[data-yb-theme="folio"] #reviewStage #checkAllBtn{
+    background:linear-gradient(180deg,color-mix(in srgb,var(--f-primary,#1F6F61) 90%,#fff 10%),var(--f-primary-deep,#164F45))!important;
+    color:#FBF8EF!important;box-shadow:0 14px 24px -14px color-mix(in srgb,var(--f-primary-deep,#164F45) 70%,transparent)!important;
+  }
+  body[data-yb-theme="folio"] #reviewStage #finishUnitBtn,
+  body[data-yb-theme="folio"] #reviewStage #completeUnitBtn{
+    background:var(--surface)!important;color:var(--ink)!important;
+    box-shadow:inset 0 0 0 1px var(--line-strong)!important;
+  }
+  body[data-yb-theme="folio"] #reviewStage .all-correct-ribbon{
+    background:rgba(253,251,246,.86)!important;border:1px solid var(--line)!important;border-radius:99px!important;
+    box-shadow:0 14px 30px -14px rgba(35,30,15,.38)!important;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  }
+  body[data-yb-theme="folio"] #reviewStage .all-correct-ribbon .seal{background:var(--green,#2E7D5C)!important;color:#fff!important;box-shadow:none!important;border:0!important}
+  body[data-yb-theme="folio"] .review-hint-line kbd{background:var(--amber-soft,#F7EBCB)!important;color:var(--amber-deep,#8A6720)!important;border:0!important;box-shadow:none!important}
+
+  /* 结果卡：记忆分条 */
+  body[data-yb-theme="folio"] .unit-result{
+    background:var(--surface)!important;border:0!important;border-radius:22px!important;
+    box-shadow:inset 0 0 0 1px var(--line),0 14px 30px -18px rgba(45,36,14,.2)!important;
+  }
+  body[data-yb-theme="folio"] .result-seal.good{background:var(--green-soft,#E1F1E8)!important;color:var(--green,#2E7D5C)!important;box-shadow:none!important}
+  body[data-yb-theme="folio"] .result-seal.work{background:var(--amber-soft,#F7EBCB)!important;color:var(--amber-deep,#8A6720)!important;box-shadow:none!important}
+
+  /* ==========================================================================
+     六、复习档案
+     ========================================================================== */
+  body[data-yb-theme="folio"] .stat-card,
+  body[data-yb-theme="folio"] .chart-card,
+  body[data-yb-theme="folio"] .table-card,
+  body[data-yb-theme="folio"] .activity-card{
+    background:var(--surface)!important;border:0!important;border-radius:22px!important;
+    box-shadow:inset 0 0 0 1px var(--line),0 1px 2px rgba(45,36,14,.04),0 8px 20px -14px rgba(45,36,14,.14)!important;
+  }
+  body[data-yb-theme="folio"] .stat-card{padding:14px 14px 13px!important}
+  body[data-yb-theme="folio"] .stat-card .stat-label,
+  body[data-yb-theme="folio"] .stat-card .stat-cap{color:var(--ink-3)!important}
+  body[data-yb-theme="folio"] .stat-value{font-family:var(--serif)!important;font-weight:700!important;color:var(--ink)!important;font-size:33px!important;letter-spacing:0!important}
+  body[data-yb-theme="folio"] .stat-icon{
+    width:30px!important;height:30px!important;border-radius:10px!important;
+    background:var(--f-primary-soft,#E2F0EB)!important;color:var(--f-primary,#1F6F61)!important;
+    box-shadow:none!important;
+  }
+  body[data-yb-theme="folio"] .stat-icon .icon{width:16px;height:16px}
+  body[data-yb-theme="folio"] .card-head h2{font-size:16px!important;font-weight:750!important;letter-spacing:0!important}
+  body[data-yb-theme="folio"] .bar{
+    background:var(--surface-3,#E7E2D2)!important;border-radius:8px 8px 5px 5px!important;box-shadow:none!important;border:0!important;
+  }
+  body[data-yb-theme="folio"] .bar.today{
+    background:linear-gradient(180deg,color-mix(in srgb,var(--f-primary,#1F6F61) 88%,#fff 12%),var(--f-primary-deep,#164F45))!important;
+    box-shadow:0 8px 14px -8px color-mix(in srgb,var(--f-primary-deep,#164F45) 60%,transparent)!important;
+  }
+  body[data-yb-theme="folio"] .chart-tip{
+    background:var(--surface-soft)!important;color:var(--ink-3)!important;border:0!important;
+    border-radius:12px!important;box-shadow:none!important;font-weight:600!important;font-size:11px!important;
+  }
+  body[data-yb-theme="folio"] .chart-tip .icon{color:var(--amber-deep,#8A6720)!important}
+  body[data-yb-theme="folio"] .history-row,.body[data-yb-theme="folio"] .future-day{box-shadow:none!important;border:0!important;border-bottom:1px solid var(--line)!important;background:transparent!important}
+
+  /* ==========================================================================
+     七、我的
+     ========================================================================== */
+  body[data-yb-theme="folio"] .profile-hero{
+    background:var(--surface)!important;color:var(--ink)!important;
+    border:0!important;border-radius:24px!important;
+    box-shadow:inset 0 0 0 1px var(--line),0 2px 6px rgba(45,36,14,.06),0 22px 44px -22px rgba(45,36,14,.22)!important;
+  }
+  body[data-yb-theme="folio"] .profile-hero::after,
+  body[data-yb-theme="folio"] .profile-hero::before{opacity:.55}
+  body[data-yb-theme="folio"] .profile-avatar{
+    border-radius:18px!important;
+    background:linear-gradient(160deg,color-mix(in srgb,var(--f-primary,#1F6F61) 86%,#fff 14%),var(--f-primary-deep,#164F45))!important;
+    color:#FBF8EF!important;box-shadow:0 10px 18px -10px color-mix(in srgb,var(--f-primary-deep,#164F45) 60%,transparent)!important;
+  }
+  body[data-yb-theme="folio"] .profile-name{color:var(--ink)!important;font-family:var(--serif)!important}
+  body[data-yb-theme="folio"] .profile-sub,
+  body[data-yb-theme="folio"] .profile-kicker{color:var(--ink-3)!important}
+  body[data-yb-theme="folio"] .profile-login-btn{
+    background:linear-gradient(180deg,color-mix(in srgb,var(--f-primary,#1F6F61) 90%,#fff 10%),var(--f-primary-deep,#164F45))!important;
+    color:#FBF8EF!important;border:0!important;border-radius:16px!important;
+    box-shadow:0 12px 22px -14px color-mix(in srgb,var(--f-primary-deep,#164F45) 70%,transparent)!important;
+  }
+  body[data-yb-theme="folio"] .profile-plan-chip{
+    background:var(--f-primary-soft,#E2F0EB)!important;color:var(--f-primary-deep,#164F45)!important;box-shadow:none!important;border:0!important;
+  }
+  body[data-yb-theme="folio"] .profile-member{
+    background:var(--surface)!important;border-radius:20px!important;
+    box-shadow:inset 0 0 0 1px var(--line),0 8px 20px -14px rgba(45,36,14,.14)!important;
+  }
+  body[data-yb-theme="folio"] .profile-section-title::before{background:var(--sun)!important;border-radius:2.5px!important;box-shadow:none!important}
+  body[data-yb-theme="folio"] .profile-menu-card{
+    background:var(--surface)!important;border:0!important;border-radius:20px!important;
+    box-shadow:inset 0 0 0 1px var(--line),0 1px 2px rgba(45,36,14,.04),0 8px 20px -14px rgba(45,36,14,.14)!important;
+  }
+  body[data-yb-theme="folio"] .profile-menu-icon{border-radius:12px!important;box-shadow:none!important;background:var(--surface-soft)!important;color:var(--ink-2)!important}
+  body[data-yb-theme="folio"] .profile-menu-icon.teal{background:var(--f-primary-soft,#E2F0EB)!important;color:var(--f-primary,#1F6F61)!important}
+  body[data-yb-theme="folio"] .profile-menu-icon.gold{background:var(--amber-soft,#F7EBCB)!important;color:var(--amber-deep,#8A6720)!important}
+  body[data-yb-theme="folio"] .profile-menu-icon.blue{background:var(--f-primary-soft,#E2F0EB)!important;color:var(--f-primary,#1F6F61)!important}
+  body[data-yb-theme="folio"] .profile-menu-icon.coral{background:var(--coral-soft,#F8E6E2)!important;color:var(--coral-deep,#9E4237)!important}
+  body[data-yb-theme="folio"] .profile-menu-card .profile-menu-row + .profile-menu-row{border-top:1px solid var(--line)!important}
+  body[data-yb-theme="folio"] .profile-menu-title{font-weight:700!important}
+  body[data-yb-theme="folio"] .profile-menu-desc{color:var(--ink-3)!important}
+  /* 移除“后续开放”占位行（我的信息 / 退出登录 / 问题反馈 / 版本信息），底部以一行小字显示版本 */
+  body[data-yb-theme="folio"] .profile-menu-row:has(.profile-menu-status){display:none!important}
+  .m147-profile-foot{text-align:center;font-size:11px;letter-spacing:.05em;color:#87908A;margin:18px 0 6px;font-weight:600}
+  body[data-yb-theme="classic"] .m147-profile-foot{display:none}
+
+  /* ==========================================================================
+     八、设置页 + 提醒卡
+     ========================================================================== */
+  body[data-yb-theme="folio"] .view-back-btn{
+    background:var(--surface)!important;color:var(--ink-2)!important;border:0!important;border-radius:99px!important;
+    box-shadow:inset 0 0 0 1px var(--line),0 2px 6px -3px rgba(45,36,14,.12)!important;font-weight:750!important;
+  }
+  body[data-yb-theme="folio"] .settings-card{
+    background:var(--surface)!important;border:0!important;border-radius:22px!important;
+    box-shadow:inset 0 0 0 1px var(--line),0 1px 2px rgba(45,36,14,.04),0 8px 20px -14px rgba(45,36,14,.14)!important;
+    padding:16px 15px!important;
+  }
+  body[data-yb-theme="folio"] .settings-card-head h2{font-size:16px!important;font-weight:750!important}
+  body[data-yb-theme="folio"] .settings-card-head p{color:var(--ink-3)!important;font-size:11.5px!important}
+  body[data-yb-theme="folio"] .rule-list::before{
+    background:repeating-linear-gradient(to bottom,rgba(27,33,29,.16) 0 4px,transparent 4px 8px)!important;
+  }
+  body[data-yb-theme="folio"] .rule-item::before{
+    width:9px!important;height:9px!important;left:-20px!important;top:6px!important;
+    background:var(--f-primary,#1F6F61)!important;border:0!important;
+    box-shadow:0 0 0 3px var(--surface)!important;border-radius:50%!important;
+  }
+  /* 全站开关（folio）：松青轨道 + 白色滑块回弹，保留标准 .switch 单 ::after 结构 */
+  body[data-yb-theme="folio"] .switch .switch-track{
+    background:#D6D0C0!important;box-shadow:none!important;transition:background .28s ease!important;
+  }
+  body[data-yb-theme="folio"] .switch input:checked + .switch-track{
+    background:linear-gradient(180deg,color-mix(in srgb,var(--f-primary,#1F6F61) 88%,#fff 12%),var(--f-primary,#1F6F61))!important;
+    box-shadow:none!important;
+  }
+  body[data-yb-theme="folio"] .switch .switch-track::after{
+    background:#fff!important;box-shadow:0 2px 6px rgba(35,30,15,.28)!important;
+    transition:transform .34s cubic-bezier(.34,1.5,.44,1)!important;
+  }
+  body[data-yb-theme="folio"] .rule-item h3{font-weight:750!important}
+  body[data-yb-theme="folio"] .rule-item p{color:var(--ink-2)!important;line-height:1.8!important}
+  body[data-yb-theme="folio"] .rule-item code,
+  body[data-yb-theme="folio"] .formula-box code{background:var(--amber-soft,#F7EBCB)!important;color:var(--amber-deep,#8A6720)!important;box-shadow:none!important;border:0!important;border-radius:6px!important}
+  body[data-yb-theme="folio"] .formula-box{
+    background:var(--surface-soft)!important;color:var(--ink-2)!important;border:0!important;border-radius:14px!important;
+    box-shadow:none!important;line-height:1.9!important;
+  }
+  body[data-yb-theme="folio"] .formula-box .plus{color:var(--f-primary,#1F6F61)!important}
+  body[data-yb-theme="folio"] .setting-row + .setting-row{border-top:1px solid var(--line)!important}
+  body[data-yb-theme="folio"] .setting-copy span{color:var(--ink-3)!important}
+  body[data-yb-theme="folio"] .storage-box,
+  body[data-yb-theme="folio"] .data-action-row{background:var(--surface-soft)!important;box-shadow:none!important;border:0!important;border-radius:14px!important}
+  body[data-yb-theme="folio"] .about-card{background:var(--surface)!important;border:0!important;border-radius:22px!important;box-shadow:inset 0 0 0 1px var(--line)!important}
+
+  /* 1.47 提醒开关：松青轨道 + 弹性白点（保留标准 .switch 结构，仅一个 ::after 白点） */
+  body[data-yb-theme="folio"] .m145-notify-card .settings-card-head{border-bottom:0!important;padding-bottom:0!important}
+  body[data-yb-theme="folio"] .m145-notify-card .settings-body{margin-top:10px!important}
+  body[data-yb-theme="folio"] .m145-notify-card .m145-notify-row{border-top:1px solid var(--line)!important;padding:13px 2px!important}
+  body[data-yb-theme="folio"] .m145-notify-card .m145-notify-row:first-child{border-top:0!important;padding-top:2px!important}
+  body[data-yb-theme="folio"] .m145-notify-copy strong{font-weight:750!important}
+  body[data-yb-theme="folio"] .m145-notify-copy span{color:var(--ink-3)!important}
+  body[data-yb-theme="folio"] .m145-notify-switch .switch-track{background:#D6D0C0!important;box-shadow:none!important}
+  body[data-yb-theme="folio"] .m145-notify-switch input:checked + .switch-track{
+    background:linear-gradient(180deg,color-mix(in srgb,var(--f-primary,#1F6F61) 88%,#fff 12%),var(--f-primary,#1F6F61))!important;
+  }
+  body[data-yb-theme="folio"] .m145-notify-switch .switch-track::after{
+    box-shadow:0 2px 6px rgba(35,30,15,.28)!important;
+    transition:transform .34s cubic-bezier(.34,1.5,.44,1)!important;
+  }
+  body[data-yb-theme="folio"] .m145-time-input{
+    background:var(--surface-soft)!important;border:0!important;border-radius:13px!important;
+    box-shadow:inset 0 0 0 1px var(--line)!important;color:var(--ink)!important;font-weight:800!important;
+  }
+  body[data-yb-theme="folio"] .m145-notify-status{
+    background:var(--amber-soft,#F7EBCB)!important;border:0!important;border-radius:12px!important;color:var(--amber-deep,#8A6720)!important;font-size:11.5px!important;line-height:1.65!important;
+  }
+
+  /* ==========================================================================
+     九、弹窗 / 浮层 / 提示（folio）
+     ========================================================================== */
+  body[data-yb-theme="folio"] .modal-dialog,
+  body[data-yb-theme="folio"] .membership-dialog,
+  body[data-yb-theme="folio"] .trash-dialog,
+  body[data-yb-theme="folio"] .start-mode-dialog,
+  body[data-yb-theme="folio"] .board-dialog,
+  body[data-yb-theme="folio"] .auth-modal,
+  body[data-yb-theme="folio"] .future-dialog,
+  body[data-yb-theme="folio"] .confirm-dialog,
+  body[data-yb-theme="folio"] .flip-dialog,
+  body[data-yb-theme="folio"] .m-sheet,
+  body[data-yb-theme="folio"] .theme-dialog{
+    background:var(--surface)!important;border:0!important;border-radius:26px!important;
+    box-shadow:0 2px 6px rgba(45,36,14,.06),0 30px 60px -24px rgba(20,16,6,.4)!important;
+  }
+  body[data-yb-theme="folio"] .modal-backdrop{background:rgba(24,29,26,.36)!important;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+  body[data-yb-theme="folio"] .confirm-dialog .confirm-actions .btn,
+  body[data-yb-theme="folio"] .modal-dialog .btn{border-radius:15px!important}
+  body[data-yb-theme="folio"] .start-mode-dialog .start-mode-choice,
+  body[data-yb-theme="folio"] .start-mode-choice{
+    background:var(--surface)!important;border:0!important;border-radius:18px!important;
+    box-shadow:inset 0 0 0 1px var(--line),0 2px 6px -4px rgba(45,36,14,.12)!important;
+  }
+  body[data-yb-theme="folio"] .start-choice-icon{
+    background:var(--f-primary-soft,#E2F0EB)!important;color:var(--f-primary,#1F6F61)!important;
+    border-radius:12px!important;box-shadow:none!important;
+  }
+  body[data-yb-theme="folio"] .popover,
+  body[data-yb-theme="folio"] .cloze-popover,
+  body[data-yb-theme="folio"] .color-popover,
+  body[data-yb-theme="folio"] .start-mode-menu{
+    background:var(--surface)!important;border:0!important;border-radius:18px!important;
+    box-shadow:inset 0 0 0 1px var(--line),0 20px 44px -20px rgba(20,16,6,.35)!important;
+  }
+  body[data-yb-theme="folio"] .toast{
+    background:rgba(35,42,38,.92)!important;color:#F6F3EA!important;border:0!important;border-radius:99px!important;
+    box-shadow:0 14px 30px -14px rgba(20,16,6,.45)!important;font-weight:650!important;
+  }
+  body[data-yb-theme="folio"] .m-sheet-mask{background:rgba(24,29,26,.36)!important;backdrop-filter:blur(5px)}
+  body[data-yb-theme="folio"] .m-move-opt{background:var(--surface)!important;box-shadow:inset 0 0 0 1px var(--line)!important;border-radius:16px!important}
+  body[data-yb-theme="folio"] .folder-name-input,
+  body[data-yb-theme="folio"] .auth-input-wrap,
+  body[data-yb-theme="folio"] .cloze-answer-input,
+  body[data-yb-theme="folio"] .board-field input{
+    background:var(--surface-soft)!important;box-shadow:inset 0 0 0 1px var(--line)!important;border:0!important;border-radius:14px!important;
+  }
+  body[data-yb-theme="folio"] .folder-name-input:focus,
+  body[data-yb-theme="folio"] .auth-input-wrap:focus-within{
+    box-shadow:inset 0 0 0 1.5px var(--f-primary,#1F6F61),0 0 0 3px color-mix(in srgb,var(--f-primary,#1F6F61) 13%,transparent)!important;
+  }
+  body[data-yb-theme="folio"] .auth-tab.active{background:var(--f-primary-soft,#E2F0EB)!important;color:var(--f-primary-deep,#164F45)!important;box-shadow:none!important}
+  body[data-yb-theme="folio"] .plan-card{border-radius:18px!important;box-shadow:inset 0 0 0 1px var(--line)!important;border:0!important}
+  body[data-yb-theme="folio"] .plan-card.selected{box-shadow:inset 0 0 0 2px var(--f-primary,#1F6F61)!important}
+  body[data-yb-theme="folio"] .flip-dialog{background:linear-gradient(165deg,#FDFBF6,#E9F1ED)!important}
+  body[data-yb-theme="folio"] .flip-dialog .rate-btn,
+  body[data-yb-theme="folio"] .flip-rate-btn{border-radius:15px!important}
+}
+
+/* ==========================================================================
+   十、主题弹窗新 UI（两套主题共用）
+   ========================================================================== */
+#themeModalRoot .theme-grid{display:block!important;grid-template-columns:none!important;margin:16px 0 0!important}
+#themeModalRoot .m147-tcard-row{display:flex;flex-direction:column;gap:9px}
+#themeModalRoot .m147-tcard{
+  position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  border:0;font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none;
+  padding:11px 12px;border-radius:18px;background:#F6F2E7;
+  box-shadow:inset 0 0 0 1px rgba(27,33,29,.1);
+  transition:box-shadow .2s ease,transform .15s ease,background .2s ease;
+}
+#themeModalRoot .m147-tcard:active{transform:scale(.985)}
+#themeModalRoot .m147-tcard.active{background:#FDFBF6;box-shadow:inset 0 0 0 2px var(--f-primary,#1F6F61),0 10px 22px -16px rgba(22,79,69,.5)}
+#themeModalRoot .m147-tprev{
+  position:relative;flex:0 0 auto;width:58px;height:58px;border-radius:14px;overflow:hidden;
+  display:block;box-shadow:inset 0 0 0 1px rgba(27,33,29,.1);
+}
+#themeModalRoot .m147-tprev i{position:absolute;display:block}
+#themeModalRoot .prev-folio{background:radial-gradient(rgba(27,33,29,.08) 1px,transparent 1.2px) 0 0/8px 8px,#F4F1E7}
+#themeModalRoot .prev-folio .pf-bar{left:6px;right:6px;top:6px;height:14px;border-radius:6px;background:#FDFBF6;box-shadow:inset 0 0 0 1px rgba(27,33,29,.1)}
+#themeModalRoot .prev-folio .pf-card{left:6px;top:24px;width:20px;height:16px;border-radius:6px;background:#E2F0EB;box-shadow:inset 0 0 0 1px rgba(31,111,97,.25)}
+#themeModalRoot .prev-folio .pf-card.b{left:30px;width:22px;background:#FDFBF6;box-shadow:inset 0 0 0 1px rgba(27,33,29,.1)}
+#themeModalRoot .prev-folio .pf-pill{left:6px;right:6px;bottom:4px;height:8px;border-radius:99px;background:linear-gradient(90deg,#1F6F61 38%,#EDE9DC 38%)}
+#themeModalRoot .prev-classic{background:#FBF6E8}
+#themeModalRoot .prev-classic .pc-bar{left:5px;right:5px;top:5px;height:14px;border-radius:4px;background:#F7C948;box-shadow:inset 0 0 0 1.3px #181510,1.4px 1.4px 0 #181510}
+#themeModalRoot .prev-classic .pc-card{left:5px;top:23px;width:20px;height:16px;border-radius:4px;background:#FFFEF7;box-shadow:inset 0 0 0 1.3px #181510,1.4px 1.4px 0 #181510}
+#themeModalRoot .prev-classic .pc-card.b{left:30px;width:23px;background:#FFFEF7}
+#themeModalRoot .prev-classic .pc-pill{left:5px;right:5px;bottom:4px;height:8px;border-radius:4px;background:linear-gradient(90deg,#F7C948 38%,#FFFEF7 38%);box-shadow:inset 0 0 0 1.3px #181510}
+#themeModalRoot .m147-tinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#themeModalRoot .m147-tinfo strong{font-size:15px;font-weight:800;color:#1B211D;letter-spacing:.02em}
+#themeModalRoot .m147-tinfo small{font-size:11px;color:#7C867F;line-height:1.5}
+#themeModalRoot .m147-tcheck-wrap{
+  flex:0 0 auto;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(27,33,29,.06);color:transparent;transition:background .2s,color .2s;
+}
+#themeModalRoot .m147-tcard.active .m147-tcheck-wrap{background:var(--f-primary,#1F6F61);color:#FDFBF6}
+#themeModalRoot .m147-tcheck{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#themeModalRoot .m147-accent-wrap{
+  margin-top:12px;padding:12px 12px 10px;border-radius:18px;background:#F6F2E7;
+  box-shadow:inset 0 0 0 1px rgba(27,33,29,.08);transition:opacity .25s;
+}
+#themeModalRoot .m147-accent-wrap.is-off{opacity:.55}
+#themeModalRoot .m147-accent-cap{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:9px}
+#themeModalRoot .m147-accent-cap span{font-size:12.5px;font-weight:800;color:#1B211D}
+#themeModalRoot .m147-accent-cap small{font-size:10.5px;color:#87908A}
+#themeModalRoot .m147-accent-row{display:flex;gap:7px;flex-wrap:wrap}
+#themeModalRoot .m147-accent{
+  border:0;cursor:pointer;-webkit-appearance:none;appearance:none;font-family:inherit;
+  display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px 0 8px;border-radius:99px;
+  background:#FDFBF6;box-shadow:inset 0 0 0 1px rgba(27,33,29,.12);
+  font-size:12px;font-weight:700;color:#1B211D;transition:transform .15s ease,box-shadow .2s ease;
+}
+#themeModalRoot .m147-accent:active{transform:scale(.95)}
+#themeModalRoot .m147-accent i{width:16px;height:16px;border-radius:50%;background:var(--sw);display:inline-block;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+#themeModalRoot .m147-accent.active{box-shadow:inset 0 0 0 2px var(--sw),0 6px 14px -8px var(--sw)}
+#themeModalRoot .theme-grid .m147-tcard:focus-visible,
+#themeModalRoot .m147-accent:focus-visible{outline:2px solid var(--f-primary,#1F6F61);outline-offset:2px}
+body[data-yb-theme="classic"] #themeModalRoot{--f-primary:#2E6A5C}
+body[data-yb-theme="classic"] #themeModalRoot .m147-tcard.active{box-shadow:inset 0 0 0 2px #181510,2.5px 2.5px 0 #181510}
+
+/* ==========================================================================
+   十一、1.47 全站新动效（两套主题共用）
+   ========================================================================== */
+@keyframes m147NavPop{0%{transform:scale(.82) translateY(2px)}55%{transform:scale(1.14) translateY(-1px)}100%{transform:scale(1)}}
+@keyframes m147Rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes m147Shake{0%,100%{transform:translateX(0)}18%{transform:translateX(-4px)}36%{transform:translateX(4px)}54%{transform:translateX(-3px)}72%{transform:translateX(2px)}}
+@keyframes m147Pop{0%{opacity:0;transform:scale(.94) translateY(10px)}100%{opacity:1;transform:none}}
+@keyframes m147BarUp{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes m147FlipIn{0%{opacity:0;transform:perspective(1200px) rotateY(-16deg) translateY(12px) scale(.96)}100%{opacity:1;transform:perspective(1200px) rotateY(0) translateY(0) scale(1)}}
+
+/* Tab 切换：视图淡入上浮（覆盖 base 的 view-in 方向） */
+@media(max-width:820px){
+  .view{animation:m147Rise .32s cubic-bezier(.22,.78,.22,1) both!important}
+  /* 新页入场：数据块错峰上浮 */
+  .m147-in .library-panel > .panel-heading,
+  .m147-in .library-panel > .search-wrap,
+  .m147-in .library-panel > .folder-panel,
+  .m147-in .library-panel > .list-tools,
+  .m147-in .library-panel > .new-unit-btn,
+  .m147-in .library-panel > #unitList{animation:m147Rise .44s cubic-bezier(.22,.78,.22,1) both}
+  .m147-in .library-panel > .search-wrap{animation-delay:.04s}
+  .m147-in .library-panel > .folder-panel{animation-delay:.08s}
+  .m147-in .library-panel > .list-tools{animation-delay:.11s}
+  .m147-in .library-panel > .new-unit-btn{animation-delay:.13s}
+  .m147-in .library-panel > #unitList{animation-delay:.15s}
+  .m147-in #reviewStage > *{animation:m147Rise .44s cubic-bezier(.22,.78,.22,1) both}
+  .m147-in #reviewStage > *:nth-child(2){animation-delay:.06s}
+  .m147-in #reviewStage > *:nth-child(3){animation-delay:.11s}
+
+  /* 答题判定：正确弹入 / 错误抖动（在 base 类名上加新动效） */
+  #reviewStage .blank-wrap.correct .blank-input{animation:m147Pop .26s cubic-bezier(.34,1.4,.44,1) both}
+  #reviewStage .blank-wrap.wrong .blank-input{animation:m147Shake .42s ease both}
+  #reviewStage .blank-wrap .blank-mark{transition:transform .32s cubic-bezier(.34,1.4,.44,1)}
+  /* 弹窗入场：轻弹 */
+  .modal-root:not([hidden]) .modal-dialog,
+  .modal-root:not([hidden]) .theme-dialog,
+  .modal-root:not([hidden]) .confirm-dialog,
+  .modal-root:not([hidden]) .start-mode-dialog,
+  .modal-root:not([hidden]) .flip-dialog,
+  .modal-root:not([hidden]) .trash-dialog,
+  .modal-root:not([hidden]) .membership-dialog,
+  .modal-root:not([hidden]) .auth-modal,
+  .modal-root:not([hidden]) .future-dialog{animation:m147Pop .28s cubic-bezier(.22,.78,.22,1) both}
+  /* 翻面弹窗：带 3D 感的翻入 */
+  .modal-root:not([hidden]) .flip-dialog{animation:m147FlipIn .5s cubic-bezier(.3,.85,.3,1) both}
+  /* 开关：轨道渐变 + 白点回弹 */
+  .switch .switch-track{transition:background .28s ease!important}
+  .switch .switch-track::after{transition:transform .34s cubic-bezier(.34,1.5,.44,1)!important}
+  /* 柱状图：错峰生长 */
+  .bar-chart .bar{transform-origin:bottom;animation:m147BarUp .62s cubic-bezier(.22,.78,.22,1) both}
+  .bar-chart .bar-col:nth-child(1) .bar,.bar-chart > *:nth-child(1) .bar{animation-delay:0ms}
+  .bar-chart .bar-col:nth-child(2) .bar,.bar-chart > *:nth-child(2) .bar{animation-delay:30ms}
+  .bar-chart .bar-col:nth-child(3) .bar,.bar-chart > *:nth-child(3) .bar{animation-delay:60ms}
+  .bar-chart .bar-col:nth-child(4) .bar,.bar-chart > *:nth-child(4) .bar{animation-delay:90ms}
+  .bar-chart .bar-col:nth-child(5) .bar,.bar-chart > *:nth-child(5) .bar{animation-delay:120ms}
+  .bar-chart .bar-col:nth-child(6) .bar,.bar-chart > *:nth-child(6) .bar{animation-delay:150ms}
+  .bar-chart .bar-col:nth-child(n+7) .bar,.bar-chart > *:nth-child(n+7) .bar{animation-delay:180ms}
+  /* 按钮 / 卡片按压反馈 */
+  .btn:active{transform:scale(.975)}
+  .unit-result .result-actions .btn:active{transform:scale(.975)}
+}
+
+/* 结果卡里的记忆分行（finalizeCurrentUnit 注入） */
+.m147-result-score{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  margin:8px 0 2px;padding:8px 11px;border-radius:13px;
+  background:color-mix(in srgb,var(--f-primary,#1F6F61) 8%,transparent);
+  border:1px solid color-mix(in srgb,var(--f-primary,#1F6F61) 16%,transparent);
+  font-size:12px;line-height:1.4;
+}
+.m147-result-score .m147-score-num{
+  font-family:var(--serif);font-size:24px;font-weight:700;line-height:1;
+  color:var(--f-primary-deep,#164F45);font-variant-numeric:tabular-nums;
+}
+.m147-result-score .m147-score-meta{font-weight:750;color:var(--f-primary-deep,#164F45);font-size:12.5px}
+.m147-result-score .m147-score-next{margin-left:auto;font-size:11.5px;color:var(--ink-3,#87908A);font-weight:650}
+body[data-yb-theme="classic"] .m147-result-score{
+  background:var(--sun-soft,#FCEBB6);border:0;
+  box-shadow:inset 0 0 0 1.3px var(--stamp,#181510);
+}
+body[data-yb-theme="classic"] .m147-result-score .m147-score-num,
+body[data-yb-theme="classic"] .m147-result-score .m147-score-meta{color:var(--stamp,#181510)}
+body[data-yb-theme="classic"] .m147-result-score .m147-score-next{color:var(--ink-2,#4A4235)}
+body[data-yb-theme="classic"] .m147-nav-ico{display:none!important}
+
+/* ==========================================================================
+   十二、1.46 方案 B 转场样式废止（不再压暗整页 / 不再用不透明封面层）
+   ========================================================================== */
+.m-page-layer .m145-page-dim{display:none!important}
+.m-page-layer.m146-cover-bg{background:transparent!important;background-image:none!important}
+@media(prefers-reduced-motion:reduce){
+  .view,.m147-in .library-panel > *,.m147-in #reviewStage > *,
+  .bar-chart .bar,.modal-root:not([hidden]) .flip-dialog{animation-duration:.01ms!important}
+}
+
 </style>
 </head>
 <body>
@@ -6457,7 +7186,7 @@ html.yb-splash-on,html.yb-splash-on body{
       </button>
       <div class="top-meta">
         <span class="top-date"><i class="date-dot"></i><span id="todayLabel"></span></span>
-        <span class="version-pill">V 1.46</span>
+        <span class="version-pill">V 1.47</span>
       </div>
     </div>
   </header>
@@ -6752,7 +7481,7 @@ html.yb-splash-on,html.yb-splash-on body{
   </main>
 
   <footer class="app-foot">
-    <span class="foot-brand"><i class="dot"></i>医背 1.46 · 为医学生而作</span>
+    <span class="foot-brand"><i class="dot"></i>医背 1.47 · 为医学生而作</span>
     <span class="foot-note">数据仅保存在本机浏览器 · 可在设置中导出备份</span>
   </footer>
 
@@ -7054,7 +7783,7 @@ html.yb-splash-on,html.yb-splash-on body{
 (() => {
   'use strict';
 
-  const APP_VERSION = '1.46';
+  const APP_VERSION = '1.47';
   const ACCOUNT_STORAGE_KEY = 'yibei_v131_users';
   const SESSION_STORAGE_KEY = 'yibei_v131_session';
   const MEMBERSHIP_STORAGE_KEY = 'yibei_v132_memberships';
@@ -7571,10 +8300,12 @@ html.yb-splash-on,html.yb-splash-on body{
         date: isDateKey(unit.lastResult.date) ? unit.lastResult.date : null,
         errors: clamp(parseInt(unit.lastResult.errors, 10) || 0, 0, 5000),
         interval: clamp(parseInt(unit.lastResult.interval, 10) || 0, 0, 100000),
+        score: clamp(parseInt(unit.lastResult.score, 10) || 0, 0, 100),
         blanks: clamp(parseInt(unit.lastResult.blanks, 10) || 0, 0, 5000),
         flips: clamp(parseInt(unit.lastResult.flips, 10) || 0, 0, 5000)
       } : null,
       blankStats: cleanStats(unit.blankStats),
+      sched: normalizeSched(unit.sched, unit),
       ...(unit.draft === true ? { draft: true } : {})
     };
   }
@@ -7629,7 +8360,8 @@ html.yb-splash-on,html.yb-splash-on body{
       interval: clamp(parseInt(raw.interval, 10) || 0, 0, 100000),
       nextReview: isDateKey(raw.nextReview) ? raw.nextReview : raw.date,
       durationSec: clamp(parseInt(raw.durationSec, 10) || 0, 0, 86400),
-      hints: clamp(parseInt(raw.hints, 10) || 0, 0, 5000)
+      hints: clamp(parseInt(raw.hints, 10) || 0, 0, 5000),
+      score: clamp(parseInt(raw.score, 10) || 0, 0, 100)
     };
   }
 
@@ -11280,10 +12012,9 @@ html.yb-splash-on,html.yb-splash-on body{
     const totalBlanks = counts.clozeTotal;
     const totalFlips = counts.flipTotal;
     const X = unit.reviewCount || 0;
-    let interval = 1;
-    if (errors === 0) interval = X + 3;
-    else if (errors === 1) interval = X + 1;
-    else interval = 1;
+    const __sched = __m147ScheduleAfterReview(unit, counts, errors);
+    let interval = __sched.interval;
+    const __score = __sched.score;
     const today = todayKey();
     const nextReview = addDaysKey(today, interval);
     const durationSec = Math.max(1, Math.round((Date.now() - current.startedAt) / 1000));
@@ -11295,6 +12026,7 @@ html.yb-splash-on,html.yb-splash-on body{
       errors,
       interval,
       nextReview,
+      score: __score,
       blanks: totalBlanks,
       flips: totalFlips,
       clozeErrors: counts.clozeErrors,
@@ -11320,6 +12052,7 @@ html.yb-splash-on,html.yb-splash-on body{
       flipUnrated: counts.flipUnrated,
       interval,
       nextReview,
+      score: __score,
       durationSec,
       hints: current.hintCount
     };
@@ -11354,6 +12087,7 @@ html.yb-splash-on,html.yb-splash-on body{
       flipUnrated: counts.flipUnrated,
       interval,
       nextReview,
+      score: __score,
       hints: current.hintUsed.size,
       durationSec
     });
@@ -11367,6 +12101,7 @@ html.yb-splash-on,html.yb-splash-on body{
             <div class="result-copy">
               <h3>${errors === 0 ? '这一遍，全对。' : `这次有 ${errors} 个错误点。`}</h3>
               <p>本知识点已记录 · ${errors === 0 ? '本次没有错误' : escapeHtml(breakdown.join(' · '))} · ${hintText}</p>
+              <div class="m147-result-score"><span class="m147-score-num">${__score}</span><span class="m147-score-meta">记忆分 · ${__sched.band}</span><span class="m147-score-next">${interval} 天后复习</span></div>
             </div>
           </div>
           <div class="result-auto-note">
@@ -12061,7 +12796,7 @@ html.yb-splash-on,html.yb-splash-on body{
       </div>
       <div class="stats-head">
         <div class="stats-head-copy">
-          <p class="eyebrow">SETTINGS · V 1.46</p>
+          <p class="eyebrow">SETTINGS · V 1.47</p>
           <h1 class="page-title">设置</h1>
           <p class="page-lead">复习规则都在这里。数据只保存在当前浏览器，不会上传服务器。</p>
         </div>
@@ -12182,7 +12917,7 @@ html.yb-splash-on,html.yb-splash-on body{
             <p class="eyebrow">ABOUT · 医背</p>
             <h2>把该记的，<br>慢慢记牢。</h2>
             <p>给医学生用的备忘录和抽背本。先写下知识点，再按错误安排下一次复习。</p>
-            <div class="about-meta"><span>VERSION 1.46</span><span>LOCAL-FIRST</span><span>${state.units.length} UNITS</span></div>
+            <div class="about-meta"><span>VERSION 1.47</span><span>LOCAL-FIRST</span><span>${state.units.length} UNITS</span></div>
           </section>
         </div>
       </div>`;
@@ -16675,20 +17410,70 @@ function __m145NotifyCfg() {
   if (!/^\d{2}:\d{2}$/.test(String(n.time || ''))) n.time = '20:00';
   return n;
 }
-function __m145SendSystemNotify() {
-  let due = 0, total = 0;
+function __m145DueToday() {
+  let due = 0;
   try {
     if (window.__yb139 && typeof window.__yb139.dueCount === 'function') due = window.__yb139.dueCount();
     else if (window.__yb140 && typeof window.__yb140.dueCount === 'function') due = window.__yb140.dueCount();
   } catch (e) {}
+  return Math.max(0, Number(due) || 0);
+}
+/* 1.47：最近一个未来到期日的知识点数量（今日为 0 时给系统提醒兜底，防止次日断档） */
+function __m145UpcomingDue() {
+  try {
+    const today = todayKey();
+    const units = typeof reviewableUnits === 'function' ? reviewableUnits() : [];
+    let best = '', count = 0;
+    for (let i = 0; i < units.length; i++) {
+      const nr = units[i].nextReview;
+      if (!nr || nr <= today) continue;
+      if (!best || nr < best) { best = nr; count = 1; }
+      else if (nr === best) count += 1;
+    }
+    return { due: count, date: best };
+  } catch (e) { return { due: 0, date: '' }; }
+}
+let __m145LastPayload = null;
+function __m145NotifyStatusText() {
+  const native = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.yibeiNotify);
+  if (!native) return '当前为网页预览环境：提醒设置会保存，系统定时通知需在 iOS 版生效。';
+  const st = window.__yb147NotifyStatus || null;
+  if (st && st.status === 'denied') return '系统通知权限被关闭了：请到 iPhone「设置 › 通知 › 医背」打开“允许通知”，再回来看这个开关。';
+  const p = __m145LastPayload;
+  const t = (st && st.time) || (p && p.time) || '20:00';
+  if (p && p.enabled === false) return '已关闭每日提醒：系统不会安排通知。';
+  if (p && p.dueToday > 0) return '系统定时通知已接入：每天 ' + t + ' 提醒你当日还有 ' + p.dueToday + ' 个知识点没背。';
+  if (p && p.nextDue > 0) return '今日已清空：每天 ' + t + ' 仍会提醒；当天没有到期任务时，会改为提示最近 ' + (p.nextDate || '之后') + ' 的 ' + p.nextDue + ' 个到期知识点。';
+  return '系统定时通知已接入：每天 ' + t + ' 提醒一次，今天全部背完时不会打扰。';
+}
+function __m147UpdateNotifyStatus() {
+  try {
+    const el = document.getElementById('m145NotifyStatus');
+    if (el) el.textContent = __m145NotifyStatusText();
+  } catch (e) {}
+}
+window.__m147UpdateNotifyStatus = __m147UpdateNotifyStatus;
+function __m145SendSystemNotify() {
+  let total = 0;
   try { total = typeof reviewableUnits === 'function' ? reviewableUnits().length : (state.units || []).length; } catch (e) {}
   const cfg = __m145NotifyCfg();
-  const payload = { enabled: !!cfg.enabled, time: cfg.time, due: Math.max(0, Number(due) || 0), total: Math.max(0, Number(total) || 0) };
+  const dueToday = __m145DueToday();
+  const up = __m145UpcomingDue();
+  /* 旧 1.45 壳只认 due：今日为 0 时用“最近未来到期日”的数量兜底，
+     避免“当天清空 → 取消每日提醒 → 次日没有通知”的断档 */
+  const remindDue = dueToday > 0 ? dueToday : up.due;
+  const payload = {
+    enabled: !!cfg.enabled, time: cfg.time,
+    due: Math.max(0, Number(remindDue) || 0), total: Math.max(0, Number(total) || 0),
+    dueToday: dueToday, nextDue: up.due, nextDate: up.date
+  };
+  __m145LastPayload = payload;
   try {
     if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.yibeiNotify) {
       window.webkit.messageHandlers.yibeiNotify.postMessage(payload);
     }
   } catch (e) {}
+  try { __m147UpdateNotifyStatus(); } catch (e) {}
   return payload;
 }
 try {
@@ -16714,7 +17499,7 @@ function __m145NotifyCardHtml() {
         '<div class="m145-notify-copy"><strong>提醒时间</strong><span>到点仅提醒一次，复习完成后自动取消</span></div>' +
         '<input class="m145-time-input" id="m145NotifyTime" type="time" value="' + cfg.time + '" ' + (cfg.enabled ? '' : 'disabled') + ' aria-label="每日提醒时间">' +
       '</div>' +
-      '<div class="m145-notify-status">' + (native ? '系统定时通知已接入；内容为「今日尚未复习，还有 n 个知识点等着你」，全部完成时不会打扰。' : '当前为网页预览环境：提醒设置会保存，系统定时通知需在 1.46 iOS 自用版生效。') + '</div>' +
+      '<div class="m145-notify-status" id="m145NotifyStatus">' + __m145NotifyStatusText() + '</div>' +
     '</div>' +
   '</section>';
 }
@@ -17140,6 +17925,360 @@ try {
   document.addEventListener('touchend', onEnd, { capture: true, passive: false });
   document.addEventListener('touchcancel', onEnd, { capture: true, passive: false });
 })();
+/* ==========================================================================
+   1.47 · 静笺主题体系 + 记忆分排期 + 设置文案（注入在 hook145 之后、boot() 之前，
+   仍在主 IIFE 闭包内，可直接访问 state / 函数声明）
+   1) 外观主题：folio「静笺」（可换 6 种强调色）/ classic「经典圆章波普」；存储 yibei_v147_style
+   2) 记忆分（0–100）与稳定性 S / 难度 D 排期：替换 finalizeCurrentUnit 的旧公式
+   3) 设置页「抽背规则」文案改写为新评分/排期说明；提醒卡状态文字同步
+   4) 底部导航：为 folio 注入线性图标 .m147-nav-ico（返回态自动换箭头）
+   ========================================================================== */
+
+/* ---------- 1. 外观主题存储：yibei_v147_style = { theme:'folio'|'classic', accent } ---------- */
+var __m147StyleKey = 'yibei_v147_style';
+var __m147Accents = [
+  { id: 'teal',   name: '松青', color: '#1F6F61', deep: '#164F45', soft: '#E2F0EB', mist: '#CFE5DE' },
+  { id: 'indigo', name: '靛蓝', color: '#3A5FA0', deep: '#27437A', soft: '#E4EBF7', mist: '#D2DDF2' },
+  { id: 'plum',   name: '紫棠', color: '#7A5391', deep: '#57386B', soft: '#F0E8F5', mist: '#E2D4EC' },
+  { id: 'clay',   name: '绛陶', color: '#B4593F', deep: '#873D29', soft: '#F8E8E1', mist: '#F0D5CA' },
+  { id: 'olive',  name: '橄榄', color: '#6B7A3E', deep: '#4C5928', soft: '#EDF0E0', mist: '#DEE4CB' },
+  { id: 'ink',    name: '墨灰', color: '#3E4A52', deep: '#27323A', soft: '#E7ECEF', mist: '#D4DCE1' }
+];
+function __m147Accent(id) {
+  for (var i = 0; i < __m147Accents.length; i++) if (__m147Accents[i].id === id) return __m147Accents[i];
+  return __m147Accents[0];
+}
+function __m147LoadStyle() {
+  var out = { theme: 'folio', accent: 'teal' };
+  try {
+    var raw = JSON.parse(localStorage.getItem(__m147StyleKey) || 'null');
+    if (raw && typeof raw === 'object') {
+      if (raw.theme === 'folio' || raw.theme === 'classic') out.theme = raw.theme;
+      for (var i = 0; i < __m147Accents.length; i++) if (__m147Accents[i].id === raw.accent) out.accent = raw.accent;
+    }
+  } catch (e) { /* ignore */ }
+  return out;
+}
+function __m147SaveStyle(s) {
+  try { localStorage.setItem(__m147StyleKey, JSON.stringify({ theme: s.theme, accent: s.accent })); } catch (e) { /* ignore */ }
+}
+function __m147ApplyStyle(options) {
+  options = options || {};
+  var s = __m147LoadStyle();
+  var acc = __m147Accent(s.accent);
+  document.body.dataset.ybTheme = s.theme;
+  document.body.dataset.ybAccent = acc.id;
+  var rootStyle = document.documentElement.style;
+  if (s.theme === 'folio') {
+    /* 静笺：不再使用 base 的旧配色属性，强调色写到 :root 供 theme147.css 消费 */
+    document.body.removeAttribute('data-theme');
+    document.documentElement.style.backgroundColor = '#F4F1E7';
+    rootStyle.setProperty('--f-primary', acc.color);
+    rootStyle.setProperty('--f-primary-deep', acc.deep);
+    rootStyle.setProperty('--f-primary-soft', acc.soft);
+    rootStyle.setProperty('--f-primary-mist', acc.mist);
+    /* 兼容：部分旧组件仍读取 --accent 系列 */
+    rootStyle.setProperty('--accent', acc.color);
+    rootStyle.setProperty('--accent-deep', acc.deep);
+    rootStyle.setProperty('--accent-soft', acc.soft);
+    rootStyle.setProperty('--accent-mist', acc.mist);
+  } else {
+    /* 经典：恢复原版圆章波普 + base 默认苔绿强调变量 */
+    document.body.dataset.theme = 'green';
+    document.documentElement.style.backgroundColor = '';
+    rootStyle.removeProperty('--accent');
+    rootStyle.removeProperty('--accent-deep');
+    rootStyle.removeProperty('--accent-soft');
+    rootStyle.removeProperty('--accent-mist');
+  }
+  if (options.render === false) return s;
+  __m147RenderThemeGrid();
+  try { if (typeof renderProfile === 'function') renderProfile(); } catch (e) {}
+  return s;
+}
+function currentTheme() {
+  var s = __m147LoadStyle();
+  return { id: s.theme === 'classic' ? 'classic' : 'folio', title: themeLabel() };
+}
+function themeLabel() {
+  var s = __m147LoadStyle();
+  if (s.theme === 'classic') return '经典';
+  return '静笺·' + __m147Accent(s.accent).name;
+}
+function applyTheme(id, options) {
+  options = options || {};
+  var s = __m147LoadStyle();
+  if (id === 'classic' || id === 'folio') {
+    s.theme = id;
+    __m147SaveStyle(s);
+  } else {
+    /* 旧颜色主题 id（green/blue/...）一律按“不改外观、仅重新应用当前主题”处理 */
+  }
+  __m147ApplyStyle({ render: options.render !== false });
+  return currentTheme();
+}
+function __m147RenderThemeGrid() {
+  var grid = document.getElementById('themeGrid');
+  if (!grid) return;
+  var s = __m147LoadStyle();
+  var isFolio = s.theme !== 'classic';
+  var check = '<svg class="m147-tcheck" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.6 4.5 4.5L19 7.6"/></svg>';
+  grid.innerHTML =
+    '<div class="m147-tcard-row">' +
+      '<button type="button" class="m147-tcard' + (isFolio ? ' active' : '') + '" data-yb-theme-pick="folio" aria-pressed="' + isFolio + '">' +
+        '<span class="m147-tprev prev-folio" aria-hidden="true"><i class="pf-bar"></i><i class="pf-card a"></i><i class="pf-card b"></i><i class="pf-pill"></i></span>' +
+        '<span class="m147-tinfo"><strong>静笺</strong><small>纸感底色 · 细线软阴影 · 可换 6 种强调色</small></span>' +
+        '<span class="m147-tcheck-wrap">' + check + '</span>' +
+      '</button>' +
+      '<button type="button" class="m147-tcard' + (!isFolio ? ' active' : '') + '" data-yb-theme-pick="classic" aria-pressed="' + !isFolio + '">' +
+        '<span class="m147-tprev prev-classic" aria-hidden="true"><i class="pc-bar"></i><i class="pc-card a"></i><i class="pc-card b"></i><i class="pc-pill"></i></span>' +
+        '<span class="m147-tinfo"><strong>经典</strong><small>圆章波普 · 硬投影描边 · 3D 果冻导航</small></span>' +
+        '<span class="m147-tcheck-wrap">' + check + '</span>' +
+      '</button>' +
+    '</div>' +
+    '<div class="m147-accent-wrap' + (isFolio ? '' : ' is-off') + '">' +
+      '<div class="m147-accent-cap"><span>静笺强调色</span><small>' + (isFolio ? '点一下立即换色，全套界面跟着变' : '经典主题固定原版配色，切回静笺后可选') + '</small></div>' +
+      '<div class="m147-accent-row">' +
+        __m147Accents.map(function (a) {
+          var on = isFolio && a.id === s.accent;
+          return '<button type="button" class="m147-accent' + (on ? ' active' : '') + '" data-yb-accent-pick="' + a.id + '" aria-pressed="' + on + '" style="--sw:' + a.color + '"><i></i><span>' + a.name + '</span></button>';
+        }).join('') +
+      '</div>' +
+    '</div>';
+  var cur = document.getElementById('themeCurrent');
+  if (cur) cur.innerHTML = '当前使用：<b>' + (isFolio ? '静笺 · ' + __m147Accent(s.accent).name : '经典') + '</b>';
+}
+/* 覆盖 base 的 renderThemeGrid / openThemeModal / setupTheme（boot() 会调用 setupTheme） */
+renderThemeGrid = function () { __m147RenderThemeGrid(); };
+openThemeModal = function () {
+  var root = document.getElementById('themeModalRoot');
+  if (!root) return;
+  var t = document.getElementById('themeTitle');
+  if (t) t.textContent = '选择外观主题';
+  var kicker = root.querySelector('.theme-kicker');
+  if (kicker) kicker.textContent = 'APPEARANCE · 外观主题';
+  var sub = root.querySelector('.theme-head p:not(.theme-kicker)');
+  if (sub) sub.textContent = '两套外观自由切换：静笺可另选 6 种强调色；版式、数据与功能完全一致。';
+  var note = root.querySelector('.theme-note span');
+  if (note) note.textContent = '外观与强调色保存在这台设备上，随时可以改回来。';
+  var prev = document.getElementById('themePreview');
+  if (prev) prev.style.display = 'none';
+  var plan = document.getElementById('mThemePlan');
+  if (plan) plan.style.display = 'none';
+  root.hidden = false;
+  document.body.style.overflow = 'hidden';
+  __m147RenderThemeGrid();
+  themeEscapeHandler = function (event) { if (event.key === 'Escape') closeThemeModal(); };
+  document.addEventListener('keydown', themeEscapeHandler);
+  window.setTimeout(function () {
+    var a = root.querySelector('.m147-tcard.active');
+    if (a) { try { a.focus({ preventScroll: true }); } catch (e) {} }
+  }, 40);
+};
+setupTheme = function () {
+  var root = document.getElementById('themeModalRoot');
+  if (!root) return;
+  root.addEventListener('click', function (event) {
+    if (event.target.closest('[data-theme-close]') || event.target.closest('[data-theme-done]')) {
+      closeThemeModal();
+      return;
+    }
+    var tp = event.target.closest('[data-yb-theme-pick]');
+    if (tp) {
+      var s = __m147LoadStyle();
+      var next = tp.getAttribute('data-yb-theme-pick') === 'classic' ? 'classic' : 'folio';
+      if (s.theme !== next) {
+        s.theme = next;
+        __m147SaveStyle(s);
+        __m147ApplyStyle();
+        showToast(next === 'classic' ? '已切换到「经典」主题' : '已切换到「静笺」主题', 'success', 1600);
+      } else {
+        __m147RenderThemeGrid();
+      }
+      return;
+    }
+    var ap = event.target.closest('[data-yb-accent-pick]');
+    if (ap) {
+      var s2 = __m147LoadStyle();
+      if (s2.theme === 'classic') {
+        showToast('经典主题使用原版配色；切到静笺后可选强调色', 'info', 1900);
+        return;
+      }
+      var aid = ap.getAttribute('data-yb-accent-pick');
+      if (s2.accent !== aid) {
+        s2.accent = aid;
+        __m147SaveStyle(s2);
+        __m147ApplyStyle();
+        showToast('强调色已换成「' + __m147Accent(aid).name + '」', 'success', 1500);
+      }
+      return;
+    }
+  });
+};
+/* 「我的」菜单主题行文案（mobile.js 的 applyProfilePatch 也会调用） */
+window.__yb147ThemeRowLabel = function () { return themeLabel(); };
+var __m147OrigRenderProfile = renderProfile;
+renderProfile = function () {
+  var ret = __m147OrigRenderProfile.apply(this, arguments);
+  try {
+    var row = document.querySelector('#profileStage [data-profile-action="theme"]');
+    if (row) {
+      var v = row.querySelector('.profile-menu-value');
+      if (v) v.textContent = themeLabel();
+      var sm = row.querySelector('small');
+      if (sm) sm.textContent = '静笺 6 色 / 经典，两套外观';
+    }
+    /* 静笺移除“后续开放”占位行后，在底部补一行版本小字 */
+    var stage = document.getElementById('profileStage');
+    if (stage && !stage.querySelector('.m147-profile-foot')) {
+      var foot = document.createElement('div');
+      foot.className = 'm147-profile-foot';
+      foot.textContent = '医背 · V 1.47 · 为医学生而作';
+      stage.appendChild(foot);
+    }
+  } catch (e) {}
+  return ret;
+};
+
+/* ---------- 2. 底部导航线性图标（folio 用；classic 下隐藏） ---------- */
+(function __m147NavIcons() {
+  var map = { library: 'i-book', review: 'i-target', stats: 'i-chart', profile: 'i-user' };
+  var btns = document.querySelectorAll('.main-nav .nav-btn');
+  for (var i = 0; i < btns.length; i++) {
+    (function (btn) {
+      var wrap = btn.querySelector('.nav-icon-wrap');
+      if (!wrap || wrap.querySelector('.m147-nav-ico')) return;
+      var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('class', 'm147-nav-ico');
+      svg.setAttribute('aria-hidden', 'true');
+      var use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+      use.setAttribute('href', '#' + (map[btn.dataset.view] || 'i-book'));
+      svg.appendChild(use);
+      wrap.appendChild(svg);
+    })(btns[i]);
+  }
+  function syncBack() {
+    var libUse = document.querySelector('.main-nav .nav-btn[data-view="library"] .m147-nav-ico use');
+    if (libUse) libUse.setAttribute('href', document.body.classList.contains('m-nav-back') ? '#i-arrow-left' : '#i-book');
+  }
+  syncBack();
+  try { new MutationObserver(syncBack).observe(document.body, { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
+})();
+
+/* ---------- 3. 记忆分（0–100）与稳定性/难度排期 ---------- */
+function __m147Round2(n) { return Math.round(n * 100) / 100; }
+function __m147Band(score) {
+  if (score >= 90) return '稳固';
+  if (score >= 75) return '良好';
+  if (score >= 60) return '及格';
+  if (score >= 40) return '薄弱';
+  return '生疏';
+}
+/* 作答评分：填空一次答对 1 / 答错后补对或看提示 0.4 / 未答对 0；
+   翻面 记得 1 / 模糊 0.5 / 忘记或未评价 0；按题目数折算百分制 */
+function __m147ScoreAttempt(counts) {
+  var total = (counts.clozeTotal || 0) + (counts.flipTotal || 0);
+  if (!total) return 0;
+  var cur = (typeof reviewSession !== 'undefined' && reviewSession && reviewSession.current) ? reviewSession.current : null;
+  var everWrong = cur && cur.everWrong ? cur.everWrong : null;
+  var hintUsed = cur && cur.hintUsed ? cur.hintUsed : null;
+  var first = 0, retry = 0;
+  try {
+    var wraps = $$('.blank-wrap', $('#reviewContent'));
+    for (var i = 0; i < wraps.length; i++) {
+      var w = wraps[i];
+      var cid = w.dataset.cid;
+      var shown = w.classList.contains('answer-shown');
+      var correct = w.classList.contains('correct');
+      var dirty = (everWrong && everWrong.has(cid)) || (hintUsed && hintUsed.has(cid)) || shown;
+      if (correct && !dirty) first += 1;
+      else if (correct || shown) retry += 1;
+    }
+  } catch (e) {}
+  if (!first && !retry && (counts.clozeCorrect || 0) > 0) first = counts.clozeCorrect;
+  var sum = first * 1.0 + retry * 0.4 + (counts.flipRemember || 0) * 1.0 + (counts.flipFuzzy || 0) * 0.5;
+  return Math.max(0, Math.min(100, Math.round((sum / total) * 100)));
+}
+/* 旧数据兼容：没有 sched 的知识点，用最近间隔或抽背次数推导初始稳定性 */
+function __m147LegacySched(unit) {
+  var reps = parseInt(unit && unit.reviewCount, 10) || 0;
+  var lastInt = unit && unit.lastResult ? parseInt(unit.lastResult.interval, 10) : 0;
+  var s = lastInt > 0 ? lastInt : (reps > 0 ? Math.min(365, reps + 2) : 1);
+  return { s: Math.max(1, Math.min(365, s)), d: 5, reps: reps };
+}
+function normalizeSched(raw, unit) {
+  var def = __m147LegacySched(unit);
+  if (!raw || typeof raw !== 'object') return def;
+  var s = Number(raw.s), d = Number(raw.d), reps = parseInt(raw.reps, 10);
+  if (!isFinite(s) || s <= 0) s = def.s;
+  if (!isFinite(d) || d < 1 || d > 10) d = 5;
+  if (!isFinite(reps) || reps < 0) reps = def.reps;
+  return { s: __m147Round2(Math.max(0.5, Math.min(365, s))), d: __m147Round2(Math.max(1, Math.min(10, d))), reps: reps };
+}
+/* 每次交卷：更新 unit.sched 并返回 {score, band, interval, s, d}
+   与 build/sim-scheduler.js 的 newSchedule 完全同一公式（模拟用 12000 条 × 365 天验证） */
+function __m147ScheduleAfterReview(unit, counts, errors) {
+  var score = __m147ScoreAttempt(counts);
+  var band = __m147Band(score);
+  var prev = normalizeSched(unit.sched, unit);
+  var d = prev.d, s = prev.s, reps = prev.reps;
+  if (score >= 85) d -= 0.2;
+  else if (score >= 60) d -= 0.03;
+  else d += 0.25 + 0.75 * (60 - score) / 60;
+  d = Math.max(1, Math.min(10, __m147Round2(d)));
+  var q = score / 100;
+  var sNew;
+  if (reps === 0) {
+    sNew = score >= 60 ? 0.4 + 2.3 * Math.pow(q, 2) : 0.8;
+  } else if (score >= 60) {
+    var sMax = Math.max(8, 23 - 1.35 * d);
+    var grow = Math.pow(q, 1.5) * (2.05 - 0.11 * d) * Math.max(0, 1 - s / sMax);
+    if (score < 75) grow *= 0.3;
+    var daysLate = 0;
+    try { if (unit.nextReview) daysLate = Math.max(0, diffDays(unit.nextReview, todayKey())); } catch (e) {}
+    var latePenalty = 1 - Math.min(0.30, 0.07 * daysLate);
+    sNew = s * Math.max(1, (1 + grow) * latePenalty);
+  } else {
+    sNew = Math.max(0.5, Math.min(1.2, s * (0.25 + 0.002 * score)));
+  }
+  sNew = Math.max(0.5, Math.min(365, sNew));
+  var interval = Math.max(1, Math.min(365, Math.round(sNew)));
+  unit.sched = { s: __m147Round2(sNew), d: d, reps: reps + 1, last: todayKey() };
+  return { score: score, band: band, s: unit.sched.s, d: d, interval: interval };
+}
+
+/* ---------- 4. 设置页文案：抽背规则改为「记忆分 + 稳定性排期」说明 ---------- */
+function __m147PatchSettingsCopy() {
+  var stage = document.getElementById('settingsStage');
+  if (!stage) return;
+  var items = stage.querySelectorAll('.rule-list .rule-item');
+  if (items[1]) {
+    var h = items[1].querySelector('h3');
+    var p = items[1].querySelector('p');
+    if (h) h.textContent = '按记忆分安排下次复习';
+    if (p) p.textContent = '每次抽背得到一个 0–100 的记忆分：填空一次答对计 1 分、答错后补对或看了提示计 0.4 分、没答对计 0 分；翻面「记得」计 1 分、「模糊」0.5 分、「忘记 / 未评价」0 分，再按题目数折算成百分制。分数越高、题目越容易，下次就隔得越久；分不高或题难，就更快回来。';
+  }
+  var box = stage.querySelector('.formula-box');
+  if (box) {
+    box.innerHTML =
+      '记忆分 = 100 × 各题得分之和 ÷ 题目数<br>' +
+      '填空：一次答对 1 · 答错后补对 / 看提示 0.4 · 未答对 0<br>' +
+      '翻面：记得 1 · 模糊 0.5 · 忘记或未评价 0<br>' +
+      '档位：稳固 ≥90 · 良好 ≥75 · 及格 ≥60 · 薄弱 ≥40 · 生疏 &lt;40<br><br>' +
+      '每答一次，记忆稳定性 <span class="plus">S</span> 与难度 <span class="plus">D</span>（1–10）随之更新：<br>' +
+      '及格及以上 <span class="plus">→</span> 间隔随 S 拉长（分越高、题越易拉得越长；<br>越接近该题上限增长越慢，逾期会少涨一点）<br>' +
+      '不及格 <span class="plus">→</span> 稳定性回落，<span class="plus">1</span> 天后重来<br>' +
+      '首次作答：稳固约 3 天起步，生疏次日重来';
+  }
+  try { if (typeof __m147UpdateNotifyStatus === 'function') __m147UpdateNotifyStatus(); } catch (e) {}
+}
+var __m147OrigRenderSettings = renderSettings;
+renderSettings = function () {
+  var ret = __m147OrigRenderSettings.apply(this, arguments);
+  try { __m147PatchSettingsCopy(); } catch (e) {}
+  return ret;
+};
+
   boot();
 })();
 </script>
@@ -17200,12 +18339,12 @@ try {
   var TIER_ORDER = { free: 0, go: 1, plus: 2, pro: 3, max: 4, ultra: 5 };
   var TIER_LABEL = { free: '免费版', go: 'GO', plus: 'PLUS', pro: 'PRO', max: 'MAX', ultra: 'ULTRA' };
   var TIER_THEME_LINE = {
-    free: '主题：苔绿',
-    go: '主题：+ 深海蓝',
-    plus: '主题：+ 杏黄',
-    pro: '主题：+ 暮紫',
-    max: '主题：+ 砖红',
-    ultra: '主题：+ 香槟金 · 七彩'
+    free: '外观：静笺 6 色 / 经典双主题',
+    go: '外观：静笺 6 色 / 经典双主题',
+    plus: '外观：静笺 6 色 / 经典双主题',
+    pro: '外观：静笺 6 色 / 经典双主题 + 会员卡呼吸光',
+    max: '外观：静笺 6 色 / 经典双主题 + 会员卡呼吸光',
+    ultra: '外观：静笺 6 色 / 经典双主题 + 会员卡呼吸光'
   };
 
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -17414,9 +18553,9 @@ try {
   /* ---------- 1.42 下级页平移转场 + 边缘跟手返回 ---------- */
   var pageAnimating = false;
   var libScrollMem = Object.create(null);
-  var PAGE_DUR = 440;
+  var PAGE_DUR = 340;
   var PAGE_EASE = 'cubic-bezier(.22,.78,.22,1)';
-  var PAGE_DIM = 0.08; /* 1.46 方案 B：新页覆盖旧页，旧页停留原位仅轻压暗 8% */
+  var PAGE_DIM = 0.08; /* 1.46 遗留常量（1.47 起转场不再压暗整页）；保留定义防止旧引用报错 */
 
   function vwWidth() { return window.innerWidth || docEl.clientWidth || 390; }
 
@@ -17572,91 +18711,72 @@ try {
     layer.classList.add('m146-cover-bg');
   }
 
-  /* 1.46 方案 B：新页覆盖，旧页不动
-     push：旧页快照原地不动并轻压暗 8%；抓取新页快照包在整页不透明封面层，置顶从右滑入覆盖；
-     pop ：当前子页快照包在整页不透明封面层，整体向右退出；上级页留在原位；
-     底部导航 z-index 70 始终最上层，转场层 z-index 66，新页封面层 z-index 67。 */
+  /* 1.47 · 轻量交叉淡切（取代 1.46 方案 B 全屏封面）：
+     push：旧页快照向左轻移 28px 并淡出（300ms）；新页原位从右侧 46px 滑入并淡入（340ms）；
+     pop ：旧页快照向右 42px 滑出并淡出；上级页从左侧 -24px 归位并淡入（340ms）；
+     不再抓取新页整页封面、不再整页压暗，透明容器直接可见自身底色。 */
   function animateParallaxPair(mode, snap, liveEl, duration, done) {
     if (!snap || !snap.clone || !liveEl) { if (done) done(); return; }
     pageAnimating = true;
     document.body.classList.add('m-page-animating');
-    var w = vwWidth();
     var dur = duration || PAGE_DUR;
     var clone = snap.clone;
     var layer = snap.layer;
-    var dim = null;
-    var newSnap = null;
-    var moveEl = null;
-    var anims = [];
+    var isPush = mode === 'push';
+    var cleaned = false;
+    var cleanup = function () {
+      if (cleaned) return;
+      cleaned = true;
+      try { snap.layer.remove(); } catch (e) {}
+      try { liveEl.style.transform = ''; liveEl.style.opacity = ''; liveEl.style.willChange = ''; liveEl.style.transition = ''; } catch (e) {}
+      try { liveEl.classList.remove('m147-in'); } catch (e) {}
+      try { clone.style.transform = ''; clone.style.opacity = ''; } catch (e) {}
+      pageAnimating = false;
+      document.body.classList.remove('m-page-animating');
+      if (done) { try { done(); } catch (e) {} }
+    };
+    if (typeof liveEl.animate !== 'function') { window.setTimeout(cleanup, 0); return; }
+    layer.classList.remove('m146-cover-bg');
+    layer.style.zIndex = '66';
+    layer.style.pointerEvents = 'none';
+    clone.style.transform = 'translate3d(0,0,0)';
+    clone.style.opacity = '1';
+    liveEl.style.transition = 'none';
+    liveEl.style.willChange = 'transform, opacity';
+    liveEl.style.transform = isPush ? 'translate3d(46px,0,0)' : 'translate3d(-24px,0,0)';
+    liveEl.style.opacity = '0';
+    if (isPush) liveEl.classList.add('m147-in');
+    void liveEl.offsetWidth;
+    var aLive = liveEl.animate(isPush ? [
+      { transform: 'translate3d(46px,0,0)', opacity: 0 },
+      { transform: 'translate3d(0,0,0)', opacity: 1 }
+    ] : [
+      { transform: 'translate3d(-24px,0,0)', opacity: 0 },
+      { transform: 'translate3d(0,0,0)', opacity: 1 }
+    ], { duration: dur, easing: PAGE_EASE, fill: 'both' });
+    var aSnap = clone.animate(isPush ? [
+      { transform: 'translate3d(0,0,0)', opacity: 1 },
+      { transform: 'translate3d(-28px,0,0)', opacity: 0 }
+    ] : [
+      { transform: 'translate3d(0,0,0)', opacity: 1 },
+      { transform: 'translate3d(42px,0,0)', opacity: 0 }
+    ], { duration: Math.max(200, dur - 30), easing: PAGE_EASE, fill: 'both' });
     var finished = false;
-    var pending = 0;
+    var pending = 2;
     var timer = 0;
-    function add(el, frames, easing, extra) {
-      if (!el) return;
-      var opts = { duration: dur, easing: easing || PAGE_EASE, fill: 'both' };
-      if (extra) for (var k in extra) opts[k] = extra[k];
-      if (typeof el.animate !== 'function') return null;
-      var a = el.animate(frames, opts);
-      pending++;
-      anims.push(a);
-      return a;
-    }
-    if (mode === 'push') {
-      /* 旧页快照封面层保持静止；压暗层盖在旧页上、新页之下 */
-      addPageCoverBg(layer);
-      dim = makePageDim(layer, true);
-      clone.style.transform = 'translate3d(0,0,0)';
-      /* 新页整体抓成快照，放进独立不透明封面层，避免半透明容器透出旧页文字 */
-      newSnap = makePanelSnapshot(liveEl, document.body);
-      if (newSnap) {
-        addPageCoverBg(newSnap.layer);
-        newSnap.layer.classList.add('m146-front-cover');
-        newSnap.layer.style.zIndex = '67';
-        newSnap.clone.style.transform = 'translate3d(0,0,0)';
-        moveEl = newSnap.layer;
-        moveEl.style.transform = 'translate3d(' + w + 'px,0,0)';
-        void moveEl.offsetWidth;
-        add(dim, [{ opacity: 0 }, { opacity: PAGE_DIM }], PAGE_EASE);
-        add(moveEl, [
-          { transform: 'translate3d(' + w + 'px,0,0)' },
-          { transform: 'translate3d(0,0,0)' }
-        ], PAGE_EASE);
-      } else {
-        add(dim, [{ opacity: 0 }, { opacity: PAGE_DIM }], PAGE_EASE);
-      }
-    } else {
-      /* 子页快照封面层整体向右退出；上级页已经渲染在下方且不位移 */
-      addPageCoverBg(layer);
-      layer.classList.add('m146-exit-cover');
-      clone.style.transform = 'translate3d(0,0,0)';
-      moveEl = layer;
-      moveEl.style.transform = 'translate3d(0,0,0)';
-      void moveEl.offsetWidth;
-      add(moveEl, [
-        { transform: 'translate3d(0,0,0)' },
-        { transform: 'translate3d(' + w + 'px,0,0)' }
-      ], PAGE_EASE);
-    }
-    function finish() {
+    var end = function () {
       if (finished) return;
       finished = true;
       window.clearTimeout(timer);
-      if (moveEl) moveEl.style.transform = mode === 'push' ? 'translate3d(0,0,0)' : 'translate3d(' + w + 'px,0,0)';
-      if (dim) dim.style.opacity = mode === 'push' ? String(PAGE_DIM) : '0';
-      anims.forEach(function (a) { try { a.cancel(); } catch (e) {} });
-      if (done) { try { done(); } catch (e) {} }
-      if (newSnap && newSnap.layer && newSnap.layer.parentNode) {
-        try { newSnap.layer.parentNode.removeChild(newSnap.layer); } catch (e) {}
-      }
-      pageAnimating = false;
-      document.body.classList.remove('m-page-animating');
-    }
-    if (!pending) { window.setTimeout(finish, 0); return; }
-    anims.forEach(function (a) {
-      a.onfinish = function () { if (--pending <= 0) finish(); };
-      a.oncancel = function () {};
-    });
-    timer = window.setTimeout(finish, dur + 160);
+      try { aLive.cancel(); } catch (e) {}
+      try { aSnap.cancel(); } catch (e) {}
+      cleanup();
+    };
+    aLive.onfinish = function () { if (--pending <= 0) end(); };
+    aSnap.onfinish = function () { if (--pending <= 0) end(); };
+    aLive.oncancel = function () {};
+    aSnap.oncancel = function () {};
+    timer = window.setTimeout(end, dur + 160);
   }
 
   function setPageAnimatingClass() {
@@ -17899,9 +19019,13 @@ try {
       var w = sw.prep.w || vwWidth();
       var boundary = Math.max(0, Math.min(w, t.clientX));
       sw.boundary = boundary;
+      /* 1.47：子层快照跟手右移；上级层 -24px→0 归位、由 0.35→1 浮现（不再压暗） */
+      var progMove = Math.max(0, Math.min(1, boundary / Math.max(1, w)));
       sw.prep.snap.clone.style.transform = 'translate3d(' + boundary + 'px,0,0)';
-      if (sw.prep.dim) sw.prep.dim.style.opacity = String(PAGE_DIM * (boundary / Math.max(1, w)));
-      if (sw.prep.liveEl) sw.prep.liveEl.style.transform = 'translate3d(0,0,0)';
+      if (sw.prep.liveEl) {
+        sw.prep.liveEl.style.transform = 'translate3d(' + (-24 + 24 * progMove) + 'px,0,0)';
+        sw.prep.liveEl.style.opacity = String(0.35 + 0.65 * progMove);
+      }
     }, { capture: true, passive: false });
 
     function finishSwipe(e, cancelled) {
@@ -17917,35 +19041,84 @@ try {
       var vx = cancelled ? 0 : (t ? (t.clientX - sw.lastX) / dt : 0);
       var velocity = Math.max(sw.vx || 0, vx || 0);
       var boundary = sw.boundary || 0;
-      var dimFrom = PAGE_DIM * (boundary / Math.max(1, w));
-      var shouldComplete = !cancelled && (boundary > w * 0.32 || (velocity > 0.45 && boundary > 28));
+      var prog = Math.max(0, Math.min(1, boundary / Math.max(1, w)));
+      /* 1.47：位移 > 96px 或速度 > 0.45px/ms 视为完成；完成 250ms 收尾 / 回弹 260ms */
+      var shouldComplete = !cancelled && (boundary > 96 || (velocity > 0.45 && boundary > 28));
+      var clearLive = function () {
+        if (!prep.liveEl) return;
+        try {
+          prep.liveEl.style.transform = '';
+          prep.liveEl.style.opacity = '';
+          prep.liveEl.style.willChange = '';
+          prep.liveEl.style.transition = '';
+        } catch (err) {}
+      };
+      var canAnimate = typeof prep.snap.clone.animate === 'function';
+      if (!canAnimate) {
+        if (shouldComplete) {
+          try { prep.snap.layer.remove(); } catch (err) {}
+          document.body.classList.remove('m-page-swiping', 'm-page-animating');
+          if (prep.finalize) { try { prep.finalize(); } catch (err) {} }
+        } else {
+          if (prep.restore) { try { prep.restore(); } catch (err) {} }
+          try { prep.snap.layer.remove(); } catch (err) {}
+          document.body.classList.remove('m-page-swiping', 'm-page-animating');
+        }
+        clearLive();
+        updateFloating();
+        return;
+      }
       if (shouldComplete) {
-        animatePagePair(
-          prep.snap.clone, boundary, w,
-          prep.liveEl, 0, 0,
-          380, PAGE_EASE,
-          function () {
-            try { prep.snap.layer.remove(); } catch (err) {}
-            document.body.classList.remove('m-page-swiping');
-            if (prep.finalize) prep.finalize();
-            updateFloating();
-          },
-          prep.dim, dimFrom, 0
-        );
+        var a1 = prep.snap.clone.animate([
+          { transform: 'translate3d(' + boundary + 'px,0,0)', opacity: 1 },
+          { transform: 'translate3d(' + w + 'px,0,0)', opacity: 0 }
+        ], { duration: 250, easing: PAGE_EASE, fill: 'both' });
+        var a2 = prep.liveEl ? prep.liveEl.animate([
+          { transform: 'translate3d(' + (-24 + 24 * prog) + 'px,0,0)', opacity: 0.35 + 0.65 * prog },
+          { transform: 'translate3d(0,0,0)', opacity: 1 }
+        ], { duration: 280, easing: PAGE_EASE, fill: 'both' }) : null;
+        var doneC = false;
+        var endC = function () {
+          if (doneC) return;
+          doneC = true;
+          try { a1.cancel(); } catch (err) {}
+          if (a2) { try { a2.cancel(); } catch (err) {} }
+          try { prep.snap.layer.remove(); } catch (err) {}
+          document.body.classList.remove('m-page-swiping', 'm-page-animating');
+          if (prep.finalize) { try { prep.finalize(); } catch (err) {} }
+          clearLive();
+          updateFloating();
+        };
+        var pC = a2 ? 2 : 1;
+        a1.onfinish = function () { if (--pC <= 0) endC(); };
+        if (a2) a2.onfinish = function () { if (--pC <= 0) endC(); };
+        window.setTimeout(endC, 420);
       } else {
-        animatePagePair(
-          prep.snap.clone, boundary, 0,
-          prep.liveEl, 0, 0,
-          300, 'cubic-bezier(.2,.8,.3,1)',
-          function () {
-            /* 先把原页面状态恢复完整，再移除快照，避免闪跳 */
-            if (prep.restore) { try { prep.restore(); } catch (err) {} }
-            try { prep.snap.layer.remove(); } catch (err) {}
-            document.body.classList.remove('m-page-swiping');
-            updateFloating();
-          },
-          prep.dim, dimFrom, 0
-        );
+        var b1 = prep.snap.clone.animate([
+          { transform: 'translate3d(' + boundary + 'px,0,0)', opacity: 1 },
+          { transform: 'translate3d(0,0,0)', opacity: 1 }
+        ], { duration: 260, easing: PAGE_EASE, fill: 'both' });
+        var b2 = prep.liveEl ? prep.liveEl.animate([
+          { transform: 'translate3d(' + (-24 + 24 * prog) + 'px,0,0)', opacity: 0.35 + 0.65 * prog },
+          { transform: 'translate3d(-24px,0,0)', opacity: 0.35 }
+        ], { duration: 220, easing: PAGE_EASE, fill: 'both' }) : null;
+        var doneB = false;
+        var endB = function () {
+          if (doneB) return;
+          doneB = true;
+          try { b1.cancel(); } catch (err) {}
+          if (b2) { try { b2.cancel(); } catch (err) {} }
+          /* 先把原页面状态恢复完整，再移除快照，避免闪跳 */
+          if (prep.restore) { try { prep.restore(); } catch (err) {} }
+          try { prep.snap.layer.remove(); } catch (err) {}
+          document.body.classList.remove('m-page-swiping', 'm-page-animating');
+          clearLive();
+          updateFloating();
+        };
+        var pB = b2 ? 2 : 1;
+        b1.onfinish = function () { if (--pB <= 0) endB(); };
+        if (b2) b2.onfinish = function () { if (--pB <= 0) endB(); };
+        window.setTimeout(endB, 420);
       }
     }
     document.addEventListener('touchend', function (e) { finishSwipe(e, false); }, { capture: true, passive: true });
@@ -18017,16 +19190,16 @@ try {
     document.body.classList.add('m-page-animating');
     var w = vwWidth();
     snap.layer.style.pointerEvents = 'none';
-    /* 1.46 方案 B：上级页留在原位作为底页（不位移），子页快照在上层跟手右移，底页轻微压暗 */
-    var dim = document.createElement('div');
-    dim.className = 'm145-page-dim';
-    dim.style.opacity = '0';
-    snap.layer.insertBefore(dim, snap.clone);
+    snap.layer.style.zIndex = '66';
+    /* 1.47：上级页在快照下方 -24px / 0.35 起步，随手指进度归位浮现；不再建压暗层 */
     snap.clone.style.transform = 'translate3d(0px,0,0)';
-    libraryPanel.style.transform = 'translate3d(0px,0,0)';
+    libraryPanel.style.transition = 'none';
+    libraryPanel.style.willChange = 'transform, opacity';
+    libraryPanel.style.transform = 'translate3d(-24px,0,0)';
+    libraryPanel.style.opacity = '0.35';
     return {
       snap: snap,
-      dim: dim,
+      dim: null,
       liveEl: libraryPanel,
       w: w,
       editingNow: editingNow,
@@ -18145,7 +19318,9 @@ try {
   var lastReverted = '';
 
   function enforceTheme() {
-    if (!mq.matches) return;
+    /* 1.47：外观主题改为「静笺 / 经典」双主题 + 静笺 6 色，由 hook147 统一管理，不再按会员等级限制 */
+    lastReverted = '';
+    return;
     var saved = '';
     try { saved = localStorage.getItem(THEME_KEY) || ''; } catch (e) { /* ignore */ }
     if (!saved || saved === 'green') { lastReverted = ''; return; }
@@ -18162,6 +19337,8 @@ try {
   }
 
   function decorateThemeGrid() {
+    /* 1.47：主题弹窗由 hook147 的 __m147RenderThemeGrid 接管（外观卡片 + 强调色），此处不再注入会员锁定角标 */
+    return;
     var grid = document.getElementById('themeGrid');
     if (!grid) return;
     var tier = currentTier();
@@ -18280,11 +19457,17 @@ try {
     });
     var themeRow = stage.querySelector('[data-profile-action="theme"] .profile-menu-value');
     if (themeRow) {
-      var saved = '';
-      try { saved = localStorage.getItem(THEME_KEY) || ''; } catch (e) { /* ignore */ }
-      if (THEME_TITLES[saved]) {
-        var label = THEME_TITLES[saved] + '主题';
-        if (themeRow.textContent !== label) themeRow.textContent = label;
+      /* 1.47：外观主题文案由 hook147 提供（静笺·松青 / 经典） */
+      var label147 = (typeof window.__yb147ThemeRowLabel === 'function') ? window.__yb147ThemeRowLabel() : '';
+      if (label147) {
+        if (themeRow.textContent !== label147) themeRow.textContent = label147;
+      } else {
+        var saved = '';
+        try { saved = localStorage.getItem(THEME_KEY) || ''; } catch (e) { /* ignore */ }
+        if (THEME_TITLES[saved]) {
+          var label = THEME_TITLES[saved] + '主题';
+          if (themeRow.textContent !== label) themeRow.textContent = label;
+        }
       }
     }
     /* 游客：订阅会员行标注「需登录」 */
@@ -19716,6 +20899,53 @@ try {
   window.setTimeout(scan, 600);
   window.setTimeout(scan, 1800);
 })();
+/* ==========================================================================
+   1.47 · 版本号补丁：把界面里露出的旧版本串（V 1.33–1.46）统一为 V 1.47
+   （theme143/144/145.js 先写入 1.43/1.44/1.46，本文件在其后运行并持续兜底）
+   ========================================================================== */
+(function () {
+  function fixText(v) {
+    if (!v) return v;
+    if (/V\s*1\.47/.test(v)) return v.replace(/V\s*1\.4[0-6]\s*·\s*V\s*1\.47/g, 'V 1.47');
+    return v.replace(/V\s*1\.(3[3-9]|4[0-6])/g, 'V 1.47');
+  }
+  function patchNode(node) {
+    if (!node) return;
+    if (node.nodeType === 3) {
+      var s = node.nodeValue || '';
+      var t = fixText(s);
+      if (t !== s) node.nodeValue = t;
+      return;
+    }
+    if (node.nodeType !== 1) return;
+    if (node.children && node.children.length) {
+      var walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, null);
+      var n;
+      while ((n = walker.nextNode())) {
+        var v = n.nodeValue || '';
+        var t2 = fixText(v);
+        if (t2 !== v) n.nodeValue = t2;
+      }
+    } else if (node.textContent) {
+      var t3 = fixText(node.textContent);
+      if (t3 !== node.textContent) node.textContent = t3;
+    }
+  }
+  function scan() {
+    var list = document.querySelectorAll('.profile-menu-value, .eyebrow, [data-version], .about-version, .version-pill, .brand-sub, .foot-brand');
+    for (var i = 0; i < list.length; i++) patchNode(list[i]);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan);
+  else scan();
+  try {
+    var mo = new MutationObserver(function () { scan(); });
+    mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+  } catch (e) {}
+  window.setTimeout(scan, 600);
+  window.setTimeout(scan, 1800);
+  window.setTimeout(scan, 3200);
+})();
+
 </script>
 </body>
 </html>

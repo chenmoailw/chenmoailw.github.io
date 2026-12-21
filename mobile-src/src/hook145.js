@@ -433,20 +433,70 @@ function __m145NotifyCfg() {
   if (!/^\d{2}:\d{2}$/.test(String(n.time || ''))) n.time = '20:00';
   return n;
 }
-function __m145SendSystemNotify() {
-  let due = 0, total = 0;
+function __m145DueToday() {
+  let due = 0;
   try {
     if (window.__yb139 && typeof window.__yb139.dueCount === 'function') due = window.__yb139.dueCount();
     else if (window.__yb140 && typeof window.__yb140.dueCount === 'function') due = window.__yb140.dueCount();
   } catch (e) {}
+  return Math.max(0, Number(due) || 0);
+}
+/* 1.47：最近一个未来到期日的知识点数量（今日为 0 时给系统提醒兜底，防止次日断档） */
+function __m145UpcomingDue() {
+  try {
+    const today = todayKey();
+    const units = typeof reviewableUnits === 'function' ? reviewableUnits() : [];
+    let best = '', count = 0;
+    for (let i = 0; i < units.length; i++) {
+      const nr = units[i].nextReview;
+      if (!nr || nr <= today) continue;
+      if (!best || nr < best) { best = nr; count = 1; }
+      else if (nr === best) count += 1;
+    }
+    return { due: count, date: best };
+  } catch (e) { return { due: 0, date: '' }; }
+}
+let __m145LastPayload = null;
+function __m145NotifyStatusText() {
+  const native = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.yibeiNotify);
+  if (!native) return '当前为网页预览环境：提醒设置会保存，系统定时通知需在 iOS 版生效。';
+  const st = window.__yb147NotifyStatus || null;
+  if (st && st.status === 'denied') return '系统通知权限被关闭了：请到 iPhone「设置 › 通知 › 医背」打开“允许通知”，再回来看这个开关。';
+  const p = __m145LastPayload;
+  const t = (st && st.time) || (p && p.time) || '20:00';
+  if (p && p.enabled === false) return '已关闭每日提醒：系统不会安排通知。';
+  if (p && p.dueToday > 0) return '系统定时通知已接入：每天 ' + t + ' 提醒你当日还有 ' + p.dueToday + ' 个知识点没背。';
+  if (p && p.nextDue > 0) return '今日已清空：每天 ' + t + ' 仍会提醒；当天没有到期任务时，会改为提示最近 ' + (p.nextDate || '之后') + ' 的 ' + p.nextDue + ' 个到期知识点。';
+  return '系统定时通知已接入：每天 ' + t + ' 提醒一次，今天全部背完时不会打扰。';
+}
+function __m147UpdateNotifyStatus() {
+  try {
+    const el = document.getElementById('m145NotifyStatus');
+    if (el) el.textContent = __m145NotifyStatusText();
+  } catch (e) {}
+}
+window.__m147UpdateNotifyStatus = __m147UpdateNotifyStatus;
+function __m145SendSystemNotify() {
+  let total = 0;
   try { total = typeof reviewableUnits === 'function' ? reviewableUnits().length : (state.units || []).length; } catch (e) {}
   const cfg = __m145NotifyCfg();
-  const payload = { enabled: !!cfg.enabled, time: cfg.time, due: Math.max(0, Number(due) || 0), total: Math.max(0, Number(total) || 0) };
+  const dueToday = __m145DueToday();
+  const up = __m145UpcomingDue();
+  /* 旧 1.45 壳只认 due：今日为 0 时用“最近未来到期日”的数量兜底，
+     避免“当天清空 → 取消每日提醒 → 次日没有通知”的断档 */
+  const remindDue = dueToday > 0 ? dueToday : up.due;
+  const payload = {
+    enabled: !!cfg.enabled, time: cfg.time,
+    due: Math.max(0, Number(remindDue) || 0), total: Math.max(0, Number(total) || 0),
+    dueToday: dueToday, nextDue: up.due, nextDate: up.date
+  };
+  __m145LastPayload = payload;
   try {
     if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.yibeiNotify) {
       window.webkit.messageHandlers.yibeiNotify.postMessage(payload);
     }
   } catch (e) {}
+  try { __m147UpdateNotifyStatus(); } catch (e) {}
   return payload;
 }
 try {
@@ -472,7 +522,7 @@ function __m145NotifyCardHtml() {
         '<div class="m145-notify-copy"><strong>提醒时间</strong><span>到点仅提醒一次，复习完成后自动取消</span></div>' +
         '<input class="m145-time-input" id="m145NotifyTime" type="time" value="' + cfg.time + '" ' + (cfg.enabled ? '' : 'disabled') + ' aria-label="每日提醒时间">' +
       '</div>' +
-      '<div class="m145-notify-status">' + (native ? '系统定时通知已接入；内容为「今日尚未复习，还有 n 个知识点等着你」，全部完成时不会打扰。' : '当前为网页预览环境：提醒设置会保存，系统定时通知需在 1.46 iOS 自用版生效。') + '</div>' +
+      '<div class="m145-notify-status" id="m145NotifyStatus">' + __m145NotifyStatusText() + '</div>' +
     '</div>' +
   '</section>';
 }
