@@ -29,61 +29,23 @@ function get(url, depth = 0) {
   });
 }
 
-const BRIEF_SECTION = `
-医背 · AI 工作必读（1.47 移动端交接版）
-最后更新：2026-12-21 ｜ 形态：单文件 PWA + 可离线重建源码 + iOS WebView 壳
-读取方式：搜索 AI_WORK_BRIEF，或读取 #ai-work-brief 的 textContent。完整交接说明见包内 AI_HANDOFF.md。
+const BRIEF_SECTION = fs.readFileSync(path.join(__dirname, 'brief-200.txt'), 'utf8');
 
-一、硬规则（每轮先讨论）
-- 用户每轮提出新优化/修改需求，先别改代码：用简明直白的话说明①能否做②打算怎么改③风险/取舍并给推荐，等用户确认再动手；已确认方案续改或修 bug 不重复讨论。
-- 改动前先读本段与实际代码，不凭记忆猜锚点；改完必须真实运行验证、无报错、不破坏既有功能；每次迭代同步更新本段与版本号（用户说“原地优化/不升版本”时不改版本号）。
-- 保留用户数据：不清 localStorage、不重置回收站/备份；不要建议用户清除网站数据（会丢知识点）。
-- 桌面端停在 1.33，不与移动端强制同步；移动端只维护 PWA 与 iOS 壳；医学名词不擅自改写，文案保持口语、不模板腔。
-- 当前版本 1.47：页面标题「医背 1.47」、设置/我的显示 V 1.47、SW 缓存 yibei-1.47-v1。1.47 只发网页版；IPA 等用户另行通知再重打，ios-shell/Yibei/web 仍是 1.46 离线兜底。
-
-二、架构与源码入口
-- 生成链：build/base-1.33.html（只读基线）→ build/transform.js 的 patchMobile() 定点改写 → 注入 CSS：mobile + theme143 + theme144 + theme145 + theme147；JS：mobile.js + theme143/144/145/147.js；并在 boot() 前注入 hook137…hook145 + hook147 → 生成 index.html。禁止直接改生成后的 index.html；改 src/* 或 build/transform.js 后执行 node build/transform.js 重建（有本地基线时无需联网）。
-- 1.47 新增文件：src/theme147.css（“静笺”外观层 + 全站新动效）、src/theme147.js（版本补丁）、src/hook147.js（外观主题管理 / 记忆分排期 / 设置文案 / 导航线性图标）、build/sim-scheduler.js（排期模拟，不参与构建）、build/sim-report-1.47.txt（模拟报告）。
-- 发布：源码在 chenmoailw/chenmoailw.github.io 仓库 mobile-src/，推 main 触发 Actions 重建并发布 GitHub Pages；线上成品 https://chenmoailw.github.io/ 。iOS 壳仓库 chenmoailw/yibei-ios（壳联网启动自动下载线上 index 到 ApplicationSupport/web/index.html，网页升级无需重打 IPA）。
-- 关键数据键：state 用 localStorage yibei_v1_state（schema 3；1.47 新增 unit.sched={s,d,reps,last} 与 lastResult.score/history.score，向后兼容）；账号 yibei_v131_users / yibei_v131_session；会员 yibei_v132_memberships；外观 yibei_v147_style={theme:'folio'|'classic',accent}（yibei_v133_theme 自 1.47 起废弃不再写入）；键盘锁 yibei_v141_kb_lock；开机图 sessionStorage yibei_splash_seen_v1。
-
-三、核心复习规则（1.47 起）
-- 五视图、单位、挖空/翻面、同一空错≥3 次直显、翻面 0/1/2、未评价按忘记、全对 900ms 收束、2 秒自动下一题、归纳夹嵌套/回收站/多选转移/备份增量合并，均同 1.46。
-- 记忆分（0–100）：填空一次答对 1 分、答错后补对或看提示 0.4 分、未答对 0；翻面 记得 1 / 模糊 0.5 / 忘记或未评价 0；score=round(100×Σ÷题数)。档位：稳固≥90 / 良好≥75 / 及格≥60 / 薄弱≥40 / 生疏<40。
-- 稳定性排期（unit.sched={s,d,reps}，公式见 hook147.__m147ScheduleAfterReview，与 sim-scheduler.js 完全一致）：首次：score≥60 → S=0.4+2.3·q²，否则 S=0.8；之后及格：Smax=max(8,23−1.35D)，grow=q^1.5·(2.05−0.11D)·max(0,1−S/Smax)，score<75 时 grow×0.3，逾期惩罚 1−min(.30,.07×逾期天数)，S'=S·max(1,(1+grow)·penalty)；不及格：S'=clamp(S·(0.25+0.002·score),0.5,1.2) 次日重来；D 更新：≥85 −0.2 / ≥60 −0.03 / 其余 +0.25+0.75·(60−score)/60，clamp 1–10；interval=clamp(round(S'),1,365)。旧数据无 sched 时用 lastResult.interval 或 reviewCount 推导。用户 1.45 暂缓的“第 8 项（评分+排期+模拟）”已在 1.47 按用户明确要求实施，公式即以上，勿擅自再改。
-- 模拟结论（12000 条 × 365 天，build/sim-report-1.47.txt）：稳态保持率 90.9% vs 旧 89.8%、年末回忆率 95.1% vs 93.7%、总复习 −19%、日负荷 P95 −48%、日峰值 −38%。
-
-四、1.47 主题与动效（勿回退）
-1) 两套外观：folio「静笺」（默认：象牙纸 #F4F1E7 + 细线软阴影 + 松青主色，可换 6 种强调色 teal/indigo/plum/clay/olive/ink）与 classic「经典」（原 1.46 圆章波普全套外观 + 3D 果冻导航）。原 7 套颜色主题已删除。主题弹窗＝外观卡片 + 静笺强调色；存储 yibei_v147_style；applyTheme/currentTheme/renderThemeGrid/setupTheme 已由 hook147 重写。
-2) 动效统一为新体系（两主题共用）：页面转场＝轻量交叉淡切（push 新页右移 46px 淡入 340ms / 旧页快照 −28px 淡出；pop 上级页 −24px→0 淡入 / 子页 +42px 淡出）；左缘右滑＝子层跟手右移、上级层 −24px→0 且 0.35→1 浮现，阈值 96px 或 0.45px/ms，结束清 inline；Tab 切换＝淡入上浮；答题判定＝绿勾/红叉抖动+旁注答案；翻面卡＝3D 感翻入；开关＝松青回弹+时间框联动；柱图＝错峰生长；prefers-reduced-motion 全降级。
-3) 1.46 专项（方案 B 全屏封面转场 / 提醒开关明黄轨）已按用户要求废止，禁止回退：不再用全屏封面与整页压暗；开关开态为松青轨（保留标准 label.switch.m145-notify-switch + .switch-track 单 ::after 白点结构）。
-4) 其他已验收体验不得回退：底部导航（classic=果冻 3D 图标引擎 hook144/145；folio=线性图标 .m147-nav-ico + 松青胶囊，长按拖动/滑出取消/返回键变← 保留）、知识库逐层下钻、编辑页标题即正文首行与三行工具栏、抽背处就地编辑与 data-answer-html、全对磨砂底板、未来 14 天图表横纵滚、切 tab 恢复滚动、冷启动夜航开机图、圆章波普/静笺外观、会员档位。
-5) 系统提醒（1.47 修）：web 发送 {enabled,time,due,total,dueToday,nextDue,nextDate}；due=今日到期数，为 0 时用“最近未来到期日”的数量兜底（修复当天清空→取消每日提醒→次日无通知）。iOS 壳源码同步增强（启动即申请权限、状态回传 window.__yb147NotifyStatus），1.47 未重打 IPA；旧 1.45 壳联网启动拉取线上网页即可受益。
-
-五、常用代码锚点（改前搜索确认）
-- hook147.js：__m147ApplyStyle / __m147ScoreAttempt / __m147ScheduleAfterReview / normalizeSched / __m147RenderThemeGrid / __m147PatchSettingsCopy / __m147NavIcons。hook145.js：__m145SendSystemNotify / __m145UpcomingDue / #m145NotifyCard。
-- mobile.js：animateParallaxPair（1.47 已改写为轻量交叉淡切，PAGE_DUR=340）/ beginInteractiveBack / finishSwipe / setupEdgeBack；hook144.js：__m144Nav* 导航引擎。
-- 复习：finalizeCurrentUnit（调用 __m147ScheduleAfterReview）、computeAttemptCounts、FLIP_POINTS、nextUnit；数据：loadState、normalizeUnit、normalizeHistory、exportBackup、__yb138.importBackupMerge。
-
-六、交接提示
-- 改后验收：node build/transform.js；node build/verify.js；node build/sim-scheduler.js（应全 PASS）；本地起静态服务，402×874 验证：两套外观+6 色切换、知识库下钻/返回/左缘右滑、抽背判分与记忆分结果卡、通知 payload（模拟 webkit 桥）、无 console/page error。
-- 若手机仍显示旧版：关掉重开 1–2 次或带 ?v=147 访问，看到 V 1.47 即可；不要清除网站数据。
-`;
 
 function injectBrief(html) {
-  html = html.replace('<title>医背 1.33 · 医学生的抽背备忘录</title>', '<title>医背 1.47 · 医学生的抽背备忘录（移动端）</title>');
-  html = html.replace('医背 1.33 — 面向医学生的知识点备忘录', '医背 1.47 移动端 — 面向医学生的知识点备忘录');
-  html = html.replace('医背 1.33 · 为医学生而作', '医背 1.47 · 为医学生而作');
-  html = html.replace(/SETTINGS · V 1\.(?:33|34|35|36|37|38|39|4[0-6])/g, 'SETTINGS · V 1.47');
-  html = html.replace('<span class="version-pill">V 1.33</span>', '<span class="version-pill">V 1.47</span>');
-  html = html.replace('<span>VERSION 1.33</span>', '<span>VERSION 1.47</span>');
-  html = html.replace("const APP_VERSION = '1.33';", "const APP_VERSION = '1.47';");
-  html = html.replace(/V 1\.4[0-6]<\/span>/g, 'V 1.47</span>');
+  html = html.replace('<title>医背 1.33 · 医学生的抽背备忘录</title>', '<title>医背 2.0 · 医学生的抽背备忘录（网页先行版）</title>');
+  html = html.replace('医背 1.33 — 面向医学生的知识点备忘录', '医背 2.0 网页先行版 — 面向医学生的知识点备忘录');
+  html = html.replace('医背 1.33 · 为医学生而作', '医背 2.0 · 为医学生而作');
+  html = html.replace(/SETTINGS · V 1\.(?:33|34|35|36|37|38|39|4[0-6])/g, 'SETTINGS · V 2.0');
+  html = html.replace('<span class="version-pill">V 1.33</span>', '<span class="version-pill">V 2.0</span>');
+  html = html.replace('<span>VERSION 1.33</span>', '<span>VERSION 2.0</span>');
+  html = html.replace("const APP_VERSION = '1.33';", "const APP_VERSION = '2.0';");
+  html = html.replace(/V 1\.4[0-6]<\/span>/g, 'V 2.0</span>');
   const open = /<script type="text\/plain" id="ai-work-brief"[^>]*>/;
   const m = html.match(open);
   must(!!m, '找不到 AI 必读块');
   const head = m[0]
-    .replace('data-version="1.33"', 'data-version="1.47"')
+    .replace('data-version="1.33"', 'data-version="2.0"')
     .replace('data-updated="2026-12-14"', 'data-updated="2026-12-21"');
   html = html.replace(m[0], head);
   const start = html.indexOf(head) + head.length;
@@ -1612,6 +1574,15 @@ function patchMobile(html) {
       '\n' + hook147 + '\n  boot();\n})();\n</script>',
       'hook-147');
   }
+  // 14.5) 2.0 「青岚」网页先行版：外观/备忘录/评分排期/回退入口，同样插在 boot() 之前
+  const hook200Path = path.join(ROOT, 'src', 'hook200.js');
+  if (fs.existsSync(hook200Path)) {
+    const hook200 = fs.readFileSync(hook200Path, 'utf8');
+    html = replaceOnce(html,
+      '\n  boot();\n})();\n</script>',
+      '\n' + hook200 + '\n  boot();\n})();\n</script>',
+      'hook-200');
+  }
 
   // 15) 1.47 记忆分排期：替换 finalizeCurrentUnit 旧公式，并把记忆分写入 sched / lastResult / history / 结果卡
   html = replaceOnce(html,
@@ -1732,6 +1703,8 @@ async function main() {
   if (fs.existsSync(theme145Path)) css += '\n' + fs.readFileSync(theme145Path, 'utf8');
   const theme147Path = path.join(ROOT, 'src', 'theme147.css');
   if (fs.existsSync(theme147Path)) css += '\n' + fs.readFileSync(theme147Path, 'utf8');
+  const theme200Path = path.join(ROOT, 'src', 'theme200.css');
+  if (fs.existsSync(theme200Path)) css += '\n' + fs.readFileSync(theme200Path, 'utf8');
   let js = fs.readFileSync(path.join(ROOT, 'src', 'mobile.js'), 'utf8');
   const jsThemePath = path.join(ROOT, 'src', 'theme143.js');
   if (fs.existsSync(jsThemePath)) js += '\n' + fs.readFileSync(jsThemePath, 'utf8');
