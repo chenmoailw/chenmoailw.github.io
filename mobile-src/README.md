@@ -51,4 +51,4 @@ cd .. && node ./qa/e2e.mjs          # 端到端（需要 Node ≥ 22 + Edge/Chro
 
 ## 发布（已上线）
 
-推 `main` 由 GitHub Actions 重建发布 GitHub Pages；2.0 专用工作流为 `.github/workflows/deploy.yml`。已被用户批准并推送到 `chenmoailw/chenmoailw.github.io` main：`2103b63`（2.0 首发）→ `0c74c8b`（Actions bot 构建回写）→ `6263cf5`（回退按钮 + e2e 74 + README，部署验证 head）。Actions run `50827825692` 与 Pages run `50827823789` 均 success；线上 <https://chenmoailw.github.io/> 已是 2.0，`legacy-1.47/index.html` 已含返回按钮，离线回退页已随 IPA 打包并逐文件校验。其后 `09c9e04` 仅同步本 README 的上线状态（`[skip ci]` 文档提交，不改成品）。不要在未更新 workflow 校验时用旧 1.47 断言发布 2.0。详见 `../AI_HANDOFF.md` §6。
+推 `main` 由 GitHub Actions 重建发布 GitHub Pages；2.0 专用工作流为 `.github/workflows/deploy.yml`。已被用户批准并推送到 `chenmoailw/chenmoailw.github.io` main：`2103b63`（2.0 首发）→ `0c74c8b`（Actions bot 构建回写）→ `6263cf5`（回退按钮 + e2e 74 + README，部署验证 head）。Actions run `50827825692` 与 Pages run `50827823789` 均 success；线上 <https://chenmoailw.github.io/> 已是 2.0，`legacy-1.47/index.html` 已含返回按钮，离线回退页已随 IPA 打包并逐文件校验。其后仅有同步本 README 上线状态的 `[skip ci]` 文档提交，不改成品。不要在未更新 workflow 校验时用旧 1.47 断言发布 2.0。详见 `../AI_HANDOFF.md` §6。
