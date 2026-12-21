@@ -29,4 +29,4 @@ node build/verify.js         # 静态自检
 node build/sim-scheduler-v2.js  # FSRS 排期模拟（6 项应全 PASS）
 ```
 
-在仓库根目录：`node qa/serve-web.mjs` 本地预览；`node qa/e2e.mjs` 真实无头浏览器 72 项验收（日/夜切换、备忘、抽背评分、主题时序、回退 1.47 等，全部应 PASS）。
+在仓库根目录：`node qa/serve-web.mjs` 本地预览；`node qa/e2e.mjs` 真实无头浏览器 74 项验收（日/夜切换、备忘、抽背评分、主题时序、回退 1.47 及原版「← 返回 2.0」入口等，全部应 PASS）。

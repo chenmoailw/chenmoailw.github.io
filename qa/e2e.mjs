@@ -337,7 +337,13 @@ try {
     check('进入 1.47 原版（无 2.0 运行时）', legacy.hasV2 === false && legacy.v2class === false && /legacy-1\.47/.test(legacy.href), legacy.href);
     check('回退后原有数据仍在', legacy.ls.units === 3 && legacy.ls.reviewed === 3 && legacy.ls.memoNotes >= 2 && legacy.ls.drawings === 1, JSON.stringify(legacy.ls));
     await b.screenshot(path.join(shots, 'e2e-26-legacy-1.47.png'));
-    await b.goto(b.base + '/index.html', 2400);
+    const backBtn = await b.evaluate(`(()=>{const el=document.getElementById('yibeiBackTo20'); if(!el) return null; const r=el.getBoundingClientRect(); return {text:el.innerText, w:Math.round(r.width), h:Math.round(r.height), bottom:Math.round(r.bottom), visible:r.width>0&&r.height>0};})()`);
+    console.log('     legacy back button:', JSON.stringify(backBtn));
+    check('原版副本提供「返回 2.0」入口', !!backBtn && /返回 2\.0/.test(backBtn.text) && backBtn.visible === true && backBtn.w >= 70 && backBtn.h >= 40, JSON.stringify(backBtn));
+    await b.evaluate(`document.getElementById('yibeiBackTo20').click()`);
+    const cameBack = await waitFor(`location.pathname.indexOf('legacy-1.47') === -1 && typeof window.__ybV2Debug !== 'undefined'`, 8000);
+    check('点击「返回 2.0」回到新版页面', cameBack === true);
+    await sleep(800);
     const back = await b.evaluate(`({hasV2: typeof window.__ybV2Debug !== 'undefined', skin: document.body.getAttribute('data-v2-skin'), units: JSON.parse(localStorage.getItem('yibei_v1_state')||'{}').units.length, view: window.__ybV2Debug ? window.__ybV2Debug.view() : 'none', reviewed: (JSON.parse(localStorage.getItem('yibei_v1_state')||'{}').units||[]).filter(u=>u.reviewCount>=1).length})`);
     check('可回到 2.0 且数据保留', back.hasV2 === true && back.units === 3 && back.reviewed === 3 && back.skin === 'night', JSON.stringify(back));
     console.log('     back:', JSON.stringify(back));

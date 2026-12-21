@@ -20947,5 +20947,27 @@ renderSettings = function () {
 })();
 
 </script>
+<!-- yibei-v2-return: 仅在 1.47 副本页尾追加「返回 2.0」入口；不改动 1.47 原有脚本、AI 必读与数据。 -->
+<script>
+(function () {
+  function mountBackToV2() {
+    if (document.getElementById('yibeiBackTo20')) return;
+    var btn = document.createElement('button');
+    btn.id = 'yibeiBackTo20';
+    btn.type = 'button';
+    btn.textContent = '← 返回 2.0';
+    btn.setAttribute('aria-label', '返回医背 2.0 新版');
+    btn.style.cssText = 'position:fixed;right:14px;bottom:calc(92px + env(safe-area-inset-bottom, 0px));z-index:2147483646;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 16px;border:1px solid rgba(255,255,255,.26);border-radius:999px;background:#173f38;color:#fbf6e8;font:600 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;letter-spacing:.02em;box-shadow:0 12px 26px -12px rgba(10,30,26,.68),inset 0 1px 0 rgba(255,255,255,.16);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .16s ease,background .16s ease;';
+    btn.addEventListener('pointerdown', function () { btn.style.transform = 'scale(.94)'; });
+    btn.addEventListener('pointerup', function () { btn.style.transform = 'scale(1)'; });
+    btn.addEventListener('pointercancel', function () { btn.style.transform = 'scale(1)'; });
+    btn.addEventListener('pointerleave', function () { btn.style.transform = 'scale(1)'; });
+    btn.addEventListener('click', function () { location.href = '../index.html'; });
+    document.body.appendChild(btn);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountBackToV2);
+  else mountBackToV2();
+})();
+</script>
 </body>
 </html>
