@@ -1,7 +1,7 @@
 {
-  "name": "医背 2.0 · 医学生的抽背备忘录（网页先行版）",
+  "name": "医背 1.48 · 医学生的抽背备忘录（移动端）",
   "short_name": "医背",
-  "description": "医背 2.0：面向医学生的知识点备忘录与抽背工具。归纳夹、挖空翻面、FSRS 排期，以及待办、备忘与自由手绘画板。数据只保存在本机。",
+  "description": "医背 1.48 移动端：旧版版式 + 静笺、青岚、经典日夜外观 + FSRS 排期与备忘录。数据只保存在本机。",
   "lang": "zh-CN",
   "id": "/yibei-mobile/",
   "start_url": "./index.html",
@@ -12,8 +12,8 @@
     "minimal-ui"
   ],
   "orientation": "any",
-  "background_color": "#E9F2ED",
-  "theme_color": "#E9F2ED",
+  "background_color": "#FBF6E8",
+  "theme_color": "#FBF6E8",
   "categories": [
     "education",
     "productivity"

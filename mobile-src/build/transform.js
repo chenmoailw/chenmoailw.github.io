@@ -29,23 +29,48 @@ function get(url, depth = 0) {
   });
 }
 
-const BRIEF_SECTION = fs.readFileSync(path.join(__dirname, 'brief-200.txt'), 'utf8');
+const BRIEF_SECTION = `
+医背 · AI 工作必读（1.48 移动端预览候选）
+最后更新：2026-12-21 ｜ 形态：单文件 PWA + 可离线重建源码 + iOS WebView 壳
+读取方式：搜索 AI_WORK_BRIEF，或读取 #ai-work-brief 的 textContent。完整交接说明见包内 README.md。
 
+一、硬规则（每轮先讨论）
+- 用户每轮提出新优化/修改需求，先别改代码：用简明直白的话说明①能否做②打算怎么改③风险/取舍并给推荐，等用户确认再动手；已确认方案续改或修 bug 不重复讨论。
+- 改动前先读本段与实际代码，不凭记忆猜锚点；改完必须真实运行验证、无报错、不破坏既有功能；每次迭代同步更新本段与版本号（用户说“原地优化/不升版本”时不改版本号）。
+- 保留用户数据：不清 localStorage、不重置回收站/备份；不要建议用户清除网站数据（会丢知识点）。
+- 当前 1.48 是网页预览候选：以 1.47 原版为底做选择性升级（不是 2.0 的版式）。用户确认预览后才上线 https://chenmoailw.github.io/；确认前不改线上，不做 IPA。线上当前仍是 1.47；2.0 的 v2 备份在 yibei-v2-release/，与 1.48 无关。
+
+二、1.48 改了什么
+- 主题：静笺（folio，6 强调色）、青岚（qinglan，新增）、经典（classic）；三套都支持日间/夜间。存储 yibei_v147_style={theme,accent,mode:'day'|'night'}。外观层 src/theme148.css（叠加在 1.47 的 theme147.css 之后）；由 src/hook148.js 的 __v148ApplyStyle / __v148RenderThemeGrid / applyTheme / openThemeModal / setupTheme 接管并重绑 __m147ApplyStyle 等旧名。主题弹窗是 3 张卡 + 显示模式 + 静笺强调色。
+- 评分（hook148 的 FSRS 段，__m148ScoreAttempt / __m148ScoreParts）：填空第一次独立答对 1.0、提示后答对 0.6、订正或再次尝试 0.4、看答案后 0.1；翻面记得 1.0、模糊 0.5、看提示的翻面 0.6、忘记或未评价 0。最终得分与每空/每卡明细以 __m148ScoreParts 为准。
+- 排期：FSRS-4.5（__m148ScheduleAfterReview）；unit.sched={s,d,reps,last}；覆盖 normalizeSched 保留小 s 与 last。参数在 __m148FSRS（目标回忆率 0.9、sMax 18、最长 365 天；四档 Again/Hard/Good/Easy，阈值 pass=60 / good=75 / easy=101）。结果卡与 history/lastResult 沿用 score 字段。
+- 备忘录：第 5 个底部导航“备忘”（data-view=memo；#view-memo 在 main 末尾、其他 view 之后）。待办 / 备忘 / 自由画板，本地存储键 yibei_v2_memo_v1（与 2.0 的备忘录互通，不碰 yibei_v1_state）。样式来自 2.0 theme200.css 的备忘录段，作用域 body.yb148，类名 .v2-*；JS 在 hook148.js 的备忘录段（__v148SwitchToMemo / renderMemo / 各 open*Sheet）。主题弹窗“显示模式”的切换走 __v148ToggleMode。
+
+三、源码入口
+- 生成链同 1.47：build/base-1.33.html → build/transform.js 的 patchMobile() → 注入 CSS mobile + theme143 + theme144 + theme145 + theme147 + theme148；JS mobile + theme143..147.js；boot() 前注入 hook137…hook145 + hook147 + hook148。禁止直接改生成后的 index.html。改 src 或 transform 后 node build/transform.js。
+- 新增文件：src/hook148.js、src/theme148.css；qa/ 有 cdp.mjs、e2e.mjs、serve-web.mjs（本地无头浏览器回归）；_parts/ 是拼接 hook148/theme148 的源片段与脚本。1.47 原版源码保留在桌面 handoff 的 mobile-src 与 Git 历史。
+- 发布：网页源码在 chenmoailw/chenmoailw.github.io 的 mobile-src/，推 main 触发 Actions 重建并发布 GitHub Pages（https://chenmoailw.github.io/）。当前 1.48 尚未上线。iOS 壳本次未同步 IPA。
+- 数据键：state=yibei_v1_state（schema 3）、外观=yibei_v147_style、备忘录=yibei_v2_memo_v1、键盘锁、开机图等保留。
+
+四、已知验收与注意
+- FSRS 离线模拟（12000 条 × 365 天）已通过 6 项指标；1.48 沿用 v2 验证过的同一组 FSRS 参数。
+- 回归重点：三主题 × 日夜切换的存储与渲染；主题弹窗点选过渡；抽背独立答对 / 提示后答对 / 订正 / 看答案的评分；记得 / 模糊 / 忘记排期；备忘录待办增删改查、笔记自动保存、画板绘制保存删除；旧数据 sched 兼容；无 console/page error。
+`;
 
 function injectBrief(html) {
-  html = html.replace('<title>医背 1.33 · 医学生的抽背备忘录</title>', '<title>医背 2.0 · 医学生的抽背备忘录（网页先行版）</title>');
-  html = html.replace('医背 1.33 — 面向医学生的知识点备忘录', '医背 2.0 网页先行版 — 面向医学生的知识点备忘录');
-  html = html.replace('医背 1.33 · 为医学生而作', '医背 2.0 · 为医学生而作');
-  html = html.replace(/SETTINGS · V 1\.(?:33|34|35|36|37|38|39|4[0-6])/g, 'SETTINGS · V 2.0');
-  html = html.replace('<span class="version-pill">V 1.33</span>', '<span class="version-pill">V 2.0</span>');
-  html = html.replace('<span>VERSION 1.33</span>', '<span>VERSION 2.0</span>');
-  html = html.replace("const APP_VERSION = '1.33';", "const APP_VERSION = '2.0';");
-  html = html.replace(/V 1\.4[0-6]<\/span>/g, 'V 2.0</span>');
+  html = html.replace('<title>医背 1.33 · 医学生的抽背备忘录</title>', '<title>医背 1.48 · 医学生的抽背备忘录（移动端）</title>');
+  html = html.replace('医背 1.33 — 面向医学生的知识点备忘录', '医背 1.48 移动端 — 面向医学生的知识点备忘录');
+  html = html.replace('医背 1.33 · 为医学生而作', '医背 1.48 · 为医学生而作');
+  html = html.replace(/SETTINGS · V 1\.(?:33|34|35|36|37|38|39|4[0-6])/g, 'SETTINGS · V 1.48');
+  html = html.replace('<span class="version-pill">V 1.33</span>', '<span class="version-pill">V 1.48</span>');
+  html = html.replace('<span>VERSION 1.33</span>', '<span>VERSION 1.48</span>');
+  html = html.replace("const APP_VERSION = '1.33';", "const APP_VERSION = '1.48';");
+  html = html.replace(/V 1\.4[0-6]<\/span>/g, 'V 1.48</span>');
   const open = /<script type="text\/plain" id="ai-work-brief"[^>]*>/;
   const m = html.match(open);
   must(!!m, '找不到 AI 必读块');
   const head = m[0]
-    .replace('data-version="1.33"', 'data-version="2.0"')
+    .replace('data-version="1.33"', 'data-version="1.48"')
     .replace('data-updated="2026-12-14"', 'data-updated="2026-12-21"');
   html = html.replace(m[0], head);
   const start = html.indexOf(head) + head.length;
@@ -1574,15 +1599,15 @@ function patchMobile(html) {
       '\n' + hook147 + '\n  boot();\n})();\n</script>',
       'hook-147');
   }
-  // 14.5) 2.0 「青岚」网页先行版：外观/备忘录/评分排期/回退入口，同样插在 boot() 之前
-  const hook200Path = path.join(ROOT, 'src', 'hook200.js');
-  if (fs.existsSync(hook200Path)) {
-    const hook200 = fs.readFileSync(hook200Path, 'utf8');
-    html = replaceOnce(html,
-      '\n  boot();\n})();\n</script>',
-      '\n' + hook200 + '\n  boot();\n})();\n</script>',
-      'hook-200');
-  }
+
+  // 14b) 1.48 行为钩子（三主题日夜 / 新评分与 FSRS / 备忘录），在 hook147 之后、boot() 之前
+  const hook148Path = path.join(ROOT, 'src', 'hook148.js');
+  must(fs.existsSync(hook148Path), '找不到 src/hook148.js');
+  const hook148 = fs.readFileSync(hook148Path, 'utf8');
+  html = replaceOnce(html,
+    '\n  boot();\n})();\n</script>',
+    '\n' + hook148 + '\n  boot();\n})();\n</script>',
+    'hook-148');
 
   // 15) 1.47 记忆分排期：替换 finalizeCurrentUnit 旧公式，并把记忆分写入 sched / lastResult / history / 结果卡
   html = replaceOnce(html,
@@ -1703,8 +1728,8 @@ async function main() {
   if (fs.existsSync(theme145Path)) css += '\n' + fs.readFileSync(theme145Path, 'utf8');
   const theme147Path = path.join(ROOT, 'src', 'theme147.css');
   if (fs.existsSync(theme147Path)) css += '\n' + fs.readFileSync(theme147Path, 'utf8');
-  const theme200Path = path.join(ROOT, 'src', 'theme200.css');
-  if (fs.existsSync(theme200Path)) css += '\n' + fs.readFileSync(theme200Path, 'utf8');
+  const theme148Path = path.join(ROOT, 'src', 'theme148.css');
+  if (fs.existsSync(theme148Path)) css += '\n' + fs.readFileSync(theme148Path, 'utf8');
   let js = fs.readFileSync(path.join(ROOT, 'src', 'mobile.js'), 'utf8');
   const jsThemePath = path.join(ROOT, 'src', 'theme143.js');
   if (fs.existsSync(jsThemePath)) js += '\n' + fs.readFileSync(jsThemePath, 'utf8');

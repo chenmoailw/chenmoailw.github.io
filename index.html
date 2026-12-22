@@ -3,72 +3,45 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="医背 2.0 网页先行版 — 面向医学生的知识点备忘录、归纳夹、挖空、翻面、涂鸦板与抽背工具">
+<meta name="description" content="医背 1.48 移动端 — 面向医学生的知识点备忘录、归纳夹、挖空、翻面、涂鸦板与抽背工具">
 <!-- ============================================================
      AI_WORK_BRIEF ·  AI 修改前必读（用户不可见，勿删）
      每次改版先读本段，再读实际代码；改完同步更新版本与记录。
      ============================================================ -->
-<script type="text/plain" id="ai-work-brief" data-version="2.0" data-updated="2026-12-21" data-ai-only="true">
+<script type="text/plain" id="ai-work-brief" data-version="1.48" data-updated="2026-12-21" data-ai-only="true">
 【每次工作前先讨论 · 硬性规则（2026-12-20 起，优先级高于速度）】
 - 用户每提出一轮新的优化/修改需求，先不要直接动手改代码。先用简明、直白的话和用户沟通一轮（合作讨论，不单向输出）：① 能不能做（可行性）；② 准备怎么改（思路/方案）；③ 可能出现的问题、取舍或需要用户拍板的选择（有推荐就直接给推荐）。
 - 等用户确认后再动手；用户已确认的方案按确认内容执行。若只是继续已确认的修改或修 bug，不重复讨论。
 - 每次迭代同步更新本 AI 必读，防止长对话遗忘硬性要求；用户说“不产生新版本/原地优化”时不改版本号；改完必须真实运行验证，不破坏既有功能。
 
-医背 · AI 工作必读（2.0「青岚」· 网页先行版）
-最后更新：2026-12-21 ｜ 形态：单文件 PWA（网页先行版）＋ 可离线重建源码 ＋ 原版 1.47 完整回退副本
-读取方式：搜索 AI_WORK_BRIEF，或读取 #ai-work-brief 的 textContent。完整交接说明见包内 AI_HANDOFF.md（1.47 旧必读原样保留在 legacy-1.47 与旧交接包中）。
+医背 · AI 工作必读（1.48 移动端预览候选）
+最后更新：2026-12-21 ｜ 形态：单文件 PWA + 可离线重建源码 + iOS WebView 壳
+读取方式：搜索 AI_WORK_BRIEF，或读取 #ai-work-brief 的 textContent。完整交接说明见包内 README.md。
 
-零、这一版从哪来
-- 2.0 是另起一份的新版本，位于 yibei-v2-release（与 1.47 原交接包分开）；先交付网页版，不重打、不同步 IPA；等用户过审后再搬进 App。
-- 旧 1.47 原版复制在 yibei-v2-release/legacy-1.47/index.html，不改旧文件；我的页版本卡可回退打开它，回退不清数据。新必读对旧必读做了增删改：下面的硬规则与数据保护继续有效，1.47 专属的外观、排期、动效不再约束 2.0。
+一、硬规则（每轮先讨论）
+- 用户每轮提出新优化/修改需求，先别改代码：用简明直白的话说明①能否做②打算怎么改③风险/取舍并给推荐，等用户确认再动手；已确认方案续改或修 bug 不重复讨论。
+- 改动前先读本段与实际代码，不凭记忆猜锚点；改完必须真实运行验证、无报错、不破坏既有功能；每次迭代同步更新本段与版本号（用户说“原地优化/不升版本”时不改版本号）。
+- 保留用户数据：不清 localStorage、不重置回收站/备份；不要建议用户清除网站数据（会丢知识点）。
+- 当前 1.48 是网页预览候选：以 1.47 原版为底做选择性升级（不是 2.0 的版式）。用户确认预览后才上线 https://chenmoailw.github.io/；确认前不改线上，不做 IPA。线上当前仍是 1.47；2.0 的 v2 备份在 yibei-v2-release/，与 1.48 无关。
 
-一、硬规则
-- 用户每提出一轮新的优化/修改需求，先别改代码：用简明直白的话说明①能否做②打算怎么改③风险/取舍并给推荐，等确认再动手；已确认的续改或修 bug 不重复讨论。
-- 改动前先读本段与实际代码，不凭记忆猜锚点；改完必须真实运行验证、无报错、不破坏既有功能；每次迭代同步更新本段与版本号（用户说“原地优化”时不升版本号）。
-- 保留用户数据：不清 localStorage、不重置回收站/备份；不要建议用户清除网站数据。
-- 原始交接包与 legacy-1.47 只读；ios-shell/IPA 保持 1.46/1.47 兜底，用户通知后再迁 App；医学名词不擅自改写，文案保持口语、不模板腔；删提示只删重复赘述，不删必要说明。
-- 2.0 页面标题与角标为「医背 2.0」、SW 缓存 yibei-2.0-v1、manifest 医背 2.0；运行时 hook200 会把残留的 1.47 文案替换为 2.0。
+二、1.48 改了什么
+- 主题：静笺（folio，6 强调色）、青岚（qinglan，新增）、经典（classic）；三套都支持日间/夜间。存储 yibei_v147_style={theme,accent,mode:'day'|'night'}。外观层 src/theme148.css（叠加在 1.47 的 theme147.css 之后）；由 src/hook148.js 的 __v148ApplyStyle / __v148RenderThemeGrid / applyTheme / openThemeModal / setupTheme 接管并重绑 __m147ApplyStyle 等旧名。主题弹窗是 3 张卡 + 显示模式 + 静笺强调色。
+- 评分（hook148 的 FSRS 段，__m148ScoreAttempt / __m148ScoreParts）：填空第一次独立答对 1.0、提示后答对 0.6、订正或再次尝试 0.4、看答案后 0.1；翻面记得 1.0、模糊 0.5、看提示的翻面 0.6、忘记或未评价 0。最终得分与每空/每卡明细以 __m148ScoreParts 为准。
+- 排期：FSRS-4.5（__m148ScheduleAfterReview）；unit.sched={s,d,reps,last}；覆盖 normalizeSched 保留小 s 与 last。参数在 __m148FSRS（目标回忆率 0.9、sMax 18、最长 365 天；四档 Again/Hard/Good/Easy，阈值 pass=60 / good=75 / easy=101）。结果卡与 history/lastResult 沿用 score 字段。
+- 备忘录：第 5 个底部导航“备忘”（data-view=memo；#view-memo 在 main 末尾、其他 view 之后）。待办 / 备忘 / 自由画板，本地存储键 yibei_v2_memo_v1（与 2.0 的备忘录互通，不碰 yibei_v1_state）。样式来自 2.0 theme200.css 的备忘录段，作用域 body.yb148，类名 .v2-*；JS 在 hook148.js 的备忘录段（__v148SwitchToMemo / renderMemo / 各 open*Sheet）。主题弹窗“显示模式”的切换走 __v148ToggleMode。
 
-二、2.0 架构与发布
-- 构建链：build/base-1.33.html（只读基线）→ build/transform.js 的 patchMobile() 定点改写 → 注入 CSS mobile + theme143+144+145+147 + theme200；JS mobile + theme143/144/145/147 + hook200（在 boot() 前）；AI 必读来自 build/brief-200.txt（已写入 #ai-work-brief）。禁止直接改生成后的 index.html。
-- 2.0 新增：src/theme200.css（青岚日间/墨青夜间两套完整配色 + 13 节夜间可读性补丁）、src/hook200.js（外观、备忘录、FSRS 评分排期、回退、细节）、build/sim-scheduler-v2.js、qa/cdp.mjs（零依赖 CDP）、qa/e2e.mjs（Chromium 端到端）、qa/shots/。
-- 在 mobile-src 下：node build/transform.js 构建；node build/verify.js 校验（必须全过）；node build/prepare-web.js ../app-web 产出可静态部署站点（自动带走 legacy-1.47/、复制 manifest.json）。QA 需 Node ≥22（自带 WebSocket）与 Edge；在 yibei-v2-release 下 node qa/e2e.mjs，当前 72 项全 PASS、无 console error。
-- 发布：app-web/ 整目录部署为站点根（含 legacy-1.47/ 与 sw.js）；线上仓库 chenmoailw/chenmoailw.github.io、分支 main（写权限需用户授权）。旧 iOS 仓库 chenmoailw/yibei-ios 本版不动；用户过审后再迁 App。
-- 回退：我的页版本卡「回退 1.47」→ confirmDialog → 跳转 legacy-1.47/index.html（相对路径，不清数据）；原版有按钮「返回 2.0」回根 index.html。1.47 看不到 2.0 的备忘录新键，但新键仍留在本机。地址 https://chenmoailw.github.io/ 上线后带 ?v=200 验证。
+三、源码入口
+- 生成链同 1.47：build/base-1.33.html → build/transform.js 的 patchMobile() → 注入 CSS mobile + theme143 + theme144 + theme145 + theme147 + theme148；JS mobile + theme143..147.js；boot() 前注入 hook137…hook145 + hook147 + hook148。禁止直接改生成后的 index.html。改 src 或 transform 后 node build/transform.js。
+- 新增文件：src/hook148.js、src/theme148.css；qa/ 有 cdp.mjs、e2e.mjs、serve-web.mjs（本地无头浏览器回归）；_parts/ 是拼接 hook148/theme148 的源片段与脚本。1.47 原版源码保留在桌面 handoff 的 mobile-src 与 Git 历史。
+- 发布：网页源码在 chenmoailw/chenmoailw.github.io 的 mobile-src/，推 main 触发 Actions 重建并发布 GitHub Pages（https://chenmoailw.github.io/）。当前 1.48 尚未上线。iOS 壳本次未同步 IPA。
+- 数据键：state=yibei_v1_state（schema 3）、外观=yibei_v147_style、备忘录=yibei_v2_memo_v1、键盘锁、开机图等保留。
 
-三、2.0 新增：备忘录（底部第 4 个 Tab「备忘」、铅笔图标，在复习档案与我的之间，一眼可认）
-- 一个视图三页签：待办（增/改/勾选完成/删/筛选/清已完成/进度条）、备忘（搜索/新建/自动保存编辑/删除，空状与提示）、画板（新建、缩略图列表、删除）。
-- 画板：canvas 比例 720×960，支持手指/鼠标/触控笔 Pointer Events、5 色、3 档粗细、橡皮、撤销、清空、标题；松开即存 dataURL；点已有画板继续画；关闭时 flush 保存。空画板提示「在纸上滑动，开始画」，保存后 toast「画板已保存」。
-- 数据键 yibei_v2_memo_v1（不动旧 state 结构）：{v:1, notes:[{id,title,body,updated}], todos:[{id,text,done,createdAt,doneAt}], drawings:[{id,title,data,updated}]}。首次自动种 1 条欢迎备忘、3 条示例待办；保存 240ms 防抖；localStorage 满时提示先删除画板/导出备份。数据全在本机、不上传；备份导出/导入只覆盖旧 1.47 state，不含新键。
-- 关键函数：__v2RenderMemo / buildMemoDom / readMemo / saveMemo / flushMemo（hook200.js:347 起）；画板保存在 persistDrawing（hook200.js:860）。
-
-四、外观与动效（2.0「青岚」）
-- 两套完整外观：青岚·日间（薄荷纸/松青重点/适合白天）与墨青·夜间（深墨底/柔青高光）；存 yibei_v2_style_v1={skin:'day'|'night',at}，body[data-v2-skin]；无保存记录时按当地时段自动默认（19:00–06:00 夜间，否则日间）；原 1.47 folio/classic 七色主题体系在 2.0 废止（applyTheme 被 hook200 重写为强制 folio，主题面板改为青岚双卡）。
-- 修复「主题没点完，背面已换好」：主题面板点选后先走落定过渡动画（380ms，内嵌预览已换），随后才一次性调用 __v2ApplySkin 切换整页 skin（改 data-v2-skin 与 --f-primary 系列变量）；460ms 后收尾闭合并提示。期间其它点选/重复点击被忽略（themeUi.picking / sheet.is-picking 锁定）；reduced-motion 由 CSS 降级。pickSkin 见 hook200.js:184-222。
-- 导航：底部五等分、指示胶囊在按钮间平滑滑动；子页/上级页切换为轻量淡入上浮/后退；Tab 切换有轻微 y 位移+淡入；按压缩放反馈；prefers-reduced-motion 全局降级。保留底部导航、返回键变←、左缘右滑返回、滚动位置恢复。
-- 文案精简：登录/会员/设置中重复提示已合并；1.47 繁琐说明删减，必要提示保留；资料页提示「登录、会员与设置已开放；会员仅作本机测试标识，不产生真实支付。」
-
-五、评分 2.0 与 FSRS-4.5 排期（hook200.js:229-342，与 sim-scheduler-v2.js 同口径）
-- 单位、挖空/翻面、提示（同空错≥3 次直显）、归纳夹嵌套/回收站/多选转移/备份增量合并、就地面板/全对 900ms 收束/2 秒自动下一题等均继承 1.47。
-- 评分（0–100）：填空独立答对 1.0；用提示后答对 0.6；答错后订正 0.4；直接看答案 0.1；翻面记得 1.0 / 模糊 0.5 / 忘记或未评价 0；翻面提示后记得 0.6。score=round(100×加权和÷(空数+翻面数))。档位：稳固≥90 / 良好≥75 / 及格≥60 / 薄弱≥40 / 生疏<40。由 __v2ScoreAttempt / __v2ScoreParts 实现（优先按 DOM 分类，兼容 counts）。
-- FSRS-4.5 权重 w0..w16=[0.4072,1.1829,3.1262,15.4722,7.2102,0.5316,1.0651,0.0234,1.616,0.1544,1.0824,1.9813,0.0953,0.2975,2.2042,0.2407,2.9466]。
-- 评分→等级 G：<60 重来 / <75 困难 / <101 良好 / ≥101 容易。首次 S=[0.35,1.0,2.0,15.4722]，D=w4−exp(w5·(G−1))+1（良好用 d0=w4−exp(w5·2)+1）。
-- 后续：R=clamp((1+19·elapsed/(81·S))^-0.5,0,1)；重来 S'=min(S, w11·D^-w12·((S+1)^w13−1)·exp(w14·(1−R)))，最终 clamp 0.1..36500；否则 S'=S·(1+exp(0.8)·(11−D)·S^-w9·(exp(w10·(1−R))−1)·困难修正·容易修正)，困难时 ×w15，容易时 ×w16；S≤18。D'=w7·d0+(1−w7)·(D−w6·(G−3))，clamp 1..10。间隔 interval=clamp(round((81·S/19)·(0.9^-2−1)),1,365)。
-- 数据：unit.sched={s,d,reps,last}；last 缺失的老数据以 lastResult.interval 或 1 作为 elapsed。写 lastResult 含 score/band 等；历史同步记录。实现 __v2FsrsSchedule / __v2ScheduleAfterReview，覆盖 hook147 同名函数。
-- 依据：FSRS-4.5 为开源间隔重复算法（open-spaced-repetition）；提取练习/测试效应与即时反馈。离线模拟（build/sim-scheduler-v2.js，12000 条 × 365 天，结果表头「旧规则 / 1.47 记忆分 / 2.0 FSRS-4.5」，N=12000，p=.9）：
-  总复习 320556 / 260888 / 275311；日均 795.3 / 658.2 / 698.1；日 P95 1533 / 792 / 830；日峰值 2355 / 1453 / 1366；
-  到期回忆率全程 93.0% / 91.1% / 91.7%；120 天后稳态 91.5% / 91.3% / 92.0%；最后 60 天 89.8% / 90.9% / 92.0%；年末任意时刻 93.7% / 95.1% / 95.8%；
-  低分率<60 分 1.1% / 1.3% / 1.1%；掌握率（最近≥75）99.7% / 94.9% / 95.9%；年末平均间隔 28.0 / 21.0 / 17.8；平均 S — / 21.0 / 17.8；平均 D — / 1.47 / 6.49；模型预测保持率 90.0%。
-  6 项校验全 PASS（相对 1.47：最后 60 天保持率≥、稳态≥旧规则、年末回忆率≥、P95≤1.47×1.10 且≤旧规则、低分率≤+0.5pp、总复习≤1.47×1.15）。诚实口径：2.0 比 1.47 总量约 +5.5%、P95 略高（792→830），换来稳态记忆率 91.3→92.0、低分率 1.3→1.1、峰值 1453→1366；比旧规则总量约 −14%、P95 约 −46%、峰值约 −42%。模拟非真人实验，不可宣称临床效果。
-
-六、常用锚点与验收
-- hook200.js：SKIN_KEY / SKIN_META / __v2ApplySkin / __v2OpenThemeSheet（主题双卡）/ __v2RenderMemo / __v2Board / __v2ScoreAttempt / __v2FsrsSchedule / __v2ScheduleAfterReview / __v2InjectMemoNav；window.__ybV2Debug 提供 view()/skin()/setSkin()/getMemo()/score()/schedule() 等。
-- hook147.js 保留 1.47 基础逻辑但多个入口被 hook200 覆盖；hook144/145 的导航引擎保留（5 Tab 的等分与滑动胶囊由 theme200.css 适配）。mobile.js 的 animateParallaxPair 页面转场沿用（PAGE_DUR=340）。
-- 验证命令（mobile-src 下）：node build/transform.js && node build/verify.js；再 node build/prepare-web.js ../app-web；最后在 yibei-v2-release 下 node qa/e2e.mjs。e2e 会自启本地静态服务、用无头 Edge 走查：五 Tab 可见、知识库、抽背（填空+翻面+评分结果+FSRS 排期）、统计、设置、备忘录（待办/笔记/画板绘制与持久化）、主题切换时序（改前的旧皮肤不变、动画后一次性应用）、回退 1.47 后使用并返回 2.0、双主题截图无报错。
-- 每一轮改完都要重跑 e2e 并人工复看日/夜关键截图（答题空、翻面弹层、总结、档案、我的、设置）。数据库/种子数据只用于 QA（--profile 临时目录），不可写进用户数据。
+四、已知验收与注意
+- FSRS 离线模拟（12000 条 × 365 天）已通过 6 项指标；1.48 沿用 v2 验证过的同一组 FSRS 参数。
+- 回归重点：三主题 × 日夜切换的存储与渲染；主题弹窗点选过渡；抽背独立答对 / 提示后答对 / 订正 / 看答案的评分；记得 / 模糊 / 忘记排期；备忘录待办增删改查、笔记自动保存、画板绘制保存删除；旧数据 sched 兼容；无 console/page error。
 </script>
 <!-- ===================== AI_WORK_BRIEF 结束 ===================== -->
-<title>医背 2.0 · 医学生的抽背备忘录（网页先行版）</title>
+<title>医背 1.48 · 医学生的抽背备忘录（移动端）</title>
 <!-- 1.33 纯图案应用图标（无文字）：记忆卡 + 金色标记 -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%2317423c'/%3E%3Cpath d='M20 13h13.5l9.5 9.5V49a3 3 0 0 1-3 3H20a3 3 0 0 1-3-3V16a3 3 0 0 1 3-3Z' fill='%23fbf6e9'/%3E%3Cpath d='M33.5 13v6.5a2 2 0 0 0 2 2H42' fill='%23dcc9a0'/%3E%3Crect x='24' y='29' width='14' height='3.6' rx='1.8' fill='%232b6a5f'/%3E%3Crect x='24' y='36.5' width='9.5' height='3.6' rx='1.8' fill='%23a8c0b6'/%3E%3Crect x='24' y='44' width='14' height='3.6' rx='1.8' fill='%23cbb891'/%3E%3Cpath d='M50 36.5l2.1 5.9 5.9 2.1-5.9 2.1-2.1 5.9-2.1-5.9-5.9-2.1 5.9-2.1Z' fill='%23d8b25f'/%3E%3C/svg%3E">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&amp;family=Noto+Serif+SC:wght@500;600;700;900&amp;display=swap">
@@ -7130,508 +7103,541 @@ body[data-yb-theme="classic"] .m147-nav-ico{display:none!important}
 }
 
 /* ==========================================================================
-   医背 2.0 「青岚」网页先行版 · 外观与交互层
-   - 只在 body.yb-v2 下生效：1.47 原版文件完全没有改动
-   - 双外观：青岚·日间 / 墨青·夜间（令牌由 hook200.js 写入 data-v2-skin）
-   - 高特异性覆盖 theme147 的 folio 主题；优先级：body.yb-v2[data-yb-theme="folio"] ...
+   医背 1.48 · 青岚 / 静笺 / 经典 × 日间 / 夜间
+   - 以 1.47 的版式为底：保留圆角卡片、墨线按钮与两套旧主题的骨架
+   - 青岚是新增的第三套外观；静笺与经典只增加夜间配色，不改版式
+   - 备忘录样式单独从 2.0 抽取并改作用域为 body.yb148
    ========================================================================== */
 
-/* ---------- 0. 设计令牌 ---------- */
-body.yb-v2[data-v2-skin="day"]{
-  --v2-bg:#E9F3ED; --v2-bg-deep:#DCEDE4;
-  --v2-surface:rgba(252,255,253,.86); --v2-surface-solid:#FBFEFC;
-  --v2-glass:rgba(250,255,252,.78);
-  --v2-ink:#12271F; --v2-ink-2:#3B554A; --v2-ink-3:#6C8478; --v2-ink-4:#A4B8AE;
-  --v2-line:rgba(18,73,56,.11); --v2-line-strong:rgba(18,73,56,.2);
-  --v2-accent:#167C67; --v2-accent-deep:#0B4E40; --v2-accent-soft:#D8EFE5; --v2-accent-mist:#C2E6D8;
-  --v2-on-accent:#F5FFFB;
-  --v2-amber:#E2AE58; --v2-amber-soft:#F7EAD0; --v2-amber-ink:#855C1F;
-  --v2-danger:#B85245; --v2-danger-soft:rgba(184,82,69,.1);
-  --v2-shadow-sm:0 1px 1px rgba(10,48,34,.03), 0 10px 24px -16px rgba(10,48,34,.25);
-  --v2-shadow-md:0 28px 56px -30px rgba(8,48,34,.4);
-  --v2-nav-bg:rgba(250,255,252,.86);
-  --v2-pill-a:#1A8570; --v2-pill-b:#0B4D3F; --v2-pill-ink:#F4FFF9;
-  --v2-glow-a:rgba(255,255,255,.9); --v2-glow-b:rgba(125,205,177,.26);
-  --v2-dot:rgba(17,80,60,.075);
-}
-body.yb-v2[data-v2-skin="night"]{
-  --v2-bg:#07130F; --v2-bg-deep:#0C1D17;
-  --v2-surface:rgba(17,38,31,.82); --v2-surface-solid:#11261F;
-  --v2-glass:rgba(11,29,23,.76);
-  --v2-ink:#E9F5EF; --v2-ink-2:#B7CDC2; --v2-ink-3:#89A69A; --v2-ink-4:#54736A;
-  --v2-line:rgba(166,232,209,.13); --v2-line-strong:rgba(166,232,209,.25);
-  --v2-accent:#45BF9F; --v2-accent-deep:#98EAD2; --v2-accent-soft:#12392E; --v2-accent-mist:#1A4A3C;
-  --v2-on-accent:#03231A;
-  --v2-amber:#E4B463; --v2-amber-soft:#3A2D16; --v2-amber-ink:#F0CE8B;
-  --v2-danger:#F08F82; --v2-danger-soft:rgba(240,143,130,.12);
-  --v2-shadow-sm:0 1px 0 rgba(255,255,255,.03) inset, 0 14px 30px -18px rgba(0,0,0,.85);
-  --v2-shadow-md:0 32px 64px -30px rgba(0,0,0,.7);
-  --v2-nav-bg:rgba(12,30,24,.88);
-  --v2-pill-a:#238C74; --v2-pill-b:#15614F; --v2-pill-ink:#F1FFF9;
-  --v2-glow-a:rgba(58,155,126,.2); --v2-glow-b:rgba(26,96,80,.2);
-  --v2-dot:rgba(160,225,200,.06);
-}
-
-/* ---------- 1. 全局：水墨青岚底色 + 旧令牌映射 ---------- */
-body.yb-v2{
-  -webkit-tap-highlight-color:transparent;
-  transition:background-color .42s ease, color .42s ease;
-}
-body.yb-v2[data-v2-skin="day"]{
-  background-color:var(--v2-bg)!important;
+/* ---------- 1. 青岚 · 日间（清透冷纸感） ---------- */
+body[data-yb-palette="qinglan"]{
+  --paper:#E4EFE9; --paper-deep:#D7E8DF;
+  --surface:#FBFEFC; --surface-soft:#E9F3ED; --surface-3:#DCEBE2;
+  --ink:#12271F; --ink-2:#3B554A; --ink-3:#6C8478;
+  --line:rgba(18,73,56,.11); --line-strong:rgba(18,73,56,.20);
+  --coral:#B85245; --coral-soft:#F7E5E1; --coral-deep:#8E3B32;
+  --gold:#B0822A; --gold-soft:#F4ECD7; --green:#1F846B; --green-soft:#D8EFE5;
+  --blue:#3D6D9E; --purple:#795C9F;
+  --sun:#E9C77E; --sun-deep:#B58A3B; --sun-soft:#F3E7C9;
+  --stamp:rgba(18,73,56,.16);
+  --shadow-sm:0 1px 1px rgba(10,48,34,.03),0 10px 24px -16px rgba(10,48,34,.22);
+  --shadow-md:0 28px 56px -30px rgba(8,48,34,.35);
+  --shadow-lg:0 36px 68px -34px rgba(8,48,34,.38);
+  --accent-hero-a:#FBFEFC; --accent-hero-b:#E2F0E8;
+  background-color:#E9F3ED!important;
   background-image:
-    radial-gradient(1100px 520px at 88% -12%, var(--v2-glow-a), transparent 62%),
-    radial-gradient(900px 520px at -12% 8%, var(--v2-glow-b), transparent 58%),
-    radial-gradient(var(--v2-dot) 1px, transparent 1.3px)!important;
-  background-size:100% 100%, 100% 100%, 22px 22px!important;
-  background-position:center, center, 6px 8px!important;
+    radial-gradient(1100px 520px at 88% -12%, rgba(255,255,255,.9), transparent 62%),
+    radial-gradient(900px 520px at -12% 8%, rgba(125,205,177,.24), transparent 58%),
+    radial-gradient(rgba(17,80,60,.075) 1px, transparent 1.3px)!important;
+  background-size:100% 100%,100% 100%,22px 22px!important;
+  background-position:center,center,6px 8px!important;
   background-attachment:fixed!important;
 }
-body.yb-v2[data-v2-skin="night"]{
-  background-color:var(--v2-bg)!important;
+html:has(body[data-yb-palette="qinglan"]){background:#E9F3ED!important}
+
+/* ---------- 2. 青岚 · 夜间（墨青） ---------- */
+body[data-yb-palette="qinglan"][data-yb-mode="night"]{
+  --paper:#07130F; --paper-deep:#0C1D17;
+  --surface:#11261F; --surface-soft:#0E2019; --surface-3:#163027;
+  --ink:#E9F5EF; --ink-2:#B7CDC2; --ink-3:#89A69A;
+  --line:rgba(166,232,209,.13); --line-strong:rgba(166,232,209,.25);
+  --coral:#F08F82; --coral-soft:#3E201D; --coral-deep:#F5B0A4;
+  --gold:#E4B463; --gold-soft:#3A2D16; --green:#45BF9F; --green-soft:#12392E;
+  --blue:#79A8D8; --purple:#B8A0D9;
+  --sun:#E4B463; --sun-deep:#F0CE8B; --sun-soft:#3A2D16;
+  --stamp:rgba(166,232,209,.16);
+  --shadow-sm:0 1px 0 rgba(255,255,255,.03) inset,0 14px 30px -18px rgba(0,0,0,.85);
+  --shadow-md:0 32px 64px -30px rgba(0,0,0,.7);
+  --shadow-lg:0 36px 64px -30px rgba(0,0,0,.75);
+  --accent-hero-a:#11261F; --accent-hero-b:#0C1D17;
+  background-color:#07130F!important;
   background-image:
-    radial-gradient(1100px 560px at 86% -14%, var(--v2-glow-a), transparent 62%),
-    radial-gradient(820px 520px at -10% 12%, var(--v2-glow-b), transparent 60%),
-    radial-gradient(var(--v2-dot) 1px, transparent 1.3px)!important;
-  background-size:100% 100%, 100% 100%, 22px 22px!important;
-  background-position:center, center, 6px 8px!important;
+    radial-gradient(1100px 560px at 86% -14%, rgba(58,155,126,.20), transparent 62%),
+    radial-gradient(820px 520px at -10% 12%, rgba(26,96,80,.20), transparent 60%),
+    radial-gradient(rgba(160,225,200,.06) 1px, transparent 1.3px)!important;
+  background-size:100% 100%,100% 100%,22px 22px!important;
+  background-position:center,center,6px 8px!important;
   background-attachment:fixed!important;
 }
-body.yb-v2 ::selection{background:var(--v2-accent-soft);color:var(--v2-ink)}
+html:has(body[data-yb-palette="qinglan"][data-yb-mode="night"]){background:#07130F!important}
 
-/* 旧「静笺」组件读取的令牌统一映射到青岚令牌（只作用于 body.yb-v2） */
-body.yb-v2[data-yb-theme="folio"]{
-  --paper:var(--v2-bg); --paper-deep:var(--v2-bg-deep);
-  --surface:var(--v2-surface-solid); --surface-soft:var(--v2-bg-deep);
-  --ink:var(--v2-ink); --ink-2:var(--v2-ink-2); --ink-3:var(--v2-ink-3);
-  --line:var(--v2-line); --line-strong:var(--v2-line-strong);
-  --teal:var(--v2-accent); --teal-deep:var(--v2-accent-deep); --teal-dark:var(--v2-accent-deep);
-  --teal-soft:var(--v2-accent-soft); --teal-mist:var(--v2-accent-mist);
-  --accent:var(--v2-accent); --accent-deep:var(--v2-accent-deep);
-  --accent-soft:var(--v2-accent-soft); --accent-mist:var(--v2-accent-mist);
-  --coral:var(--v2-danger); --coral-soft:var(--v2-danger-soft); --coral-deep:var(--v2-danger);
-  --gold:var(--v2-amber-ink); --gold-soft:var(--v2-amber-soft);
-  --green:var(--v2-accent); --green-soft:var(--v2-accent-soft);
-  --sun:var(--v2-amber); --sun-soft:var(--v2-amber-soft); --sun-deep:var(--v2-amber-ink);
-  --amber-soft:var(--v2-amber-soft); --amber-deep:var(--v2-amber-ink);
-  --shadow-sm:var(--v2-shadow-sm); --shadow-md:var(--v2-shadow-md); --shadow-lg:var(--v2-shadow-md);
-  --stamp:color-mix(in srgb,var(--v2-ink) 14%, transparent);
-  --accent-hero-a:var(--v2-surface-solid); --accent-hero-b:var(--v2-bg-deep);
+/* ---------- 3. 静笺 · 夜间（只换墨色，保留暖纸的层次与留白） ---------- */
+body[data-yb-palette="folio"][data-yb-mode="night"]{
+  --paper:#0E1512; --paper-deep:#121D18;
+  --surface:#15211C; --surface-soft:#1B2A24; --surface-3:#24362E;
+  --ink:#EAF3ED; --ink-2:#B3C5BB; --ink-3:#7E9388;
+  --line:rgba(188,225,208,.12); --line-strong:rgba(188,225,208,.24);
+  --coral:#EC8E7F; --coral-soft:#3B211D; --coral-deep:#F6B0A4;
+  --gold:#D8B36C; --gold-soft:#322A18; --green:#63C7A5; --green-soft:#15382D;
+  --blue:#86ABDD; --purple:#BE9AD9;
+  --sun:#E8C87E; --sun-deep:#F1DA9C; --sun-soft:#332B17;
+  --stamp:rgba(213,240,228,.15);
+  --shadow-sm:0 8px 20px -14px rgba(0,0,0,.75);
+  --shadow-md:0 24px 44px -28px rgba(0,0,0,.8);
+  --shadow-lg:0 34px 60px -32px rgba(0,0,0,.85);
+  --accent-hero-a:#15211C; --accent-hero-b:#182820;
+  background-color:#0E1512!important;
+  background-image:
+    radial-gradient(1050px 520px at 86% -12%, color-mix(in srgb,var(--f-primary,#2E7D6D) 16%,transparent), transparent 60%),
+    radial-gradient(880px 500px at -10% 10%, rgba(0,0,0,.30), transparent 58%),
+    radial-gradient(rgba(206,235,220,.07) 1px, transparent 1.3px)!important;
+  background-size:100% 100%,100% 100%,21px 21px!important;
+  background-position:center,center,6px 8px!important;
+  background-attachment:fixed!important;
 }
-html:has(body.yb-v2){background:#E9F3ED}
-html:has(body.yb-v2[data-v2-skin="night"]){background:#07130F}
-body.yb-v2 .app-shell{max-width:640px!important;padding-left:16px!important;padding-right:16px!important;padding-bottom:156px!important}
-@media(min-width:821px){
-  body.yb-v2 .app-shell{padding-top:0!important}
-  body.yb-v2 .library-layout{display:block!important}
-  body.yb-v2 .library-panel{position:static!important;max-height:none!important;overflow:visible!important}
-  body.yb-v2 .editor-panel{display:none!important}
-  body.yb-v2 .app-shell:has(#editorWorkspace:not([hidden])) .library-panel{display:none!important}
-  body.yb-v2 .app-shell:has(#editorWorkspace:not([hidden])) .editor-panel{display:block!important}
-}
+html:has(body[data-yb-palette="folio"][data-yb-mode="night"]){background:#0E1512!important}
 
-/* ---------- 2. 顶栏：轻量、品牌章、版本胶囊 ---------- */
-body.yb-v2 .topbar{
-  background:color-mix(in srgb,var(--v2-bg) 78%,transparent)!important;
-  border-bottom:1px solid transparent!important;
-  -webkit-backdrop-filter:blur(18px) saturate(1.25); backdrop-filter:blur(18px) saturate(1.25);
-  padding-top:env(safe-area-inset-top);
+/* ---------- 4. 经典 · 夜间（圆章波普的墨线保持，底色转深） ---------- */
+body[data-yb-theme="classic"][data-yb-mode="night"]{
+  --paper:#141814; --paper-deep:#1C231D;
+  --surface:#202822; --surface-soft:#262F28;
+  --ink:#EEF2E7; --ink-2:#C3CDC0; --ink-3:#93A092;
+  --line:rgba(238,242,231,.15); --line-strong:rgba(238,242,231,.32);
+  --teal:#63BFA9; --teal-deep:#9BE3D0; --teal-dark:#B5F0E2;
+  --teal-soft:#213B31; --teal-mist:#1C332B;
+  --coral:#F08B79; --coral-soft:#3D2520; --coral-deep:#F3B3A6;
+  --gold:#E4BC65; --gold-soft:#3A2F18; --green:#6ACB8A; --green-soft:#1E3625;
+  --blue:#8AB0D8; --purple:#B49AD3;
+  /* 夜里的“明黄”改成深赭黄：深底浅字对比 ≥ 5:1，同时保住圆章硬投影片的亮色描边。 */
+  --sun:#7A5B1E; --sun-deep:#F0D486; --sun-soft:#3A311B;
+  /* 经典主题把 --stamp 同时当作“墨色文字”和“圆章描边”：必须用不透明浅墨，不能用半透明。 */
+  --stamp:#E7EEE3;
+  background-color:#141814!important;
+  background-image:
+    radial-gradient(#000 0 0),
+    radial-gradient(rgba(238,242,231,.075) 1px, transparent 1.2px)!important;
+  background-size:100% 100%,20px 20px!important;
 }
-body.yb-v2 .topbar-inner{min-height:62px!important;padding:0 2px!important}
-body.yb-v2 .brand{gap:10px!important}
-body.yb-v2 .brand-mark{
-  width:38px!important;height:38px!important;border-radius:13px!important;
-  background:linear-gradient(150deg,var(--v2-accent),var(--v2-accent-deep))!important;
-  box-shadow:0 9px 18px -11px var(--v2-accent),inset 0 1px 0 rgba(255,255,255,.24)!important;
-  color:var(--v2-on-accent)!important;
+html:has(body[data-yb-theme="classic"][data-yb-mode="night"]){background:#0E1411!important}
+body[data-yb-theme="classic"][data-yb-mode="night"] ::selection{background:var(--sun);color:#141814}
+/* 经典·夜：硬编码浅底、圆章内小字与图表高亮逐项修补 */
+body[data-yb-theme="classic"][data-yb-mode="night"] .unit-index{
+  background:color-mix(in srgb,var(--folder-color,#1d6e64) 24%,var(--surface-soft))!important;
+  color:#EEF2E7!important;
 }
-body.yb-v2 .brand-name{font-family:var(--serif)!important;font-weight:800!important;letter-spacing:.1em!important;color:var(--v2-ink)!important;font-size:20px!important}
-body.yb-v2 .brand-sub{display:none!important}
-body.yb-v2 .top-date{display:none!important}
-body.yb-v2 .version-pill{
-  background:var(--v2-accent-soft)!important;color:var(--v2-accent-deep)!important;
-  box-shadow:none!important;border:1px solid color-mix(in srgb,var(--v2-accent) 22%,transparent)!important;
-  font-family:var(--mono,ui-monospace,monospace)!important;font-size:10px!important;font-weight:700!important;
-  letter-spacing:.06em!important;height:auto!important;padding:5px 10px!important;border-radius:99px!important;
+body[data-yb-theme="classic"][data-yb-mode="night"] .unit-item.active{background:#2A2B22!important}
+body[data-yb-theme="classic"][data-yb-mode="night"] .search-wrap{background:transparent!important}
+body[data-yb-theme="classic"][data-yb-mode="night"] .hero-chip{
+  background:rgba(10,16,12,.40)!important;color:var(--ink)!important;
+  box-shadow:inset 0 0 0 1px var(--line-strong)!important;
 }
-body.yb-v2 .topbar.v2-topbar-bump .brand-mark{animation:v2TopBump .5s cubic-bezier(.22,1.3,.36,1)}
+body[data-yb-theme="classic"][data-yb-mode="night"] .hero-chip .icon{color:var(--ink)!important}
+body[data-yb-theme="classic"][data-yb-mode="night"] .hero-next,
+body[data-yb-theme="classic"][data-yb-mode="night"] .hero-sub{color:var(--ink)!important}
+body[data-yb-theme="classic"][data-yb-mode="night"] .recall-hero .hero-eyebrow{color:var(--ink)!important}
+body[data-yb-theme="classic"][data-yb-mode="night"] .hero-title em{color:var(--sun)!important;background:var(--stamp)!important}
+body[data-yb-theme="classic"][data-yb-mode="night"] .bar{
+  background:#2B332B!important;box-shadow:inset 0 0 0 1px var(--line-strong)!important;
+}
+body[data-yb-theme="classic"][data-yb-mode="night"] .bar.today{
+  background:#D9B552!important;box-shadow:inset 0 0 0 1.2px #161B16,2px 2px 0 rgba(0,0,0,.35)!important;
+}
+body[data-yb-theme="classic"][data-yb-mode="night"] .legend-swatch.gold{background:#D9B552!important;box-shadow:inset 0 0 0 1px #161B16!important}
+body[data-yb-theme="classic"][data-yb-mode="night"] .legend-swatch.teal{background:#3A311B!important;box-shadow:inset 0 0 0 1px var(--line-strong)!important}
+body[data-yb-theme="classic"][data-yb-mode="night"] .chart-legend{color:var(--ink-2)!important}
 
-/* ---------- 3. 通用排版与卡片 ---------- */
-body.yb-v2 .view{padding-top:20px!important}
-body.yb-v2 .view[hidden]{display:none!important}
-body.yb-v2 .page-title,
-body.yb-v2 .panel-heading h1,
-body.yb-v2 .folder-title{
-  font-family:var(--serif)!important;font-weight:800!important;letter-spacing:.01em!important;color:var(--v2-ink)!important;
+/* ---------- 5. 更深的「主按钮」用更实的一层颜色，夜里不刺眼 ---------- */
+body.yb148[data-yb-theme="folio"] .main-nav .nav-pill,
+body.yb148[data-yb-theme="folio"] #mFloatAdd,
+body.yb148[data-yb-theme="folio"] .btn-teal,
+body.yb148[data-yb-theme="folio"] .hero-start,
+body.yb148[data-yb-theme="folio"] #view-review .hero-start,
+body.yb148[data-yb-theme="folio"] #view-review #startReviewBtn,
+body.yb148[data-yb-theme="folio"] #reviewStage #checkAllBtn,
+body.yb148[data-yb-theme="folio"] .bar.today,
+body.yb148[data-yb-theme="folio"] .profile-login-btn,
+body.yb148[data-yb-theme="folio"] .bulk-btn.review{
+  background:linear-gradient(180deg,var(--yb-cta-a,#1F6F61),var(--yb-cta-b,#164F45))!important;
+  color:#FBF8EF!important;
+  box-shadow:0 12px 24px -14px color-mix(in srgb,var(--yb-cta-b,#164F45) 66%,transparent)!important;
 }
-body.yb-v2 .page-title{font-size:32px!important;line-height:1.16!important;margin-bottom:8px!important}
-body.yb-v2 .eyebrow{
-  font-family:var(--mono,ui-monospace,monospace)!important;color:var(--v2-accent)!important;
-  font-size:10px!important;font-weight:700!important;letter-spacing:.2em!important;
+body.yb148[data-yb-theme="folio"] .profile-avatar{
+  background:linear-gradient(160deg,var(--yb-cta-a,#1F6F61),var(--yb-cta-b,#164F45))!important;
+  color:#FBF8EF!important;
 }
-body.yb-v2 .eyebrow::before{
-  width:7px!important;height:7px!important;border-radius:2px!important;
-  background:var(--v2-amber)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--v2-amber) 20%,transparent)!important;
+body.yb148[data-yb-theme="folio"] .switch input:checked + .switch-track,
+body.yb148[data-yb-theme="folio"] .m145-notify-switch input:checked + .switch-track{
+  background:linear-gradient(180deg,var(--yb-cta-a,#1F6F61),var(--yb-cta-b,#164F45))!important;
 }
-body.yb-v2 .page-sub,
-body.yb-v2 .lead,
-body.yb-v2 .view-desc{color:var(--v2-ink-2)!important}
+body.yb148[data-yb-theme="folio"] .bar.today{box-shadow:none!important}
 
-/* ---------- 4. 知识库：去掉大卡片套娃，改为编辑画布 + 归纳夹横排 ---------- */
-body.yb-v2 .library-panel{
-  background:transparent!important;box-shadow:none!important;border-radius:0!important;
-  padding:0 2px 12px!important;
+/* ---------- 6. 夜间通用修补：1.47 中写死浅色的地方 ---------- */
+body.yb148[data-yb-mode="night"] .main-nav{
+  background:rgba(15,25,21,.93)!important;
+  border-color:rgba(202,232,218,.12)!important;
+  box-shadow:0 18px 38px -18px rgba(0,0,0,.85),0 2px 6px rgba(0,0,0,.35)!important;
 }
-body.yb-v2 .panel-heading{padding:2px 2px 14px!important}
-body.yb-v2 .panel-heading h1{font-size:31px!important;line-height:1.2!important}
-body.yb-v2 .count-pill{
-  background:var(--v2-accent)!important;color:var(--v2-on-accent)!important;
-  box-shadow:0 6px 14px -8px var(--v2-accent)!important;border-radius:99px!important;
-  padding:0 12px!important;height:28px!important;font-weight:700!important;display:inline-flex!important;align-items:center;
-}
-body.yb-v2 .search-wrap{margin:2px 0 14px!important}
-body.yb-v2 .search-wrap .icon{left:15px!important;color:var(--v2-accent)!important}
-body.yb-v2 .search-input{
-  height:50px!important;border-radius:18px!important;padding:8px 16px 8px 43px!important;
-  background:var(--v2-surface)!important;border:1px solid var(--v2-line)!important;
-  box-shadow:var(--v2-shadow-sm)!important;font-size:14px!important;font-weight:550!important;color:var(--v2-ink)!important;
-  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
-  transition:border-color .2s, box-shadow .2s, background-color .38s;
-}
-body.yb-v2 .search-input:focus{
-  border-color:var(--v2-accent)!important;
-  box-shadow:0 0 0 4px color-mix(in srgb,var(--v2-accent) 14%,transparent), var(--v2-shadow-sm)!important;
-}
-body.yb-v2 .search-input::placeholder{color:var(--v2-ink-3)!important}
+body.yb148[data-yb-mode="night"] .main-nav .nav-btn{color:#8EA298!important}
+body.yb148[data-yb-mode="night"] .main-nav .nav-btn.active{color:#F4FBF7!important}
+body.yb148[data-yb-mode="night"] .main-nav .nav-btn.active .nav-label{color:#F4FBF7!important}
+body.yb148[data-yb-mode="night"] .main-nav .m147-nav-ico{color:#8EA298!important}
+body.yb148[data-yb-mode="night"] .main-nav .nav-btn.active .m147-nav-ico{color:#F4FBF7!important}
 
-body.yb-v2 .folder-head{padding:2px 2px 8px!important}
-body.yb-v2 .folder-title{font-size:16px!important;font-weight:800!important}
-body.yb-v2 .folder-new-btn{
-  background:var(--v2-accent-soft)!important;color:var(--v2-accent-deep)!important;
-  border-radius:99px!important;font-weight:700!important;
+body.yb148[data-yb-mode="night"] #reviewStage .blank-input{
+  background:#1B2A24!important;color:var(--ink)!important;
+  box-shadow:inset 0 0 0 1.5px var(--line-strong)!important;
+  caret-color:var(--f-primary,#7AD8BC)!important;
 }
-body.yb-v2 .folder-current{
-  background:linear-gradient(135deg,var(--v2-accent-soft),var(--v2-surface) 88%)!important;
-  border:1px solid color-mix(in srgb,var(--v2-accent) 20%,transparent)!important;
-  border-radius:24px!important;box-shadow:var(--v2-shadow-sm)!important;padding:14px 14px!important;
-  transition:background .38s, border-color .38s;
+body.yb148[data-yb-theme="folio"][data-yb-mode="night"] #reviewStage .blank-input:focus{
+  background:#22352C!important;
+  box-shadow:inset 0 0 0 1.5px var(--f-primary,#7AD8BC),0 0 0 4px color-mix(in srgb,var(--f-primary,#7AD8BC) 18%,transparent)!important;
 }
-body.yb-v2 .folder-current-icon{
-  background:var(--v2-accent)!important;color:var(--v2-on-accent)!important;
-  border-radius:15px!important;box-shadow:0 8px 16px -10px var(--v2-accent)!important;
+body.yb148[data-yb-theme="folio"][data-yb-mode="night"] #reviewStage .blank-wrap.correct .blank-input{
+  background:var(--green-soft,#15382D)!important;color:#A9F0DB!important;
+  box-shadow:inset 0 0 0 1.5px var(--green,#63C7A5),0 0 0 4px rgba(99,199,165,.12)!important;
 }
-body.yb-v2 .folder-current-label{color:var(--v2-accent-deep)!important;opacity:.8}
-body.yb-v2 .folder-current-name{font-family:var(--serif)!important;font-size:21px!important;font-weight:800!important;color:var(--v2-ink)!important}
-body.yb-v2 .folder-current-count{background:var(--v2-surface)!important;color:var(--v2-accent-deep)!important;border:1px solid var(--v2-line)!important}
-body.yb-v2 .folder-crumb{color:var(--v2-accent-deep)!important;font-weight:700!important}
-body.yb-v2 .folder-crumb.active{background:linear-gradient(transparent 68%, color-mix(in srgb,var(--v2-amber) 42%,transparent) 68%)!important;color:var(--v2-ink)!important}
+body.yb148[data-yb-theme="folio"][data-yb-mode="night"] #reviewStage .blank-wrap.wrong .blank-input,
+body.yb148[data-yb-theme="folio"][data-yb-mode="night"] #reviewStage .blank-wrap.missing .blank-input{
+  background:var(--coral-soft,#3B211D)!important;color:var(--coral-deep,#F6B0A4)!important;
+  box-shadow:inset 0 0 0 1.5px var(--coral,#EC8E7F),0 0 0 4px rgba(236,142,127,.12)!important;
+}
+body.yb148[data-yb-mode="night"] #reviewStage .review-actions::before{
+  background:linear-gradient(to top,color-mix(in srgb,var(--paper,#0E1512) 97%,transparent) 58%,transparent)!important;
+}
+body.yb148[data-yb-theme="folio"][data-yb-mode="night"] #reviewStage .all-correct-ribbon{
+  background:color-mix(in srgb,var(--surface,#15211C) 90%,transparent)!important;
+  border:1px solid var(--line)!important;
+  box-shadow:0 14px 30px -14px rgba(0,0,0,.75)!important;
+}
+body.yb148[data-yb-theme="folio"][data-yb-mode="night"] .rule-list::before{
+  background:repeating-linear-gradient(to bottom,rgba(213,240,228,.17) 0 4px,transparent 4px 8px)!important;
+}
+body.yb148[data-yb-theme="folio"][data-yb-mode="night"] .switch .switch-track,
+body.yb148[data-yb-theme="folio"][data-yb-mode="night"] .m145-notify-switch .switch-track{
+  background:#33453C!important;
+}
+body.yb148[data-yb-theme="folio"][data-yb-mode="night"] .switch .switch-track::after{background:#F5FAF7!important}
+body.yb148[data-yb-mode="night"] #unitList .m-folder-grid .folder-row-icon,
+body.yb148[data-yb-mode="night"] .folder-grid .folder-row-icon{
+  background:color-mix(in srgb,var(--folder-color,#1d6e64) 22%,var(--surface-soft,#1B2A24))!important;
+}
+body.yb148[data-yb-mode="night"] .search-box,
+body.yb148[data-yb-mode="night"] #searchInput{color:var(--ink)!important}
+body.yb148[data-yb-mode="night"] .search-wrap{background:transparent!important;box-shadow:none!important}
+body.yb148[data-yb-mode="night"] .search-input{
+  box-shadow:inset 0 0 0 1px var(--line-strong),0 1px 2px rgba(0,0,0,.28)!important;
+}
+body.yb148[data-yb-mode="night"] .blank-input::placeholder{color:var(--ink-3)!important}
+body.yb148[data-yb-mode="night"] .profile-desc,
+body.yb148[data-yb-mode="night"] .profile-kicker{color:var(--ink-3)!important}
+body.yb148[data-yb-mode="night"] .foot-note{color:var(--ink-3)!important}
+body.yb148[data-yb-mode="night"] .editorContent{color:var(--ink)}
+body.yb148[data-yb-mode="night"] .toast{background:rgba(232,244,237,.94)!important;color:#12211B!important}
 
-/* 子归纳夹：横向滑动卡片轨 */
-body.yb-v2 #unitList .m-folder-grid{
-  display:flex!important;grid-template-columns:none!important;flex-wrap:nowrap!important;
-  gap:9px!important;overflow-x:auto!important;overflow-y:hidden!important;
-  padding:2px 1px 10px!important;margin:0 -1px 4px!important;
-  scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+/* 夜间抽背细节：翻面弹窗 / 已评价翻面 / 表格 / 总结 / 鼓励章（1.47 里是写死的浅纸色） */
+body.yb148[data-yb-mode="night"] .flip-dialog{
+  background:radial-gradient(circle at 88% 4%,rgba(216,179,108,.10),transparent 15rem),var(--surface,#15211C)!important;
+  border-color:var(--line-strong)!important;color:var(--ink)!important;
+  box-shadow:0 34px 90px -32px rgba(0,0,0,.92)!important;
 }
-body.yb-v2 #unitList .m-folder-grid::-webkit-scrollbar{display:none}
-body.yb-v2 #unitList .m-folder-grid .folder-row{
-  flex:0 0 84px!important;width:84px!important;min-width:84px!important;scroll-snap-align:start;
-  display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px!important;
-  padding:11px 6px 9px!important;border-radius:22px!important;
-  background:var(--v2-surface)!important;border:1px solid var(--v2-line)!important;
-  box-shadow:var(--v2-shadow-sm)!important;transition:transform .2s ease,border-color .2s;
+body.yb148[data-yb-mode="night"] .flip-dialog-kicker{color:var(--gold)!important}
+body.yb148[data-yb-mode="night"] .flip-dialog-title{color:var(--ink)!important}
+body.yb148[data-yb-mode="night"] .flip-dialog .flip-face,
+body.yb148[data-yb-mode="night"] .flip-face{
+  border-color:var(--line-strong)!important;
+  box-shadow:inset 0 0 0 5px color-mix(in srgb,var(--surface,#15211C) 62%,transparent),inset 0 0 0 6px rgba(216,179,108,.16),0 18px 32px -26px rgba(0,0,0,.7)!important;
 }
-body.yb-v2 #unitList .m-folder-grid .folder-row:active{transform:scale(.95)!important}
-body.yb-v2 #unitList .m-folder-grid .folder-row-icon{
-  width:46px!important;height:46px!important;border-radius:15px!important;
-  background:color-mix(in srgb,var(--v2-accent-soft) 86%,var(--v2-surface))!important;
-  color:var(--v2-accent-deep)!important;box-shadow:none!important;
+body.yb148[data-yb-mode="night"] .flip-front{
+  background:
+    linear-gradient(90deg,transparent 0,transparent 17px,rgba(236,142,127,.10) 17px,rgba(236,142,127,.10) 18px,transparent 18px),
+    var(--surface-soft,#1B2A24)!important;
+  color:var(--ink)!important;
 }
-body.yb-v2 #unitList .m-folder-grid .folder-row-icon .icon{color:var(--v2-accent)!important}
-body.yb-v2 #unitList .m-folder-grid .folder-row-name{color:var(--v2-ink)!important;font-size:11.5px!important;font-weight:700!important}
+body.yb148[data-yb-mode="night"] .flip-back{
+  background:
+    radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--gold,#D8B36C) 16%,transparent),transparent 13rem),
+    linear-gradient(145deg,var(--gold-soft,#322A18),var(--surface-soft,#1B2A24))!important;
+  color:var(--gold)!important;
+}
+body.yb148[data-yb-mode="night"] .flip-back strong{color:var(--gold)!important}
+body.yb148[data-yb-mode="night"] .flip-back span:last-child{color:var(--ink-2)!important}
+body.yb148[data-yb-mode="night"] .flip-back-mark{
+  background:color-mix(in srgb,var(--gold,#D8B36C) 14%,transparent)!important;
+  border-color:color-mix(in srgb,var(--gold,#D8B36C) 36%,transparent)!important;
+  color:var(--gold)!important;
+}
+body.yb148[data-yb-mode="night"] .flip-rate{
+  background:var(--surface-soft,#1B2A24)!important;
+  border-color:var(--line-strong)!important;
+}
+body.yb148[data-yb-mode="night"] .flip-rate.fuzzy b{color:var(--gold)!important}
+body.yb148[data-yb-mode="night"] .flip-rate.remember:hover,
+body.yb148[data-yb-mode="night"] .flip-rate.remember.selected{background:var(--green-soft)!important;border-color:var(--green)!important}
+body.yb148[data-yb-mode="night"] .flip-rate.fuzzy:hover,
+body.yb148[data-yb-mode="night"] .flip-rate.fuzzy.selected{background:var(--gold-soft)!important;border-color:var(--gold)!important}
+body.yb148[data-yb-mode="night"] .flip-rate.forgot:hover,
+body.yb148[data-yb-mode="night"] .flip-rate.forgot.selected{background:var(--coral-soft)!important;border-color:var(--coral)!important}
+body.yb148[data-yb-mode="night"] .flip-dialog-close:hover{background:var(--surface-3)!important;color:var(--ink)!important}
+body.yb148[data-yb-mode="night"] .flip-slot{
+  background:var(--gold-soft)!important;color:var(--gold)!important;
+  border-color:color-mix(in srgb,var(--gold,#D8B36C) 55%,transparent)!important;
+}
+body.yb148[data-yb-mode="night"] .flip-slot:hover{background:color-mix(in srgb,var(--gold) 22%,var(--surface))!important}
+body.yb148[data-yb-mode="night"] .flip-slot .flip-slot-arrow{color:var(--gold)!important}
+body.yb148[data-yb-mode="night"] .flip-wrap.rated .flip-answer{background:var(--gold-soft)!important;color:var(--ink)!important}
+body.yb148[data-yb-mode="night"] .flip-wrap.rated.remember .flip-answer{background:var(--green-soft)!important;border-left-color:var(--green)!important}
+body.yb148[data-yb-mode="night"] .flip-wrap.rated.fuzzy .flip-answer{background:var(--gold-soft)!important;border-left-color:var(--gold)!important}
+body.yb148[data-yb-mode="night"] .flip-wrap.rated.forgot .flip-answer{background:var(--coral-soft)!important;border-left-color:var(--coral)!important}
+body.yb148[data-yb-mode="night"] .flip-wrap.rated.fuzzy .flip-rating-badge{color:var(--gold)!important}
+body.yb148[data-yb-mode="night"] .review-content table{background:var(--surface-soft)!important;color:var(--ink)!important}
+body.yb148[data-yb-mode="night"] .review-content th,
+body.yb148[data-yb-mode="night"] .review-content td{border-color:var(--line)!important}
+body.yb148[data-yb-mode="night"] .review-content th{background:var(--teal-soft)!important;color:var(--teal-deep)!important}
+body.yb148[data-yb-mode="night"] .blank-reveal{background:var(--gold-soft)!important;color:var(--gold)!important;border-color:color-mix(in srgb,var(--gold,#D8B36C) 50%,transparent)!important}
+body.yb148[data-yb-mode="night"] .blank-wrap.answer-shown .blank-reveal{background:var(--gold-soft)!important;color:var(--gold)!important;border-color:color-mix(in srgb,var(--gold,#D8B36C) 42%,transparent)!important}
+body.yb148[data-yb-mode="night"] .answer-reveal-label{color:var(--gold)!important;background:color-mix(in srgb,var(--gold,#D8B36C) 18%,transparent)!important}
+body.yb148[data-yb-mode="night"] .hint-bubble{background:var(--gold-soft)!important;color:var(--gold)!important;border-color:color-mix(in srgb,var(--gold,#D8B36C) 40%,transparent)!important}
+body.yb148[data-yb-mode="night"] .hint-bubble:hover,
+body.yb148[data-yb-mode="night"] .hint-bubble.counting{background:color-mix(in srgb,var(--gold,#D8B36C) 24%,var(--surface))!important}
+body.yb148[data-yb-mode="night"] #reviewStage .all-correct-ribbon strong{color:var(--green)!important}
+body.yb148[data-yb-mode="night"] #reviewStage .all-correct-ribbon span{color:var(--ink-2)!important}
+body.yb148[data-yb-mode="night"] .celebrate-stamp{
+  background:var(--surface,#15211C)!important;border-color:var(--line-strong)!important;
+  box-shadow:0 20px 44px -24px rgba(0,0,0,.8),0 0 0 5px rgba(216,179,108,.07)!important;
+}
+body.yb148[data-yb-mode="night"] .celebrate-seal{
+  background:var(--gold-soft)!important;color:var(--gold)!important;
+  border-color:color-mix(in srgb,var(--gold,#D8B36C) 42%,transparent)!important;
+  box-shadow:inset 0 0 0 3px rgba(0,0,0,.18)!important;
+}
+body.yb148[data-yb-mode="night"] .celebrate-kicker{color:var(--gold)!important}
+body.yb148[data-yb-mode="night"] .celebrate-copy strong{color:var(--ink)!important}
+body.yb148[data-yb-mode="night"] .summary-hero{
+  background:
+    radial-gradient(circle at 50% 0,color-mix(in srgb,var(--f-primary,#45BF9F) 16%,transparent),transparent 24rem),
+    var(--surface,#15211C)!important;
+  border-color:var(--line)!important;box-shadow:var(--shadow-md)!important;
+}
+body.yb148[data-yb-mode="night"] .summary-list{background:var(--surface,#15211C)!important;border-color:var(--line)!important}
+body.yb148[data-yb-mode="night"] .summary-row{border-bottom-color:var(--line)!important}
+body.yb148[data-yb-mode="night"] .summary-hero h1{color:var(--ink)!important}
+body.yb148[data-yb-mode="night"] .summary-hero p.sub{color:var(--ink-2)!important}
+/* 设置页底部「关于」卡：1.47 的浅底覆盖了深色底但没改文字，这里让文字跟随主题墨色 */
+body.yb148 .about-card h2{color:var(--ink)!important}
+body.yb148 .about-card .eyebrow{color:var(--ink-3)!important}
+body.yb148 .about-card p{color:var(--ink-2)!important}
+body.yb148 .about-card .about-meta{color:var(--ink-2)!important}
+body.yb148 .about-card .about-meta span{border-color:var(--line-strong)!important}
+body.yb148 .about-card::after{color:color-mix(in srgb,var(--ink) 5%,transparent)!important}
+/* 静笺/青岚的柔和按钮（设置页导出等）：日间用强调色软底，夜间用深底浅字 */
+body.yb148[data-yb-theme="folio"] .btn-soft{
+  background:var(--f-primary-soft)!important;color:var(--f-primary-deep)!important;
+  box-shadow:inset 0 0 0 1px var(--line-strong)!important;
+}
+body.yb148[data-yb-theme="folio"] .btn-soft:hover{background:var(--f-primary-mist)!important}
+/* 夜间图表：未到期的柱子、图例与会员卡图标 */
+body.yb148[data-yb-theme="folio"][data-yb-mode="night"] .bar:not(.today){
+  background:color-mix(in srgb,var(--f-primary,#45BF9F) 36%,var(--surface-3,#163027))!important;
+}
+body.yb148[data-yb-mode="night"] .legend-swatch.teal{background:var(--f-primary,#45BF9F)!important}
+body.yb148[data-yb-theme="folio"][data-yb-mode="night"] .btn-soft{
+  background:var(--surface-3)!important;color:var(--ink)!important;
+  box-shadow:inset 0 0 0 1px var(--line-strong)!important;
+}
+body.yb148[data-yb-theme="folio"][data-yb-mode="night"] .btn-soft:hover{background:var(--surface-soft)!important}
+body.yb148[data-yb-theme="folio"][data-yb-mode="night"] .profile-member-icon{
+  background:var(--gold-soft)!important;color:var(--gold)!important;
+  box-shadow:none!important;border:1px solid color-mix(in srgb,var(--gold,#D8B36C) 30%,transparent)!important;
+}
+body.yb148[data-yb-mode="night"] .m145-notify-status{
+  background:var(--gold-soft)!important;color:var(--ink-2)!important;
+  border-color:var(--line-strong)!important;
+}
+body.yb148[data-yb-mode="night"] .m145-notify-row{border-top-color:var(--line)!important}
 
-body.yb-v2 .list-tools{padding:4px 2px 8px!important}
-body.yb-v2 .list-tool{
-  border-radius:99px!important;min-height:34px!important;padding:5px 13px!important;
-  background:var(--v2-surface)!important;box-shadow:inset 0 0 0 1px var(--v2-line)!important;
-  color:var(--v2-ink-2)!important;font-weight:650!important;
+/* 3 张主题卡 / 显示模式 / 强调色的 1.48 新弹窗 UI */
+#themeModalRoot .theme-head p:not(.theme-kicker){color:var(--ink-3)}
+#themeModalRoot .m148-tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}
+#themeModalRoot .m148-tgrid .m148-tcard{
+  position:relative;display:flex;flex-direction:column;align-items:stretch;gap:7px;
+  width:100%;min-width:0;text-align:left;border:0;font:inherit;color:var(--ink);cursor:pointer;
+  -webkit-appearance:none;appearance:none;padding:8px 8px 9px;border-radius:16px;
+  background:var(--surface-soft);box-shadow:inset 0 0 0 1px var(--line);
+  transition:box-shadow .2s ease,transform .15s ease,background .2s ease;
 }
-body.yb-v2 .list-section-label{color:var(--v2-ink-3)!important}
-body.yb-v2 .unit-item,
-body.yb-v2 .unit-item.has-folder{
-  margin:9px 0!important;padding:13px 13px!important;border-radius:21px!important;
-  background:var(--v2-surface)!important;border:1px solid var(--v2-line)!important;
-  box-shadow:var(--v2-shadow-sm)!important;
-  transition:transform .18s ease, box-shadow .22s ease, border-color .22s, background .38s;
+#themeModalRoot .m148-tgrid .m148-tcard:active{transform:scale(.97)}
+#themeModalRoot .m148-tgrid .m148-tcard.is-on{
+  background:var(--surface);
+  box-shadow:inset 0 0 0 2px var(--f-primary,var(--teal,#1F6F61)),0 10px 22px -16px rgba(0,0,0,.35);
 }
-body.yb-v2 .unit-item:active{transform:scale(.985)!important}
-body.yb-v2 .unit-item.active{
-  background:var(--v2-surface-solid)!important;border-color:var(--v2-accent)!important;
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--v2-accent) 16%,transparent),var(--v2-shadow-md)!important;
+#themeModalRoot .m148-tprev{
+  position:relative;display:block;flex:0 0 auto;width:100%;height:48px;border-radius:11px;
+  overflow:hidden;box-shadow:inset 0 0 0 1px rgba(27,33,29,.1);
 }
-body.yb-v2 .unit-index{
-  width:40px!important;height:40px!important;border-radius:14px!important;
-  background:var(--v2-accent-soft)!important;color:var(--v2-accent-deep)!important;
-  font-family:var(--mono,ui-monospace,monospace)!important;font-size:12px!important;font-weight:800!important;
+#themeModalRoot .m148-tprev i{position:absolute;display:block}
+#themeModalRoot .m148-tprev .tp-bar{left:6px;right:6px;top:5px;height:10px;border-radius:5px}
+#themeModalRoot .m148-tprev .tp-card{top:20px;width:26%;height:13px;border-radius:4px}
+#themeModalRoot .m148-tprev .tp-a{left:6px}
+#themeModalRoot .m148-tprev .tp-b{left:calc(26% + 12px);width:34%}
+#themeModalRoot .m148-tprev .tp-pill{left:6px;bottom:4px;width:48%;height:8px;border-radius:99px}
+#themeModalRoot .m148-tprev.prev-folio{background:radial-gradient(rgba(27,33,29,.08) 1px,transparent 1.2px) 0 0/7px 7px,#F4F1E7}
+#themeModalRoot .prev-folio .tp-bar{background:#FDFBF6;box-shadow:inset 0 0 0 1px rgba(27,33,29,.1)}
+#themeModalRoot .prev-folio .tp-a{background:#CFE5DE}
+#themeModalRoot .prev-folio .tp-b{background:#FDFBF6;box-shadow:inset 0 0 0 1px rgba(27,33,29,.1)}
+#themeModalRoot .prev-folio .tp-pill{background:linear-gradient(90deg,#1F6F61 42%,#EDE9DC 42%)}
+#themeModalRoot .m148-tprev.prev-qinglan{background:radial-gradient(rgba(18,73,56,.10) 1px,transparent 1.2px) 0 0/7px 7px,#E3F1EA}
+#themeModalRoot .prev-qinglan .tp-bar{background:#FBFEFC;box-shadow:inset 0 0 0 1px rgba(18,73,56,.12)}
+#themeModalRoot .prev-qinglan .tp-a{background:#BFE3D4}
+#themeModalRoot .prev-qinglan .tp-b{background:#FBFEFC;box-shadow:inset 0 0 0 1px rgba(18,73,56,.12)}
+#themeModalRoot .prev-qinglan .tp-pill{background:linear-gradient(90deg,#167C67 42%,#D5E8DF 42%)}
+#themeModalRoot .m148-tprev.prev-classic{background:#FBF6E8}
+#themeModalRoot .prev-classic .tp-bar{background:#F7C948;box-shadow:inset 0 0 0 1.2px #181510,1.3px 1.3px 0 #181510}
+#themeModalRoot .prev-classic .tp-a{background:#FFFEF7;box-shadow:inset 0 0 0 1.2px #181510,1.3px 1.3px 0 #181510}
+#themeModalRoot .prev-classic .tp-b{background:#FFFEF7;box-shadow:inset 0 0 0 1.2px #181510,1.3px 1.3px 0 #181510}
+#themeModalRoot .prev-classic .tp-pill{background:linear-gradient(90deg,#F7C948 42%,#FFFEF7 42%);box-shadow:inset 0 0 0 1.2px #181510}
+#themeModalRoot .m148-tinfo{display:flex;flex-direction:column;gap:1px;min-width:0}
+#themeModalRoot .m148-tinfo strong{display:block;font-size:14px;font-weight:800;letter-spacing:.01em;color:var(--ink);line-height:1.3}
+#themeModalRoot .m148-tinfo small{display:block;font-size:9.5px;line-height:1.4;color:var(--ink-3);font-weight:500}
+#themeModalRoot .m148-tcheck{
+  position:absolute;top:6px;right:6px;width:17px;height:17px;border-radius:50%;
+  display:grid;place-items:center;background:rgba(27,33,29,.10);color:transparent;
+  transition:background .2s,color .2s;
 }
-body.yb-v2 .unit-name{font-size:15.5px!important;font-weight:700!important;color:var(--v2-ink)!important}
-body.yb-v2 .unit-sub{color:var(--v2-ink-3)!important}
-body.yb-v2 .new-unit-btn{
-  background:var(--v2-surface)!important;border-radius:18px!important;border:1px dashed var(--v2-line-strong)!important;
-  box-shadow:none!important;color:var(--v2-ink-2)!important;font-weight:650!important;
+#themeModalRoot .m148-tcheck svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#themeModalRoot .m148-tcard.is-on .m148-tcheck{background:var(--f-primary,var(--teal,#1F6F61));color:var(--v2-on-accent,#FBF8EF)}
+#themeModalRoot .m148-mode-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px}
+#themeModalRoot .m148-mode-cap{font-size:12.5px;font-weight:800;color:var(--ink)}
+#themeModalRoot .m148-mode-seg{display:inline-flex;align-items:center;gap:2px;padding:3px;border-radius:99px;background:var(--surface-soft);box-shadow:inset 0 0 0 1px var(--line)}
+#themeModalRoot .m148-mode-btn{
+  display:inline-flex;align-items:center;gap:5px;border:0;background:transparent;font:inherit;
+  font-size:12px;font-weight:700;color:var(--ink-3);height:34px;padding:0 12px;border-radius:99px;
+  cursor:pointer;transition:background .2s,color .2s,box-shadow .2s;-webkit-appearance:none;appearance:none;
 }
-body.yb-v2 .new-unit-btn .plus-box{background:var(--v2-accent-soft)!important;color:var(--v2-accent-deep)!important}
-body.yb-v2 #mFloatAdd{
-  background:linear-gradient(150deg,var(--v2-accent),var(--v2-accent-deep))!important;color:var(--v2-on-accent)!important;
-  border-radius:20px!important;box-shadow:0 16px 30px -14px var(--v2-accent)!important;
+#themeModalRoot .m148-mode-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#themeModalRoot .m148-mode-btn.is-on{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.14),inset 0 0 0 1px var(--line)}
+#themeModalRoot .m148-mode-btn:active{transform:scale(.96)}
+#themeModalRoot .m148-accent-wrap{
+  margin-top:9px;padding:10px 11px 10px;border-radius:16px;background:var(--surface-soft);
+  box-shadow:inset 0 0 0 1px var(--line);transition:opacity .25s;
 }
+#themeModalRoot .m148-accent-wrap.is-off{opacity:.55}
+#themeModalRoot .m148-accent-cap{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
+#themeModalRoot .m148-accent-cap span{font-size:12px;font-weight:800;color:var(--ink)}
+#themeModalRoot .m148-accent-cap small{font-size:10px;color:var(--ink-3)}
+#themeModalRoot .m148-accent-row{display:flex;gap:6px;flex-wrap:wrap}
+#themeModalRoot .m148-accent{
+  display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 7px;border:0;border-radius:99px;
+  background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);font:inherit;
+  font-size:12px;font-weight:700;cursor:pointer;transition:transform .15s ease,box-shadow .2s ease;
+  -webkit-appearance:none;appearance:none;
+}
+#themeModalRoot .m148-accent:active{transform:scale(.95)}
+#themeModalRoot .m148-accent i{display:inline-block;width:15px;height:15px;border-radius:50%;background:var(--sw);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+#themeModalRoot .m148-accent.is-on{box-shadow:inset 0 0 0 2px var(--sw),0 6px 14px -8px var(--sw)}
+#themeModalRoot .m148-tcard:focus-visible,
+#themeModalRoot .m148-mode-btn:focus-visible,
+#themeModalRoot .m148-accent:focus-visible{outline:2px solid var(--f-primary,var(--teal,#1F6F61));outline-offset:2px}
 
-/* 编辑器外壳：跟随新令牌，细边 + 大圆角 */
-body.yb-v2 .editor-panel{
-  background:var(--v2-surface)!important;border:1px solid var(--v2-line)!important;border-radius:26px!important;
-  box-shadow:var(--v2-shadow-sm)!important;
+/* ---------- 7. 备忘录：把 2.0 的 --v2-* 令牌接到 1.48 三主题的调色板 ---------- */
+body.yb148{
+  --v2-surface-solid:var(--surface); --v2-surface:var(--surface);
+  --v2-bg-deep:var(--surface-soft);
+  --v2-ink:var(--ink); --v2-ink-2:var(--ink-2); --v2-ink-3:var(--ink-3);
+  --v2-ink-4:color-mix(in srgb,var(--ink) 42%,transparent);
+  --v2-line:var(--line); --v2-line-strong:var(--line-strong);
+  --v2-accent:var(--f-primary,var(--teal,#1F6F61));
+  --v2-accent-deep:var(--f-primary-deep,var(--teal-deep,#164F45));
+  --v2-accent-soft:var(--f-primary-soft,var(--teal-soft,#E2F0EB));
+  --v2-amber:var(--gold,#B0822A); --v2-danger:var(--coral,#C5584C); --v2-danger-soft:var(--coral-soft,#F8E6E2);
+  --v2-on-accent:#F7FFFB; --v2-shadow-sm:var(--shadow-sm); --v2-shadow-md:var(--shadow-md);
+  --v2-bg:var(--paper); --v2-accent-mist:var(--f-primary-mist,var(--teal-mist,#CFE5DE));
+  --v2-amber-soft:var(--gold-soft); --v2-amber-ink:var(--gold);
+  --v2-nav-bg:var(--surface); --v2-glass:var(--surface);
+  --v2-pill-a:var(--f-primary,var(--teal)); --v2-pill-b:var(--f-primary-deep,var(--teal-deep)); --v2-pill-ink:#F7FFFB;
+  --v2-glow-a:transparent; --v2-glow-b:transparent; --v2-dot:transparent;
 }
-body.yb-v2 #editorWorkspace #editorToolbar .tool-btn.on,
-body.yb-v2 #editorWorkspace #editorToolbar .tool-btn.active{background:var(--v2-accent-soft)!important;color:var(--v2-accent-deep)!important}
+body.yb148[data-yb-mode="night"]{--v2-on-accent:#06261D}
+body.yb148.v2-lock{overflow:hidden!important}
+body.yb148[data-yb-mode="day"] .v2-orb-sun{display:none}
+body.yb148[data-yb-mode="night"] .v2-orb-moon{display:none}
+/* 备忘录视图里旧主题弹窗高亮色应与当前 palette 一致 */
+body.yb148 .v2-seg-thumb{background:var(--surface)!important;box-shadow:0 1px 4px rgba(0,0,0,.14),inset 0 0 0 1px var(--line)!important}
+body.yb148 .v2-seg-btn.is-on,.v2-seg-btn[aria-selected="true"]{color:var(--ink)!important}
+body.yb148 .v2-todo-body{color:var(--ink-2)}
 
-/* ---------- 5. 抽背 / 复习档案 / 我的：统一气质 ---------- */
-body.yb-v2 .recall-hero{
-  background:linear-gradient(155deg,var(--v2-surface-solid) 30%,color-mix(in srgb,var(--v2-accent-soft) 74%,var(--v2-surface-solid)))!important;
-  border:1px solid var(--v2-line)!important;border-radius:30px!important;
-  box-shadow:var(--v2-shadow-sm)!important;
-  transition:background .38s, border-color .38s;
-}
-body.yb-v2 .hero-title{
-  font-family:var(--serif)!important;font-size:30px!important;line-height:1.36!important;font-weight:800!important;color:var(--v2-ink)!important;
-}
-body.yb-v2 .hero-start{
-  background:linear-gradient(150deg,var(--v2-accent),var(--v2-accent-deep))!important;color:var(--v2-on-accent)!important;
-  border-radius:20px!important;box-shadow:0 16px 30px -16px var(--v2-accent)!important;font-weight:750!important;
-  transition:transform .18s cubic-bezier(.22,1.25,.36,1), box-shadow .22s, filter .2s;
-}
-body.yb-v2 .hero-start:active{transform:scale(.972)!important}
-body.yb-v2 .hero-start .icon{color:var(--v2-on-accent)!important}
-body.yb-v2 .hero-secondary{border-radius:18px!important;background:var(--v2-surface)!important;border:1px solid var(--v2-line)!important;color:var(--v2-ink)!important}
-body.yb-v2 .hero-chip{background:var(--v2-surface)!important;color:var(--v2-ink-2)!important;border:1px solid var(--v2-line)!important}
-body.yb-v2 .recall-hero .stat-card,
-body.yb-v2 .stat-card,
-body.yb-v2 .chart-card,
-body.yb-v2 .table-card,
-body.yb-v2 .activity-card{
-  background:var(--v2-surface)!important;border:1px solid var(--v2-line)!important;
-  box-shadow:var(--v2-shadow-sm)!important;
-}
-body.yb-v2 .stat-value{font-family:var(--serif)!important;color:var(--v2-ink)!important}
-body.yb-v2 .profile-hero{
-  background:linear-gradient(155deg,var(--v2-accent-deep),var(--v2-accent) 92%)!important;
-  border-radius:30px!important;
-  transition:background .38s;
-}
-body.yb-v2 .profile-hero .profile-name,
-body.yb-v2 .profile-hero .profile-kicker,
-body.yb-v2 .profile-hero .profile-sub{color:var(--v2-on-accent)!important}
-body.yb-v2 .profile-hero .profile-desc{color:rgba(245,255,251,.78)!important}
-body.yb-v2 .profile-hero .profile-login-btn{
-  background:var(--v2-on-accent)!important;color:var(--v2-accent-deep)!important;
-  border:1px solid rgba(255,255,255,.2)!important;border-radius:16px!important;
-  box-shadow:0 14px 26px -16px rgba(0,0,0,.55)!important;
-  transition:transform .18s cubic-bezier(.22,1.25,.36,1), filter .2s;
-}
-body.yb-v2 .profile-hero .profile-login-btn:active{transform:scale(.97)!important}
-body.yb-v2 .profile-hero .profile-login-btn .icon{color:var(--v2-accent-deep)!important}
-body.yb-v2 .profile-menu-card,
-body.yb-v2 .settings-card{
-  background:var(--v2-surface)!important;border:1px solid var(--v2-line)!important;box-shadow:var(--v2-shadow-sm)!important;border-radius:24px!important;
-}
-body.yb-v2 .settings-card{overflow:hidden}
-body.yb-v2 .btn-teal{
-  background:linear-gradient(150deg,var(--v2-accent),var(--v2-accent-deep))!important;color:var(--v2-on-accent)!important;
-  border-radius:16px!important;box-shadow:0 12px 24px -14px var(--v2-accent)!important;
-}
-body.yb-v2 .btn-ghost{background:var(--v2-surface)!important;border:1px solid var(--v2-line)!important;border-radius:16px!important;color:var(--v2-ink)!important}
-body.yb-v2 .formula-box{background:var(--v2-bg-deep)!important;border:1px solid var(--v2-line)!important;border-radius:18px!important}
-body.yb-v2 .v2-formula-src{display:block;margin-top:9px;padding-top:9px;border-top:1px dashed var(--v2-line-strong);font-size:10.5px;line-height:1.65;color:var(--v2-ink-3);font-weight:500}
-body.yb-v2 .modal-dialog,
-body.yb-v2 .confirm-dialog,
-body.yb-v2 .membership-dialog,
-body.yb-v2 .future-dialog,
-body.yb-v2 .theme-dialog,
-body.yb-v2 .m-sheet{
-  background:var(--v2-surface-solid)!important;border-radius:28px!important;color:var(--v2-ink);
-}
-body.yb-v2 .modal-backdrop,
-body.yb-v2 .m-sheet-mask{background:rgba(5,25,19,.42)!important;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
-
-/* ---------- 6. 底部导航：5 Tab 等宽胶囊，弹簧滑块保留（外观强化） ---------- */
-body.yb-v2 .main-nav{
-  background:var(--v2-nav-bg)!important;
-  border:1px solid var(--v2-line)!important;
-  box-shadow:0 20px 44px -20px rgba(5,40,28,.5), 0 2px 8px rgba(5,40,28,.06), inset 0 1px 0 rgba(255,255,255,.5)!important;
-  border-radius:30px!important;
-  padding:6px!important;
-  gap:2px!important;
-  width:min(calc(100vw - 22px), 520px)!important;
-  max-width:calc(100vw - 22px)!important;
-  -webkit-backdrop-filter:blur(22px) saturate(1.3)!important; backdrop-filter:blur(22px) saturate(1.3)!important;
-  bottom:calc(12px + env(safe-area-inset-bottom))!important;
-}
-body.yb-v2 .main-nav .nav-pill{
-  background:linear-gradient(150deg,var(--v2-pill-a),var(--v2-pill-b))!important;
-  box-shadow:0 12px 22px -12px color-mix(in srgb,var(--v2-pill-b) 86%,transparent), inset 0 1px 0 rgba(255,255,255,.22)!important;
-  border-radius:24px!important;
-}
-body.yb-v2 .main-nav .nav-btn{
-  flex:1 1 0!important;min-width:0!important;width:auto!important;height:56px!important;
-  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;
-  color:var(--v2-ink-3)!important;transition:color .25s ease!important;-webkit-tap-highlight-color:transparent;
-}
-body.yb-v2 .main-nav .nav-btn .nav-icon-wrap{position:relative;display:block;width:22px;height:22px;transition:transform .32s cubic-bezier(.22,1.35,.36,1)}
-body.yb-v2 .main-nav .nav-btn .nav-label{color:inherit!important;font-size:10.5px!important;font-weight:650!important;letter-spacing:.02em!important;transition:font-weight .2s, color .25s!important}
-body.yb-v2 .main-nav .nav-btn.active{color:var(--v2-pill-ink)!important}
-body.yb-v2 .main-nav .nav-btn.active .nav-label{color:var(--v2-pill-ink)!important;font-weight:750!important}
-body.yb-v2 .main-nav .nav-btn.active .m147-nav-ico{color:var(--v2-pill-ink)!important}
-body.yb-v2 .main-nav .nav-btn.active .nav-icon-wrap{transform:translateY(-1px) scale(1.05)}
-body.yb-v2 .main-nav .nav-btn:active .nav-icon-wrap{transform:scale(.88)}
-body.yb-v2 .main-nav .m147-nav-ico{width:21px!important;height:21px!important;margin:-11px 0 0 -10.5px!important;stroke-width:1.75!important;display:block!important}
-body.yb-v2 .main-nav .nav-badge{background:var(--v2-danger)!important;color:#fff!important;z-index:6!important;border:0!important;box-shadow:0 0 0 2px var(--v2-nav-bg)!important}
-
-/* ---------- 7. 视图切换转场（替代 1.47 的 .view 入场动画） ---------- */
-body.yb-v2 .view{
-  animation:v2ViewSettle .42s cubic-bezier(.22,.9,.25,1) both!important;
-  will-change:opacity, transform;
-}
-body.yb-v2 .view.v2-enter-fwd{animation:v2EnterFwd .5s cubic-bezier(.22,.9,.22,1) both!important}
-body.yb-v2 .view.v2-enter-back{animation:v2EnterBack .46s cubic-bezier(.22,.9,.22,1) both!important}
-@keyframes v2ViewSettle{
-  from{opacity:0;transform:translateY(8px) scale(.994);filter:blur(3px)}
-  to{opacity:1;transform:none;filter:blur(0)}
-}
-@keyframes v2EnterFwd{
-  0%{opacity:0;transform:translateY(16px) scale(.988);filter:blur(5px)}
-  55%{opacity:1}
-  100%{opacity:1;transform:none;filter:blur(0)}
-}
-@keyframes v2EnterBack{
-  0%{opacity:0;transform:translateY(-10px) scale(.992);filter:blur(4px)}
-  60%{opacity:1}
-  100%{opacity:1;transform:none;filter:blur(0)}
-}
-@keyframes v2TopBump{
-  0%{transform:scale(1) rotate(0deg)}
-  40%{transform:scale(1.1) rotate(-4deg)}
-  100%{transform:scale(1) rotate(0deg)}
-}
-
-/* ---------- 8. 我的：版本卡 + 回退 1.47 ---------- */
-body.yb-v2 .m147-profile-foot{color:var(--v2-ink-3)!important;margin-top:12px!important}
-body.yb-v2 .v2-version-card{
-  display:flex;align-items:center;gap:12px;margin:16px auto 2px;padding:12px 14px;max-width:440px;
-  border-radius:22px;border:1px solid var(--v2-line);background:var(--v2-surface);box-shadow:var(--v2-shadow-sm);
-  text-align:left;transition:background .38s,border-color .38s;
-}
-body.yb-v2 .v2-version-mark{
-  flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
-  background:linear-gradient(150deg,var(--v2-accent),var(--v2-accent-deep));color:var(--v2-on-accent);
-  font-family:var(--mono,ui-monospace,monospace);font-size:13px;font-weight:800;letter-spacing:-.02em;
-  box-shadow:0 8px 16px -10px var(--v2-accent);
-}
-body.yb-v2 .v2-version-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-body.yb-v2 .v2-version-info strong{font-size:13px;color:var(--v2-ink);font-weight:750}
-body.yb-v2 .v2-version-info span{font-size:10.5px;color:var(--v2-ink-3);line-height:1.4}
-body.yb-v2 .v2-rollback-btn{
-  flex:none;height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--v2-line-strong);background:transparent;
-  color:var(--v2-ink-2);font-size:11.5px;font-weight:650;cursor:pointer;transition:background .2s,color .2s,transform .18s;
-}
-body.yb-v2 .v2-rollback-btn:active{transform:scale(.93);background:var(--v2-accent-soft);color:var(--v2-accent-deep)}
-
-/* ---------- 9. 减少动态效果 ---------- */
-@media(prefers-reduced-motion:reduce){
-  body.yb-v2 .view,
-  body.yb-v2 .view.v2-enter-fwd,
-  body.yb-v2 .view.v2-enter-back{animation:none!important}
-  body.yb-v2 *{scroll-behavior:auto!important}
-}
-
+/* ==========================================================================
+   8. 备忘录（从 2.0 抽取；由 body.yb-v2 改作用域为 body.yb148）
+   ========================================================================== */
 /* ==========================================================================
    10. 备忘录：待办 / 备忘 / 手绘画板
    ========================================================================== */
-body.yb-v2 .v2-memo-view{padding-top:10px!important}
-body.yb-v2 .v2-memo-view[hidden]{display:none!important}
-body.yb-v2 .v2-memo-view svg,
-body.yb-v2 .v2-mask svg{
+body.yb148 .v2-memo-view{padding-top:10px!important}
+body.yb148 .v2-memo-view[hidden]{display:none!important}
+body.yb148 .v2-memo-view svg,
+body.yb148 .v2-mask svg{
   fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;
   flex:none;display:block;
 }
-body.yb-v2 .v2-memo-shell{display:flex;flex-direction:column;gap:15px;width:100%;max-width:640px;margin:0 auto}
+body.yb148 .v2-memo-shell{display:flex;flex-direction:column;gap:15px;width:100%;max-width:640px;margin:0 auto}
 
 /* —— 页头：一眼认出是「备忘录」 —— */
-body.yb-v2 .v2-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:2px 2px 0}
-body.yb-v2 .v2-hero-copy{min-width:0}
-body.yb-v2 .v2-overline{
+body.yb148 .v2-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:2px 2px 0}
+body.yb148 .v2-hero-copy{min-width:0}
+body.yb148 .v2-overline{
   display:flex;align-items:center;gap:8px;margin:0;
   font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:10px;font-weight:700;
   letter-spacing:.22em;color:var(--v2-accent);
 }
-body.yb-v2 .v2-overline::before{content:"";width:22px;height:2px;border-radius:99px;background:var(--v2-amber);flex:none}
-body.yb-v2 .v2-title{
+body.yb148 .v2-overline::before{content:"";width:22px;height:2px;border-radius:99px;background:var(--v2-amber);flex:none}
+body.yb148 .v2-title{
   margin:6px 0 7px;font-family:var(--serif,"Songti SC","Noto Serif SC",serif);font-size:40px;
   font-weight:800;line-height:1.14;letter-spacing:.03em;color:var(--v2-ink);
 }
-body.yb-v2 .v2-hero-sub{margin:0;font-size:12.5px;line-height:1.6;color:var(--v2-ink-2);min-height:1.6em}
-body.yb-v2 .v2-skin-orb{
+body.yb148 .v2-hero-sub{margin:0;font-size:12.5px;line-height:1.6;color:var(--v2-ink-2);min-height:1.6em}
+body.yb148 .v2-skin-orb{
   flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;
   border:1px solid var(--v2-line);background:var(--v2-surface);color:var(--v2-accent);
   box-shadow:var(--v2-shadow-sm);cursor:pointer;transition:transform .3s cubic-bezier(.22,1.4,.36,1),background .38s,border-color .38s;
 }
-body.yb-v2 .v2-skin-orb svg{width:20px;height:20px}
-body.yb-v2 .v2-skin-orb:active{transform:scale(.88) rotate(-18deg)}
-body.yb-v2 .v2-skin-orb>span{display:grid;place-items:center}
-body.yb-v2[data-v2-skin="day"] .v2-orb-sun{display:none}
-body.yb-v2[data-v2-skin="night"] .v2-orb-moon{display:none}
+body.yb148 .v2-skin-orb svg{width:20px;height:20px}
+body.yb148 .v2-skin-orb:active{transform:scale(.88) rotate(-18deg)}
+body.yb148 .v2-skin-orb>span{display:grid;place-items:center}
+body.yb148[data-v2-skin="day"] .v2-orb-sun{display:none}
+body.yb148[data-v2-skin="night"] .v2-orb-moon{display:none}
 
 /* —— 分段切换：待办 / 备忘 / 画板 —— */
-body.yb-v2 .v2-seg{
+body.yb148 .v2-seg{
   position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;
   padding:5px;border-radius:20px;border:1px solid var(--v2-line);
   background:var(--v2-surface);box-shadow:var(--v2-shadow-sm);transition:background .38s,border-color .38s;
 }
-body.yb-v2 .v2-seg-thumb{
+body.yb148 .v2-seg-thumb{
   position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/3);border-radius:15px;
   background:var(--v2-surface-solid);border:1px solid var(--v2-line);
   box-shadow:0 6px 14px -8px rgba(8,48,34,.28);
   transition:transform .36s cubic-bezier(.3,1.25,.4,1),background .38s;
   pointer-events:none;
 }
-body.yb-v2 .v2-seg[data-tab="notes"] .v2-seg-thumb{transform:translateX(100%)}
-body.yb-v2 .v2-seg[data-tab="draw"] .v2-seg-thumb{transform:translateX(200%)}
-body.yb-v2 .v2-seg-btn{
+body.yb148 .v2-seg[data-tab="notes"] .v2-seg-thumb{transform:translateX(100%)}
+body.yb148 .v2-seg[data-tab="draw"] .v2-seg-thumb{transform:translateX(200%)}
+body.yb148 .v2-seg-btn{
   position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:6px;
   height:42px;min-width:0;padding:0 4px;border:0;border-radius:15px;background:transparent;
   color:var(--v2-ink-3);font-family:inherit;font-size:13px;font-weight:650;cursor:pointer;
   -webkit-tap-highlight-color:transparent;transition:color .25s ease,transform .16s ease;
 }
-body.yb-v2 .v2-seg-btn svg{width:16px;height:16px}
-body.yb-v2 .v2-seg-btn em{
+body.yb148 .v2-seg-btn svg{width:16px;height:16px}
+body.yb148 .v2-seg-btn em{
   font-style:normal;font-family:ui-monospace,monospace;font-size:9.5px;line-height:1;
   min-width:17px;height:17px;padding:0 4px;display:inline-grid;place-items:center;border-radius:99px;
   background:var(--v2-accent-soft);color:var(--v2-accent-deep);font-weight:700;
 }
-body.yb-v2 .v2-seg-btn em[hidden]{display:none}
-body.yb-v2 .v2-seg-btn.is-on{color:var(--v2-ink)}
-body.yb-v2 .v2-seg-btn.is-on svg{color:var(--v2-accent)}
-body.yb-v2 .v2-seg-btn:active{transform:scale(.94)}
+body.yb148 .v2-seg-btn em[hidden]{display:none}
+body.yb148 .v2-seg-btn.is-on{color:var(--v2-ink)}
+body.yb148 .v2-seg-btn.is-on svg{color:var(--v2-accent)}
+body.yb148 .v2-seg-btn:active{transform:scale(.94)}
 
 /* —— 通用面板 —— */
-body.yb-v2 .v2-tab-panel{display:flex;flex-direction:column;gap:12px;animation:v2PanelIn .32s cubic-bezier(.22,.9,.3,1) both}
-body.yb-v2 .v2-tab-panel[hidden]{display:none!important}
+body.yb148 .v2-tab-panel{display:flex;flex-direction:column;gap:12px;animation:v2PanelIn .32s cubic-bezier(.22,.9,.3,1) both}
+body.yb148 .v2-tab-panel[hidden]{display:none!important}
 @keyframes v2PanelIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
-body.yb-v2 .v2-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-body.yb-v2 .v2-panel-head.v2-draw-head{align-items:flex-end}
-body.yb-v2 .v2-panel-label{margin:0;font-size:14.5px;font-weight:700;color:var(--v2-ink);letter-spacing:.01em}
-body.yb-v2 .v2-panel-label b{color:var(--v2-accent);font-weight:800;font-family:ui-monospace,monospace}
-body.yb-v2 .v2-panel-hint{margin:3px 0 0;font-size:11px;line-height:1.5;color:var(--v2-ink-3)}
+body.yb148 .v2-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+body.yb148 .v2-panel-head.v2-draw-head{align-items:flex-end}
+body.yb148 .v2-panel-label{margin:0;font-size:14.5px;font-weight:700;color:var(--v2-ink);letter-spacing:.01em}
+body.yb148 .v2-panel-label b{color:var(--v2-accent);font-weight:800;font-family:ui-monospace,monospace}
+body.yb148 .v2-panel-hint{margin:3px 0 0;font-size:11px;line-height:1.5;color:var(--v2-ink-3)}
 
-body.yb-v2 .v2-primary-btn{
+body.yb148 .v2-primary-btn{
   flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;
   height:46px;padding:0 16px;border:0;border-radius:16px;
   background:linear-gradient(150deg,var(--v2-accent),var(--v2-accent-deep));color:var(--v2-on-accent);
@@ -7640,305 +7646,255 @@ body.yb-v2 .v2-primary-btn{
   transition:transform .16s ease,filter .2s ease,box-shadow .2s ease;
   -webkit-tap-highlight-color:transparent;
 }
-body.yb-v2 .v2-primary-btn svg{width:16px;height:16px;stroke-width:2.2}
-body.yb-v2 .v2-primary-btn:active{transform:scale(.94);filter:brightness(1.05)}
-body.yb-v2 .v2-primary-btn.v2-mini{height:38px;padding:0 14px;border-radius:13px;font-size:12px}
-body.yb-v2 .v2-ghost-btn{
+body.yb148 .v2-primary-btn svg{width:16px;height:16px;stroke-width:2.2}
+body.yb148 .v2-primary-btn:active{transform:scale(.94);filter:brightness(1.05)}
+body.yb148 .v2-primary-btn.v2-mini{height:38px;padding:0 14px;border-radius:13px;font-size:12px}
+body.yb148 .v2-ghost-btn{
   height:36px;margin-top:4px;padding:0 16px;border-radius:99px;border:1px solid var(--v2-line-strong);
   background:transparent;color:var(--v2-accent-deep);font-family:inherit;font-size:12px;font-weight:650;cursor:pointer;
   transition:transform .16s ease,background .2s ease;
 }
-body.yb-v2 .v2-ghost-btn:active{transform:scale(.94);background:var(--v2-accent-soft)}
+body.yb148 .v2-ghost-btn:active{transform:scale(.94);background:var(--v2-accent-soft)}
 
 /* —— 待办 —— */
-body.yb-v2 .v2-add-row{display:flex;align-items:stretch;gap:8px}
-body.yb-v2 .v2-input{
+body.yb148 .v2-add-row{display:flex;align-items:stretch;gap:8px}
+body.yb148 .v2-input{
   flex:1;min-width:0;height:52px;padding:0 17px;border-radius:18px;border:1px solid var(--v2-line);
   background:var(--v2-surface);color:var(--v2-ink);font-family:inherit;font-size:14px;
   box-shadow:var(--v2-shadow-sm);outline:none;transition:border-color .22s,box-shadow .22s,background .38s;
   -webkit-appearance:none;appearance:none;
 }
-body.yb-v2 .v2-input::placeholder{color:var(--v2-ink-3);opacity:.9}
-body.yb-v2 .v2-input:focus{border-color:var(--v2-accent);box-shadow:0 0 0 3px var(--v2-accent-soft)}
-body.yb-v2 .v2-input.is-invalid{animation:v2Shake .34s ease;border-color:var(--v2-danger)}
+body.yb148 .v2-input::placeholder{color:var(--v2-ink-3);opacity:.9}
+body.yb148 .v2-input:focus{border-color:var(--v2-accent);box-shadow:0 0 0 3px var(--v2-accent-soft)}
+body.yb148 .v2-input.is-invalid{animation:v2Shake .34s ease;border-color:var(--v2-danger)}
 @keyframes v2Shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}55%{transform:translateX(4px)}80%{transform:translateX(-2px)}}
-body.yb-v2 .v2-add-btn{
+body.yb148 .v2-add-btn{
   flex:none;width:52px;height:52px;display:grid;place-items:center;border:0;border-radius:18px;
   background:linear-gradient(150deg,var(--v2-accent),var(--v2-accent-deep));color:var(--v2-on-accent);
   cursor:pointer;box-shadow:0 12px 22px -14px var(--v2-accent), inset 0 1px 0 rgba(255,255,255,.18);
   transition:transform .18s cubic-bezier(.22,1.4,.36,1),filter .2s;
   -webkit-tap-highlight-color:transparent;
 }
-body.yb-v2 .v2-add-btn svg{width:22px;height:22px;stroke-width:2.3}
-body.yb-v2 .v2-add-btn:active{transform:scale(.9) rotate(90deg)}
-body.yb-v2 .v2-progress{
+body.yb148 .v2-add-btn svg{width:22px;height:22px;stroke-width:2.3}
+body.yb148 .v2-add-btn:active{transform:scale(.9) rotate(90deg)}
+body.yb148 .v2-progress{
   display:flex;flex-direction:column;gap:8px;padding:14px 16px 13px;border-radius:22px;
   background:var(--v2-surface);border:1px solid var(--v2-line);box-shadow:var(--v2-shadow-sm);
   transition:background .38s,border-color .38s;
 }
-body.yb-v2 .v2-progress[hidden]{display:none!important}
-body.yb-v2 .v2-progress-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12px;color:var(--v2-ink-2)}
-body.yb-v2 .v2-progress-top strong{font-family:ui-monospace,monospace;font-size:18px;font-weight:800;color:var(--v2-ink);letter-spacing:-.02em}
-body.yb-v2 .v2-progress-track{height:8px;border-radius:99px;background:var(--v2-accent-soft);overflow:hidden}
-body.yb-v2 .v2-progress-track i{
+body.yb148 .v2-progress[hidden]{display:none!important}
+body.yb148 .v2-progress-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12px;color:var(--v2-ink-2)}
+body.yb148 .v2-progress-top strong{font-family:ui-monospace,monospace;font-size:18px;font-weight:800;color:var(--v2-ink);letter-spacing:-.02em}
+body.yb148 .v2-progress-track{height:8px;border-radius:99px;background:var(--v2-accent-soft);overflow:hidden}
+body.yb148 .v2-progress-track i{
   display:block;height:100%;width:0;border-radius:inherit;
   background:linear-gradient(90deg,var(--v2-accent),var(--v2-amber));
   transition:width .55s cubic-bezier(.22,.9,.3,1);
 }
-body.yb-v2 .v2-progress-note{margin:0;font-size:11px;line-height:1.5;color:var(--v2-ink-3)}
-body.yb-v2 .v2-progress.is-complete .v2-progress-note{color:var(--v2-accent-deep);font-weight:600}
-body.yb-v2 .v2-chips{display:flex;flex-wrap:wrap;gap:8px}
-body.yb-v2 .v2-chip{
+body.yb148 .v2-progress-note{margin:0;font-size:11px;line-height:1.5;color:var(--v2-ink-3)}
+body.yb148 .v2-progress.is-complete .v2-progress-note{color:var(--v2-accent-deep);font-weight:600}
+body.yb148 .v2-chips{display:flex;flex-wrap:wrap;gap:8px}
+body.yb148 .v2-chip{
   display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:99px;
   border:1px solid var(--v2-line);background:var(--v2-surface);color:var(--v2-ink-2);
   font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;
   transition:background .25s,color .25s,border-color .25s,transform .16s;
   -webkit-tap-highlight-color:transparent;
 }
-body.yb-v2 .v2-chip i{font-style:normal;font-family:ui-monospace,monospace;font-size:10px;opacity:.72}
-body.yb-v2 .v2-chip.is-on{background:var(--v2-accent-soft);color:var(--v2-accent-deep);border-color:color-mix(in srgb,var(--v2-accent) 36%,transparent)}
-body.yb-v2 .v2-chip:active{transform:scale(.94)}
+body.yb148 .v2-chip i{font-style:normal;font-family:ui-monospace,monospace;font-size:10px;opacity:.72}
+body.yb148 .v2-chip.is-on{background:var(--v2-accent-soft);color:var(--v2-accent-deep);border-color:color-mix(in srgb,var(--v2-accent) 36%,transparent)}
+body.yb148 .v2-chip:active{transform:scale(.94)}
 
-body.yb-v2 .v2-todo-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
-body.yb-v2 .v2-todo{
+body.yb148 .v2-todo-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+body.yb148 .v2-todo{
   display:flex;align-items:center;gap:12px;min-height:58px;padding:10px 8px 10px 13px;
   border-radius:20px;border:1px solid var(--v2-line);background:var(--v2-surface);
   box-shadow:var(--v2-shadow-sm);
   transition:opacity .24s ease,transform .24s ease,background .38s,border-color .38s,box-shadow .38s;
 }
-body.yb-v2 .v2-todo.is-fresh{animation:v2TodoIn .4s cubic-bezier(.22,1.2,.36,1) both}
+body.yb148 .v2-todo.is-fresh{animation:v2TodoIn .4s cubic-bezier(.22,1.2,.36,1) both}
 @keyframes v2TodoIn{from{opacity:0;transform:translateY(-9px) scale(.97)}to{opacity:1;transform:none}}
-body.yb-v2 .v2-todo.is-leaving{opacity:0;transform:translateX(30px) scale(.97)}
-body.yb-v2 .v2-check{
+body.yb148 .v2-todo.is-leaving{opacity:0;transform:translateX(30px) scale(.97)}
+body.yb148 .v2-check{
   flex:none;width:27px;height:27px;display:grid;place-items:center;padding:0;border-radius:50%;
   border:1.8px solid var(--v2-line-strong);background:transparent;color:transparent;cursor:pointer;
   transition:background .25s,border-color .25s,color .25s,transform .18s cubic-bezier(.22,1.5,.36,1);
   -webkit-tap-highlight-color:transparent;
 }
-body.yb-v2 .v2-check svg{width:15px;height:15px;stroke-width:2.6}
-body.yb-v2 .v2-check:active{transform:scale(.84)}
-body.yb-v2 .v2-check[aria-checked="true"],body.yb-v2 .v2-todo.is-done .v2-check{
+body.yb148 .v2-check svg{width:15px;height:15px;stroke-width:2.6}
+body.yb148 .v2-check:active{transform:scale(.84)}
+body.yb148 .v2-check[aria-checked="true"],body.yb148 .v2-todo.is-done .v2-check{
   background:var(--v2-accent);border-color:var(--v2-accent);color:var(--v2-on-accent);
   animation:v2CheckPop .34s cubic-bezier(.22,1.5,.36,1);
 }
 @keyframes v2CheckPop{0%{transform:scale(.7)}55%{transform:scale(1.14)}100%{transform:scale(1)}}
-body.yb-v2 .v2-todo-text{
+body.yb148 .v2-todo-text{
   flex:1;min-width:0;font-size:14px;line-height:1.48;color:var(--v2-ink);word-break:break-word;
   text-decoration:line-through transparent;text-decoration-thickness:1.5px;
   transition:color .3s,text-decoration-color .3s,opacity .3s;
 }
-body.yb-v2 .v2-todo.is-done .v2-todo-text{color:var(--v2-ink-3);text-decoration-color:var(--v2-ink-4)}
-body.yb-v2 .v2-todo.is-done{background:color-mix(in srgb,var(--v2-surface) 68%,transparent)}
-body.yb-v2 .v2-row-del,
-body.yb-v2 .v2-round-btn{
+body.yb148 .v2-todo.is-done .v2-todo-text{color:var(--v2-ink-3);text-decoration-color:var(--v2-ink-4)}
+body.yb148 .v2-todo.is-done{background:color-mix(in srgb,var(--v2-surface) 68%,transparent)}
+body.yb148 .v2-row-del,
+body.yb148 .v2-round-btn{
   flex:none;width:34px;height:34px;display:grid;place-items:center;padding:0;border:0;border-radius:12px;
   background:transparent;color:var(--v2-ink-4);cursor:pointer;
   transition:transform .16s ease,background .2s ease,color .2s ease;
   -webkit-tap-highlight-color:transparent;
 }
-body.yb-v2 .v2-row-del svg{width:16px;height:16px}
-body.yb-v2 .v2-row-del:active{transform:scale(.86);background:var(--v2-danger-soft);color:var(--v2-danger)}
-body.yb-v2 .v2-round-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--v2-line);background:var(--v2-surface);color:var(--v2-ink-2)}
-body.yb-v2 .v2-round-btn svg{width:17px;height:17px}
-body.yb-v2 .v2-round-btn:active{transform:scale(.9);background:var(--v2-accent-soft);color:var(--v2-accent-deep)}
-body.yb-v2 .v2-round-danger{color:var(--v2-danger)}
-body.yb-v2 .v2-round-danger:active{background:var(--v2-danger-soft);color:var(--v2-danger)}
+body.yb148 .v2-row-del svg{width:16px;height:16px}
+body.yb148 .v2-row-del:active{transform:scale(.86);background:var(--v2-danger-soft);color:var(--v2-danger)}
+body.yb148 .v2-round-btn{width:40px;height:40px;border-radius:50%;border:1px solid var(--v2-line);background:var(--v2-surface);color:var(--v2-ink-2)}
+body.yb148 .v2-round-btn svg{width:17px;height:17px}
+body.yb148 .v2-round-btn:active{transform:scale(.9);background:var(--v2-accent-soft);color:var(--v2-accent-deep)}
+body.yb148 .v2-round-danger{color:var(--v2-danger)}
+body.yb148 .v2-round-danger:active{background:var(--v2-danger-soft);color:var(--v2-danger)}
 
-body.yb-v2 .v2-empty{
+body.yb148 .v2-empty{
   display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:5px;
   padding:26px 18px 24px;margin:0;list-style:none;border-radius:24px;
   color:var(--v2-ink-3);font-size:12.5px;line-height:1.6;
 }
-body.yb-v2 .v2-empty.v2-empty-card{border:1px dashed var(--v2-line-strong);background:color-mix(in srgb,var(--v2-surface) 55%,transparent)}
-body.yb-v2 .v2-empty.v2-empty-slim{padding:18px 14px;border:1px dashed var(--v2-line-strong)}
-body.yb-v2 .v2-empty-mark{
+body.yb148 .v2-empty.v2-empty-card{border:1px dashed var(--v2-line-strong);background:color-mix(in srgb,var(--v2-surface) 55%,transparent)}
+body.yb148 .v2-empty.v2-empty-slim{padding:18px 14px;border:1px dashed var(--v2-line-strong)}
+body.yb148 .v2-empty-mark{
   width:48px;height:48px;display:grid;place-items:center;margin-bottom:5px;border-radius:16px;
   background:var(--v2-accent-soft);color:var(--v2-accent-deep);
 }
-body.yb-v2 .v2-empty-mark svg{width:22px;height:22px}
-body.yb-v2 .v2-empty strong{font-size:14.5px;font-weight:750;color:var(--v2-ink)}
-body.yb-v2 .v2-empty span{max-width:280px}
+body.yb148 .v2-empty-mark svg{width:22px;height:22px}
+body.yb148 .v2-empty strong{font-size:14.5px;font-weight:750;color:var(--v2-ink)}
+body.yb148 .v2-empty span{max-width:280px}
 
 /* —— 备忘 —— */
-body.yb-v2 .v2-search{
+body.yb148 .v2-search{
   flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:46px;padding:0 13px;border-radius:16px;
   border:1px solid var(--v2-line);background:var(--v2-surface);box-shadow:var(--v2-shadow-sm);
   transition:border-color .2s,box-shadow .2s,background .38s;
 }
-body.yb-v2 .v2-search:focus-within{border-color:var(--v2-accent);box-shadow:0 0 0 3px var(--v2-accent-soft)}
-body.yb-v2 .v2-search svg{width:17px;height:17px;color:var(--v2-accent)}
-body.yb-v2 .v2-search input{
+body.yb148 .v2-search:focus-within{border-color:var(--v2-accent);box-shadow:0 0 0 3px var(--v2-accent-soft)}
+body.yb148 .v2-search svg{width:17px;height:17px;color:var(--v2-accent)}
+body.yb148 .v2-search input{
   flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;
   color:var(--v2-ink);font-family:inherit;font-size:13.5px;-webkit-appearance:none;appearance:none;
 }
-body.yb-v2 .v2-search input::placeholder{color:var(--v2-ink-3)}
-body.yb-v2 .v2-note-list{display:flex;flex-direction:column;gap:10px}
-body.yb-v2 .v2-note-card{
+body.yb148 .v2-search input::placeholder{color:var(--v2-ink-3)}
+body.yb148 .v2-note-list{display:flex;flex-direction:column;gap:10px}
+body.yb148 .v2-note-card{
   position:relative;padding:14px 15px 15px;border-radius:22px;border:1px solid var(--v2-line);
   background:var(--v2-surface);box-shadow:var(--v2-shadow-sm);cursor:pointer;outline:none;
   transition:transform .18s ease,border-color .22s ease,box-shadow .22s ease,background .38s;
 }
-body.yb-v2 .v2-note-card:active{transform:scale(.985)}
-body.yb-v2 .v2-note-card:focus-visible{box-shadow:0 0 0 3px var(--v2-accent-soft)}
-body.yb-v2 .v2-note-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:36px}
-body.yb-v2 .v2-note-kicker{
+body.yb148 .v2-note-card:active{transform:scale(.985)}
+body.yb148 .v2-note-card:focus-visible{box-shadow:0 0 0 3px var(--v2-accent-soft)}
+body.yb148 .v2-note-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:36px}
+body.yb148 .v2-note-kicker{
   font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:9.5px;font-weight:700;
   letter-spacing:.16em;color:var(--v2-accent);
 }
-body.yb-v2 .v2-note-head time{font-size:10.5px;color:var(--v2-ink-3);white-space:nowrap}
-body.yb-v2 .v2-note-title{
+body.yb148 .v2-note-head time{font-size:10.5px;color:var(--v2-ink-3);white-space:nowrap}
+body.yb148 .v2-note-title{
   margin:6px 0 3px;font-family:var(--serif,"Songti SC","Noto Serif SC",serif);font-size:19px;
   font-weight:800;line-height:1.42;color:var(--v2-ink);letter-spacing:.01em;
 }
-body.yb-v2 .v2-note-excerpt{
+body.yb148 .v2-note-excerpt{
   margin:4px 0 0;font-size:12.5px;line-height:1.68;color:var(--v2-ink-2);
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;
 }
-body.yb-v2 .v2-placeholder{font-style:normal;color:var(--v2-ink-3);font-weight:500}
-body.yb-v2 .v2-note-del{position:absolute;right:9px;top:9px}
-body.yb-v2 .v2-more-btn{
+body.yb148 .v2-placeholder{font-style:normal;color:var(--v2-ink-3);font-weight:500}
+body.yb148 .v2-note-del{position:absolute;right:9px;top:9px}
+body.yb148 .v2-more-btn{
   width:100%;height:44px;border-radius:16px;border:1px dashed var(--v2-line-strong);
   background:transparent;color:var(--v2-ink-2);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;
   transition:background .2s,color .2s,transform .16s;
 }
-body.yb-v2 .v2-more-btn:active{transform:scale(.985);background:var(--v2-accent-soft);color:var(--v2-accent-deep)}
-body.yb-v2 .v2-list-foot{text-align:center;font-size:10.5px;color:var(--v2-ink-3);padding:3px 0 2px}
+body.yb148 .v2-more-btn:active{transform:scale(.985);background:var(--v2-accent-soft);color:var(--v2-accent-deep)}
+body.yb148 .v2-list-foot{text-align:center;font-size:10.5px;color:var(--v2-ink-3);padding:3px 0 2px}
 
 /* —— 画板网格 —— */
-body.yb-v2 .v2-draw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
-@media(min-width:560px){body.yb-v2 .v2-draw-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-body.yb-v2 .v2-draw-card{
+body.yb148 .v2-draw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+@media(min-width:560px){body.yb148 .v2-draw-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+body.yb148 .v2-draw-card{
   position:relative;border-radius:22px;border:1px solid var(--v2-line);background:var(--v2-surface);
   box-shadow:var(--v2-shadow-sm);overflow:hidden;cursor:pointer;transition:transform .18s ease,box-shadow .22s,border-color .22s,background .38s;
 }
-body.yb-v2 .v2-draw-card:active{transform:scale(.97)}
-body.yb-v2 .v2-draw-thumb{position:relative;aspect-ratio:3/4;background:#FFFCF4;overflow:hidden}
-body.yb-v2 .v2-draw-thumb img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
-body.yb-v2 .v2-blank-thumb{display:grid;place-items:center;color:#B9A98E}
-body.yb-v2 .v2-blank-thumb svg{width:34px;height:34px;stroke-width:1.5}
-body.yb-v2 .v2-draw-del{position:absolute;right:7px;top:7px;z-index:2;background:rgba(252,255,253,.9);color:#4E645B}
-body.yb-v2 .v2-draw-del:active{background:#FBE7E3;color:#B85245}
-body.yb-v2 .v2-draw-meta{display:flex;flex-direction:column;gap:2px;padding:10px 12px 11px;border-top:1px solid var(--v2-line)}
-body.yb-v2 .v2-draw-meta strong{font-size:12.5px;font-weight:650;color:var(--v2-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.yb-v2 .v2-draw-meta time{font-size:10px;color:var(--v2-ink-3)}
-body.yb-v2 .v2-draw-grid>.v2-empty{grid-column:1/-1}
+body.yb148 .v2-draw-card:active{transform:scale(.97)}
+body.yb148 .v2-draw-thumb{position:relative;aspect-ratio:3/4;background:#FFFCF4;overflow:hidden}
+body.yb148 .v2-draw-thumb img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+body.yb148 .v2-blank-thumb{display:grid;place-items:center;color:#B9A98E}
+body.yb148 .v2-blank-thumb svg{width:34px;height:34px;stroke-width:1.5}
+body.yb148 .v2-draw-del{position:absolute;right:7px;top:7px;z-index:2;background:rgba(252,255,253,.9);color:#4E645B}
+body.yb148 .v2-draw-del:active{background:#FBE7E3;color:#B85245}
+body.yb148 .v2-draw-meta{display:flex;flex-direction:column;gap:2px;padding:10px 12px 11px;border-top:1px solid var(--v2-line)}
+body.yb148 .v2-draw-meta strong{font-size:12.5px;font-weight:650;color:var(--v2-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.yb148 .v2-draw-meta time{font-size:10px;color:var(--v2-ink-3)}
+body.yb148 .v2-draw-grid>.v2-empty{grid-column:1/-1}
 
 /* ==========================================================================
    11. 弹层：笔记编辑 / 画板 / 外观
    ========================================================================== */
-body.yb-v2 .v2-mask{
+body.yb148 .v2-mask{
   position:fixed;inset:0;z-index:1300;display:flex;align-items:flex-end;justify-content:center;
   padding:0;background:rgba(4,22,16,.46);
   -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
   opacity:0;transition:opacity .28s ease;pointer-events:none;
 }
-body.yb-v2 .v2-mask[hidden]{display:none!important}
-body.yb-v2 .v2-mask.is-open{opacity:1;pointer-events:auto}
-body.yb-v2.v2-lock{overflow:hidden!important}
-body.yb-v2 .v2-sheet{
+body.yb148 .v2-mask[hidden]{display:none!important}
+body.yb148 .v2-mask.is-open{opacity:1;pointer-events:auto}
+body.yb148.v2-lock{overflow:hidden!important}
+body.yb148 .v2-sheet{
   width:min(100%,620px);max-height:calc(100dvh - 20px);display:flex;flex-direction:column;overflow:hidden;
   border-radius:30px 30px 0 0;background:var(--v2-surface-solid);color:var(--v2-ink);
   box-shadow:0 -24px 70px -24px rgba(0,0,0,.5), 0 0 0 1px var(--v2-line);
   transform:translateY(30px) scale(.985);opacity:.35;
   transition:transform .36s cubic-bezier(.22,1.12,.36,1),opacity .26s ease,background .38s;
 }
-body.yb-v2 .v2-mask.is-open .v2-sheet{transform:none;opacity:1}
-body.yb-v2 .v2-sheet-grip{flex:none;width:40px;height:4px;border-radius:99px;background:var(--v2-line-strong);margin:9px auto 4px}
-body.yb-v2 .v2-overline{color:var(--v2-accent)}
-body.yb-v2 .v2-sheet-title{
+body.yb148 .v2-mask.is-open .v2-sheet{transform:none;opacity:1}
+body.yb148 .v2-sheet-grip{flex:none;width:40px;height:4px;border-radius:99px;background:var(--v2-line-strong);margin:9px auto 4px}
+body.yb148 .v2-overline{color:var(--v2-accent)}
+body.yb148 .v2-sheet-title{
   margin:5px 0 0;font-family:var(--serif,"Songti SC","Noto Serif SC",serif);font-size:26px;font-weight:800;
   letter-spacing:.02em;line-height:1.25;color:var(--v2-ink);
 }
 @media(min-width:680px){
-  body.yb-v2 .v2-mask{align-items:center;padding:20px}
-  body.yb-v2 .v2-sheet{border-radius:30px}
+  body.yb148 .v2-mask{align-items:center;padding:20px}
+  body.yb148 .v2-sheet{border-radius:30px}
 }
-
-/* —— 外观面板 —— */
-body.yb-v2 .v2-theme-sheet{width:min(100%,480px);padding:0 20px calc(20px + env(safe-area-inset-bottom))}
-body.yb-v2 .v2-theme-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:4px 0 14px}
-body.yb-v2 .v2-theme-cards{display:grid;grid-template-columns:1fr 1fr;gap:11px}
-body.yb-v2 .v2-theme-card{
-  position:relative;display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:10px 10px 13px;
-  border-radius:22px;border:1.5px solid var(--v2-line);background:var(--v2-surface);color:var(--v2-ink);
-  text-align:left;font-family:inherit;cursor:pointer;overflow:hidden;
-  transition:transform .2s ease,border-color .25s,box-shadow .25s,background .38s,opacity .22s,filter .22s;
-  -webkit-tap-highlight-color:transparent;
-}
-body.yb-v2 .v2-theme-card.is-active{border-color:var(--v2-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--v2-accent) 16%,transparent)}
-body.yb-v2 .v2-theme-card.is-tap{animation:v2Tap .32s ease}
-@keyframes v2Tap{0%{transform:scale(1)}40%{transform:scale(.955)}100%{transform:scale(1)}}
-body.yb-v2 .v2-theme-preview{position:relative;display:block;height:96px;border-radius:14px;overflow:hidden;margin-bottom:9px;border:1px solid rgba(0,0,0,.06)}
-body.yb-v2 .v2-prev-day{--pv-panel:#FBFEFC;--pv-soft:rgba(18,73,56,.28);--pv-accent:#167C67;background:linear-gradient(150deg,#EAF5EF,#D5EBE1)}
-body.yb-v2 .v2-prev-night{--pv-panel:#15382D;--pv-soft:rgba(190,240,220,.4);--pv-accent:#45BF9F;background:linear-gradient(150deg,#0E211B,#07130F);border-color:rgba(255,255,255,.08)}
-body.yb-v2 .v2-theme-preview i{position:absolute;left:11px;top:11px;width:32%;height:7px;border-radius:99px;background:var(--pv-soft)}
-body.yb-v2 .v2-theme-preview b{position:absolute;left:10px;top:24px;right:10px;bottom:26px;border-radius:12px;background:var(--pv-panel);box-shadow:0 4px 12px -8px rgba(0,0,0,.3)}
-body.yb-v2 .v2-theme-preview em{position:absolute;left:19px;top:36px;width:34%;height:9px;border-radius:99px;background:var(--pv-accent)}
-body.yb-v2 .v2-theme-preview u{position:absolute;right:15px;bottom:11px;width:28%;height:10px;border-radius:99px;background:var(--pv-accent)}
-body.yb-v2 .v2-theme-name{font-size:13.5px;font-weight:750;letter-spacing:.01em;margin-top:2px;padding-right:18px}
-body.yb-v2 .v2-theme-line{font-size:10.5px;color:var(--v2-ink-3);line-height:1.45}
-body.yb-v2 .v2-theme-dot{
-  position:absolute;right:11px;top:11px;width:17px;height:17px;border-radius:50%;
-  border:1.5px solid var(--v2-line-strong);background:var(--v2-surface-solid);
-  box-shadow:0 1px 4px rgba(0,0,0,.12);transition:background .25s,border-color .25s;
-}
-body.yb-v2 .v2-theme-card.is-active .v2-theme-dot{background:var(--v2-accent);border-color:var(--v2-accent);box-shadow:inset 0 0 0 3px var(--v2-surface-solid)}
-/* 点选后的「等待落定」阶段：旧皮肤保持不动，卡片上给出明确的进度反馈 */
-body.yb-v2 .v2-theme-sheet.is-picking .v2-theme-card:not(.is-picking){opacity:.46;filter:saturate(.65)}
-body.yb-v2 .v2-theme-card.is-picking{border-color:var(--v2-accent);transform:translateY(-2px) scale(1.012);box-shadow:0 14px 30px -18px var(--v2-accent),0 0 0 3px color-mix(in srgb,var(--v2-accent) 18%,transparent)}
-body.yb-v2 .v2-theme-card.is-picking .v2-theme-dot{border-color:var(--v2-accent)}
-body.yb-v2 .v2-theme-card.is-picking .v2-theme-dot::after{
-  content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid transparent;border-top-color:var(--v2-accent);
-  animation:v2Spin .72s linear infinite;
-}
-@keyframes v2Spin{to{transform:rotate(360deg)}}
-body.yb-v2 .v2-theme-card.is-picking .v2-theme-preview::after{
-  content:"";position:absolute;inset:0;z-index:1;
-  background:linear-gradient(105deg,transparent 28%,rgba(255,255,255,.5) 48%,transparent 68%);
-  transform:translateX(-100%);animation:v2Sweep .8s ease-in-out infinite;
-}
-@keyframes v2Sweep{to{transform:translateX(100%)}}
-body.yb-v2 .v2-theme-card.is-landed{border-color:var(--v2-accent);animation:v2Land .46s cubic-bezier(.22,1.2,.36,1)}
-@keyframes v2Land{0%{transform:scale(.97)}55%{transform:scale(1.035)}100%{transform:scale(1)}}
-body.yb-v2 .v2-theme-status{min-height:18px;margin:12px 2px 0;font-size:11.5px;font-weight:600;color:var(--v2-ink-2);line-height:1.5}
-body.yb-v2 .v2-theme-foot{margin:5px 2px 0;font-size:10.5px;line-height:1.6;color:var(--v2-ink-3)}
-
 /* —— 笔记编辑 —— */
-body.yb-v2 .v2-note-sheet{width:min(100%,680px);height:min(88dvh,780px)}
-body.yb-v2 .v2-note-topbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px 4px}
-body.yb-v2 .v2-note-topbar>div{display:flex;align-items:center;gap:8px}
-body.yb-v2 .v2-note-date{font-family:ui-monospace,monospace;font-size:10.5px;color:var(--v2-ink-3);letter-spacing:.02em}
-body.yb-v2 .v2-note-title-input{
+body.yb148 .v2-note-sheet{width:min(100%,680px);height:min(88dvh,780px)}
+body.yb148 .v2-note-topbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px 4px}
+body.yb148 .v2-note-topbar>div{display:flex;align-items:center;gap:8px}
+body.yb148 .v2-note-date{font-family:ui-monospace,monospace;font-size:10.5px;color:var(--v2-ink-3);letter-spacing:.02em}
+body.yb148 .v2-note-title-input{
   flex:none;margin:4px 20px 0;padding:6px 0;border:0;outline:0;background:transparent;
   font-family:var(--serif,"Songti SC","Noto Serif SC",serif);font-size:25px;font-weight:800;line-height:1.4;
   color:var(--v2-ink);min-width:0;
 }
-body.yb-v2 .v2-note-title-input::placeholder,body.yb-v2 .v2-note-body-input::placeholder,
-body.yb-v2 .v2-draw-title-input::placeholder{color:var(--v2-ink-4);opacity:1}
-body.yb-v2 .v2-note-body-input{
+body.yb148 .v2-note-title-input::placeholder,body.yb148 .v2-note-body-input::placeholder,
+body.yb148 .v2-draw-title-input::placeholder{color:var(--v2-ink-4);opacity:1}
+body.yb148 .v2-note-body-input{
   flex:1;min-height:120px;margin:2px 20px 0;padding:6px 0 12px;border:0;outline:0;background:transparent;resize:none;
   font-family:inherit;font-size:15px;line-height:1.9;color:var(--v2-ink-2);min-width:0;
 }
-body.yb-v2 .v2-note-foot{
+body.yb148 .v2-note-foot{
   flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;
   padding:10px 22px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--v2-line);
   background:var(--v2-surface-solid);font-size:10.5px;color:var(--v2-ink-3);
 }
-body.yb-v2 .v2-note-saved{color:var(--v2-accent);font-weight:650;transition:opacity .25s}
+body.yb148 .v2-note-saved{color:var(--v2-accent);font-weight:650;transition:opacity .25s}
 
 /* —— 画板 —— */
-body.yb-v2 .v2-draw-sheet{
+body.yb148 .v2-draw-sheet{
   width:min(100%,720px);height:min(96dvh,980px);max-height:96dvh;border-radius:26px 26px 0 0;
   background:var(--v2-bg-deep);padding-bottom:0;
 }
-body.yb-v2 .v2-draw-top{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px 8px}
-body.yb-v2 .v2-draw-title-input{
+body.yb148 .v2-draw-top{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px 8px}
+body.yb148 .v2-draw-title-input{
   flex:1;min-width:0;height:40px;padding:0 6px;border:0;outline:0;border-radius:12px;background:transparent;
   font-family:var(--serif,"Songti SC","Noto Serif SC",serif);font-size:18px;font-weight:800;color:var(--v2-ink);
   transition:background .2s;
 }
-body.yb-v2 .v2-draw-title-input:focus{background:var(--v2-surface)}
-body.yb-v2 .v2-canvas-stage{
+body.yb148 .v2-draw-title-input:focus{background:var(--v2-surface)}
+body.yb148 .v2-canvas-stage{
   flex:1;min-height:0;margin:0 12px;padding:8px;display:flex;align-items:center;justify-content:center;
   position:relative;border-radius:20px;overflow:hidden;
   background:
@@ -7946,276 +7902,68 @@ body.yb-v2 .v2-canvas-stage{
     #E4DCCB;
   box-shadow:inset 0 2px 10px rgba(43,34,15,.18);
 }
-body.yb-v2 #v2Board{
+body.yb148 #v2Board{
   display:block;max-width:100%;max-height:100%;width:auto;height:auto;aspect-ratio:720/960;
   border-radius:14px;background:#FFFCF4;
   box-shadow:0 2px 18px -8px rgba(8,40,30,.45), 0 0 0 1px rgba(10,50,35,.08);
   touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none;
 }
-body.yb-v2 .v2-board-hint{
+body.yb148 .v2-board-hint{
   position:absolute;left:50%;top:50%;transform:translate(-50%,-46%);
   padding:10px 16px;border-radius:99px;background:rgba(17,46,36,.58);color:#fff;
   font-size:12px;font-weight:600;letter-spacing:.02em;white-space:nowrap;
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
   opacity:0;pointer-events:none;transition:opacity .32s ease,transform .32s ease;
 }
-body.yb-v2 .v2-board-hint.is-show{opacity:1;transform:translate(-50%,-50%)}
-body.yb-v2 .v2-tools{
+body.yb148 .v2-board-hint.is-show{opacity:1;transform:translate(-50%,-50%)}
+body.yb148 .v2-tools{
   flex:none;display:flex;flex-direction:column;gap:9px;
   padding:11px 14px calc(12px + env(safe-area-inset-bottom));
   background:var(--v2-surface-solid);border-top:1px solid var(--v2-line);
   transition:background .38s,border-color .38s;
 }
-body.yb-v2 .v2-swatches{display:flex;align-items:center;justify-content:center;gap:14px;padding:2px 0}
-body.yb-v2 .v2-swatch{
+body.yb148 .v2-swatches{display:flex;align-items:center;justify-content:center;gap:14px;padding:2px 0}
+body.yb148 .v2-swatch{
   position:relative;width:29px;height:29px;padding:0;border:0;border-radius:50%;background:var(--sw);
   cursor:pointer;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22), 0 2px 5px -2px rgba(0,0,0,.35);
   transition:transform .22s cubic-bezier(.22,1.5,.36,1);
   -webkit-tap-highlight-color:transparent;
 }
-body.yb-v2 .v2-swatch.is-on{transform:scale(1.13)}
-body.yb-v2 .v2-swatch.is-on::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--sw);opacity:.9}
-body.yb-v2 .v2-swatch:active{transform:scale(.86)}
-body.yb-v2 .v2-tool-row{display:flex;align-items:center;gap:7px}
-body.yb-v2 .v2-sizes{display:flex;align-items:center;gap:2px;padding:4px;border-radius:14px;border:1px solid var(--v2-line);background:var(--v2-surface);flex:none}
-body.yb-v2 .v2-size{
+body.yb148 .v2-swatch.is-on{transform:scale(1.13)}
+body.yb148 .v2-swatch.is-on::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--sw);opacity:.9}
+body.yb148 .v2-swatch:active{transform:scale(.86)}
+body.yb148 .v2-tool-row{display:flex;align-items:center;gap:7px}
+body.yb148 .v2-sizes{display:flex;align-items:center;gap:2px;padding:4px;border-radius:14px;border:1px solid var(--v2-line);background:var(--v2-surface);flex:none}
+body.yb148 .v2-size{
   width:34px;height:34px;display:grid;place-items:center;padding:0;border:0;border-radius:10px;
   background:transparent;color:var(--v2-ink);cursor:pointer;transition:background .2s,color .2s,transform .16s;
 }
-body.yb-v2 .v2-size i{display:block;border-radius:50%;background:currentColor}
-body.yb-v2 .v2-size.is-on{background:var(--v2-accent-soft);color:var(--v2-accent-deep)}
-body.yb-v2 .v2-size:active{transform:scale(.86)}
-body.yb-v2 .v2-tool-sep{flex:1;min-width:0}
-body.yb-v2 .v2-tool{
+body.yb148 .v2-size i{display:block;border-radius:50%;background:currentColor}
+body.yb148 .v2-size.is-on{background:var(--v2-accent-soft);color:var(--v2-accent-deep)}
+body.yb148 .v2-size:active{transform:scale(.86)}
+body.yb148 .v2-tool-sep{flex:1;min-width:0}
+body.yb148 .v2-tool{
   display:inline-flex;align-items:center;justify-content:center;gap:5px;height:40px;min-width:40px;padding:0 10px;
   border-radius:13px;border:1px solid var(--v2-line);background:var(--v2-surface);color:var(--v2-ink-2);
   font-family:inherit;font-size:11.5px;font-weight:650;cursor:pointer;white-space:nowrap;
   transition:background .2s,color .2s,border-color .2s,transform .15s;
   -webkit-tap-highlight-color:transparent;
 }
-body.yb-v2 .v2-tool svg{width:18px;height:18px}
-body.yb-v2 .v2-tool.is-on{background:var(--v2-accent-soft);color:var(--v2-accent-deep);border-color:color-mix(in srgb,var(--v2-accent) 42%,transparent)}
-body.yb-v2 .v2-tool:active{transform:scale(.92)}
-body.yb-v2 .v2-tool.v2-tool-danger{color:var(--v2-danger)}
+body.yb148 .v2-tool svg{width:18px;height:18px}
+body.yb148 .v2-tool.is-on{background:var(--v2-accent-soft);color:var(--v2-accent-deep);border-color:color-mix(in srgb,var(--v2-accent) 42%,transparent)}
+body.yb148 .v2-tool:active{transform:scale(.92)}
+body.yb148 .v2-tool.v2-tool-danger{color:var(--v2-danger)}
 @media(max-width:370px){
-  body.yb-v2 .v2-tool{padding:0 8px;font-size:11px}
-  body.yb-v2 .v2-title{font-size:35px}
-  body.yb-v2 .v2-swatches{gap:10px}
+  body.yb148 .v2-tool{padding:0 8px;font-size:11px}
+  body.yb148 .v2-title{font-size:35px}
+  body.yb148 .v2-swatches{gap:10px}
 }
 
 @media(prefers-reduced-motion:reduce){
-  body.yb-v2 .v2-tab-panel,body.yb-v2 .v2-todo.is-fresh,body.yb-v2 .v2-theme-card.is-landed,
-  body.yb-v2 .v2-theme-card.is-picking .v2-theme-dot::after,body.yb-v2 .v2-theme-card.is-picking .v2-theme-preview::after{animation:none!important}
-  body.yb-v2 .v2-sheet,body.yb-v2 .v2-mask{transition-duration:.01s!important}
+  body.yb148 .v2-tab-panel,body.yb148 .v2-todo.is-fresh,body.yb148 .v2-theme-card.is-landed,
+  body.yb148 .v2-theme-card.is-picking .v2-theme-dot::after,body.yb148 .v2-theme-card.is-picking .v2-theme-preview::after{animation:none!important}
+  body.yb148 .v2-sheet,body.yb148 .v2-mask{transition-duration:.01s!important}
 }
-
-/* ---------- 12. 知识库细节：状态由小圆点升级为可读标签 ---------- */
-body.yb-v2 .unit-actions{gap:5px!important;align-items:center!important}
-body.yb-v2 .unit-signal{
-  width:auto!important;height:24px!important;min-width:0!important;padding:0 9px!important;flex:none;
-  display:inline-flex!important;align-items:center!important;justify-content:center!important;
-  border-radius:999px!important;box-shadow:none!important;
-  font-family:var(--sans,system-ui,sans-serif)!important;font-size:10px!important;font-weight:800!important;
-  letter-spacing:.03em!important;line-height:1!important;white-space:nowrap;
-  transition:background .38s,color .38s;
-}
-body.yb-v2 .unit-signal::after{content:'待挖空'}
-body.yb-v2 .unit-signal.unblank{background:var(--v2-amber-soft)!important;color:var(--v2-amber-ink)!important}
-body.yb-v2 .unit-signal.due{background:var(--v2-danger-soft)!important;color:var(--v2-danger)!important}
-body.yb-v2 .unit-signal.due::after{content:'待复习'}
-body.yb-v2 .unit-signal.future{background:var(--v2-accent-soft)!important;color:var(--v2-accent-deep)!important}
-body.yb-v2 .unit-signal.future::after{content:'已排期'}
-body.yb-v2 .unit-delete{opacity:.38!important;box-shadow:none!important;background:transparent!important;border:0!important;color:var(--v2-ink-3)!important}
-body.yb-v2 .unit-item.active .unit-delete,body.yb-v2 .unit-delete:focus-visible{opacity:.72!important}
-body.yb-v2 .unit-item:hover .unit-delete,body.yb-v2 .unit-delete:hover{opacity:1!important}
-body.yb-v2 .unit-delete:hover{background:var(--v2-danger-soft)!important;color:var(--v2-danger)!important}
-body.yb-v2 .unit-delete.armed{opacity:1!important;color:var(--v2-danger)!important;background:var(--v2-danger-soft)!important}
-@media(max-width:380px){
-  body.yb-v2 .unit-signal{padding:0 7px!important;font-size:9.5px!important;height:22px!important}
-}
-
-/* ==========================================================================
-   13. 墨青夜间 · 可读性补丁
-   旧版 theme147 在部分复习/弹层组件里写死了浅色纸底，夜间文字变为浅色后
-   会出现「浅底浅字」。这里逐个把硬编码浅底的组件换回墨青夜间的层次。
-   ========================================================================== */
-body.yb-v2[data-v2-skin="night"] .summary-hero{
-  background:radial-gradient(600px 240px at 50% 0,rgba(69,191,159,.14),transparent 70%),var(--v2-surface-solid)!important;
-  border:1px solid var(--v2-line)!important;
-  box-shadow:var(--v2-shadow-md)!important;
-}
-body.yb-v2[data-v2-skin="night"] .summary-list{
-  background:var(--v2-surface-solid)!important;
-  border:1px solid var(--v2-line)!important;
-  box-shadow:var(--v2-shadow-sm)!important;
-}
-body.yb-v2[data-v2-skin="night"] .summary-row{border-bottom-color:var(--v2-line)!important}
-body.yb-v2[data-v2-skin="night"] .summary-row:last-child{border-bottom-color:transparent!important}
-body.yb-v2[data-v2-skin="night"] .summary-seal{background:var(--v2-accent-soft)!important;color:var(--v2-accent-deep)!important}
-body.yb-v2[data-v2-skin="night"] .summary-row-next{color:var(--v2-accent-deep)!important}
-body.yb-v2[data-v2-skin="night"] .summary-kicker{color:var(--v2-accent)!important}
-
-/* 翻面卡弹层 */
-body.yb-v2[data-v2-skin="night"] .flip-dialog{
-  background:
-    radial-gradient(circle at 88% 4%,rgba(228,180,99,.12),transparent 16rem),
-    linear-gradient(165deg,#132C24,#0B1F19)!important;
-  border:1px solid var(--v2-line-strong)!important;
-  box-shadow:0 30px 70px -20px rgba(0,0,0,.7)!important;
-}
-body.yb-v2[data-v2-skin="night"] .flip-dialog-kicker{color:var(--v2-amber-ink)!important}
-body.yb-v2[data-v2-skin="night"] .flip-dialog-title{color:var(--v2-ink)!important}
-body.yb-v2[data-v2-skin="night"] .flip-dialog-note{color:var(--v2-ink-3)!important}
-body.yb-v2[data-v2-skin="night"] .flip-dialog-close{color:var(--v2-ink-2)!important;background:var(--v2-surface)!important;border-color:var(--v2-line)!important}
-body.yb-v2[data-v2-skin="night"] .flip-card3d{filter:drop-shadow(0 18px 24px rgba(0,0,0,.35))}
-body.yb-v2[data-v2-skin="night"] .flip-face{
-  box-shadow:inset 0 0 0 1px rgba(228,180,99,.2),inset 0 0 0 6px rgba(228,180,99,.05)!important;
-}
-body.yb-v2[data-v2-skin="night"] .flip-front{
-  background:
-    linear-gradient(90deg,transparent 0,transparent 17px,rgba(228,180,99,.1) 17px,rgba(228,180,99,.1) 18px,transparent 18px),
-    #10271F!important;
-  color:var(--v2-ink)!important;
-}
-body.yb-v2[data-v2-skin="night"] .flip-back{
-  background:
-    radial-gradient(circle at 50% 35%,rgba(228,180,99,.15),transparent 13rem),
-    linear-gradient(145deg,#1B3B2F,#10281F)!important;
-  color:var(--v2-amber-ink)!important;
-}
-body.yb-v2[data-v2-skin="night"] .flip-back-mark{
-  background:rgba(228,180,99,.1)!important;color:var(--v2-amber-ink)!important;border:1px solid rgba(228,180,99,.32)!important;
-}
-body.yb-v2[data-v2-skin="night"] .flip-back span:last-child{color:var(--v2-ink-3)!important}
-body.yb-v2[data-v2-skin="night"] .flip-front-label,
-body.yb-v2[data-v2-skin="night"] .flip-front-foot,
-body.yb-v2[data-v2-skin="night"] .flip-front-foot span{color:var(--v2-ink-3)!important}
-body.yb-v2[data-v2-skin="night"] .flip-front-foot{border-top-color:var(--v2-line-strong)!important}
-body.yb-v2[data-v2-skin="night"] .flip-front-foot .icon{color:var(--v2-amber-ink)!important}
-body.yb-v2[data-v2-skin="night"] .flip-rate{
-  background:rgba(151,222,198,.06)!important;
-  border:1px solid var(--v2-line-strong)!important;
-  color:var(--v2-ink)!important;
-  box-shadow:inset 0 0 0 1px rgba(151,222,198,.04)!important;
-}
-body.yb-v2[data-v2-skin="night"] .flip-rate small{color:var(--v2-ink-3)!important}
-body.yb-v2[data-v2-skin="night"] .flip-rate.remember b{color:var(--v2-accent)!important}
-body.yb-v2[data-v2-skin="night"] .flip-rate.fuzzy b{color:var(--v2-amber-ink)!important}
-body.yb-v2[data-v2-skin="night"] .flip-rate.forgot b{color:var(--v2-danger)!important}
-body.yb-v2[data-v2-skin="night"] .flip-rate.remember:hover,
-body.yb-v2[data-v2-skin="night"] .flip-rate.remember.is-picked{background:rgba(69,191,159,.16)!important;border-color:rgba(69,191,159,.55)!important}
-body.yb-v2[data-v2-skin="night"] .flip-rate.fuzzy:hover,
-body.yb-v2[data-v2-skin="night"] .flip-rate.fuzzy.is-picked{background:rgba(228,180,99,.16)!important;border-color:rgba(228,180,99,.55)!important}
-body.yb-v2[data-v2-skin="night"] .flip-rate.forgot:hover,
-body.yb-v2[data-v2-skin="night"] .flip-rate.forgot.is-picked{background:rgba(240,143,130,.16)!important;border-color:rgba(240,143,130,.55)!important}
-
-/* 答题盖章（全对浮标） */
-body.yb-v2[data-v2-skin="night"] .celebrate-stamp{
-  background:rgba(14,34,27,.94)!important;
-  border:1px solid rgba(228,180,99,.35)!important;
-  box-shadow:0 20px 46px -18px rgba(0,0,0,.6)!important;
-}
-body.yb-v2[data-v2-skin="night"] .celebrate-seal{
-  background:var(--v2-amber-soft)!important;color:var(--v2-amber-ink)!important;
-  border:1px solid rgba(228,180,99,.4)!important;box-shadow:inset 0 0 0 4px rgba(0,0,0,.12)!important;
-}
-body.yb-v2[data-v2-skin="night"] .celebrate-kicker{color:var(--v2-amber-ink)!important}
-body.yb-v2[data-v2-skin="night"] .celebrate-copy strong{color:var(--v2-ink)!important}
-body.yb-v2[data-v2-skin="night"] .celebrate-copy span{color:var(--v2-ink-2)!important}
-
-/* 抽背答题区：挖空输入、表格、答案揭晓 */
-body.yb-v2[data-v2-skin="night"] #reviewStage .blank-input{
-  background:#132C24!important;color:var(--v2-ink)!important;
-  box-shadow:inset 0 0 0 1.5px rgba(138,214,190,.35)!important;
-}
-body.yb-v2[data-v2-skin="night"] #reviewStage .blank-input::placeholder{color:var(--v2-ink-4)!important}
-body.yb-v2[data-v2-skin="night"] #reviewStage .blank-input:focus{
-  background:#17372C!important;
-  box-shadow:inset 0 0 0 1.5px var(--v2-accent),0 0 0 3px rgba(69,191,159,.18)!important;
-}
-body.yb-v2[data-v2-skin="night"] #reviewStage .blank-wrap.correct .blank-input{
-  background:#123A2E!important;color:#B9F5E2!important;
-  box-shadow:inset 0 0 0 1.5px #45BF9F,0 0 0 3px rgba(69,191,159,.16)!important;
-}
-body.yb-v2[data-v2-skin="night"] #reviewStage .blank-wrap.wrong .blank-input,
-body.yb-v2[data-v2-skin="night"] #reviewStage .blank-wrap.missing .blank-input{
-  background:#3A1C19!important;color:#FFC3B8!important;
-  box-shadow:inset 0 0 0 1.5px #F08F82,0 0 0 3px rgba(240,143,130,.15)!important;
-}
-body.yb-v2[data-v2-skin="night"] #reviewStage .blank-wrap .blank-reveal,
-body.yb-v2[data-v2-skin="night"] #reviewStage .blank-wrap.answer-shown .blank-reveal{
-  background:#3A2D16!important;color:#F7DDA8!important;border:1px solid rgba(228,180,99,.4)!important;
-}
-body.yb-v2[data-v2-skin="night"] #reviewStage .review-content table{
-  background:#0E221B!important;color:var(--v2-ink)!important;
-  box-shadow:inset 0 0 0 1px var(--v2-line)!important;
-}
-body.yb-v2[data-v2-skin="night"] #reviewStage .review-content th{
-  background:#123229!important;color:#9FEFDC!important;border-color:rgba(166,232,209,.16)!important;
-}
-body.yb-v2[data-v2-skin="night"] #reviewStage .review-content td{
-  background:transparent!important;color:var(--v2-ink)!important;border-color:rgba(166,232,209,.14)!important;
-}
-body.yb-v2[data-v2-skin="night"] #reviewStage .review-content td .blank-input{background:#132C24!important}
-body.yb-v2[data-v2-skin="night"] #reviewStage .review-content td .blank-wrap.correct .blank-input{background:#123A2E!important}
-body.yb-v2[data-v2-skin="night"] #reviewStage .review-content td .blank-wrap.wrong .blank-input,
-body.yb-v2[data-v2-skin="night"] #reviewStage .review-content td .blank-wrap.missing .blank-input{background:#3A1C19!important}
-body.yb-v2[data-v2-skin="night"] #reviewStage .flip-toggle{
-  background:rgba(228,180,99,.1)!important;color:var(--v2-amber-ink)!important;border:1px dashed rgba(228,180,99,.42)!important;
-}
-body.yb-v2[data-v2-skin="night"] #reviewStage .review-tip,
-body.yb-v2[data-v2-skin="night"] #reviewStage .show-answer-line{color:var(--v2-ink-3)!important}
-body.yb-v2[data-v2-skin="night"] #reviewStage .correct-ribbon,
-body.yb-v2[data-v2-skin="night"] #reviewStage .result-summary-line{color:var(--v2-ink-2)!important}
-body.yb-v2[data-v2-skin="night"] #reviewStage .result-score{color:var(--v2-accent-deep)!important}
-
-/* 我的 · 夜间档案头卡 */
-body.yb-v2[data-v2-skin="night"] .profile-hero{
-  background:
-    radial-gradient(circle at 90% 8%,rgba(69,191,159,.22),transparent 18rem),
-    linear-gradient(150deg,#123F33 0%,#0C2A22 55%,#0A211B 100%)!important;
-  border:1px solid rgba(126,208,182,.22)!important;
-  box-shadow:0 26px 48px -30px rgba(0,0,0,.8),inset 0 1px 0 rgba(233,248,241,.08)!important;
-}
-body.yb-v2[data-v2-skin="night"] .profile-name,
-body.yb-v2[data-v2-skin="night"] .profile-kicker{color:#E9F8F1!important}
-body.yb-v2[data-v2-skin="night"] .profile-sub{color:#BFE7D9!important}
-body.yb-v2[data-v2-skin="night"] .profile-hero .profile-desc{color:rgba(220,245,235,.78)!important}
-body.yb-v2[data-v2-skin="night"] .profile-hero .profile-kicker{color:#9FD9C6!important}
-body.yb-v2[data-v2-skin="night"] .profile-hero .profile-sub{color:rgba(220,245,235,.78)!important}
-body.yb-v2[data-v2-skin="night"] .profile-avatar{
-  background:linear-gradient(150deg,#2B7E67,#195B49)!important;color:#EFFFF8!important;
-  border-color:rgba(233,248,241,.28)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 10px 22px -12px rgba(0,0,0,.55)!important;
-}
-body.yb-v2[data-v2-skin="night"] .profile-hero .profile-login-btn{
-  background:linear-gradient(150deg,#57C9AA,#35A086)!important;color:#04241B!important;
-  border:1px solid rgba(160,250,220,.4)!important;
-  box-shadow:0 16px 30px -18px rgba(69,191,159,.65),inset 0 1px 0 rgba(255,255,255,.3)!important;
-}
-body.yb-v2[data-v2-skin="night"] .profile-hero .profile-login-btn .icon{color:#04241B!important}
-body.yb-v2[data-v2-skin="night"] .profile-hero .profile-plan-chip{
-  background:rgba(233,248,241,.12)!important;color:#E9F8F1!important;border-color:rgba(233,248,241,.2)!important;
-}
-body.yb-v2[data-v2-skin="night"] button.profile-menu-row:hover{background:rgba(126,208,182,.08)!important}
-body.yb-v2[data-v2-skin="night"] .profile-member,
-body.yb-v2[data-v2-skin="night"] .v2-fallback-card{background:var(--v2-surface)!important;border-color:var(--v2-line)!important}
-body.yb-v2[data-v2-skin="night"] .profile-member .membership-name,
-body.yb-v2[data-v2-skin="night"] .v2-fallback-title{color:var(--v2-ink)!important}
-
-/* 设置页提醒卡与其它内嵌浅底 */
-body.yb-v2[data-v2-skin="night"] .notify-tip,
-body.yb-v2[data-v2-skin="night"] .m145-notify-tip,
-body.yb-v2[data-v2-skin="night"] .storage-box,
-body.yb-v2[data-v2-skin="night"] .about-card,
-body.yb-v2[data-v2-skin="night"] .about-card .about-name{color:var(--v2-ink)!important}
-body.yb-v2[data-v2-skin="night"] .m145-notify-note,
-body.yb-v2[data-v2-skin="night"] .formula-box{color:var(--v2-ink-2)!important}
-body.yb-v2[data-v2-skin="night"] .m145-notify-note{background:var(--v2-amber-soft)!important;border-color:rgba(228,180,99,.28)!important;color:var(--v2-amber-ink)!important}
-
-/* 主题面板夜间说明字 */
-body.yb-v2[data-v2-skin="night"] .v2-theme-foot{color:rgba(233,248,241,.5)!important}
-body.yb-v2[data-v2-skin="night"] .v2-theme-card.is-selected .v2-theme-desc{color:rgba(233,248,241,.62)!important}
 
 </style>
 </head>
@@ -8288,7 +8036,7 @@ body.yb-v2[data-v2-skin="night"] .v2-theme-card.is-selected .v2-theme-desc{color
       </button>
       <div class="top-meta">
         <span class="top-date"><i class="date-dot"></i><span id="todayLabel"></span></span>
-        <span class="version-pill">V 2.0</span>
+        <span class="version-pill">V 1.48</span>
       </div>
     </div>
   </header>
@@ -8583,7 +8331,7 @@ body.yb-v2[data-v2-skin="night"] .v2-theme-card.is-selected .v2-theme-desc{color
   </main>
 
   <footer class="app-foot">
-    <span class="foot-brand"><i class="dot"></i>医背 2.0 · 为医学生而作</span>
+    <span class="foot-brand"><i class="dot"></i>医背 1.48 · 为医学生而作</span>
     <span class="foot-note">数据仅保存在本机浏览器 · 可在设置中导出备份</span>
   </footer>
 
@@ -8885,7 +8633,7 @@ body.yb-v2[data-v2-skin="night"] .v2-theme-card.is-selected .v2-theme-desc{color
 (() => {
   'use strict';
 
-  const APP_VERSION = '2.0';
+  const APP_VERSION = '1.48';
   const ACCOUNT_STORAGE_KEY = 'yibei_v131_users';
   const SESSION_STORAGE_KEY = 'yibei_v131_session';
   const MEMBERSHIP_STORAGE_KEY = 'yibei_v132_memberships';
@@ -13898,7 +13646,7 @@ body.yb-v2[data-v2-skin="night"] .v2-theme-card.is-selected .v2-theme-desc{color
       </div>
       <div class="stats-head">
         <div class="stats-head-copy">
-          <p class="eyebrow">SETTINGS · V 2.0</p>
+          <p class="eyebrow">SETTINGS · V 1.48</p>
           <h1 class="page-title">设置</h1>
           <p class="page-lead">复习规则都在这里。数据只保存在当前浏览器，不会上传服务器。</p>
         </div>
@@ -14019,7 +13767,7 @@ body.yb-v2[data-v2-skin="night"] .v2-theme-card.is-selected .v2-theme-desc{color
             <p class="eyebrow">ABOUT · 医背</p>
             <h2>把该记的，<br>慢慢记牢。</h2>
             <p>给医学生用的备忘录和抽背本。先写下知识点，再按错误安排下一次复习。</p>
-            <div class="about-meta"><span>VERSION 2.0</span><span>LOCAL-FIRST</span><span>${state.units.length} UNITS</span></div>
+            <div class="about-meta"><span>VERSION 1.48</span><span>LOCAL-FIRST</span><span>${state.units.length} UNITS</span></div>
           </section>
         </div>
       </div>`;
@@ -19381,31 +19129,31 @@ renderSettings = function () {
   return ret;
 };
 
-/* ============================================================
-   医背 2.0 · 青岚（网页先行版）
-   - 双外观：青岚·日间 / 墨青·夜间；主题落定前保持旧外观（修复“先换底再确认”）
-   - 备忘录：待办 / 备忘 / 自由画板（本地存储 yibei_v2_memo_v1）
-   - 评分 2.0 与 FSRS-4.5 排期（与 build/sim-scheduler-v2.js 同一口径）
-   - “我的”页版本与回退入口；1.47 原版完整保留在 legacy-1.47/
-   该文件注入在主 IIFE 内（hook147 之后、boot 之前），可直接访问 state / switchView 等闭包变量。
-   ============================================================ */
+/* ==========================================================================
+   医背 1.48 · 在 1.47 的版式与体验之上做选择性升级
+   - 三套外观：静笺（6 种强调色）/ 青岚 / 经典；每套都有日间与夜间
+   - 评分与 FSRS-4.5 排期：独立答对、提示后答对、订正、翻面自评分别计分
+   - 备忘录：待办 / 备忘 / 自由画板（沿用 yibei_v2_memo_v1，本机存储）
+   该文件注入在主 IIFE 内（hook147 之后、boot 之前）可访问 state / switchView。
+   ========================================================================== */
 (function () {
   'use strict';
-  if (window.__ybV2Booted) return;
-  window.__ybV2Booted = true;
+  if (window.__ybV148Booted) return;
+  window.__ybV148Booted = true;
   var doc = document;
   var body = doc.body;
   if (!body) return;
-  body.classList.add('yb-v2');
+  body.classList.add('yb148');
 
   function $(sel, root) { return (root || doc).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || doc).querySelectorAll(sel)); }
+  /* 备忘录（来自 2.0）的内部小工具 */
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function uid(p) { return (p || 'v2') + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function uid(p) { return (p || 'm148') + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
   function fmtStamp(ts) {
@@ -19422,207 +19170,257 @@ renderSettings = function () {
     return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate();
   }
 
-  /* ============================================================
-     1. 外观：青岚·日间 / 墨青·夜间（在旧主题落定前不改任何颜色）
-     ============================================================ */
-  var SKIN_KEY = 'yibei_v2_style_v1';
-  var SKIN_META = {
-    day: {
-      id: 'day', name: '青岚 · 日间', short: '青岚日间',
-      color: '#157A66', deep: '#0E5C4C', soft: '#DDEFE7', mist: '#C6E5D8',
-      bg: '#E9F2ED', themeColor: '#E9F2ED',
-      line: '薄荷纸感 · 松青重点 · 适合白天'
-    },
-    night: {
-      id: 'night', name: '墨青 · 夜间', short: '墨青夜间',
-      color: '#2E9E7F', deep: '#8FE3C8', soft: '#123A2F', mist: '#1B4A3C',
-      bg: '#07120E', themeColor: '#07120E',
-      line: '深墨底色 · 柔青高光 · 夜里不刺眼'
+  /* ---------- 1. 外观：静笺 / 青岚 / 经典 × 日间 / 夜间 ---------- */
+  var __v148StyleKey = 'yibei_v147_style';
+  var __v148ThemeNames = { folio: '静笺', qinglan: '青岚', classic: '经典' };
+  var __v148QinglanDay = { bg: '#E9F3ED', primary: '#167C67', deep: '#0B4E40', soft: '#D8EFE5', mist: '#C2E6D8', ctaA: '#157560', ctaB: '#0B4B3E' };
+  var __v148QinglanNight = { bg: '#07130F', primary: '#45BF9F', deep: '#98EAD2', soft: '#12392E', mist: '#1A4A3C', ctaA: '#157560', ctaB: '#0B4B3E' };
+  var __v148StyleVars = ['--f-primary', '--f-primary-deep', '--f-primary-soft', '--f-primary-mist', '--accent', '--accent-deep', '--accent-soft', '--accent-mist', '--yb-cta-a', '--yb-cta-b'];
+
+  function __v148LoadStyle() {
+    var out = { theme: 'folio', accent: 'teal', mode: 'day' };
+    try {
+      var raw = JSON.parse(localStorage.getItem(__v148StyleKey) || 'null');
+      if (raw && typeof raw === 'object') {
+        if (raw.theme === 'folio' || raw.theme === 'qinglan' || raw.theme === 'classic') out.theme = raw.theme;
+        for (var i = 0; i < __m147Accents.length; i++) if (__m147Accents[i].id === raw.accent) out.accent = raw.accent;
+        if (raw.mode === 'night') out.mode = 'night';
+      }
+    } catch (e) { /* ignore */ }
+    return out;
+  }
+  function __v148SaveStyle(s) {
+    try { localStorage.setItem(__v148StyleKey, JSON.stringify({ theme: s.theme, accent: s.accent, mode: s.mode === 'night' ? 'night' : 'day' })); } catch (e) { /* ignore */ }
+  }
+  function __v148Hex(h) {
+    h = String(h || '').replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var out = [];
+    for (var i = 0; i < 3; i++) out.push(parseInt(h.substr(i * 2, 2), 16) || 0);
+    return out;
+  }
+  function __v148Mix(a, b, t) {
+    var A = __v148Hex(a), B = __v148Hex(b), out = '#';
+    for (var i = 0; i < 3; i++) {
+      var x = Math.round(A[i] + (B[i] - A[i]) * t);
+      out += (x < 16 ? '0' : '') + x.toString(16);
     }
+    return out;
+  }
+  function __v148SetVars(rs, primary, deep, soft, mist) {
+    rs.setProperty('--f-primary', primary);
+    rs.setProperty('--f-primary-deep', deep);
+    rs.setProperty('--f-primary-soft', soft);
+    rs.setProperty('--f-primary-mist', mist);
+    rs.setProperty('--accent', primary);
+    rs.setProperty('--accent-deep', deep);
+    rs.setProperty('--accent-soft', soft);
+    rs.setProperty('--accent-mist', mist);
+  }
+  function __v148ThemeLabel(s) {
+    s = s || __v148LoadStyle();
+    var tail = s.mode === 'night' ? ' · 夜' : ' · 日';
+    if (s.theme === 'qinglan') return '青岚' + tail;
+    if (s.theme === 'classic') return '经典' + tail;
+    return '静笺 · ' + __m147Accent(s.accent).name + tail;
+  }
+  function __v148ApplyStyle(options) {
+    options = options || {};
+    var s = __v148LoadStyle();
+    var acc = __m147Accent(s.accent);
+    var night = s.mode === 'night';
+    var rs = document.documentElement.style;
+    body.dataset.ybTheme = s.theme === 'classic' ? 'classic' : 'folio';
+    body.dataset.ybPalette = s.theme;
+    body.dataset.ybMode = night ? 'night' : 'day';
+    body.dataset.ybAccent = acc.id;
+    for (var i = 0; i < __v148StyleVars.length; i++) rs.removeProperty(__v148StyleVars[i]);
+    rs.setProperty('color-scheme', night ? 'dark' : 'light');
+    if (s.theme === 'classic') {
+      body.setAttribute('data-theme', 'green');
+      rs.backgroundColor = night ? '#0E1411' : '';
+    } else if (s.theme === 'qinglan') {
+      body.removeAttribute('data-theme');
+      var q = night ? __v148QinglanNight : __v148QinglanDay;
+      rs.backgroundColor = q.bg;
+      __v148SetVars(rs, q.primary, q.deep, q.soft, q.mist);
+      rs.setProperty('--yb-cta-a', q.ctaA);
+      rs.setProperty('--yb-cta-b', q.ctaB);
+    } else {
+      body.removeAttribute('data-theme');
+      rs.backgroundColor = night ? '#0E1512' : '#F4F1E7';
+      if (night) {
+        __v148SetVars(rs, __v148Mix(acc.color, '#FFFFFF', 0.48), __v148Mix(acc.color, '#FFFFFF', 0.68), __v148Mix(acc.color, '#15201B', 0.80), __v148Mix(acc.color, '#15201B', 0.68));
+      } else {
+        __v148SetVars(rs, acc.color, acc.deep, acc.soft, acc.mist);
+      }
+      rs.setProperty('--yb-cta-a', night ? __v148Mix(acc.color, '#000000', 0.14) : acc.color);
+      rs.setProperty('--yb-cta-b', acc.deep);
+    }
+    var orb = document.getElementById('v2SkinOrb');
+    if (orb) orb.setAttribute('aria-label', night ? '切换到日间模式' : '切换到夜间模式');
+    if (options.render !== false) {
+      try { __v148RenderThemeGrid(); } catch (e) { /* ignore */ }
+      try { if (typeof renderProfile === 'function') renderProfile(); } catch (e) { /* ignore */ }
+    }
+    return s;
+  }
+  function __v148CurrentTheme() {
+    var s = __v148LoadStyle();
+    return { id: s.theme, title: __v148ThemeLabel(s) };
+  }
+  /* 1.47 的 boot() 会调用 applyTheme(currentTheme().id)：
+     必须覆写主闭包里的这三个入口，否则重载后青岚会被旧 currentTheme() 当作 folio 写回存储。 */
+  currentTheme = __v148CurrentTheme;
+  themeLabel = function () { return __v148ThemeLabel(); };
+  applyTheme = function (id, options) {
+    options = options || {};
+    var s = __v148LoadStyle();
+    if (id === 'classic' || id === 'folio' || id === 'qinglan') {
+      s.theme = id;
+      __v148SaveStyle(s);
+    }
+    __v148ApplyStyle({ render: options.render !== false });
+    return __v148CurrentTheme();
   };
-  function readSkin() {
-    try {
-      var raw = JSON.parse(localStorage.getItem(SKIN_KEY) || 'null');
-      if (raw && (raw.skin === 'day' || raw.skin === 'night')) return raw.skin;
-    } catch (e) {}
-    return null;
-  }
-  function loadSkin() {
-    var saved = readSkin();
-    if (saved) return saved;
-    var h = new Date().getHours();
-    return (h >= 19 || h < 6) ? 'night' : 'day';
-  }
-  function saveSkin(s) { try { localStorage.setItem(SKIN_KEY, JSON.stringify({ skin: s, at: Date.now() })); } catch (e) {} }
-  function skinMeta(s) { return SKIN_META[s || loadSkin()]; }
-
-  function __v2ApplySkin() {
-    var s = loadSkin(), m = SKIN_META[s];
-    if (!readSkin()) saveSkin(s);
-    body.setAttribute('data-v2-skin', s);
-    var de = doc.documentElement, rs = de.style;
-    rs.backgroundColor = m.bg;
-    try {
-      rs.setProperty('--f-primary', m.color);
-      rs.setProperty('--f-primary-deep', m.deep);
-      rs.setProperty('--f-primary-soft', m.soft);
-      rs.setProperty('--f-primary-mist', m.mist);
-      rs.setProperty('--accent', m.color);
-      rs.setProperty('--accent-deep', m.deep);
-      rs.setProperty('--accent-soft', m.soft);
-      rs.setProperty('--accent-mist', m.mist);
-    } catch (e) {}
-    var meta = doc.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', m.themeColor);
-    var orb = $('#v2SkinOrb');
-    if (orb) orb.setAttribute('aria-label', '切换外观（当前：' + m.name + '）');
-    var cards = $$('[data-v2-skin-pick]');
-    cards.forEach(function (c) {
-      var on = c.getAttribute('data-v2-skin-pick') === s;
-      c.classList.toggle('is-active', on);
-      c.setAttribute('aria-checked', on ? 'true' : 'false');
-    });
-    var st = $('#v2SkinStatus');
-    if (st && !skinSt.picking) st.textContent = m.name + ' · ' + m.line;
-  }
-  try { __v2ApplySkin(); } catch (e) {}
-
-  if (typeof applyTheme === 'function') {
-    var __v2OrigApplyTheme = applyTheme;
-    applyTheme = function (id, options) {
-      var ret;
-      try {
-        ret = __v2OrigApplyTheme.call(this, 'folio', { render: false });
-        __v2ApplySkin();
-        if (!options || options.render !== false) { try { renderProfile(); } catch (e) {} }
-      } catch (e) {}
-      return ret;
-    };
-  }
-  try {
-    themeLabel = function () { return skinMeta().name; };
-    window.__yb147ThemeRowLabel = function () { return skinMeta().name; };
-  } catch (e) {}
-
-  var themeUi = { picking: false, closeTimer: 0 };
-  var skinSt = { picking: false };
-  function ensureThemeSheet() {
-    if ($('#v2ThemeMask')) return;
-    var wrap = doc.createElement('div');
-    wrap.className = 'v2-mask';
-    wrap.id = 'v2ThemeMask';
-    wrap.hidden = true;
-    wrap.innerHTML =
-      '<div class="v2-sheet v2-theme-sheet" id="v2ThemeSheet" role="dialog" aria-modal="true" aria-label="切换外观">' +
-        '<div class="v2-sheet-grip" aria-hidden="true"></div>' +
-        '<div class="v2-theme-head">' +
-          '<div><p class="v2-overline">APPEARANCE</p><h2 class="v2-sheet-title">换一种光</h2></div>' +
-          '<button type="button" class="v2-round-btn" data-v2-theme-close aria-label="关闭外观面板"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
-        '</div>' +
-        '<div class="v2-theme-cards" role="radiogroup" aria-label="外观选择">' +
-          '<button type="button" class="v2-theme-card" role="radio" aria-checked="false" data-v2-skin-pick="day">' +
-            '<span class="v2-theme-preview v2-prev-day" aria-hidden="true"><i></i><b></b><em></em><u></u></span>' +
-            '<span class="v2-theme-name">青岚 · 日间</span><span class="v2-theme-line">薄荷纸感，清醒耐读</span>' +
-            '<span class="v2-theme-dot" aria-hidden="true"></span>' +
-          '</button>' +
-          '<button type="button" class="v2-theme-card" role="radio" aria-checked="false" data-v2-skin-pick="night">' +
-            '<span class="v2-theme-preview v2-prev-night" aria-hidden="true"><i></i><b></b><em></em><u></u></span>' +
-            '<span class="v2-theme-name">墨青 · 夜间</span><span class="v2-theme-line">深墨底色，柔和不刺眼</span>' +
-            '<span class="v2-theme-dot" aria-hidden="true"></span>' +
-          '</button>' +
-        '</div>' +
-        '<p class="v2-theme-status" id="v2SkinStatus" aria-live="polite"></p>' +
-        '<p class="v2-theme-foot">轻点选择，切换只发生在这台设备上。</p>' +
-      '</div>';
-    body.appendChild(wrap);
-    wrap.addEventListener('click', function (e) {
-      if (e.target === wrap) { if (!themeUi.picking) closeThemeSheet(); return; }
-      var card = e.target.closest && e.target.closest('[data-v2-skin-pick]');
-      if (card && !themeUi.picking) { pickSkin(card.getAttribute('data-v2-skin-pick')); return; }
-      if (e.target.closest && e.target.closest('[data-v2-theme-close]')) { if (!themeUi.picking) closeThemeSheet(); }
-    });
-    __v2ApplySkin();
-  }
-  function openThemeSheet() {
-    ensureThemeSheet();
-    var mask = $('#v2ThemeMask'), sheet = $('#v2ThemeSheet');
-    if (!mask || !sheet) return;
-    themeUi.picking = false; skinSt.picking = false;
-    mask.hidden = false;
-    void mask.offsetWidth;
-    mask.classList.add('is-open');
-    __v2ApplySkin();
-    body.classList.add('v2-lock');
-  }
-  function closeThemeSheet() {
-    var mask = $('#v2ThemeMask');
-    if (!mask) return;
-    mask.classList.remove('is-open');
-    if (themeUi.closeTimer) clearTimeout(themeUi.closeTimer);
-    themeUi.closeTimer = setTimeout(function () {
-      mask.hidden = true;
-      if (!activeMask) body.classList.remove('v2-lock');
-    }, 280);
-  }
-  function pickSkin(next) {
-    if (next !== 'day' && next !== 'night') return;
-    ensureThemeSheet();
-    var sheet = $('#v2ThemeSheet'), mask = $('#v2ThemeMask');
-    if (!sheet || themeUi.picking) return;
-    var cur = loadSkin();
-    var card = sheet.querySelector('[data-v2-skin-pick="' + next + '"]');
-    var status = $('#v2SkinStatus');
-    if (!card) return;
-    if (next === cur) {
-      /* 已是这套外观：轻轻回弹，不进入切换流程 */
-      card.classList.remove('is-tap');
-      void card.offsetWidth;
-      card.classList.add('is-tap');
-      setTimeout(function () { card.classList.remove('is-tap'); }, 320);
-      return;
+  function __v148RenderThemeGrid() {
+    var grid = document.getElementById('themeGrid');
+    if (!grid) return;
+    var s = __v148LoadStyle();
+    var night = s.mode === 'night';
+    var check = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.6 4.5 4.5L19 7.6"/></svg>';
+    function card(id, desc) {
+      var on = s.theme === id;
+      return '<button type="button" class="m148-tcard' + (on ? ' is-on' : '') + '" data-m148-theme-pick="' + id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<span class="m148-tprev prev-' + id + '" aria-hidden="true"><i class="tp-bar"></i><i class="tp-card tp-a"></i><i class="tp-card tp-b"></i><i class="tp-pill"></i></span>' +
+        '<span class="m148-tinfo"><strong>' + __v148ThemeNames[id] + '</strong><small>' + desc + '</small></span>' +
+        '<span class="m148-tcheck">' + check + '</span>' +
+      '</button>';
     }
-    /* 关键：点击后的这一段里，旧外观原封不动。等“落定”动画走完才调用 __v2ApplySkin */
-    themeUi.picking = true; skinSt.picking = true;
-    sheet.classList.add('is-picking');
-    card.classList.add('is-picking');
-    if (status) status.textContent = '正在落定「' + SKIN_META[next].name + '」…';
-    setTimeout(function () {
-      saveSkin(next);
-      __v2ApplySkin();
-      card.classList.remove('is-picking');
-      card.classList.add('is-landed');
-      if (status) status.textContent = SKIN_META[next].name + ' · ' + SKIN_META[next].line;
-      /* “我的”页若在底层，等落定后再刷新那一行文字 */
-      try { if (typeof currentView !== 'undefined' && currentView === 'profile') renderProfile(); } catch (e) {}
-      setTimeout(function () {
-        card.classList.remove('is-landed');
-        themeUi.picking = false; skinSt.picking = false;
-        sheet.classList.remove('is-picking');
-        if (mask && mask.classList.contains('is-open')) closeThemeSheet();
-        if (typeof showToast === 'function') showToast('外观已切换 · ' + SKIN_META[next].name, 'success', 1800);
-      }, 460);
-    }, 380);
+    var sun = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>';
+    var moon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 14.4A8.4 8.4 0 1 1 9.6 3.7a6.9 6.9 0 0 0 10.7 10.7Z"/></svg>';
+    var cards = card('folio', '暖纸 · 强调色可选') + card('qinglan', '青绿 · 清透冷纸感') + card('classic', '描边 · 圆章硬投影');
+    var mode = '<div class="m148-mode-row"><span class="m148-mode-cap">显示模式</span><div class="m148-mode-seg" role="group" aria-label="显示模式">' +
+      '<button type="button" class="m148-mode-btn' + (!night ? ' is-on' : '') + '" data-m148-mode-pick="day" aria-pressed="' + (!night ? 'true' : 'false') + '">' + sun + '<span>日间</span></button>' +
+      '<button type="button" class="m148-mode-btn' + (night ? ' is-on' : '') + '" data-m148-mode-pick="night" aria-pressed="' + (night ? 'true' : 'false') + '">' + moon + '<span>夜间</span></button>' +
+      '</div></div>';
+    var isFolio = s.theme === 'folio';
+    var accents = '<div class="m148-accent-wrap' + (isFolio ? '' : ' is-off') + '"><div class="m148-accent-cap"><span>静笺强调色</span><small>' + (isFolio ? '点一下，整套界面跟着换色' : '切回静笺后可选') + '</small></div><div class="m148-accent-row">' +
+      __m147Accents.map(function (a) {
+        var on = isFolio && a.id === s.accent;
+        return '<button type="button" class="m148-accent' + (on ? ' is-on' : '') + '" data-m148-accent-pick="' + a.id + '" aria-pressed="' + (on ? 'true' : 'false') + '" style="--sw:' + a.color + '"><i></i><span>' + a.name + '</span></button>';
+      }).join('') +
+      '</div></div>';
+    grid.innerHTML = '<div class="m148-tgrid">' + cards + '</div>' + mode + accents;
+    var cur = document.getElementById('themeCurrent');
+    if (cur) cur.innerHTML = '当前使用：<b>' + __v148ThemeLabel(s) + '</b>';
   }
-  /* 替换旧主题弹窗入口：只保留 2.0 的两套外观 */
-  function __v2OpenThemeModal() { openThemeSheet(); }
-  try { openThemeModal = __v2OpenThemeModal; } catch (e) {}
-  try { window.openThemeModal = function () { openThemeSheet(); }; } catch (e) {}
+  renderThemeGrid = function () { __v148RenderThemeGrid(); };
+  openThemeModal = function () {
+    var root = document.getElementById('themeModalRoot');
+    if (!root) return;
+    var t = document.getElementById('themeTitle');
+    if (t) t.textContent = '选择外观主题';
+    var kicker = root.querySelector('.theme-kicker');
+    if (kicker) kicker.textContent = 'APPEARANCE · 外观主题';
+    var sub = root.querySelector('.theme-head p:not(.theme-kicker)');
+    if (sub) sub.textContent = '静笺、青岚、经典，各有日间与夜间。';
+    var note = root.querySelector('.theme-note span');
+    if (note) note.textContent = '外观只保存在这台设备，随时可以改回来。';
+    var prev = document.getElementById('themePreview');
+    if (prev) prev.style.display = 'none';
+    var plan = document.getElementById('mThemePlan');
+    if (plan) plan.style.display = 'none';
+    root.hidden = false;
+    document.body.style.overflow = 'hidden';
+    __v148RenderThemeGrid();
+    themeEscapeHandler = function (event) { if (event.key === 'Escape') closeThemeModal(); };
+    document.addEventListener('keydown', themeEscapeHandler);
+    window.setTimeout(function () {
+      var a = root.querySelector('.m148-tcard.is-on');
+      if (a) { try { a.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+    }, 40);
+  };
+  setupTheme = function () {
+    var root = document.getElementById('themeModalRoot');
+    if (!root) return;
+    root.addEventListener('click', function (event) {
+      var target = event.target;
+      if (!target || !target.closest) return;
+      if (target.closest('[data-theme-close]') || target.closest('[data-theme-done]')) { closeThemeModal(); return; }
+      var tp = target.closest('[data-m148-theme-pick]');
+      if (tp) {
+        var id = tp.getAttribute('data-m148-theme-pick');
+        var st = __v148LoadStyle();
+        if (st.theme !== id) {
+          st.theme = id;
+          __v148SaveStyle(st);
+          __v148ApplyStyle();
+          showToast('已切换到「' + __v148ThemeNames[id] + '」', 'success', 1500);
+        } else { __v148RenderThemeGrid(); }
+        return;
+      }
+      var mp = target.closest('[data-m148-mode-pick]');
+      if (mp) {
+        var mode = mp.getAttribute('data-m148-mode-pick') === 'night' ? 'night' : 'day';
+        var st2 = __v148LoadStyle();
+        if (st2.mode !== mode) {
+          st2.mode = mode;
+          __v148SaveStyle(st2);
+          __v148ApplyStyle();
+          showToast(mode === 'night' ? '夜间模式已开启' : '已切换到日间模式', 'success', 1500);
+        } else { __v148RenderThemeGrid(); }
+        return;
+      }
+      var ap = target.closest('[data-m148-accent-pick]');
+      if (ap) {
+        var st3 = __v148LoadStyle();
+        if (st3.theme !== 'folio') { showToast('青岚与经典使用固定配色；切回静笺可自选强调色', 'info', 1900); return; }
+        var aid = ap.getAttribute('data-m148-accent-pick');
+        if (st3.accent !== aid) {
+          st3.accent = aid;
+          __v148SaveStyle(st3);
+          __v148ApplyStyle();
+          showToast('强调色已换成「' + __m147Accent(aid).name + '」', 'success', 1500);
+        } else { __v148RenderThemeGrid(); }
+        return;
+      }
+    });
+  };
+  __m147LoadStyle = __v148LoadStyle;
+  __m147SaveStyle = __v148SaveStyle;
+  __m147ApplyStyle = __v148ApplyStyle;
+  window.__yb147ThemeRowLabel = function () { return themeLabel(); };
+  var __v148OrigRenderProfile = renderProfile;
+  renderProfile = function () {
+    var ret = __v148OrigRenderProfile.apply(this, arguments);
+    try {
+      var row = document.querySelector('#profileStage [data-profile-action="theme"]');
+      if (row) {
+        var v = row.querySelector('.profile-menu-value');
+        if (v) v.textContent = themeLabel();
+        var sm = row.querySelector('small');
+        if (sm) sm.textContent = '静笺 / 青岚 / 经典 · 支持日夜切换';
+      }
+      var foot = document.querySelector('#profileStage .m147-profile-foot');
+      if (foot) foot.textContent = '医背 · V 1.48 · 为医学生而作';
+    } catch (e) { /* ignore */ }
+    return ret;
+  };
 
-  /* ============================================================
-     2. 评分 2.0 + FSRS-4.5 排期
-     ============================================================ */
-  var V2_FSRS_W = [0.4072, 1.1829, 3.1262, 15.4722, 7.2102, 0.5316, 1.0651, 0.0234, 1.616, 0.1544, 1.0824, 1.9813, 0.0953, 0.2975, 2.2042, 0.2407, 2.9466];
-  var V2_FSRS_CFG = { pass: 60, good: 75, easy: 101, initAgain: 0.35, initHard: 1.0, initGood: 2.0, initEasy: V2_FSRS_W[3], d0: V2_FSRS_W[4] - Math.exp(V2_FSRS_W[5] * 2) + 1, w8: 0.8, w15: V2_FSRS_W[15], w16: V2_FSRS_W[16], w6: V2_FSRS_W[6], req: 0.9, maxInterval: 365, sMax: 18 };
-  function __v2Clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-  function __v2Round2(n) { return Math.round(n * 100) / 100; }
-  function __v2Band(score) {
+  /* ---------- 2. 评分与 FSRS 排期（由 v2 口径移植并重绑定） ---------- */
+  var __m148FSRS_W = [0.4072, 1.1829, 3.1262, 15.4722, 7.2102, 0.5316, 1.0651, 0.0234, 1.616, 0.1544, 1.0824, 1.9813, 0.0953, 0.2975, 2.2042, 0.2407, 2.9466];
+  var __m148FSRS_CFG = { pass: 60, good: 75, easy: 101, initAgain: 0.35, initHard: 1.0, initGood: 2.0, initEasy: __m148FSRS_W[3], d0: __m148FSRS_W[4] - Math.exp(__m148FSRS_W[5] * 2) + 1, w8: 0.8, w15: __m148FSRS_W[15], w16: __m148FSRS_W[16], w6: __m148FSRS_W[6], req: 0.9, maxInterval: 365, sMax: 18 };
+  function __m148Clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function __m148Round2(n) { return Math.round(n * 100) / 100; }
+  function __m148Band(score) {
     if (score >= 90) return '稳固';
     if (score >= 75) return '良好';
     if (score >= 60) return '及格';
     if (score >= 40) return '薄弱';
     return '生疏';
   }
-  function __v2ScoreParts(counts) {
+  function __m148ScoreParts(counts) {
     var c = counts || {};
     var out = {
       clozeTotal: c.clozeTotal || 0, clozeFirst: 0, clozeTry: 0, clozeRetry: 0, clozeShown: 0,
@@ -19658,22 +19456,22 @@ renderSettings = function () {
     return out;
   }
   /* 2.0 评分：独立答对 1 · 提示/线索后答对 0.6 · 答错后订正 0.4 · 直接看答案 0.1；翻面 记得 1 / 模糊 0.5 / 忘记 0；百分制 */
-  function __v2ScoreAttempt(counts) {
-    var c = __v2ScoreParts(counts);
+  function __m148ScoreAttempt(counts) {
+    var c = __m148ScoreParts(counts);
     var total = (c.clozeTotal || 0) + (c.flipTotal || 0);
     if (!total) return 0;
     var sum = c.clozeFirst * 1.0 + c.clozeTry * 0.6 + c.clozeRetry * 0.4 + c.clozeShown * 0.1 + c.flipRemember * 1.0 + c.flipFuzzy * 0.5 + c.flipHint * 0.6;
     return Math.max(0, Math.min(100, Math.round((sum / total) * 100)));
   }
-  function __v2FsrsInitDifficulty(G) {
-    if (G === 1) return __v2Clamp(V2_FSRS_W[4] - Math.exp(V2_FSRS_W[5] * 0) + 1, 1, 10);
-    if (G === 2) return __v2Clamp(V2_FSRS_W[4] - Math.exp(V2_FSRS_W[5] * 1) + 1, 1, 10);
-    if (G === 3) return V2_FSRS_CFG.d0;
-    return __v2Clamp(V2_FSRS_W[4] - Math.exp(V2_FSRS_W[5] * 3) + 1, 1, 10);
+  function __m148FsrsInitDifficulty(G) {
+    if (G === 1) return __m148Clamp(__m148FSRS_W[4] - Math.exp(__m148FSRS_W[5] * 0) + 1, 1, 10);
+    if (G === 2) return __m148Clamp(__m148FSRS_W[4] - Math.exp(__m148FSRS_W[5] * 1) + 1, 1, 10);
+    if (G === 3) return __m148FSRS_CFG.d0;
+    return __m148Clamp(__m148FSRS_W[4] - Math.exp(__m148FSRS_W[5] * 3) + 1, 1, 10);
   }
   /* 与 sim-scheduler-v2.js 的 makeFsrs(cfg).schedule 完全一致：返回 { s, d, reps, interval, G, Rpred } */
-  function __v2FsrsSchedule(prev, score, elapsed) {
-    var cfg = V2_FSRS_CFG, W = V2_FSRS_W;
+  function __m148FsrsSchedule(prev, score, elapsed) {
+    var cfg = __m148FSRS_CFG, W = __m148FSRS_W;
     var reps = (prev && prev.reps) || 0;
     var G = score < cfg.pass ? 1 : (score < cfg.good ? 2 : (score < cfg.easy ? 3 : 4));
     var oldD = prev ? prev.d : 5;
@@ -19682,9 +19480,9 @@ renderSettings = function () {
     var Rpred = 1;
     if (!reps) {
       s = [cfg.initAgain, cfg.initHard, cfg.initGood, cfg.initEasy][G - 1];
-      d = __v2FsrsInitDifficulty(G);
+      d = __m148FsrsInitDifficulty(G);
     } else {
-      var R = __v2Clamp(Math.pow(1 + 19 * (elapsed || 0) / (81 * oldS), -0.5), 0, 1);
+      var R = __m148Clamp(Math.pow(1 + 19 * (elapsed || 0) / (81 * oldS), -0.5), 0, 1);
       Rpred = R;
       if (G === 1) {
         s = Math.min(oldS, W[11] * Math.pow(oldD, -W[12]) * (Math.pow(oldS + 1, W[13]) - 1) * Math.exp(W[14] * (1 - R)));
@@ -19693,18 +19491,18 @@ renderSettings = function () {
         var easy = G === 4 ? cfg.w16 : 1;
         s = oldS * (1 + Math.exp(cfg.w8) * (11 - oldD) * Math.pow(oldS, -W[9]) * (Math.exp(W[10] * (1 - R)) - 1) * hard * easy);
       }
-      d = W[7] * __v2FsrsInitDifficulty(3) + (1 - W[7]) * (oldD - cfg.w6 * (G - 3));
-      d = __v2Clamp(d, 1, 10);
+      d = W[7] * __m148FsrsInitDifficulty(3) + (1 - W[7]) * (oldD - cfg.w6 * (G - 3));
+      d = __m148Clamp(d, 1, 10);
     }
     s = Math.min(s, cfg.sMax);
-    s = __v2Clamp(s, 0.1, 36500);
-    var interval = __v2Clamp(Math.round((81 * s / 19) * (Math.pow(cfg.req, -2) - 1)), 1, cfg.maxInterval);
-    return { s: __v2Round2(s), d: __v2Round2(d), reps: reps + 1, interval: interval, G: G, Rpred: Rpred };
+    s = __m148Clamp(s, 0.1, 36500);
+    var interval = __m148Clamp(Math.round((81 * s / 19) * (Math.pow(cfg.req, -2) - 1)), 1, cfg.maxInterval);
+    return { s: __m148Round2(s), d: __m148Round2(d), reps: reps + 1, interval: interval, G: G, Rpred: Rpred };
   }
   /* 覆盖 hook147 的排期函数：finalizeCurrentUnit 调用处拿到新的 {score, band, s, d, interval} */
-  function __v2ScheduleAfterReview(unit, counts, errors) {
-    var score = __v2ScoreAttempt(counts);
-    var band = __v2Band(score);
+  function __m148ScheduleAfterReview(unit, counts, errors) {
+    var score = __m148ScoreAttempt(counts);
+    var band = __m148Band(score);
     var prev = (typeof normalizeSched === 'function') ? normalizeSched(unit.sched, unit) : (unit.sched || { s: 1, d: 5, reps: 0 });
     var prevSched = { s: prev.s, d: prev.d, reps: prev.reps };
     var today = (typeof todayKey === 'function') ? todayKey() : new Date().toISOString().slice(0, 10);
@@ -19717,13 +19515,75 @@ renderSettings = function () {
         elapsed = lastInt > 0 ? lastInt : 1;
       }
     }
-    var next = __v2FsrsSchedule(prevSched, score, elapsed);
+    var next = __m148FsrsSchedule(prevSched, score, elapsed);
     unit.sched = { s: next.s, d: next.d, reps: next.reps, last: today };
     return { score: score, band: band, s: next.s, d: next.d, interval: next.interval, G: next.G };
   }
-  try { __m147ScoreAttempt = __v2ScoreAttempt; } catch (e) {}
-  try { __m147ScheduleAfterReview = __v2ScheduleAfterReview; } catch (e) {}
+  try { __m147ScoreAttempt = __m148ScoreAttempt; } catch (e) { /* ignore */ }
+  try { __m147ScheduleAfterReview = __m148ScheduleAfterReview; } catch (e) { /* ignore */ }
+  try { __m147Band = __m148Band; } catch (e) { /* ignore */ }
+  normalizeSched = function (raw, unit) {
+    var def = (typeof __m147LegacySched === 'function') ? __m147LegacySched(unit) : { s: 1, d: 5, reps: 0 };
+    if (!raw || typeof raw !== 'object') return def;
+    var s = Number(raw.s), d = Number(raw.d), reps = parseInt(raw.reps, 10);
+    if (!isFinite(s) || s <= 0) s = def.s;
+    if (!isFinite(d) || d < 1 || d > 10) d = 5;
+    if (!isFinite(reps) || reps < 0) reps = def.reps;
+    s = Math.max(0.1, Math.min(36500, s));
+    d = Math.max(1, Math.min(10, d));
+    var out = { s: Math.round(s * 100) / 100, d: Math.round(d * 100) / 100, reps: reps };
+    if (typeof raw.last === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.last)) out.last = raw.last;
+    return out;
+  };
 
+  /* ---------- 3. 设置页：精简说明，保留要点 ---------- */
+  __m147PatchSettingsCopy = function () {
+    var stage = document.getElementById('settingsStage');
+    if (!stage) return;
+    var items = stage.querySelectorAll('.rule-list .rule-item');
+    if (items[1]) {
+      var h = items[1].querySelector('h3');
+      var p = items[1].querySelector('p');
+      if (h) h.textContent = '按记忆分与难度安排下次复习';
+      if (p) p.textContent = '每次抽背得到一个 0–100 的记忆分，再结合难度、稳定性和距上次复习的时间，用 FSRS 安排下次复习。';
+    }
+    var box = stage.querySelector('.formula-box');
+    if (box) {
+      box.innerHTML =
+        '记忆分 = 100 × 各题得分之和 ÷ 题目数<br>' +
+        '填空：独立答对 1 · 提示后答对 0.6 · 订正后答对 0.4 · 直接看答案 0.1<br>' +
+        '翻面：记得 1 · 模糊 0.5 · 忘记 0<br>' +
+        '档位：稳固 ≥90 · 良好 ≥75 · 及格 ≥60 · 薄弱 ≥40 · 生疏 &lt;40<br><br>' +
+        '排期：FSRS-4.5 · 目标保持率 <span class="plus">90%</span><br>' +
+        '≥60 分：稳定度随表现上升，间隔变长；&lt;60 分：稳定度回落，尽快重来。<br>' +
+        '单次间隔 1–365 天 · 依据 FSRS-4.5（open-spaced-repetition）';
+    }
+    try { if (typeof __m147UpdateNotifyStatus === 'function') __m147UpdateNotifyStatus(); } catch (e) { /* ignore */ }
+  };
+
+  /* 抽背首页沿用了 1.47 的旧排期说明（“全对 X+3 天”等），单独改写，避免与当前引擎不一致。 */
+  function __v148PatchReviewLanding() {
+    var stage = document.getElementById('reviewStage');
+    if (!stage) return;
+    var heroSub = stage.querySelector('.recall-hero .hero-sub');
+    if (heroSub) heroSub.textContent = '先凭记忆作答，再如实自评。系统会按记忆表现和难度安排下次复习。';
+    var note = stage.querySelector('.landing-note span');
+    if (note) note.innerHTML = '<strong>先自己作答</strong>，再把翻面卡按真实感受自评；顺序随机。';
+    var tiny = stage.querySelector('.tiny-rule span');
+    if (tiny) tiny.innerHTML = '记忆分 0–100<br>FSRS-4.5 排期 · 目标保持率 90%<br>答得好，隔得久；答得弱，早重来';
+    var nextCopy = stage.querySelector('.next-copy');
+    if (nextCopy && nextCopy.textContent.indexOf('错误情况') !== -1) nextCopy.textContent = nextCopy.textContent.replace('按各自的错误情况安排。', '按各自的记忆分与难度安排。');
+  }
+  if (typeof renderReviewLanding === 'function') {
+    var __v148OrigRenderReviewLanding = renderReviewLanding;
+    renderReviewLanding = function () {
+      var ret = __v148OrigRenderReviewLanding.apply(this, arguments);
+      try { __v148PatchReviewLanding(); } catch (e) { /* ignore */ }
+      return ret;
+    };
+  }
+
+  /* ---------- 4. 备忘录（从 2.0 移植，独立存储键） ---------- */
   /* ============================================================
      3. 备忘录：待办 / 备忘 / 自由画板
      ============================================================ */
@@ -19737,7 +19597,7 @@ renderSettings = function () {
     return {
       _v: 1,
       notes: [{
-        id: uid('n'), title: '欢迎来到医背 2.0', updated: now,
+        id: uid('n'), title: '欢迎使用医背备忘录', updated: now,
         body: '这里是你的备忘录，全部只保存在这台设备上。\n\n· 待办：把心里挂着的小事写下来，做完划掉。\n· 备忘：随手记下一个临床问题或灵感。\n· 画板：需要画图时，直接在这里动笔。'
       }],
       todos: [
@@ -19879,7 +19739,6 @@ renderSettings = function () {
     bindMemoEvents(sec);
     ensureNoteSheet();
     ensureDrawSheet();
-    ensureThemeSheet();
   }
 
   function renderMemoBadges() {
@@ -20339,7 +20198,7 @@ renderSettings = function () {
     sec.addEventListener('click', function (e) {
       var t = e.target; if (!t || !t.closest) return;
       var tab = t.closest('[data-v2-tab]'); if (tab) { setMemoTab(tab.getAttribute('data-v2-tab')); return; }
-      if (t.closest('[data-v2-open-theme]')) { openThemeSheet(); return; }
+      if (t.closest('[data-v2-open-theme]')) { __v148ToggleMode(); return; }
       if (t.closest('[data-v2-todo-add]')) { addTodo(); return; }
       var tg = t.closest('[data-v2-todo-toggle]');
       if (tg) { var li = tg.closest('.v2-todo'); toggleTodo(li && li.getAttribute('data-v2-todo-id'), li); return; }
@@ -20394,7 +20253,6 @@ renderSettings = function () {
   /* ---------- 遮罩栈管理 ---------- */
   var activeMask = null;
   function closeTopSheet() {
-    var tm = $('#v2ThemeMask'); if (tm && tm.classList.contains('is-open')) { if (!themeUi.picking) closeThemeSheet(); return true; }
     var nm = $('#v2NoteMask'); if (nm && nm.classList.contains('is-open')) { closeNoteEditor(); return true; }
     var dm = $('#v2DrawMask'); if (dm && dm.classList.contains('is-open')) { closeDrawing(); return true; }
     return false;
@@ -20407,7 +20265,7 @@ renderSettings = function () {
   window.addEventListener('pagehide', flushMemo);
   window.addEventListener('beforeunload', flushMemo);
 
-  function __v2RenderMemo() {
+  function __m148RenderMemo() {
     readMemo(); buildMemoDom();
     var tab = memoUi.tab || 'todo';
     if (tab === 'todo') renderTodo();
@@ -20415,230 +20273,78 @@ renderSettings = function () {
     if (tab === 'draw') renderDrawGrid();
     setMemoTab(tab, true);
     renderMemoBadges();
-    try { __v2ApplySkin(); } catch (e) {}
   }
 
-  /* ============================================================
-     4. 视图切换：新增 memo + 更从容的前进/返回转场
-     ============================================================ */
-  var VIEW_INDEX = { library: 0, review: 1, stats: 2, settings: 3, profile: 4, memo: 5 };
-  function markViewChange(prev, next) {
-    if (!next || next === prev) return;
-    var inc = document.getElementById('view-' + next);
-    if (inc) {
-      var back = (VIEW_INDEX[next] || 0) < (VIEW_INDEX[prev] || 0);
-      inc.classList.remove('v2-enter-fwd', 'v2-enter-back');
-      void inc.offsetWidth;
-      inc.classList.add(back ? 'v2-enter-back' : 'v2-enter-fwd');
-    }
-    var top = document.querySelector('.topbar');
-    if (top) { top.classList.remove('v2-topbar-bump'); void top.offsetWidth; top.classList.add('v2-topbar-bump'); setTimeout(function () { top.classList.remove('v2-topbar-bump'); }, 560); }
-    try { window.dispatchEvent(new CustomEvent('ybv2:viewchange', { detail: { from: prev, to: next } })); } catch (e) {}
+  /* ---------- 5. 备忘录视图 / 导航 / 日夜切换 ---------- */
+  function __v148ToggleMode() {
+    var s = __v148LoadStyle();
+    s.mode = s.mode === 'night' ? 'day' : 'night';
+    __v148SaveStyle(s);
+    __v148ApplyStyle({ render: false });
+    try { __m148RenderMemo(); } catch (e) { /* ignore */ }
+    showToast(s.mode === 'night' ? '夜间模式已开启' : '已切换到日间模式', 'success', 1500);
   }
-  var __v2OrigSwitchView = switchView;
-  switchView = async function (view, options) {
+  function __v148SwitchToMemo(options) {
     options = options || {};
-    var prev = currentView;
-    if (view === 'memo') {
-      if (currentView === 'memo' && !options.force) return;
-      if (typeof reviewSession !== 'undefined' && reviewSession && !reviewSession.summaryShown && reviewSession.current && !reviewSession.current.finalized) {
-        var ok = await confirmDialog({ title: '离开本次抽背？', message: '当前知识点还没完成，退出不会记录这次抽背。已经完成的知识点会保留结果。', confirmText: '退出抽背', danger: true });
+    if (currentView === 'memo' && !options.force) return;
+    var rv = (typeof reviewSession !== 'undefined') ? reviewSession : null;
+    async function enter() {
+      if (rv && !rv.finished && rv.current && !rv.current.finalized) {
+        var ok = await confirmDialog({
+          title: '离开本次抽背？',
+          message: '当前知识点还没完成，退出不会记录这次抽背。已经完成的知识点会保留结果。',
+          confirmText: '退出抽背',
+          danger: true
+        });
         if (!ok) return;
-        clearReviewTimers(); reviewSession = null;
       }
-      if (typeof reviewSession !== 'undefined' && reviewSession && (reviewSession.summaryShown || (reviewSession.current && reviewSession.current.finalized))) {
-        clearReviewTimers(); try { hideResultFx(); } catch (e) {} reviewSession = null;
+      try { clearReviewTimers(); } catch (e) { /* ignore */ }
+      try { if (typeof activeMask !== 'undefined' && activeMask) closeTopSheet(); } catch (e) { /* ignore */ }
+      if (rv) {
+        try {
+          if (typeof multiSelect !== 'undefined' && multiSelect) { multiSelect = false; selectedIds.clear(); if (typeof selectedFolderIds !== 'undefined' && selectedFolderIds) selectedFolderIds.clear(); disarmQuickDelete(); }
+        } catch (e) { /* ignore */ }
+        try { reviewSession = null; } catch (e) { /* ignore */ }
       }
-      if (currentView === 'library') {
-        multiSelect = false; selectedIds.clear(); selectedFolderIds.clear();
-        try { disarmQuickDelete(); } catch (e) {}
-        try { commitCurrentUnit({ silent: true }); } catch (e) {}
-      }
-      try { if (typeof purgeDraftUnits === 'function') purgeDraftUnits(null); } catch (e) {}
+      try { if (typeof commitCurrentUnit === 'function') commitCurrentUnit({ silent: true }); } catch (e) { /* ignore */ }
+      try { if (typeof purgeDraftUnits === 'function') purgeDraftUnits(null); } catch (e) { /* ignore */ }
+      try { if (typeof stopTickerWindow === 'function') stopTickerWindow(); } catch (e) { /* ignore */ }
+      try { if (typeof hideStartModeMenu === 'function') hideStartModeMenu(); } catch (e) { /* ignore */ }
       currentView = 'memo';
-      try { activateNav('memo'); } catch (e) {}
-      ['library', 'review', 'stats', 'settings', 'profile'].forEach(function (name) { var s = document.getElementById('view-' + name); if (s) s.hidden = true; });
-      var memoView = doc.getElementById('view-memo');
-      if (memoView) memoView.hidden = false;
-      try { if (typeof stopTickerWindow === 'function') stopTickerWindow(); } catch (e) {}
-      try { if (typeof hideStartModeMenu === 'function') hideStartModeMenu(); } catch (e) {}
-      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
-      markViewChange(prev, 'memo');
-      __v2RenderMemo();
-      return;
+      ['library', 'review', 'stats', 'settings', 'profile'].forEach(function (v) { var sec = document.getElementById('view-' + v); if (sec) sec.hidden = true; });
+      var mv = document.getElementById('view-memo'); if (mv) mv.hidden = false;
+      activateNav('memo');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      __m148RenderMemo();
     }
-    var result = await __v2OrigSwitchView.call(this, view, options);
-    if (currentView === view && view !== 'memo') {
-      var sec = document.getElementById('view-memo');
-      if (sec) sec.hidden = true;
-      if (prev !== view) markViewChange(prev, view);
-    }
-    if (prev === 'memo' && currentView === 'memo') { /* 离开被取消：保持备忘录可见 */ }
+    var p = enter();
+    return p;
+  }
+  var __v148OrigSwitchView = switchView;
+  switchView = async function (view, options) {
+    if (view === 'memo') return await __v148SwitchToMemo(options || {});
+    var result = await __v148OrigSwitchView.call(this, view, options);
+    var mv = document.getElementById('view-memo');
+    if (mv) mv.hidden = (currentView !== 'memo');
     return result;
   };
-
-  /* ============================================================
-     5. “我的”页：外观入口 + 版本卡与回退 1.47
-     ============================================================ */
-  function __v2Rollback() {
-    confirmDialog({
-      title: '回到 1.47 原版？',
-      message: '会打开保留完好的 1.47 原版页面。知识点、复习记录、备忘录与外观仍保存在这台设备上，两个版本都能继续用。',
-      confirmText: '回退到 1.47', cancelText: '留在 2.0', danger: false
-    }).then(function (ok) {
-      if (!ok) return;
-      flushMemo();
-      window.location.href = 'legacy-1.47/index.html';
-    });
-  }
-  function __v2PatchProfile() {
-    var stage = document.getElementById('profileStage'); if (!stage) return;
-    var m = skinMeta();
-    var rows = stage.querySelectorAll('[data-profile-action="theme"]');
-    rows.forEach(function (row) {
-      var val = row.querySelector('.pref-value') || row.querySelector('[class*="value"]');
-      if (val) val.textContent = m.name;
-      var sub = row.querySelector('small') || row.querySelector('.pref-sub');
-      if (sub) sub.textContent = '青岚日间 / 墨青夜间 · 两套外观';
-    });
-    var foot = stage.querySelector('.m147-profile-foot');
-    if (foot) foot.textContent = '医背 2.0「青岚」· 网页先行版 · 为医学生而作';
-    var desc = stage.querySelector('.profile-desc');
-    if (desc && /登录后，给这台电脑/.test(desc.textContent || '')) desc.textContent = '登录后，在本机保存你的复习记录与身份。';
-    var localNote = stage.querySelector('.profile-local-note span');
-    if (localNote) localNote.textContent = '登录、会员与设置已开放；会员仅作本机测试标识，不产生真实支付。';
-    if (foot && !stage.querySelector('#v2VersionCard')) {
-      var card = doc.createElement('div');
-      card.id = 'v2VersionCard'; card.className = 'v2-version-card';
-      card.innerHTML =
-        '<div class="v2-version-mark">2.0</div>' +
-        '<div class="v2-version-info"><strong>青岚 · 新版体验</strong><span>网页先行版 · 知识数据与 1.47 互通</span></div>' +
-        '<button type="button" class="v2-rollback-btn" data-v2-rollback>回退 1.47</button>';
-      foot.parentNode.insertBefore(card, foot);
-    }
-    __v2FixVersions(stage);
-  }
-  if (typeof renderProfile === 'function') {
-    var __v2OrigRenderProfile = renderProfile;
-    renderProfile = function () {
-      var ret = __v2OrigRenderProfile.apply(this, arguments);
-      try { __v2PatchProfile(); } catch (e) {}
-      return ret;
-    };
-  }
-  (function bindProfileClicks() {
-    var stage = document.getElementById('profileStage');
-    if (!stage) return;
-    stage.addEventListener('click', function (e) {
-      var rb = e.target && e.target.closest && e.target.closest('[data-v2-rollback]');
-      if (rb) { e.preventDefault(); __v2Rollback(); }
-    });
+  (function setupMemoNav() {
+    var nav = document.querySelector('.main-nav');
+    if (!nav) return;
+    if (nav.querySelector('.nav-btn[data-view="memo"]')) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'nav-btn';
+    btn.dataset.view = 'memo';
+    btn.setAttribute('aria-label', '备忘录');
+    btn.innerHTML = '<span class="nav-icon-wrap"><svg class="m147-nav-ico" aria-hidden="true"><use href="#i-pen"></use></svg></span><span class="nav-label">备忘</span>';
+    var profileBtn = nav.querySelector('.nav-btn[data-view="profile"]');
+    if (profileBtn && profileBtn.parentNode === nav) nav.insertBefore(btn, profileBtn); else nav.appendChild(btn);
+    btn.addEventListener('click', function () { switchView('memo'); });
+    try { buildMemoDom(); __m148RenderMemo(); var mv = document.getElementById('view-memo'); if (mv) mv.hidden = true; } catch (e) { /* ignore */ }
   })();
-
-  /* ============================================================
-     6. 设置页文案精简与 2.0 评分/排期说明
-     ============================================================ */
-  function __v2PatchSettingsCopy() {
-    var stage = document.getElementById('settingsStage'); if (!stage) return;
-    var items = stage.querySelectorAll('.rule-list .rule-item');
-    if (items[1]) {
-      var h = items[1].querySelector('h3'), p = items[1].querySelector('p');
-      if (h) h.textContent = '按记忆分安排下次复习';
-      if (p) p.textContent = '填空独立答对计 1 分；用了提示后答对 0.6 分；答错后订正 0.4 分；直接看答案 0.1 分。翻面「记得」1 分、「模糊」0.5 分。分数越高、题越易，下次隔得越久。';
-    }
-    var box = stage.querySelector('.formula-box');
-    if (box) {
-      box.innerHTML =
-        '记忆分 = 100 × 各题得分之和 ÷ 题目数<br>' +
-        '填空：独立答对 1 · 提示后答对 0.6 · 订正 0.4 · 看答案 0.1<br>' +
-        '翻面：记得 1 · 模糊 0.5 · 忘记 / 未评价 0<br>' +
-        '档位：稳固 ≥90 · 良好 ≥75 · 及格 ≥60 · 薄弱 ≥40 · 生疏 &lt;40<br><br>' +
-        '排期：FSRS-4.5（开源间隔重复模型）· 目标保持率 <span class="plus">90%</span><br>' +
-        '答得好 → 稳定性上升，间隔变长；遗忘 → 稳定性回落，尽快重来<br>' +
-        '单次间隔 <span class="plus">1–365</span> 天 · 稳定性上限 18 · 保留 1.47 数据与到期日处理<br>' +
-        '<span class="v2-formula-src">依据：FSRS-4.5 开源算法（open-spaced-repetition）；提取练习与反馈研究。本地为离线同题模拟校准，并非真实用户训练。</span>';
-    }
-    __v2FixVersions(stage);
-    try { if (typeof __m147UpdateNotifyStatus === 'function') __m147UpdateNotifyStatus(); } catch (e) {}
-  }
-  if (typeof renderSettings === 'function') {
-    var __v2OrigRenderSettings = renderSettings;
-    renderSettings = function () {
-      var ret = __v2OrigRenderSettings.apply(this, arguments);
-      try { __v2PatchSettingsCopy(); } catch (e) {}
-      return ret;
-    };
-  }
-
-  /* ============================================================
-     7. 版本文字兜底：任何运行时写回的 1.47 都改成 2.0
-     ============================================================ */
-  function __v2FixVersions(root) {
-    try {
-      if (document.title && document.title.indexOf('1.47') !== -1) document.title = document.title.replace(/1\.47/g, '2.0');
-      var scope = root || document.body; if (!scope) return;
-      var skip = ['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'OPTION'];
-      var walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, null);
-      var n, changed = false;
-      while ((n = walker.nextNode())) {
-        var v = n.nodeValue;
-        if (!v) continue;
-        if (v.indexOf('1.47') === -1 && !/V\s*1\.4[0-7]/.test(v)) continue;
-        var parent = n.parentElement;
-        if (parent && (skip.indexOf(parent.tagName) !== -1 || parent.isContentEditable)) continue;
-        /* 2.0 自己的界面（回退入口、备忘录、外观卡、弹层）里的旧版本号是事实，不能改写成 2.0 */
-        if (parent && parent.closest && parent.closest('#view-memo, #v2VersionCard, .v2-mask, .confirm-dialog, .modal-dialog, .m-sheet')) continue;
-        n.nodeValue = v.replace(/V\s*1\.4[0-7]/g, 'V 2.0').replace(/1\.47/g, '2.0');
-        changed = true;
-      }
-      if (changed && typeof root === 'undefined') { /* plain text replacements only */ }
-    } catch (e) {}
-  }
-  window.__ybV2FixVersions = __v2FixVersions;
-
-  /* 每次视图切换后及启动时兜底一次 */
-  window.addEventListener('ybv2:viewchange', function () { setTimeout(function () { __v2FixVersions(); }, 60); });
-  setTimeout(function () { __v2FixVersions(); }, 0);
-  setTimeout(function () { __v2FixVersions(); }, 400);
-  setTimeout(function () { __v2FixVersions(); }, 1500);
-
-  /* 旧主题行 label（profile 由 base 渲染时调用 themeLabel；hook147 也覆盖了 themeLabel）已在上面接管 */
-
-  /* ============================================================
-     8. 导航：在“我的”之前插入“备忘”入口（第 5 个 Tab）
-     ============================================================ */
-  (function __v2InjectMemoNav() {
-    try {
-      var nav = doc.querySelector('.main-nav');
-      if (!nav) return;
-      if (!nav.querySelector('.nav-btn[data-view="memo"]')) {
-        var btn = doc.createElement('button');
-        btn.type = 'button';
-        btn.className = 'nav-btn';
-        btn.setAttribute('data-view', 'memo');
-        btn.setAttribute('aria-label', '备忘录');
-        btn.innerHTML = '<span class="nav-icon-wrap"><svg class="m147-nav-ico" aria-hidden="true"><use href="#i-pen"></use></svg></span><span class="nav-label">备忘</span>';
-        var profileBtn = nav.querySelector('.nav-btn[data-view="profile"]');
-        if (profileBtn && profileBtn.parentNode === nav) nav.insertBefore(btn, profileBtn);
-        else nav.appendChild(btn);
-        btn.addEventListener('click', function () { switchView('memo'); });
-      }
-      /* 预先建好隐藏的备忘录视图，避免首次进入时闪烁；当前仍在知识库 */
-      buildMemoDom();
-      __v2RenderMemo();
-      var sec = doc.getElementById('view-memo'); if (sec) sec.hidden = true;
-    } catch (e) {}
-  })();
-
-  /* 最小测试/调试接口 */
-  window.__ybV2Debug = {
-    view: function () { return currentView; },
-    skin: loadSkin, setSkin: function (s) { if (s === 'day' || s === 'night') { saveSkin(s); __v2ApplySkin(); } },
-    getMemo: function () { return readMemo(); },
-    scoreVersion: '2.0',
-    score: __v2ScoreAttempt, schedule: __v2FsrsSchedule, scheduleAfterReview: __v2ScheduleAfterReview,
-    fsrsCfg: V2_FSRS_CFG, renderMemo: __v2RenderMemo
-  };
+  try { __v148ApplyStyle({ render: false }); } catch (e) { /* ignore */ }
+  try { window.__ybV148Debug = { getStyle: __v148LoadStyle, applyStyle: __v148ApplyStyle, score: __m148ScoreAttempt, schedule: __m148FsrsSchedule, fsrsConfig: __m148FSRS_CFG, scoreParts: __m148ScoreParts, toggleMode: __v148ToggleMode, view: function () { return currentView; } }; } catch (e) { /* ignore */ }
 })();
 
   boot();

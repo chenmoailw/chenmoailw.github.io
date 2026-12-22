@@ -1,14 +1,12 @@
 {
   "name": "yibei-mobile",
-  "version": "2.0.0",
+  "version": "1.48.0",
   "private": true,
-  "description": "医背 2.0「青岚」网页先行版 PWA：单文件构建、备忘录与手绘画板、FSRS-4.5 排期、离线重建源码、1.47 回退",
+  "description": "医背 1.48 移动端 PWA：以 1.47 版式为基础，新增青岚/夜间外观、FSRS 排期与备忘录",
   "scripts": {
     "build": "node build/transform.js",
     "verify": "node build/verify.js",
-    "sim": "node build/sim-scheduler-v2.js",
-    "pack:web": "node build/prepare-web.js ../app-web",
-    "qa:e2e": "node ../qa/e2e.mjs"
+    "pack:web": "node build/prepare-web.js"
   },
   "engines": {
     "node": ">=18"

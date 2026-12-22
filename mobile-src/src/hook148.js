@@ -1,28 +1,28 @@
-/* ============================================================
-   医背 2.0 · 青岚（网页先行版）
-   - 双外观：青岚·日间 / 墨青·夜间；主题落定前保持旧外观（修复“先换底再确认”）
-   - 备忘录：待办 / 备忘 / 自由画板（本地存储 yibei_v2_memo_v1）
-   - 评分 2.0 与 FSRS-4.5 排期（与 build/sim-scheduler-v2.js 同一口径）
-   - “我的”页版本与回退入口；1.47 原版完整保留在 legacy-1.47/
-   该文件注入在主 IIFE 内（hook147 之后、boot 之前），可直接访问 state / switchView 等闭包变量。
-   ============================================================ */
+/* ==========================================================================
+   医背 1.48 · 在 1.47 的版式与体验之上做选择性升级
+   - 三套外观：静笺（6 种强调色）/ 青岚 / 经典；每套都有日间与夜间
+   - 评分与 FSRS-4.5 排期：独立答对、提示后答对、订正、翻面自评分别计分
+   - 备忘录：待办 / 备忘 / 自由画板（沿用 yibei_v2_memo_v1，本机存储）
+   该文件注入在主 IIFE 内（hook147 之后、boot 之前）可访问 state / switchView。
+   ========================================================================== */
 (function () {
   'use strict';
-  if (window.__ybV2Booted) return;
-  window.__ybV2Booted = true;
+  if (window.__ybV148Booted) return;
+  window.__ybV148Booted = true;
   var doc = document;
   var body = doc.body;
   if (!body) return;
-  body.classList.add('yb-v2');
+  body.classList.add('yb148');
 
   function $(sel, root) { return (root || doc).querySelector(sel); }
   function $$(sel, root) { return Array.prototype.slice.call((root || doc).querySelectorAll(sel)); }
+  /* 备忘录（来自 2.0）的内部小工具 */
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function uid(p) { return (p || 'v2') + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function uid(p) { return (p || 'm148') + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
   function fmtStamp(ts) {
@@ -39,207 +39,257 @@
     return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate();
   }
 
-  /* ============================================================
-     1. 外观：青岚·日间 / 墨青·夜间（在旧主题落定前不改任何颜色）
-     ============================================================ */
-  var SKIN_KEY = 'yibei_v2_style_v1';
-  var SKIN_META = {
-    day: {
-      id: 'day', name: '青岚 · 日间', short: '青岚日间',
-      color: '#157A66', deep: '#0E5C4C', soft: '#DDEFE7', mist: '#C6E5D8',
-      bg: '#E9F2ED', themeColor: '#E9F2ED',
-      line: '薄荷纸感 · 松青重点 · 适合白天'
-    },
-    night: {
-      id: 'night', name: '墨青 · 夜间', short: '墨青夜间',
-      color: '#2E9E7F', deep: '#8FE3C8', soft: '#123A2F', mist: '#1B4A3C',
-      bg: '#07120E', themeColor: '#07120E',
-      line: '深墨底色 · 柔青高光 · 夜里不刺眼'
+  /* ---------- 1. 外观：静笺 / 青岚 / 经典 × 日间 / 夜间 ---------- */
+  var __v148StyleKey = 'yibei_v147_style';
+  var __v148ThemeNames = { folio: '静笺', qinglan: '青岚', classic: '经典' };
+  var __v148QinglanDay = { bg: '#E9F3ED', primary: '#167C67', deep: '#0B4E40', soft: '#D8EFE5', mist: '#C2E6D8', ctaA: '#157560', ctaB: '#0B4B3E' };
+  var __v148QinglanNight = { bg: '#07130F', primary: '#45BF9F', deep: '#98EAD2', soft: '#12392E', mist: '#1A4A3C', ctaA: '#157560', ctaB: '#0B4B3E' };
+  var __v148StyleVars = ['--f-primary', '--f-primary-deep', '--f-primary-soft', '--f-primary-mist', '--accent', '--accent-deep', '--accent-soft', '--accent-mist', '--yb-cta-a', '--yb-cta-b'];
+
+  function __v148LoadStyle() {
+    var out = { theme: 'folio', accent: 'teal', mode: 'day' };
+    try {
+      var raw = JSON.parse(localStorage.getItem(__v148StyleKey) || 'null');
+      if (raw && typeof raw === 'object') {
+        if (raw.theme === 'folio' || raw.theme === 'qinglan' || raw.theme === 'classic') out.theme = raw.theme;
+        for (var i = 0; i < __m147Accents.length; i++) if (__m147Accents[i].id === raw.accent) out.accent = raw.accent;
+        if (raw.mode === 'night') out.mode = 'night';
+      }
+    } catch (e) { /* ignore */ }
+    return out;
+  }
+  function __v148SaveStyle(s) {
+    try { localStorage.setItem(__v148StyleKey, JSON.stringify({ theme: s.theme, accent: s.accent, mode: s.mode === 'night' ? 'night' : 'day' })); } catch (e) { /* ignore */ }
+  }
+  function __v148Hex(h) {
+    h = String(h || '').replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var out = [];
+    for (var i = 0; i < 3; i++) out.push(parseInt(h.substr(i * 2, 2), 16) || 0);
+    return out;
+  }
+  function __v148Mix(a, b, t) {
+    var A = __v148Hex(a), B = __v148Hex(b), out = '#';
+    for (var i = 0; i < 3; i++) {
+      var x = Math.round(A[i] + (B[i] - A[i]) * t);
+      out += (x < 16 ? '0' : '') + x.toString(16);
     }
+    return out;
+  }
+  function __v148SetVars(rs, primary, deep, soft, mist) {
+    rs.setProperty('--f-primary', primary);
+    rs.setProperty('--f-primary-deep', deep);
+    rs.setProperty('--f-primary-soft', soft);
+    rs.setProperty('--f-primary-mist', mist);
+    rs.setProperty('--accent', primary);
+    rs.setProperty('--accent-deep', deep);
+    rs.setProperty('--accent-soft', soft);
+    rs.setProperty('--accent-mist', mist);
+  }
+  function __v148ThemeLabel(s) {
+    s = s || __v148LoadStyle();
+    var tail = s.mode === 'night' ? ' · 夜' : ' · 日';
+    if (s.theme === 'qinglan') return '青岚' + tail;
+    if (s.theme === 'classic') return '经典' + tail;
+    return '静笺 · ' + __m147Accent(s.accent).name + tail;
+  }
+  function __v148ApplyStyle(options) {
+    options = options || {};
+    var s = __v148LoadStyle();
+    var acc = __m147Accent(s.accent);
+    var night = s.mode === 'night';
+    var rs = document.documentElement.style;
+    body.dataset.ybTheme = s.theme === 'classic' ? 'classic' : 'folio';
+    body.dataset.ybPalette = s.theme;
+    body.dataset.ybMode = night ? 'night' : 'day';
+    body.dataset.ybAccent = acc.id;
+    for (var i = 0; i < __v148StyleVars.length; i++) rs.removeProperty(__v148StyleVars[i]);
+    rs.setProperty('color-scheme', night ? 'dark' : 'light');
+    if (s.theme === 'classic') {
+      body.setAttribute('data-theme', 'green');
+      rs.backgroundColor = night ? '#0E1411' : '';
+    } else if (s.theme === 'qinglan') {
+      body.removeAttribute('data-theme');
+      var q = night ? __v148QinglanNight : __v148QinglanDay;
+      rs.backgroundColor = q.bg;
+      __v148SetVars(rs, q.primary, q.deep, q.soft, q.mist);
+      rs.setProperty('--yb-cta-a', q.ctaA);
+      rs.setProperty('--yb-cta-b', q.ctaB);
+    } else {
+      body.removeAttribute('data-theme');
+      rs.backgroundColor = night ? '#0E1512' : '#F4F1E7';
+      if (night) {
+        __v148SetVars(rs, __v148Mix(acc.color, '#FFFFFF', 0.48), __v148Mix(acc.color, '#FFFFFF', 0.68), __v148Mix(acc.color, '#15201B', 0.80), __v148Mix(acc.color, '#15201B', 0.68));
+      } else {
+        __v148SetVars(rs, acc.color, acc.deep, acc.soft, acc.mist);
+      }
+      rs.setProperty('--yb-cta-a', night ? __v148Mix(acc.color, '#000000', 0.14) : acc.color);
+      rs.setProperty('--yb-cta-b', acc.deep);
+    }
+    var orb = document.getElementById('v2SkinOrb');
+    if (orb) orb.setAttribute('aria-label', night ? '切换到日间模式' : '切换到夜间模式');
+    if (options.render !== false) {
+      try { __v148RenderThemeGrid(); } catch (e) { /* ignore */ }
+      try { if (typeof renderProfile === 'function') renderProfile(); } catch (e) { /* ignore */ }
+    }
+    return s;
+  }
+  function __v148CurrentTheme() {
+    var s = __v148LoadStyle();
+    return { id: s.theme, title: __v148ThemeLabel(s) };
+  }
+  /* 1.47 的 boot() 会调用 applyTheme(currentTheme().id)：
+     必须覆写主闭包里的这三个入口，否则重载后青岚会被旧 currentTheme() 当作 folio 写回存储。 */
+  currentTheme = __v148CurrentTheme;
+  themeLabel = function () { return __v148ThemeLabel(); };
+  applyTheme = function (id, options) {
+    options = options || {};
+    var s = __v148LoadStyle();
+    if (id === 'classic' || id === 'folio' || id === 'qinglan') {
+      s.theme = id;
+      __v148SaveStyle(s);
+    }
+    __v148ApplyStyle({ render: options.render !== false });
+    return __v148CurrentTheme();
   };
-  function readSkin() {
-    try {
-      var raw = JSON.parse(localStorage.getItem(SKIN_KEY) || 'null');
-      if (raw && (raw.skin === 'day' || raw.skin === 'night')) return raw.skin;
-    } catch (e) {}
-    return null;
-  }
-  function loadSkin() {
-    var saved = readSkin();
-    if (saved) return saved;
-    var h = new Date().getHours();
-    return (h >= 19 || h < 6) ? 'night' : 'day';
-  }
-  function saveSkin(s) { try { localStorage.setItem(SKIN_KEY, JSON.stringify({ skin: s, at: Date.now() })); } catch (e) {} }
-  function skinMeta(s) { return SKIN_META[s || loadSkin()]; }
-
-  function __v2ApplySkin() {
-    var s = loadSkin(), m = SKIN_META[s];
-    if (!readSkin()) saveSkin(s);
-    body.setAttribute('data-v2-skin', s);
-    var de = doc.documentElement, rs = de.style;
-    rs.backgroundColor = m.bg;
-    try {
-      rs.setProperty('--f-primary', m.color);
-      rs.setProperty('--f-primary-deep', m.deep);
-      rs.setProperty('--f-primary-soft', m.soft);
-      rs.setProperty('--f-primary-mist', m.mist);
-      rs.setProperty('--accent', m.color);
-      rs.setProperty('--accent-deep', m.deep);
-      rs.setProperty('--accent-soft', m.soft);
-      rs.setProperty('--accent-mist', m.mist);
-    } catch (e) {}
-    var meta = doc.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', m.themeColor);
-    var orb = $('#v2SkinOrb');
-    if (orb) orb.setAttribute('aria-label', '切换外观（当前：' + m.name + '）');
-    var cards = $$('[data-v2-skin-pick]');
-    cards.forEach(function (c) {
-      var on = c.getAttribute('data-v2-skin-pick') === s;
-      c.classList.toggle('is-active', on);
-      c.setAttribute('aria-checked', on ? 'true' : 'false');
-    });
-    var st = $('#v2SkinStatus');
-    if (st && !skinSt.picking) st.textContent = m.name + ' · ' + m.line;
-  }
-  try { __v2ApplySkin(); } catch (e) {}
-
-  if (typeof applyTheme === 'function') {
-    var __v2OrigApplyTheme = applyTheme;
-    applyTheme = function (id, options) {
-      var ret;
-      try {
-        ret = __v2OrigApplyTheme.call(this, 'folio', { render: false });
-        __v2ApplySkin();
-        if (!options || options.render !== false) { try { renderProfile(); } catch (e) {} }
-      } catch (e) {}
-      return ret;
-    };
-  }
-  try {
-    themeLabel = function () { return skinMeta().name; };
-    window.__yb147ThemeRowLabel = function () { return skinMeta().name; };
-  } catch (e) {}
-
-  var themeUi = { picking: false, closeTimer: 0 };
-  var skinSt = { picking: false };
-  function ensureThemeSheet() {
-    if ($('#v2ThemeMask')) return;
-    var wrap = doc.createElement('div');
-    wrap.className = 'v2-mask';
-    wrap.id = 'v2ThemeMask';
-    wrap.hidden = true;
-    wrap.innerHTML =
-      '<div class="v2-sheet v2-theme-sheet" id="v2ThemeSheet" role="dialog" aria-modal="true" aria-label="切换外观">' +
-        '<div class="v2-sheet-grip" aria-hidden="true"></div>' +
-        '<div class="v2-theme-head">' +
-          '<div><p class="v2-overline">APPEARANCE</p><h2 class="v2-sheet-title">换一种光</h2></div>' +
-          '<button type="button" class="v2-round-btn" data-v2-theme-close aria-label="关闭外观面板"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
-        '</div>' +
-        '<div class="v2-theme-cards" role="radiogroup" aria-label="外观选择">' +
-          '<button type="button" class="v2-theme-card" role="radio" aria-checked="false" data-v2-skin-pick="day">' +
-            '<span class="v2-theme-preview v2-prev-day" aria-hidden="true"><i></i><b></b><em></em><u></u></span>' +
-            '<span class="v2-theme-name">青岚 · 日间</span><span class="v2-theme-line">薄荷纸感，清醒耐读</span>' +
-            '<span class="v2-theme-dot" aria-hidden="true"></span>' +
-          '</button>' +
-          '<button type="button" class="v2-theme-card" role="radio" aria-checked="false" data-v2-skin-pick="night">' +
-            '<span class="v2-theme-preview v2-prev-night" aria-hidden="true"><i></i><b></b><em></em><u></u></span>' +
-            '<span class="v2-theme-name">墨青 · 夜间</span><span class="v2-theme-line">深墨底色，柔和不刺眼</span>' +
-            '<span class="v2-theme-dot" aria-hidden="true"></span>' +
-          '</button>' +
-        '</div>' +
-        '<p class="v2-theme-status" id="v2SkinStatus" aria-live="polite"></p>' +
-        '<p class="v2-theme-foot">轻点选择，切换只发生在这台设备上。</p>' +
-      '</div>';
-    body.appendChild(wrap);
-    wrap.addEventListener('click', function (e) {
-      if (e.target === wrap) { if (!themeUi.picking) closeThemeSheet(); return; }
-      var card = e.target.closest && e.target.closest('[data-v2-skin-pick]');
-      if (card && !themeUi.picking) { pickSkin(card.getAttribute('data-v2-skin-pick')); return; }
-      if (e.target.closest && e.target.closest('[data-v2-theme-close]')) { if (!themeUi.picking) closeThemeSheet(); }
-    });
-    __v2ApplySkin();
-  }
-  function openThemeSheet() {
-    ensureThemeSheet();
-    var mask = $('#v2ThemeMask'), sheet = $('#v2ThemeSheet');
-    if (!mask || !sheet) return;
-    themeUi.picking = false; skinSt.picking = false;
-    mask.hidden = false;
-    void mask.offsetWidth;
-    mask.classList.add('is-open');
-    __v2ApplySkin();
-    body.classList.add('v2-lock');
-  }
-  function closeThemeSheet() {
-    var mask = $('#v2ThemeMask');
-    if (!mask) return;
-    mask.classList.remove('is-open');
-    if (themeUi.closeTimer) clearTimeout(themeUi.closeTimer);
-    themeUi.closeTimer = setTimeout(function () {
-      mask.hidden = true;
-      if (!activeMask) body.classList.remove('v2-lock');
-    }, 280);
-  }
-  function pickSkin(next) {
-    if (next !== 'day' && next !== 'night') return;
-    ensureThemeSheet();
-    var sheet = $('#v2ThemeSheet'), mask = $('#v2ThemeMask');
-    if (!sheet || themeUi.picking) return;
-    var cur = loadSkin();
-    var card = sheet.querySelector('[data-v2-skin-pick="' + next + '"]');
-    var status = $('#v2SkinStatus');
-    if (!card) return;
-    if (next === cur) {
-      /* 已是这套外观：轻轻回弹，不进入切换流程 */
-      card.classList.remove('is-tap');
-      void card.offsetWidth;
-      card.classList.add('is-tap');
-      setTimeout(function () { card.classList.remove('is-tap'); }, 320);
-      return;
+  function __v148RenderThemeGrid() {
+    var grid = document.getElementById('themeGrid');
+    if (!grid) return;
+    var s = __v148LoadStyle();
+    var night = s.mode === 'night';
+    var check = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.6 4.5 4.5L19 7.6"/></svg>';
+    function card(id, desc) {
+      var on = s.theme === id;
+      return '<button type="button" class="m148-tcard' + (on ? ' is-on' : '') + '" data-m148-theme-pick="' + id + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<span class="m148-tprev prev-' + id + '" aria-hidden="true"><i class="tp-bar"></i><i class="tp-card tp-a"></i><i class="tp-card tp-b"></i><i class="tp-pill"></i></span>' +
+        '<span class="m148-tinfo"><strong>' + __v148ThemeNames[id] + '</strong><small>' + desc + '</small></span>' +
+        '<span class="m148-tcheck">' + check + '</span>' +
+      '</button>';
     }
-    /* 关键：点击后的这一段里，旧外观原封不动。等“落定”动画走完才调用 __v2ApplySkin */
-    themeUi.picking = true; skinSt.picking = true;
-    sheet.classList.add('is-picking');
-    card.classList.add('is-picking');
-    if (status) status.textContent = '正在落定「' + SKIN_META[next].name + '」…';
-    setTimeout(function () {
-      saveSkin(next);
-      __v2ApplySkin();
-      card.classList.remove('is-picking');
-      card.classList.add('is-landed');
-      if (status) status.textContent = SKIN_META[next].name + ' · ' + SKIN_META[next].line;
-      /* “我的”页若在底层，等落定后再刷新那一行文字 */
-      try { if (typeof currentView !== 'undefined' && currentView === 'profile') renderProfile(); } catch (e) {}
-      setTimeout(function () {
-        card.classList.remove('is-landed');
-        themeUi.picking = false; skinSt.picking = false;
-        sheet.classList.remove('is-picking');
-        if (mask && mask.classList.contains('is-open')) closeThemeSheet();
-        if (typeof showToast === 'function') showToast('外观已切换 · ' + SKIN_META[next].name, 'success', 1800);
-      }, 460);
-    }, 380);
+    var sun = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>';
+    var moon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 14.4A8.4 8.4 0 1 1 9.6 3.7a6.9 6.9 0 0 0 10.7 10.7Z"/></svg>';
+    var cards = card('folio', '暖纸 · 强调色可选') + card('qinglan', '青绿 · 清透冷纸感') + card('classic', '描边 · 圆章硬投影');
+    var mode = '<div class="m148-mode-row"><span class="m148-mode-cap">显示模式</span><div class="m148-mode-seg" role="group" aria-label="显示模式">' +
+      '<button type="button" class="m148-mode-btn' + (!night ? ' is-on' : '') + '" data-m148-mode-pick="day" aria-pressed="' + (!night ? 'true' : 'false') + '">' + sun + '<span>日间</span></button>' +
+      '<button type="button" class="m148-mode-btn' + (night ? ' is-on' : '') + '" data-m148-mode-pick="night" aria-pressed="' + (night ? 'true' : 'false') + '">' + moon + '<span>夜间</span></button>' +
+      '</div></div>';
+    var isFolio = s.theme === 'folio';
+    var accents = '<div class="m148-accent-wrap' + (isFolio ? '' : ' is-off') + '"><div class="m148-accent-cap"><span>静笺强调色</span><small>' + (isFolio ? '点一下，整套界面跟着换色' : '切回静笺后可选') + '</small></div><div class="m148-accent-row">' +
+      __m147Accents.map(function (a) {
+        var on = isFolio && a.id === s.accent;
+        return '<button type="button" class="m148-accent' + (on ? ' is-on' : '') + '" data-m148-accent-pick="' + a.id + '" aria-pressed="' + (on ? 'true' : 'false') + '" style="--sw:' + a.color + '"><i></i><span>' + a.name + '</span></button>';
+      }).join('') +
+      '</div></div>';
+    grid.innerHTML = '<div class="m148-tgrid">' + cards + '</div>' + mode + accents;
+    var cur = document.getElementById('themeCurrent');
+    if (cur) cur.innerHTML = '当前使用：<b>' + __v148ThemeLabel(s) + '</b>';
   }
-  /* 替换旧主题弹窗入口：只保留 2.0 的两套外观 */
-  function __v2OpenThemeModal() { openThemeSheet(); }
-  try { openThemeModal = __v2OpenThemeModal; } catch (e) {}
-  try { window.openThemeModal = function () { openThemeSheet(); }; } catch (e) {}
+  renderThemeGrid = function () { __v148RenderThemeGrid(); };
+  openThemeModal = function () {
+    var root = document.getElementById('themeModalRoot');
+    if (!root) return;
+    var t = document.getElementById('themeTitle');
+    if (t) t.textContent = '选择外观主题';
+    var kicker = root.querySelector('.theme-kicker');
+    if (kicker) kicker.textContent = 'APPEARANCE · 外观主题';
+    var sub = root.querySelector('.theme-head p:not(.theme-kicker)');
+    if (sub) sub.textContent = '静笺、青岚、经典，各有日间与夜间。';
+    var note = root.querySelector('.theme-note span');
+    if (note) note.textContent = '外观只保存在这台设备，随时可以改回来。';
+    var prev = document.getElementById('themePreview');
+    if (prev) prev.style.display = 'none';
+    var plan = document.getElementById('mThemePlan');
+    if (plan) plan.style.display = 'none';
+    root.hidden = false;
+    document.body.style.overflow = 'hidden';
+    __v148RenderThemeGrid();
+    themeEscapeHandler = function (event) { if (event.key === 'Escape') closeThemeModal(); };
+    document.addEventListener('keydown', themeEscapeHandler);
+    window.setTimeout(function () {
+      var a = root.querySelector('.m148-tcard.is-on');
+      if (a) { try { a.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+    }, 40);
+  };
+  setupTheme = function () {
+    var root = document.getElementById('themeModalRoot');
+    if (!root) return;
+    root.addEventListener('click', function (event) {
+      var target = event.target;
+      if (!target || !target.closest) return;
+      if (target.closest('[data-theme-close]') || target.closest('[data-theme-done]')) { closeThemeModal(); return; }
+      var tp = target.closest('[data-m148-theme-pick]');
+      if (tp) {
+        var id = tp.getAttribute('data-m148-theme-pick');
+        var st = __v148LoadStyle();
+        if (st.theme !== id) {
+          st.theme = id;
+          __v148SaveStyle(st);
+          __v148ApplyStyle();
+          showToast('已切换到「' + __v148ThemeNames[id] + '」', 'success', 1500);
+        } else { __v148RenderThemeGrid(); }
+        return;
+      }
+      var mp = target.closest('[data-m148-mode-pick]');
+      if (mp) {
+        var mode = mp.getAttribute('data-m148-mode-pick') === 'night' ? 'night' : 'day';
+        var st2 = __v148LoadStyle();
+        if (st2.mode !== mode) {
+          st2.mode = mode;
+          __v148SaveStyle(st2);
+          __v148ApplyStyle();
+          showToast(mode === 'night' ? '夜间模式已开启' : '已切换到日间模式', 'success', 1500);
+        } else { __v148RenderThemeGrid(); }
+        return;
+      }
+      var ap = target.closest('[data-m148-accent-pick]');
+      if (ap) {
+        var st3 = __v148LoadStyle();
+        if (st3.theme !== 'folio') { showToast('青岚与经典使用固定配色；切回静笺可自选强调色', 'info', 1900); return; }
+        var aid = ap.getAttribute('data-m148-accent-pick');
+        if (st3.accent !== aid) {
+          st3.accent = aid;
+          __v148SaveStyle(st3);
+          __v148ApplyStyle();
+          showToast('强调色已换成「' + __m147Accent(aid).name + '」', 'success', 1500);
+        } else { __v148RenderThemeGrid(); }
+        return;
+      }
+    });
+  };
+  __m147LoadStyle = __v148LoadStyle;
+  __m147SaveStyle = __v148SaveStyle;
+  __m147ApplyStyle = __v148ApplyStyle;
+  window.__yb147ThemeRowLabel = function () { return themeLabel(); };
+  var __v148OrigRenderProfile = renderProfile;
+  renderProfile = function () {
+    var ret = __v148OrigRenderProfile.apply(this, arguments);
+    try {
+      var row = document.querySelector('#profileStage [data-profile-action="theme"]');
+      if (row) {
+        var v = row.querySelector('.profile-menu-value');
+        if (v) v.textContent = themeLabel();
+        var sm = row.querySelector('small');
+        if (sm) sm.textContent = '静笺 / 青岚 / 经典 · 支持日夜切换';
+      }
+      var foot = document.querySelector('#profileStage .m147-profile-foot');
+      if (foot) foot.textContent = '医背 · V 1.48 · 为医学生而作';
+    } catch (e) { /* ignore */ }
+    return ret;
+  };
 
-  /* ============================================================
-     2. 评分 2.0 + FSRS-4.5 排期
-     ============================================================ */
-  var V2_FSRS_W = [0.4072, 1.1829, 3.1262, 15.4722, 7.2102, 0.5316, 1.0651, 0.0234, 1.616, 0.1544, 1.0824, 1.9813, 0.0953, 0.2975, 2.2042, 0.2407, 2.9466];
-  var V2_FSRS_CFG = { pass: 60, good: 75, easy: 101, initAgain: 0.35, initHard: 1.0, initGood: 2.0, initEasy: V2_FSRS_W[3], d0: V2_FSRS_W[4] - Math.exp(V2_FSRS_W[5] * 2) + 1, w8: 0.8, w15: V2_FSRS_W[15], w16: V2_FSRS_W[16], w6: V2_FSRS_W[6], req: 0.9, maxInterval: 365, sMax: 18 };
-  function __v2Clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-  function __v2Round2(n) { return Math.round(n * 100) / 100; }
-  function __v2Band(score) {
+  /* ---------- 2. 评分与 FSRS 排期（由 v2 口径移植并重绑定） ---------- */
+  var __m148FSRS_W = [0.4072, 1.1829, 3.1262, 15.4722, 7.2102, 0.5316, 1.0651, 0.0234, 1.616, 0.1544, 1.0824, 1.9813, 0.0953, 0.2975, 2.2042, 0.2407, 2.9466];
+  var __m148FSRS_CFG = { pass: 60, good: 75, easy: 101, initAgain: 0.35, initHard: 1.0, initGood: 2.0, initEasy: __m148FSRS_W[3], d0: __m148FSRS_W[4] - Math.exp(__m148FSRS_W[5] * 2) + 1, w8: 0.8, w15: __m148FSRS_W[15], w16: __m148FSRS_W[16], w6: __m148FSRS_W[6], req: 0.9, maxInterval: 365, sMax: 18 };
+  function __m148Clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function __m148Round2(n) { return Math.round(n * 100) / 100; }
+  function __m148Band(score) {
     if (score >= 90) return '稳固';
     if (score >= 75) return '良好';
     if (score >= 60) return '及格';
     if (score >= 40) return '薄弱';
     return '生疏';
   }
-  function __v2ScoreParts(counts) {
+  function __m148ScoreParts(counts) {
     var c = counts || {};
     var out = {
       clozeTotal: c.clozeTotal || 0, clozeFirst: 0, clozeTry: 0, clozeRetry: 0, clozeShown: 0,
@@ -275,22 +325,22 @@
     return out;
   }
   /* 2.0 评分：独立答对 1 · 提示/线索后答对 0.6 · 答错后订正 0.4 · 直接看答案 0.1；翻面 记得 1 / 模糊 0.5 / 忘记 0；百分制 */
-  function __v2ScoreAttempt(counts) {
-    var c = __v2ScoreParts(counts);
+  function __m148ScoreAttempt(counts) {
+    var c = __m148ScoreParts(counts);
     var total = (c.clozeTotal || 0) + (c.flipTotal || 0);
     if (!total) return 0;
     var sum = c.clozeFirst * 1.0 + c.clozeTry * 0.6 + c.clozeRetry * 0.4 + c.clozeShown * 0.1 + c.flipRemember * 1.0 + c.flipFuzzy * 0.5 + c.flipHint * 0.6;
     return Math.max(0, Math.min(100, Math.round((sum / total) * 100)));
   }
-  function __v2FsrsInitDifficulty(G) {
-    if (G === 1) return __v2Clamp(V2_FSRS_W[4] - Math.exp(V2_FSRS_W[5] * 0) + 1, 1, 10);
-    if (G === 2) return __v2Clamp(V2_FSRS_W[4] - Math.exp(V2_FSRS_W[5] * 1) + 1, 1, 10);
-    if (G === 3) return V2_FSRS_CFG.d0;
-    return __v2Clamp(V2_FSRS_W[4] - Math.exp(V2_FSRS_W[5] * 3) + 1, 1, 10);
+  function __m148FsrsInitDifficulty(G) {
+    if (G === 1) return __m148Clamp(__m148FSRS_W[4] - Math.exp(__m148FSRS_W[5] * 0) + 1, 1, 10);
+    if (G === 2) return __m148Clamp(__m148FSRS_W[4] - Math.exp(__m148FSRS_W[5] * 1) + 1, 1, 10);
+    if (G === 3) return __m148FSRS_CFG.d0;
+    return __m148Clamp(__m148FSRS_W[4] - Math.exp(__m148FSRS_W[5] * 3) + 1, 1, 10);
   }
   /* 与 sim-scheduler-v2.js 的 makeFsrs(cfg).schedule 完全一致：返回 { s, d, reps, interval, G, Rpred } */
-  function __v2FsrsSchedule(prev, score, elapsed) {
-    var cfg = V2_FSRS_CFG, W = V2_FSRS_W;
+  function __m148FsrsSchedule(prev, score, elapsed) {
+    var cfg = __m148FSRS_CFG, W = __m148FSRS_W;
     var reps = (prev && prev.reps) || 0;
     var G = score < cfg.pass ? 1 : (score < cfg.good ? 2 : (score < cfg.easy ? 3 : 4));
     var oldD = prev ? prev.d : 5;
@@ -299,9 +349,9 @@
     var Rpred = 1;
     if (!reps) {
       s = [cfg.initAgain, cfg.initHard, cfg.initGood, cfg.initEasy][G - 1];
-      d = __v2FsrsInitDifficulty(G);
+      d = __m148FsrsInitDifficulty(G);
     } else {
-      var R = __v2Clamp(Math.pow(1 + 19 * (elapsed || 0) / (81 * oldS), -0.5), 0, 1);
+      var R = __m148Clamp(Math.pow(1 + 19 * (elapsed || 0) / (81 * oldS), -0.5), 0, 1);
       Rpred = R;
       if (G === 1) {
         s = Math.min(oldS, W[11] * Math.pow(oldD, -W[12]) * (Math.pow(oldS + 1, W[13]) - 1) * Math.exp(W[14] * (1 - R)));
@@ -310,18 +360,18 @@
         var easy = G === 4 ? cfg.w16 : 1;
         s = oldS * (1 + Math.exp(cfg.w8) * (11 - oldD) * Math.pow(oldS, -W[9]) * (Math.exp(W[10] * (1 - R)) - 1) * hard * easy);
       }
-      d = W[7] * __v2FsrsInitDifficulty(3) + (1 - W[7]) * (oldD - cfg.w6 * (G - 3));
-      d = __v2Clamp(d, 1, 10);
+      d = W[7] * __m148FsrsInitDifficulty(3) + (1 - W[7]) * (oldD - cfg.w6 * (G - 3));
+      d = __m148Clamp(d, 1, 10);
     }
     s = Math.min(s, cfg.sMax);
-    s = __v2Clamp(s, 0.1, 36500);
-    var interval = __v2Clamp(Math.round((81 * s / 19) * (Math.pow(cfg.req, -2) - 1)), 1, cfg.maxInterval);
-    return { s: __v2Round2(s), d: __v2Round2(d), reps: reps + 1, interval: interval, G: G, Rpred: Rpred };
+    s = __m148Clamp(s, 0.1, 36500);
+    var interval = __m148Clamp(Math.round((81 * s / 19) * (Math.pow(cfg.req, -2) - 1)), 1, cfg.maxInterval);
+    return { s: __m148Round2(s), d: __m148Round2(d), reps: reps + 1, interval: interval, G: G, Rpred: Rpred };
   }
   /* 覆盖 hook147 的排期函数：finalizeCurrentUnit 调用处拿到新的 {score, band, s, d, interval} */
-  function __v2ScheduleAfterReview(unit, counts, errors) {
-    var score = __v2ScoreAttempt(counts);
-    var band = __v2Band(score);
+  function __m148ScheduleAfterReview(unit, counts, errors) {
+    var score = __m148ScoreAttempt(counts);
+    var band = __m148Band(score);
     var prev = (typeof normalizeSched === 'function') ? normalizeSched(unit.sched, unit) : (unit.sched || { s: 1, d: 5, reps: 0 });
     var prevSched = { s: prev.s, d: prev.d, reps: prev.reps };
     var today = (typeof todayKey === 'function') ? todayKey() : new Date().toISOString().slice(0, 10);
@@ -334,13 +384,75 @@
         elapsed = lastInt > 0 ? lastInt : 1;
       }
     }
-    var next = __v2FsrsSchedule(prevSched, score, elapsed);
+    var next = __m148FsrsSchedule(prevSched, score, elapsed);
     unit.sched = { s: next.s, d: next.d, reps: next.reps, last: today };
     return { score: score, band: band, s: next.s, d: next.d, interval: next.interval, G: next.G };
   }
-  try { __m147ScoreAttempt = __v2ScoreAttempt; } catch (e) {}
-  try { __m147ScheduleAfterReview = __v2ScheduleAfterReview; } catch (e) {}
+  try { __m147ScoreAttempt = __m148ScoreAttempt; } catch (e) { /* ignore */ }
+  try { __m147ScheduleAfterReview = __m148ScheduleAfterReview; } catch (e) { /* ignore */ }
+  try { __m147Band = __m148Band; } catch (e) { /* ignore */ }
+  normalizeSched = function (raw, unit) {
+    var def = (typeof __m147LegacySched === 'function') ? __m147LegacySched(unit) : { s: 1, d: 5, reps: 0 };
+    if (!raw || typeof raw !== 'object') return def;
+    var s = Number(raw.s), d = Number(raw.d), reps = parseInt(raw.reps, 10);
+    if (!isFinite(s) || s <= 0) s = def.s;
+    if (!isFinite(d) || d < 1 || d > 10) d = 5;
+    if (!isFinite(reps) || reps < 0) reps = def.reps;
+    s = Math.max(0.1, Math.min(36500, s));
+    d = Math.max(1, Math.min(10, d));
+    var out = { s: Math.round(s * 100) / 100, d: Math.round(d * 100) / 100, reps: reps };
+    if (typeof raw.last === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.last)) out.last = raw.last;
+    return out;
+  };
 
+  /* ---------- 3. 设置页：精简说明，保留要点 ---------- */
+  __m147PatchSettingsCopy = function () {
+    var stage = document.getElementById('settingsStage');
+    if (!stage) return;
+    var items = stage.querySelectorAll('.rule-list .rule-item');
+    if (items[1]) {
+      var h = items[1].querySelector('h3');
+      var p = items[1].querySelector('p');
+      if (h) h.textContent = '按记忆分与难度安排下次复习';
+      if (p) p.textContent = '每次抽背得到一个 0–100 的记忆分，再结合难度、稳定性和距上次复习的时间，用 FSRS 安排下次复习。';
+    }
+    var box = stage.querySelector('.formula-box');
+    if (box) {
+      box.innerHTML =
+        '记忆分 = 100 × 各题得分之和 ÷ 题目数<br>' +
+        '填空：独立答对 1 · 提示后答对 0.6 · 订正后答对 0.4 · 直接看答案 0.1<br>' +
+        '翻面：记得 1 · 模糊 0.5 · 忘记 0<br>' +
+        '档位：稳固 ≥90 · 良好 ≥75 · 及格 ≥60 · 薄弱 ≥40 · 生疏 &lt;40<br><br>' +
+        '排期：FSRS-4.5 · 目标保持率 <span class="plus">90%</span><br>' +
+        '≥60 分：稳定度随表现上升，间隔变长；&lt;60 分：稳定度回落，尽快重来。<br>' +
+        '单次间隔 1–365 天 · 依据 FSRS-4.5（open-spaced-repetition）';
+    }
+    try { if (typeof __m147UpdateNotifyStatus === 'function') __m147UpdateNotifyStatus(); } catch (e) { /* ignore */ }
+  };
+
+  /* 抽背首页沿用了 1.47 的旧排期说明（“全对 X+3 天”等），单独改写，避免与当前引擎不一致。 */
+  function __v148PatchReviewLanding() {
+    var stage = document.getElementById('reviewStage');
+    if (!stage) return;
+    var heroSub = stage.querySelector('.recall-hero .hero-sub');
+    if (heroSub) heroSub.textContent = '先凭记忆作答，再如实自评。系统会按记忆表现和难度安排下次复习。';
+    var note = stage.querySelector('.landing-note span');
+    if (note) note.innerHTML = '<strong>先自己作答</strong>，再把翻面卡按真实感受自评；顺序随机。';
+    var tiny = stage.querySelector('.tiny-rule span');
+    if (tiny) tiny.innerHTML = '记忆分 0–100<br>FSRS-4.5 排期 · 目标保持率 90%<br>答得好，隔得久；答得弱，早重来';
+    var nextCopy = stage.querySelector('.next-copy');
+    if (nextCopy && nextCopy.textContent.indexOf('错误情况') !== -1) nextCopy.textContent = nextCopy.textContent.replace('按各自的错误情况安排。', '按各自的记忆分与难度安排。');
+  }
+  if (typeof renderReviewLanding === 'function') {
+    var __v148OrigRenderReviewLanding = renderReviewLanding;
+    renderReviewLanding = function () {
+      var ret = __v148OrigRenderReviewLanding.apply(this, arguments);
+      try { __v148PatchReviewLanding(); } catch (e) { /* ignore */ }
+      return ret;
+    };
+  }
+
+  /* ---------- 4. 备忘录（从 2.0 移植，独立存储键） ---------- */
   /* ============================================================
      3. 备忘录：待办 / 备忘 / 自由画板
      ============================================================ */
@@ -354,7 +466,7 @@
     return {
       _v: 1,
       notes: [{
-        id: uid('n'), title: '欢迎来到医背 2.0', updated: now,
+        id: uid('n'), title: '欢迎使用医背备忘录', updated: now,
         body: '这里是你的备忘录，全部只保存在这台设备上。\n\n· 待办：把心里挂着的小事写下来，做完划掉。\n· 备忘：随手记下一个临床问题或灵感。\n· 画板：需要画图时，直接在这里动笔。'
       }],
       todos: [
@@ -496,7 +608,6 @@
     bindMemoEvents(sec);
     ensureNoteSheet();
     ensureDrawSheet();
-    ensureThemeSheet();
   }
 
   function renderMemoBadges() {
@@ -956,7 +1067,7 @@
     sec.addEventListener('click', function (e) {
       var t = e.target; if (!t || !t.closest) return;
       var tab = t.closest('[data-v2-tab]'); if (tab) { setMemoTab(tab.getAttribute('data-v2-tab')); return; }
-      if (t.closest('[data-v2-open-theme]')) { openThemeSheet(); return; }
+      if (t.closest('[data-v2-open-theme]')) { __v148ToggleMode(); return; }
       if (t.closest('[data-v2-todo-add]')) { addTodo(); return; }
       var tg = t.closest('[data-v2-todo-toggle]');
       if (tg) { var li = tg.closest('.v2-todo'); toggleTodo(li && li.getAttribute('data-v2-todo-id'), li); return; }
@@ -1011,7 +1122,6 @@
   /* ---------- 遮罩栈管理 ---------- */
   var activeMask = null;
   function closeTopSheet() {
-    var tm = $('#v2ThemeMask'); if (tm && tm.classList.contains('is-open')) { if (!themeUi.picking) closeThemeSheet(); return true; }
     var nm = $('#v2NoteMask'); if (nm && nm.classList.contains('is-open')) { closeNoteEditor(); return true; }
     var dm = $('#v2DrawMask'); if (dm && dm.classList.contains('is-open')) { closeDrawing(); return true; }
     return false;
@@ -1024,7 +1134,7 @@
   window.addEventListener('pagehide', flushMemo);
   window.addEventListener('beforeunload', flushMemo);
 
-  function __v2RenderMemo() {
+  function __m148RenderMemo() {
     readMemo(); buildMemoDom();
     var tab = memoUi.tab || 'todo';
     if (tab === 'todo') renderTodo();
@@ -1032,228 +1142,76 @@
     if (tab === 'draw') renderDrawGrid();
     setMemoTab(tab, true);
     renderMemoBadges();
-    try { __v2ApplySkin(); } catch (e) {}
   }
 
-  /* ============================================================
-     4. 视图切换：新增 memo + 更从容的前进/返回转场
-     ============================================================ */
-  var VIEW_INDEX = { library: 0, review: 1, stats: 2, settings: 3, profile: 4, memo: 5 };
-  function markViewChange(prev, next) {
-    if (!next || next === prev) return;
-    var inc = document.getElementById('view-' + next);
-    if (inc) {
-      var back = (VIEW_INDEX[next] || 0) < (VIEW_INDEX[prev] || 0);
-      inc.classList.remove('v2-enter-fwd', 'v2-enter-back');
-      void inc.offsetWidth;
-      inc.classList.add(back ? 'v2-enter-back' : 'v2-enter-fwd');
-    }
-    var top = document.querySelector('.topbar');
-    if (top) { top.classList.remove('v2-topbar-bump'); void top.offsetWidth; top.classList.add('v2-topbar-bump'); setTimeout(function () { top.classList.remove('v2-topbar-bump'); }, 560); }
-    try { window.dispatchEvent(new CustomEvent('ybv2:viewchange', { detail: { from: prev, to: next } })); } catch (e) {}
+  /* ---------- 5. 备忘录视图 / 导航 / 日夜切换 ---------- */
+  function __v148ToggleMode() {
+    var s = __v148LoadStyle();
+    s.mode = s.mode === 'night' ? 'day' : 'night';
+    __v148SaveStyle(s);
+    __v148ApplyStyle({ render: false });
+    try { __m148RenderMemo(); } catch (e) { /* ignore */ }
+    showToast(s.mode === 'night' ? '夜间模式已开启' : '已切换到日间模式', 'success', 1500);
   }
-  var __v2OrigSwitchView = switchView;
-  switchView = async function (view, options) {
+  function __v148SwitchToMemo(options) {
     options = options || {};
-    var prev = currentView;
-    if (view === 'memo') {
-      if (currentView === 'memo' && !options.force) return;
-      if (typeof reviewSession !== 'undefined' && reviewSession && !reviewSession.summaryShown && reviewSession.current && !reviewSession.current.finalized) {
-        var ok = await confirmDialog({ title: '离开本次抽背？', message: '当前知识点还没完成，退出不会记录这次抽背。已经完成的知识点会保留结果。', confirmText: '退出抽背', danger: true });
+    if (currentView === 'memo' && !options.force) return;
+    var rv = (typeof reviewSession !== 'undefined') ? reviewSession : null;
+    async function enter() {
+      if (rv && !rv.finished && rv.current && !rv.current.finalized) {
+        var ok = await confirmDialog({
+          title: '离开本次抽背？',
+          message: '当前知识点还没完成，退出不会记录这次抽背。已经完成的知识点会保留结果。',
+          confirmText: '退出抽背',
+          danger: true
+        });
         if (!ok) return;
-        clearReviewTimers(); reviewSession = null;
       }
-      if (typeof reviewSession !== 'undefined' && reviewSession && (reviewSession.summaryShown || (reviewSession.current && reviewSession.current.finalized))) {
-        clearReviewTimers(); try { hideResultFx(); } catch (e) {} reviewSession = null;
+      try { clearReviewTimers(); } catch (e) { /* ignore */ }
+      try { if (typeof activeMask !== 'undefined' && activeMask) closeTopSheet(); } catch (e) { /* ignore */ }
+      if (rv) {
+        try {
+          if (typeof multiSelect !== 'undefined' && multiSelect) { multiSelect = false; selectedIds.clear(); if (typeof selectedFolderIds !== 'undefined' && selectedFolderIds) selectedFolderIds.clear(); disarmQuickDelete(); }
+        } catch (e) { /* ignore */ }
+        try { reviewSession = null; } catch (e) { /* ignore */ }
       }
-      if (currentView === 'library') {
-        multiSelect = false; selectedIds.clear(); selectedFolderIds.clear();
-        try { disarmQuickDelete(); } catch (e) {}
-        try { commitCurrentUnit({ silent: true }); } catch (e) {}
-      }
-      try { if (typeof purgeDraftUnits === 'function') purgeDraftUnits(null); } catch (e) {}
+      try { if (typeof commitCurrentUnit === 'function') commitCurrentUnit({ silent: true }); } catch (e) { /* ignore */ }
+      try { if (typeof purgeDraftUnits === 'function') purgeDraftUnits(null); } catch (e) { /* ignore */ }
+      try { if (typeof stopTickerWindow === 'function') stopTickerWindow(); } catch (e) { /* ignore */ }
+      try { if (typeof hideStartModeMenu === 'function') hideStartModeMenu(); } catch (e) { /* ignore */ }
       currentView = 'memo';
-      try { activateNav('memo'); } catch (e) {}
-      ['library', 'review', 'stats', 'settings', 'profile'].forEach(function (name) { var s = document.getElementById('view-' + name); if (s) s.hidden = true; });
-      var memoView = doc.getElementById('view-memo');
-      if (memoView) memoView.hidden = false;
-      try { if (typeof stopTickerWindow === 'function') stopTickerWindow(); } catch (e) {}
-      try { if (typeof hideStartModeMenu === 'function') hideStartModeMenu(); } catch (e) {}
-      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
-      markViewChange(prev, 'memo');
-      __v2RenderMemo();
-      return;
+      ['library', 'review', 'stats', 'settings', 'profile'].forEach(function (v) { var sec = document.getElementById('view-' + v); if (sec) sec.hidden = true; });
+      var mv = document.getElementById('view-memo'); if (mv) mv.hidden = false;
+      activateNav('memo');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      __m148RenderMemo();
     }
-    var result = await __v2OrigSwitchView.call(this, view, options);
-    if (currentView === view && view !== 'memo') {
-      var sec = document.getElementById('view-memo');
-      if (sec) sec.hidden = true;
-      if (prev !== view) markViewChange(prev, view);
-    }
-    if (prev === 'memo' && currentView === 'memo') { /* 离开被取消：保持备忘录可见 */ }
+    var p = enter();
+    return p;
+  }
+  var __v148OrigSwitchView = switchView;
+  switchView = async function (view, options) {
+    if (view === 'memo') return await __v148SwitchToMemo(options || {});
+    var result = await __v148OrigSwitchView.call(this, view, options);
+    var mv = document.getElementById('view-memo');
+    if (mv) mv.hidden = (currentView !== 'memo');
     return result;
   };
-
-  /* ============================================================
-     5. “我的”页：外观入口 + 版本卡与回退 1.47
-     ============================================================ */
-  function __v2Rollback() {
-    confirmDialog({
-      title: '回到 1.47 原版？',
-      message: '会打开保留完好的 1.47 原版页面。知识点、复习记录、备忘录与外观仍保存在这台设备上，两个版本都能继续用。',
-      confirmText: '回退到 1.47', cancelText: '留在 2.0', danger: false
-    }).then(function (ok) {
-      if (!ok) return;
-      flushMemo();
-      window.location.href = 'legacy-1.47/index.html';
-    });
-  }
-  function __v2PatchProfile() {
-    var stage = document.getElementById('profileStage'); if (!stage) return;
-    var m = skinMeta();
-    var rows = stage.querySelectorAll('[data-profile-action="theme"]');
-    rows.forEach(function (row) {
-      var val = row.querySelector('.pref-value') || row.querySelector('[class*="value"]');
-      if (val) val.textContent = m.name;
-      var sub = row.querySelector('small') || row.querySelector('.pref-sub');
-      if (sub) sub.textContent = '青岚日间 / 墨青夜间 · 两套外观';
-    });
-    var foot = stage.querySelector('.m147-profile-foot');
-    if (foot) foot.textContent = '医背 2.0「青岚」· 网页先行版 · 为医学生而作';
-    var desc = stage.querySelector('.profile-desc');
-    if (desc && /登录后，给这台电脑/.test(desc.textContent || '')) desc.textContent = '登录后，在本机保存你的复习记录与身份。';
-    var localNote = stage.querySelector('.profile-local-note span');
-    if (localNote) localNote.textContent = '登录、会员与设置已开放；会员仅作本机测试标识，不产生真实支付。';
-    if (foot && !stage.querySelector('#v2VersionCard')) {
-      var card = doc.createElement('div');
-      card.id = 'v2VersionCard'; card.className = 'v2-version-card';
-      card.innerHTML =
-        '<div class="v2-version-mark">2.0</div>' +
-        '<div class="v2-version-info"><strong>青岚 · 新版体验</strong><span>网页先行版 · 知识数据与 1.47 互通</span></div>' +
-        '<button type="button" class="v2-rollback-btn" data-v2-rollback>回退 1.47</button>';
-      foot.parentNode.insertBefore(card, foot);
-    }
-    __v2FixVersions(stage);
-  }
-  if (typeof renderProfile === 'function') {
-    var __v2OrigRenderProfile = renderProfile;
-    renderProfile = function () {
-      var ret = __v2OrigRenderProfile.apply(this, arguments);
-      try { __v2PatchProfile(); } catch (e) {}
-      return ret;
-    };
-  }
-  (function bindProfileClicks() {
-    var stage = document.getElementById('profileStage');
-    if (!stage) return;
-    stage.addEventListener('click', function (e) {
-      var rb = e.target && e.target.closest && e.target.closest('[data-v2-rollback]');
-      if (rb) { e.preventDefault(); __v2Rollback(); }
-    });
+  (function setupMemoNav() {
+    var nav = document.querySelector('.main-nav');
+    if (!nav) return;
+    if (nav.querySelector('.nav-btn[data-view="memo"]')) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'nav-btn';
+    btn.dataset.view = 'memo';
+    btn.setAttribute('aria-label', '备忘录');
+    btn.innerHTML = '<span class="nav-icon-wrap"><svg class="m147-nav-ico" aria-hidden="true"><use href="#i-pen"></use></svg></span><span class="nav-label">备忘</span>';
+    var profileBtn = nav.querySelector('.nav-btn[data-view="profile"]');
+    if (profileBtn && profileBtn.parentNode === nav) nav.insertBefore(btn, profileBtn); else nav.appendChild(btn);
+    btn.addEventListener('click', function () { switchView('memo'); });
+    try { buildMemoDom(); __m148RenderMemo(); var mv = document.getElementById('view-memo'); if (mv) mv.hidden = true; } catch (e) { /* ignore */ }
   })();
-
-  /* ============================================================
-     6. 设置页文案精简与 2.0 评分/排期说明
-     ============================================================ */
-  function __v2PatchSettingsCopy() {
-    var stage = document.getElementById('settingsStage'); if (!stage) return;
-    var items = stage.querySelectorAll('.rule-list .rule-item');
-    if (items[1]) {
-      var h = items[1].querySelector('h3'), p = items[1].querySelector('p');
-      if (h) h.textContent = '按记忆分安排下次复习';
-      if (p) p.textContent = '填空独立答对计 1 分；用了提示后答对 0.6 分；答错后订正 0.4 分；直接看答案 0.1 分。翻面「记得」1 分、「模糊」0.5 分。分数越高、题越易，下次隔得越久。';
-    }
-    var box = stage.querySelector('.formula-box');
-    if (box) {
-      box.innerHTML =
-        '记忆分 = 100 × 各题得分之和 ÷ 题目数<br>' +
-        '填空：独立答对 1 · 提示后答对 0.6 · 订正 0.4 · 看答案 0.1<br>' +
-        '翻面：记得 1 · 模糊 0.5 · 忘记 / 未评价 0<br>' +
-        '档位：稳固 ≥90 · 良好 ≥75 · 及格 ≥60 · 薄弱 ≥40 · 生疏 &lt;40<br><br>' +
-        '排期：FSRS-4.5（开源间隔重复模型）· 目标保持率 <span class="plus">90%</span><br>' +
-        '答得好 → 稳定性上升，间隔变长；遗忘 → 稳定性回落，尽快重来<br>' +
-        '单次间隔 <span class="plus">1–365</span> 天 · 稳定性上限 18 · 保留 1.47 数据与到期日处理<br>' +
-        '<span class="v2-formula-src">依据：FSRS-4.5 开源算法（open-spaced-repetition）；提取练习与反馈研究。本地为离线同题模拟校准，并非真实用户训练。</span>';
-    }
-    __v2FixVersions(stage);
-    try { if (typeof __m147UpdateNotifyStatus === 'function') __m147UpdateNotifyStatus(); } catch (e) {}
-  }
-  if (typeof renderSettings === 'function') {
-    var __v2OrigRenderSettings = renderSettings;
-    renderSettings = function () {
-      var ret = __v2OrigRenderSettings.apply(this, arguments);
-      try { __v2PatchSettingsCopy(); } catch (e) {}
-      return ret;
-    };
-  }
-
-  /* ============================================================
-     7. 版本文字兜底：任何运行时写回的 1.47 都改成 2.0
-     ============================================================ */
-  function __v2FixVersions(root) {
-    try {
-      if (document.title && document.title.indexOf('1.47') !== -1) document.title = document.title.replace(/1\.47/g, '2.0');
-      var scope = root || document.body; if (!scope) return;
-      var skip = ['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'OPTION'];
-      var walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, null);
-      var n, changed = false;
-      while ((n = walker.nextNode())) {
-        var v = n.nodeValue;
-        if (!v) continue;
-        if (v.indexOf('1.47') === -1 && !/V\s*1\.4[0-7]/.test(v)) continue;
-        var parent = n.parentElement;
-        if (parent && (skip.indexOf(parent.tagName) !== -1 || parent.isContentEditable)) continue;
-        /* 2.0 自己的界面（回退入口、备忘录、外观卡、弹层）里的旧版本号是事实，不能改写成 2.0 */
-        if (parent && parent.closest && parent.closest('#view-memo, #v2VersionCard, .v2-mask, .confirm-dialog, .modal-dialog, .m-sheet')) continue;
-        n.nodeValue = v.replace(/V\s*1\.4[0-7]/g, 'V 2.0').replace(/1\.47/g, '2.0');
-        changed = true;
-      }
-      if (changed && typeof root === 'undefined') { /* plain text replacements only */ }
-    } catch (e) {}
-  }
-  window.__ybV2FixVersions = __v2FixVersions;
-
-  /* 每次视图切换后及启动时兜底一次 */
-  window.addEventListener('ybv2:viewchange', function () { setTimeout(function () { __v2FixVersions(); }, 60); });
-  setTimeout(function () { __v2FixVersions(); }, 0);
-  setTimeout(function () { __v2FixVersions(); }, 400);
-  setTimeout(function () { __v2FixVersions(); }, 1500);
-
-  /* 旧主题行 label（profile 由 base 渲染时调用 themeLabel；hook147 也覆盖了 themeLabel）已在上面接管 */
-
-  /* ============================================================
-     8. 导航：在“我的”之前插入“备忘”入口（第 5 个 Tab）
-     ============================================================ */
-  (function __v2InjectMemoNav() {
-    try {
-      var nav = doc.querySelector('.main-nav');
-      if (!nav) return;
-      if (!nav.querySelector('.nav-btn[data-view="memo"]')) {
-        var btn = doc.createElement('button');
-        btn.type = 'button';
-        btn.className = 'nav-btn';
-        btn.setAttribute('data-view', 'memo');
-        btn.setAttribute('aria-label', '备忘录');
-        btn.innerHTML = '<span class="nav-icon-wrap"><svg class="m147-nav-ico" aria-hidden="true"><use href="#i-pen"></use></svg></span><span class="nav-label">备忘</span>';
-        var profileBtn = nav.querySelector('.nav-btn[data-view="profile"]');
-        if (profileBtn && profileBtn.parentNode === nav) nav.insertBefore(btn, profileBtn);
-        else nav.appendChild(btn);
-        btn.addEventListener('click', function () { switchView('memo'); });
-      }
-      /* 预先建好隐藏的备忘录视图，避免首次进入时闪烁；当前仍在知识库 */
-      buildMemoDom();
-      __v2RenderMemo();
-      var sec = doc.getElementById('view-memo'); if (sec) sec.hidden = true;
-    } catch (e) {}
-  })();
-
-  /* 最小测试/调试接口 */
-  window.__ybV2Debug = {
-    view: function () { return currentView; },
-    skin: loadSkin, setSkin: function (s) { if (s === 'day' || s === 'night') { saveSkin(s); __v2ApplySkin(); } },
-    getMemo: function () { return readMemo(); },
-    scoreVersion: '2.0',
-    score: __v2ScoreAttempt, schedule: __v2FsrsSchedule, scheduleAfterReview: __v2ScheduleAfterReview,
-    fsrsCfg: V2_FSRS_CFG, renderMemo: __v2RenderMemo
-  };
+  try { __v148ApplyStyle({ render: false }); } catch (e) { /* ignore */ }
+  try { window.__ybV148Debug = { getStyle: __v148LoadStyle, applyStyle: __v148ApplyStyle, score: __m148ScoreAttempt, schedule: __m148FsrsSchedule, fsrsConfig: __m148FSRS_CFG, scoreParts: __m148ScoreParts, toggleMode: __v148ToggleMode, view: function () { return currentView; } }; } catch (e) { /* ignore */ }
 })();
