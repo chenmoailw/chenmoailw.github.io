@@ -23,7 +23,7 @@ jobs:
       - name: 拉取 1.50 源码覆盖包（一次性）
         run: |
           set -e
-          curl -fsSL 'https://aka.doubaocdn.com/s/yZOJFIe4C5' -o /tmp/yb150-overlay.zip
+          curl -fsSL 'https://aka.doubaocdn.com/s/O4dvH1t6rH' -o /tmp/yb150-overlay.zip
           unzip -oq /tmp/yb150-overlay.zip -d .
           test -s mobile-src/src/hook150.js
           test -s mobile-src/src/theme150.css
