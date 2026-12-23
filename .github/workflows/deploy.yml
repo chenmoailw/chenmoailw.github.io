@@ -20,15 +20,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: 拉取 1.50 源码覆盖包（一次性）
-        run: |
-          set -e
-          curl -fsSL 'https://aka.doubaocdn.com/s/O4dvH1t6rH' -o /tmp/yb150-overlay.zip
-          unzip -oq /tmp/yb150-overlay.zip -d .
-          test -s mobile-src/src/hook150.js
-          test -s mobile-src/src/theme150.css
-          grep -q '医背 1.50' README.md
-
       - name: 准备构建物料（1.50 移动端，mobile-src 自包含离线构建）
         run: |
           set -e
