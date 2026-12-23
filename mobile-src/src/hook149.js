@@ -1,5 +1,5 @@
 /* ==========================================================================
-   医背 1.49 · 行为补丁（在 hook148.js 之后、boot() 之前注入）
+   医背 1.49–1.50 · 行为补丁（在 hook148.js 之后、boot() 之前注入）
    覆盖：工具栏取消选中 / 文字缩进 / 图片拍照与手动翻面 / 归纳夹改名 /
         唯一编号 / 翻面富文本换行 / 导航备忘图标 / 待办提醒 / 通知状态回传 /
         提前复习 / 学习指标 / 全局日夜切换
@@ -10,7 +10,7 @@
   window.__ybV149Booted = true;
   document.body.classList.add('yb149');
 
-  var APP_VER = '1.49';
+  var APP_VER = '1.50';
   var INDENT_UNIT = '\u3000\u3000';           /* 每级 2 个全角空格 */
   var REMIND_KEY = 'yibei_v149_todo_reminders_v1';
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -20,7 +20,7 @@
   function toast(msg, type, ms) { try { showToast(msg, type || 'success', ms || 2200); } catch (e) {} }
 
   /* ======================================================================
-     0. 版本号：页脚统一 1.49
+     0. 版本号：页脚统一 1.50
      ====================================================================== */
   function bumpVersionText() {
     try { document.title = String(document.title || '').replace(/1\.48/g, APP_VER); } catch (e) {}
@@ -239,21 +239,11 @@
             idx.setAttribute('aria-label', '知识点编号 ' + unitCodeOf(u));
           }
         });
+        /* 1.50：归纳夹列表里的编辑按钮已删除，只在“当前位置”卡片保留一个重命名入口 */
         $$('.folder-row', list).forEach(function (row) {
-          if (row.querySelector('.v149-folder-rename')) return;
-          var fid = row.getAttribute('data-folder-row') || row.getAttribute('data-folder-id') || row.dataset.folderRow || row.dataset.folderId;
-          if (!fid) return;
-          var folder = (state.folders || []).find(function (f) { return f.id === fid; });
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'v149-folder-rename';
-          btn.setAttribute('data-v149-folder-rename', fid);
-          btn.setAttribute('aria-label', '重命名归纳夹：' + ((folder && folder.name) || ''));
-          btn.title = '重命名归纳夹';
-          btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5l3 3"/></svg>';
-          var arrow = row.querySelector('.folder-row-arrow');
-          if (arrow && arrow.parentNode === row) row.insertBefore(btn, arrow);
-          else row.appendChild(btn);
+          row.classList.remove('has-v149-rename');
+          if (row.classList.contains('folder-current')) return; /* 当前位置卡片上的唯一重命名入口保留 */
+          $$('.v149-folder-rename', row).forEach(function (btn) { btn.remove(); });
         });
         /* 当前所在的归纳夹：也在顶部当前位置卡上提供重命名按钮 */
         var cur = $('#folderLocation .folder-current');
@@ -418,10 +408,12 @@
   updateToolbarState = function () {
     var ret = __origUpdateToolbarState.apply(this, arguments);
     try { extraToolbarState(); } catch (e) {}
+    try { if (typeof syncIndentControls === 'function') syncIndentControls(); } catch (e) {}
     return ret;
   };
   document.addEventListener('selectionchange', function () {
     try { extraToolbarState(); } catch (e) {}
+    try { if (typeof syncIndentControls === 'function') syncIndentControls(); } catch (e) {}
   });
   function isHighlightColor(el) {
     if (!el || el.nodeType !== 1) return false;
@@ -538,148 +530,197 @@
     setTimeout(function () { try { updateToolbarState(); } catch (e) {} }, 0);
   }
 
-  /* —— 文字上下级：只在每行行首加/删固定全角空格，不产生任何框 —— */
-  function blockHasContent(block) {
-    if (!block) return false;
-    if (block === editorEl()) return true;
-    return String(block.textContent || '').length > 0 || !!block.querySelector('img,br');
+  /* —— 文字上下级（1.50）：最多 3 级，按钮控制，每行行首固定全角空格，不加框 —— */
+  var MAX_INDENT_LEVEL = 2; /* 0=第1级，1=第2级，2=第3级（最深） */
+  function isTitleLine(line) {
+    return !!(line && (line.hasAttribute('data-ed-title') || line.classList.contains('m-ed-title')));
+  }
+  function topLineOf(node) {
+    var ed = editorEl();
+    if (!ed || !node) return null;
+    var el = node.nodeType === 1 ? node : node.parentElement;
+    while (el && el !== ed && el.parentElement !== ed) el = el.parentElement;
+    if (!el || el === ed) return null;
+    if (!/^(DIV|P|LI|H1|H2|H3|H4|BLOCKQUOTE)$/.test(el.tagName)) return null;
+    if (el.tagName === 'LI') return null; /* 列表项保留原有列表缩进，不叠加层级 */
+    return el;
+  }
+  function lineLeadTextNode(line, create) {
+    if (!line) return null;
+    var first = line.firstChild;
+    if (first && first.nodeType === 3) return first;
+    /* 空行：<div><br></div>，把行首前缀放在 <br> 前面 */
+    if (first && first.nodeType === 1 && first.tagName === 'BR') {
+      if (!create) return null;
+      var tn = document.createTextNode('');
+      line.insertBefore(tn, first);
+      return tn;
+    }
+    /* 行首是内联元素（最近复习/翻面卡）：前缀放在最前面 */
+    if (create) {
+      var t2 = document.createTextNode('');
+      line.insertBefore(t2, line.firstChild || null);
+      return t2;
+    }
+    return null;
+  }
+  function getLineLevel(line) {
+    if (!line) return 0;
+    var tn = lineLeadTextNode(line, false);
+    if (!tn) return 0;
+    var v = String(tn.nodeValue || '');
+    var n = 0;
+    while (v.indexOf(INDENT_UNIT) === 0) { n++; v = v.slice(INDENT_UNIT.length); }
+    if (n === 0) {
+      var m = v.match(/^\u3000+/);
+      if (m) n = Math.min(MAX_INDENT_LEVEL, Math.floor(m[0].length / 2));
+    }
+    return Math.min(MAX_INDENT_LEVEL, n);
+  }
+  function stripLineIndent(line) {
+    var tn = lineLeadTextNode(line, false);
+    if (!tn) return null;
+    var v = String(tn.nodeValue || '');
+    /* 清掉本功能生成的全角空格前缀；普通空格属于用户正文，不动 */
+    var stripped = v.replace(/^(?:\u3000\u3000)+/, '').replace(/^\u3000\u3000?/, function (m) { return m.length === 2 ? '' : ''; });
+    return { node: tn, before: v, after: stripped };
+  }
+  function setLineLevel(line, target) {
+    if (!line || isTitleLine(line)) return { changed: false, delta: 0 };
+    target = Math.max(0, Math.min(MAX_INDENT_LEVEL, target));
+    var cur = getLineLevel(line);
+    if (cur === target) return { changed: false, delta: 0 };
+    var tn = lineLeadTextNode(line, true);
+    var raw = String(tn.nodeValue || '');
+    /* 把行首所有全角缩进统一成标准每级 2 个全角空格 */
+    var body = raw.replace(/^(?:\u3000)+/, '');
+    tn.nodeValue = INDENT_UNIT.repeat(target) + body;
+    /* 空行现在有前缀文本节点，光标放在前缀后、<br> 前 */
+    return { changed: true, delta: (target - cur) * INDENT_UNIT.length, node: tn };
+  }
+  function collectLinesInRange(r) {
+    var ed = editorEl();
+    if (!ed || !r) return [];
+    var out = [];
+    function push(line) {
+      if (line && !isTitleLine(line) && out.indexOf(line) === -1) out.push(line);
+    }
+    if (r.collapsed) {
+      push(topLineOf(r.startContainer));
+      return out;
+    }
+    Array.prototype.forEach.call(ed.children, function (line) {
+      if (!line || isTitleLine(line)) return;
+      if (!/^(DIV|P|LI|H1|H2|H3|H4|BLOCKQUOTE)$/.test(line.tagName) || line.tagName === 'LI') return;
+      var hit = false;
+      try { hit = r.intersectsNode(line); } catch (e) { hit = false; }
+      if (!hit) {
+        try {
+          var range = document.createRange();
+          range.selectNodeContents(line);
+          hit = r.compareBoundaryPoints(Range.END_TO_START, range) < 0 && r.compareBoundaryPoints(Range.START_TO_END, range) > 0;
+        } catch (e2) {}
+      }
+      if (hit) push(line);
+    });
+    if (!out.length) push(topLineOf(r.startContainer));
+    return out;
   }
   function selectedBlocksForIndent() {
     var ed = editorEl();
     if (!ed) return [];
     var r = focusSelectionInEditor();
     if (!r) return [];
-    var blocks = [];
-    function push(b) { if (b && blocks.indexOf(b) === -1) blocks.push(b); }
-    if (r.collapsed) {
-      var b = closestEditorBlock(r.startContainer);
-      if (b) push(b);
-      return blocks;
-    }
-    /* 遍历范围内文本节点，收集其最近的块 */
-    var walker = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT, null);
-    var node;
-    while ((node = walker.nextNode())) {
-      if (!String(node.nodeValue || '').trim()) continue;
-      var inRange = false;
-      try { inRange = r.intersectsNode(node); } catch (e) {}
-      if (!inRange) continue;
-      var rb = closestEditorBlock(node);
-      if (rb) push(rb);
-    }
-    if (!blocks.length) {
-      var sb = closestEditorBlock(r.startContainer);
-      if (sb) push(sb);
-    }
-    /* 若同时选到父块和子块，只留最深的子块 */
-    blocks = blocks.filter(function (b) {
-      return !blocks.some(function (other) { return other !== b && b.contains(other); });
-    });
-    return blocks;
-  }
-  function firstTextNodeIn(el) {
-    if (!el) return null;
-    var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
-      acceptNode: function (n) {
-        if (n.parentElement && n.parentElement.closest('br')) return NodeFilter.FILTER_REJECT;
-        return NodeFilter.FILTER_ACCEPT;
-      }
-    });
-    var n = w.nextNode();
-    while (n && n.parentElement && n.parentElement.closest('.flip-chip,.cloze-chip')) {
-      n = w.nextNode();
-    }
-    return n || null;
-  }
-  function lineAnchors(block) {
-    /* 返回每一行的起始文本节点（含 <br> 后的新行） */
-    var anchors = [];
-    if (!block) return anchors;
-    if (block === editorEl()) {
-      /* 编辑器根：直接找选区所在文本节点 */
-      var r = focusSelectionInEditor();
-      var tn = r ? (r.startContainer.nodeType === 3 ? r.startContainer : firstTextNodeIn(r.startContainer)) : firstTextNodeIn(block);
-      if (tn) anchors.push(tn);
-      return anchors;
-    }
-    var first = firstTextNodeIn(block);
-    if (!first) {
-      first = document.createTextNode('');
-      block.insertBefore(first, block.firstChild);
-    }
-    anchors.push(first);
-    $$('br', block).forEach(function (br) {
-      var next = br.nextSibling;
-      if (next && next.nodeType === 3) {
-        anchors.push(next);
-      } else if (next && next.nodeType === 1) {
-        var t = firstTextNodeIn(next);
-        if (t) anchors.push(t);
-        else {
-          var nt = document.createTextNode('');
-          next.insertBefore(nt, next.firstChild);
-          anchors.push(nt);
-        }
-      } else {
-        var nt2 = document.createTextNode('');
-        br.parentNode.insertBefore(nt2, br.nextSibling);
-        anchors.push(nt2);
-      }
-    });
-    return anchors;
-  }
-  function indentTextNode(node, delta) {
-    if (!node) return false;
-    var v = String(node.nodeValue || '');
-    if (!v.trim() && !/^[\u3000 \t]+$/.test(v)) {
-      /* 空行也允许缩进显示，但要确保不是空节点 */
-      if (delta < 0) return false;
-    }
-    if (delta > 0) {
-      if (v.indexOf(INDENT_UNIT) === 0) return false;
-      node.nodeValue = INDENT_UNIT + v.replace(/^[\u3000]{0,2}/, '');
-      return true;
-    }
-    /* 反缩进：一次删掉一级（2 个全角空格 / 4 个普通空格 / 1 个 Tab） */
-    var m = v.match(/^(\u3000\u3000| {1,4}|\t|\u3000)/);
-    if (!m) return false;
-    node.nodeValue = v.slice(m[0].length);
-    return true;
+    return collectLinesInRange(r);
   }
   function applyIndent(delta) {
+    var ed = editorEl();
+    if (!ed) return;
     var blocks = selectedBlocksForIndent();
-    if (!blocks.length) { toast('先把光标放到要调整的文字行', 'info'); return; }
-    var changed = 0;
-    blocks.forEach(function (block) {
-      if (!blockHasContent(block) && block !== editorEl()) return;
-      lineAnchors(block).forEach(function (tn) {
-        if (indentTextNode(tn, delta)) changed++;
-      });
+    if (!blocks.length) {
+      var r0 = currentEditorSelectionRange();
+      if (r0 && topLineOf(r0.startContainer) && isTitleLine(topLineOf(r0.startContainer))) {
+        toast('标题不能设置上下级，请把光标放到正文行', 'info', 1900);
+      } else {
+        toast('先把光标放到要调整的正文行', 'info', 1800);
+      }
+      return;
+    }
+    var changed = 0, blocked = 0, lastLine = null;
+    blocks.forEach(function (line) {
+      var cur = getLineLevel(line);
+      var next = Math.max(0, Math.min(MAX_INDENT_LEVEL, cur + delta));
+      if (next === cur) {
+        if (delta > 0 && cur >= MAX_INDENT_LEVEL) blocked++;
+        if (delta < 0 && cur <= 0) blocked++;
+        return;
+      }
+      var res = setLineLevel(line, next);
+      if (res.changed) { changed++; lastLine = line; }
     });
     if (!changed) {
-      toast(delta > 0 ? '已经是最深一级' : '这一行已经是顶层', 'info', 1500);
+      if (delta > 0 && blocked) toast('最多 3 级，这一行已经是最深一级（第 3 级）', 'info', 1900);
+      else if (delta < 0 && blocked) toast('这一行已经是第 1 级（最顶层）', 'info', 1800);
+      syncIndentControls();
       return;
     }
     try {
-      var editor = editorEl();
-      editor.focus({ preventScroll: true });
-      var lastBlock = blocks[blocks.length - 1];
+      ed.focus({ preventScroll: true });
+      var targetLine = lastLine || blocks[blocks.length - 1];
+      var tn = lineLeadTextNode(targetLine, true);
       var range = document.createRange();
-      if (lastBlock === editor) {
-        var anchor = lineAnchors(editor)[0];
-        if (anchor) { range.setStart(anchor, anchor.nodeValue.length); range.collapse(true); }
+      if (tn) {
+        range.setStart(tn, (tn.nodeValue || '').length);
       } else {
-        range.selectNodeContents(lastBlock);
-        range.collapse(false);
+        range.selectNodeContents(targetLine);
       }
+      range.collapse(true);
       var sel = window.getSelection();
       sel.removeAllRanges(); sel.addRange(range);
       savedRange = range.cloneRange();
     } catch (e) {}
     notifyEditorChange();
     try { updateEditorStats(); } catch (e) {}
-    setTimeout(function () { try { updateToolbarState(); } catch (e) {} }, 0);
+    setTimeout(function () { try { updateToolbarState(); syncIndentControls(); } catch (e) {} }, 0);
+    syncIndentControls();
   }
+  function syncIndentControls() {
+    var btnI = $('#indentBtn'), btnO = $('#outdentBtn');
+    if (!btnI || !btnO) return;
+    var ed = editorEl();
+    var lines = [];
+    if (ed) {
+      var r = null;
+      try {
+        var sel = window.getSelection();
+        if (sel && sel.rangeCount && ed.contains(sel.getRangeAt(0).startContainer)) r = sel.getRangeAt(0);
+        else if (savedRange && ed.contains(savedRange.startContainer)) r = savedRange;
+      } catch (e) {}
+      if (r) lines = collectLinesInRange(r);
+    }
+    if (!lines.length) {
+      btnI.disabled = false; btnO.disabled = false;
+      btnI.setAttribute('aria-disabled', 'false'); btnO.setAttribute('aria-disabled', 'false');
+      return;
+    }
+    var levels = lines.map(getLineLevel);
+    var minLv = Math.min.apply(null, levels);
+    var maxLv = Math.max.apply(null, levels);
+    btnI.disabled = maxLv >= MAX_INDENT_LEVEL;
+    btnO.disabled = minLv <= 0;
+    btnI.setAttribute('aria-disabled', btnI.disabled ? 'true' : 'false');
+    btnO.setAttribute('aria-disabled', btnO.disabled ? 'true' : 'false');
+    btnI.title = btnI.disabled ? '下一级（已到第 3 级，最深）' : '下一级：把当前行下降一级（最多 3 级）';
+    btnO.title = btnO.disabled ? '上一级（已在第 1 级，最顶层）' : '上一级：把当前行退回上一级';
+  }
+  window.__yb149Indent = {
+    maxLevel: MAX_INDENT_LEVEL,
+    unit: INDENT_UNIT,
+    getLevel: function (line) { return getLineLevel(line || (function () { var r = currentEditorSelectionRange(); return r ? topLineOf(r.startContainer) : null; })()); },
+    getLines: function () { return selectedBlocksForIndent().map(function (l) { return { text: (l.textContent || '').slice(0, 40), level: getLineLevel(l) }; }); },
+    setLevel: function (line, level) { return setLineLevel(line, level); },
+    sync: syncIndentControls
+  };
 
   document.addEventListener('click', function (e) {
     var tb = $('#editorToolbar');
@@ -1933,6 +1974,7 @@
   window.__ybV149 = {
     version: APP_VER,
     indentUnit: INDENT_UNIT,
+    maxIndentLevel: MAX_INDENT_LEVEL,
     ensureCodes: ensureStateCodes,
     codeOf: unitCodeOf,
     computeLearningStats: computeLearningStats,

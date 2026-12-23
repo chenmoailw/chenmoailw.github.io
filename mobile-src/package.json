@@ -1,8 +1,8 @@
 {
   "name": "yibei-mobile",
-  "version": "1.48.0",
+  "version": "1.50.0",
   "private": true,
-  "description": "医背 1.48 移动端 PWA：以 1.47 版式为基础，新增青岚/夜间外观、FSRS 排期与备忘录",
+  "description": "医背 1.50 移动端 PWA：静笺、青岚、经典、极光、手账五套日夜外观，三级上下级，大标题编辑区，全局日月变形按钮",
   "scripts": {
     "build": "node build/transform.js",
     "verify": "node build/verify.js",

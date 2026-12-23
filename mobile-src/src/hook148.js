@@ -41,7 +41,7 @@
 
   /* ---------- 1. 外观：静笺 / 青岚 / 经典 × 日间 / 夜间 ---------- */
   var __v148StyleKey = 'yibei_v147_style';
-  var __v148ThemeNames = { folio: '静笺', qinglan: '青岚', classic: '经典' };
+  var __v148ThemeNames = { folio: '静笺', qinglan: '青岚', classic: '经典', aurora: '极光', paper: '手账' };
   var __v148QinglanDay = { bg: '#E9F3ED', primary: '#167C67', deep: '#0B4E40', soft: '#D8EFE5', mist: '#C2E6D8', ctaA: '#157560', ctaB: '#0B4B3E' };
   var __v148QinglanNight = { bg: '#07130F', primary: '#45BF9F', deep: '#98EAD2', soft: '#12392E', mist: '#1A4A3C', ctaA: '#157560', ctaB: '#0B4B3E' };
   var __v148StyleVars = ['--f-primary', '--f-primary-deep', '--f-primary-soft', '--f-primary-mist', '--accent', '--accent-deep', '--accent-soft', '--accent-mist', '--yb-cta-a', '--yb-cta-b'];
@@ -51,7 +51,7 @@
     try {
       var raw = JSON.parse(localStorage.getItem(__v148StyleKey) || 'null');
       if (raw && typeof raw === 'object') {
-        if (raw.theme === 'folio' || raw.theme === 'qinglan' || raw.theme === 'classic') out.theme = raw.theme;
+        if (raw.theme === 'folio' || raw.theme === 'qinglan' || raw.theme === 'classic' || raw.theme === 'aurora' || raw.theme === 'paper') out.theme = raw.theme;
         for (var i = 0; i < __m147Accents.length; i++) if (__m147Accents[i].id === raw.accent) out.accent = raw.accent;
         if (raw.mode === 'night') out.mode = 'night';
       }
@@ -91,6 +91,8 @@
     var tail = s.mode === 'night' ? ' · 夜' : ' · 日';
     if (s.theme === 'qinglan') return '青岚' + tail;
     if (s.theme === 'classic') return '经典' + tail;
+    if (s.theme === 'aurora') return '极光' + tail;
+    if (s.theme === 'paper') return '手账' + tail;
     return '静笺 · ' + __m147Accent(s.accent).name + tail;
   }
   function __v148ApplyStyle(options) {
@@ -99,7 +101,7 @@
     var acc = __m147Accent(s.accent);
     var night = s.mode === 'night';
     var rs = document.documentElement.style;
-    body.dataset.ybTheme = s.theme === 'classic' ? 'classic' : 'folio';
+    body.dataset.ybTheme = s.theme === 'qinglan' ? 'folio' : s.theme;
     body.dataset.ybPalette = s.theme;
     body.dataset.ybMode = night ? 'night' : 'day';
     body.dataset.ybAccent = acc.id;
@@ -115,6 +117,10 @@
       __v148SetVars(rs, q.primary, q.deep, q.soft, q.mist);
       rs.setProperty('--yb-cta-a', q.ctaA);
       rs.setProperty('--yb-cta-b', q.ctaB);
+    } else if (s.theme === 'aurora' || s.theme === 'paper') {
+      /* 1.50：两套完整视觉主题由 theme150.css 接管全部颜色与组件皮肤 */
+      body.removeAttribute('data-theme');
+      rs.backgroundColor = s.theme === 'aurora' ? (night ? '#070A1C' : '#EEF2FF') : (night ? '#1B1613' : '#F3EAD8');
     } else {
       body.removeAttribute('data-theme');
       rs.backgroundColor = night ? '#0E1512' : '#F4F1E7';
@@ -145,7 +151,7 @@
   applyTheme = function (id, options) {
     options = options || {};
     var s = __v148LoadStyle();
-    if (id === 'classic' || id === 'folio' || id === 'qinglan') {
+    if (id === 'classic' || id === 'folio' || id === 'qinglan' || id === 'aurora' || id === 'paper') {
       s.theme = id;
       __v148SaveStyle(s);
     }
@@ -168,7 +174,7 @@
     }
     var sun = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>';
     var moon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.3 14.4A8.4 8.4 0 1 1 9.6 3.7a6.9 6.9 0 0 0 10.7 10.7Z"/></svg>';
-    var cards = card('folio', '暖纸 · 强调色可选') + card('qinglan', '青绿 · 清透冷纸感') + card('classic', '描边 · 圆章硬投影');
+    var cards = card('folio', '暖纸 · 强调色可选') + card('qinglan', '青绿 · 清透冷纸感') + card('classic', '描边 · 圆章硬投影') + card('aurora', '玻璃 · 极光流体') + card('paper', '手账 · 和纸便签');
     var mode = '<div class="m148-mode-row"><span class="m148-mode-cap">显示模式</span><div class="m148-mode-seg" role="group" aria-label="显示模式">' +
       '<button type="button" class="m148-mode-btn' + (!night ? ' is-on' : '') + '" data-m148-mode-pick="day" aria-pressed="' + (!night ? 'true' : 'false') + '">' + sun + '<span>日间</span></button>' +
       '<button type="button" class="m148-mode-btn' + (night ? ' is-on' : '') + '" data-m148-mode-pick="night" aria-pressed="' + (night ? 'true' : 'false') + '">' + moon + '<span>夜间</span></button>' +
@@ -193,9 +199,9 @@
     var kicker = root.querySelector('.theme-kicker');
     if (kicker) kicker.textContent = 'APPEARANCE · 外观主题';
     var sub = root.querySelector('.theme-head p:not(.theme-kicker)');
-    if (sub) sub.textContent = '静笺、青岚、经典，各有日间与夜间。';
+    if (sub) sub.textContent = '静笺、青岚、经典、极光、手账，各有日间与夜间。';
     var note = root.querySelector('.theme-note span');
-    if (note) note.textContent = '外观只保存在这台设备，随时可以改回来。';
+    if (note) note.textContent = '每套主题的背景、卡片、按键与导航都有独立设计；功能完全一致，选择只保存在这台设备。';
     var prev = document.getElementById('themePreview');
     if (prev) prev.style.display = 'none';
     var plan = document.getElementById('mThemePlan');
@@ -244,7 +250,7 @@
       var ap = target.closest('[data-m148-accent-pick]');
       if (ap) {
         var st3 = __v148LoadStyle();
-        if (st3.theme !== 'folio') { showToast('青岚与经典使用固定配色；切回静笺可自选强调色', 'info', 1900); return; }
+        if (st3.theme !== 'folio') { showToast('青岚、经典、极光与手账使用固定配色；切回静笺可自选强调色', 'info', 1900); return; }
         var aid = ap.getAttribute('data-m148-accent-pick');
         if (st3.accent !== aid) {
           st3.accent = aid;
