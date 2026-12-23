@@ -20,7 +20,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: 准备构建物料（1.48 移动端，mobile-src 自包含离线构建）
+      - name: 准备构建物料（1.49 移动端，mobile-src 自包含离线构建）
         run: |
           set -e
           rm -rf _builder
@@ -33,11 +33,13 @@ jobs:
           test -s _builder/src/hook145.js
           test -s _builder/src/hook147.js
           test -s _builder/src/hook148.js
+          test -s _builder/src/hook149.js
           test -s _builder/src/theme147.css
           test -s _builder/src/theme147.js
           test -s _builder/src/theme148.css
-          grep -q "yibei-1.48-v1" _builder/sw.js
-          grep -q "医背 1.48" _builder/build/transform.js
+          test -s _builder/src/theme149.css
+          grep -q "yibei-1.49-v1" _builder/sw.js
+          grep -q "医背 1.49" _builder/build/transform.js
           grep -q "yibei_v2_memo_v1" _builder/src/hook148.js
           grep -q "__m148FSRS" _builder/src/hook148.js
           grep -q "__m148ScoreAttempt" _builder/src/hook148.js
@@ -45,6 +47,9 @@ jobs:
           grep -q "__ybV148Debug" _builder/src/hook148.js
           grep -q "m148-tcard" _builder/src/hook148.js
           grep -Fq 'body.yb148[data-yb-mode="night"]' _builder/src/theme148.css
+          grep -q "__ybV149" _builder/src/hook149.js
+          grep -q "yibei_v149_todo_reminders_v1" _builder/src/hook149.js
+          grep -q "__yb149ApplyNotifyStatus" _builder/src/hook149.js
           grep -q "__m147ScheduleAfterReview" _builder/build/transform.js
           grep -q "__m147ApplyStyle" _builder/src/hook147.js
           grep -q "__m145UpcomingDue" _builder/src/hook145.js
@@ -53,7 +58,7 @@ jobs:
           grep -q "m145-notify-switch" _builder/src/hook145.js
           grep -q "animateParallaxPair" _builder/src/mobile.js
           grep -q "m147-in" _builder/src/mobile.js
-          echo "1.48 source verify ok"
+          echo "1.49 source verify ok"
 
       - name: 生成图标与页面
         run: |
@@ -61,10 +66,11 @@ jobs:
           node _builder/build/make-icons.js
           node _builder/build/transform.js
           node _builder/build/verify.js
-          grep -q "医背 1.48" _builder/index.html
-          grep -q "yibei-1.48-v1" _builder/sw.js
+          grep -q "医背 1.49" _builder/index.html
+          grep -q "yibei-1.49-v1" _builder/sw.js
+          grep -q "__ybV149" _builder/index.html
           ! grep -q "legacy-1.47" _builder/index.html
-          echo "1.48 build verify ok"
+          echo "1.49 build verify ok"
 
       - name: 拷到站点根目录并回写 mobile-src
         run: |
@@ -86,5 +92,5 @@ jobs:
           git config user.name 'yibei-builder'
           git config user.email 'builder@users.noreply.github.com'
           git add -A
-          git diff --cached --quiet || git commit -m "构建 1.48 网页正式版 PWA [skip ci]"
+          git diff --cached --quiet || git commit -m "构建 1.49 网页正式版 PWA [skip ci]"
           git push

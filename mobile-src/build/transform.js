@@ -30,57 +30,73 @@ function get(url, depth = 0) {
 }
 
 const BRIEF_SECTION = `
-医背 · AI 工作必读（1.48 移动端预览候选）
-最后更新：2026-12-21 ｜ 形态：单文件 PWA + 可离线重建源码 + iOS WebView 壳
-读取方式：搜索 AI_WORK_BRIEF，或读取 #ai-work-brief 的 textContent。完整交接说明见包内 README.md。
+医背 · AI 工作必读（1.49 · 当前版本）
+最后更新：2026-12-23 ｜ 形态：单文件 PWA + 可离线重建源码 + iOS WebView 壳
+读取方式：搜索 AI_WORK_BRIEF，或读取 #ai-work-brief 的 textContent。完整交接说明见包内 AI_HANDOFF.md / README.md。
 
-一、硬规则（每轮先讨论）
-- 用户每轮提出新优化/修改需求，先别改代码：用简明直白的话说明①能否做②打算怎么改③风险/取舍并给推荐，等用户确认再动手；已确认方案续改或修 bug 不重复讨论。
-- 改动前先读本段与实际代码，不凭记忆猜锚点；改完必须真实运行验证、无报错、不破坏既有功能；每次迭代同步更新本段与版本号（用户说“原地优化/不升版本”时不改版本号）。
+一、硬规则（预审 + 最小决策单 + 默认执行）
+- 收到新优化/修改清单，先快速预审可行性、真实需求与冲突：能直接做、可逆、低风险的部分直接进入执行，不再逐项等确认。
+- 只在确实有 1–3 个会改变方案的问题时发「最小决策单」：每题给推荐项、默认执行方案与后果，并注明“未回复则按推荐默认执行，可回滚”；其余事实与可行性直接说明，不凑问题。
+- 做不到或无法在本机验证的，必须直说原因与边界，不伪造可行性；用户回复决策或默认生效后执行，执行中只报里程碑与异常，不重复询问已确认内容。
+- 涉及删除数据、扩大范围、增加费用、不可逆改动、对外发布/账号权限等高风险操作，必须停下确认。
+- 需求要求先看样式方案（如新增主题）时，先出图片/动图预览，用户定案前不加入正式功能。
+- 改动前先读本段与实际代码，不凭记忆猜锚点；改完必须真实运行验证、无报错、不破坏既有功能；同步更新本段与版本号。
+- 版本规则：每次优化迭代版本号默认 +0.01（如 1.48 → 1.49 → 1.50），除非用户明确注明“不需要改变版本号/原地优化”；改版本号时标题、V 版本、sw.js 缓存名、manifest 版本需同步。
 - 保留用户数据：不清 localStorage、不重置回收站/备份；不要建议用户清除网站数据（会丢知识点）。
-- 当前 1.48 是网页预览候选：以 1.47 原版为底做选择性升级（不是 2.0 的版式）。用户确认预览后才上线 https://chenmoailw.github.io/；确认前不改线上，不做 IPA。线上当前仍是 1.47；2.0 的 v2 备份在 yibei-v2-release/，与 1.48 无关。
 
-二、1.48 改了什么
-- 主题：静笺（folio，6 强调色）、青岚（qinglan，新增）、经典（classic）；三套都支持日间/夜间。存储 yibei_v147_style={theme,accent,mode:'day'|'night'}。外观层 src/theme148.css（叠加在 1.47 的 theme147.css 之后）；由 src/hook148.js 的 __v148ApplyStyle / __v148RenderThemeGrid / applyTheme / openThemeModal / setupTheme 接管并重绑 __m147ApplyStyle 等旧名。主题弹窗是 3 张卡 + 显示模式 + 静笺强调色。
-- 评分（hook148 的 FSRS 段，__m148ScoreAttempt / __m148ScoreParts）：填空第一次独立答对 1.0、提示后答对 0.6、订正或再次尝试 0.4、看答案后 0.1；翻面记得 1.0、模糊 0.5、看提示的翻面 0.6、忘记或未评价 0。最终得分与每空/每卡明细以 __m148ScoreParts 为准。
-- 排期：FSRS-4.5（__m148ScheduleAfterReview）；unit.sched={s,d,reps,last}；覆盖 normalizeSched 保留小 s 与 last。参数在 __m148FSRS（目标回忆率 0.9、sMax 18、最长 365 天；四档 Again/Hard/Good/Easy，阈值 pass=60 / good=75 / easy=101）。结果卡与 history/lastResult 沿用 score 字段。
-- 备忘录：第 5 个底部导航“备忘”（data-view=memo；#view-memo 在 main 末尾、其他 view 之后）。待办 / 备忘 / 自由画板，本地存储键 yibei_v2_memo_v1（与 2.0 的备忘录互通，不碰 yibei_v1_state）。样式来自 2.0 theme200.css 的备忘录段，作用域 body.yb148，类名 .v2-*；JS 在 hook148.js 的备忘录段（__v148SwitchToMemo / renderMemo / 各 open*Sheet）。主题弹窗“显示模式”的切换走 __v148ToggleMode。
+二、1.49 改了什么（当前版本）
+- 工具栏：加粗/斜体/下划线/删除线/高亮/列表按钮支持再次点击取消选中，并补全 .active 与 aria-pressed 状态；高亮取消后不再残留黄色底。
+- 文字上下级：不再生成 blockquote/缩进框；点击上下级只在每行行首增删固定全角空格（默认每级 2 个全角空格）表示层级，下方可继续正常书写；旧引用框在编辑器内被样式中和。
+- 图片：工具栏「图片」弹出「拍照 / 从相册选择」；拍照入口带 capture=environment，iOS Info.plist 补 NSCameraUsageDescription、NSPhotoLibraryUsageDescription；照片/相册均先作为普通正文图片插入，不自动翻面；点普通图片可主动「设为翻面卡」，点图片翻面卡可「取消翻面」恢复普通图片。
+- 翻面展示：编辑页与抽背中的翻面答案保留原富文本、换行与段落，不再被压成一整行；抽背翻面弹窗同样使用清洗后的富文本答案。
+- 归纳夹：侧栏归纳夹行新增重命名按钮，支持同层重名校验，夹内内容不变。
+- 唯一编号：每个知识点拥有稳定且不重复的 4 位编号（大写字母+数字，去除 I/O/0/1），侧栏、编辑器与排期表改用唯一编号，原 order 仅作内部排序；侧栏仍保留上移/下移。
+- 导航图标：备忘录入口补齐经典主题未选中线性图标与选中态 3D 果冻图标，与其他入口一致。
+- 待办提醒：每条待办可设置日期+时间提醒；网页版保持页面打开时用应用内提示/浏览器通知，iPhone IPA 走原生 yibeiTodoNotify 一次性本地通知（应用关闭也由系统投递，需通知权限）。
+- 复习提醒：原生 yibeiNotify 改为按 web 计算的未来 14 天到期量表排一次性本地通知（兼容旧 due 字段），并回传授权状态到 web；设置页明确显示“未授权/被拒绝/已排 N 天”，提供「允许通知」「去 iPhone 设置开启」「重新排期」按钮。
+- 今日抽背：开始方式弹窗中的「最近记录」按钮替换为「提前复习」（只抽明天到期的知识点，无到期时禁用）；最近记录面板里的直接复习不受影响。
+- 复习档案：四项卡片改为学习指标——平均记忆稳定度（已学 unit 的 FSRS S 均值）、预计记忆保持率（按 R=(1+19*elapsed/(81*S))^-0.5 估算）、按期复习率（不晚于上次 nextReview 的复习占比）、连续学习天数（当前/最长/近 30 天活跃）。
+- 全局日夜切换：原备忘录标题区的日夜按钮移到 body 固定位置，在知识库/抽背/复习档案/备忘/我的五个主界面显示；设置页、编辑器打开时、抽背进行中与弹窗打开时隐藏。
+- 新主题：本轮先提供 2 套主题的图片预览方案，用户定案后再加入正式主题列表；新主题只做外观，功能与按键复刻现有主题。
 
 三、源码入口
-- 生成链同 1.47：build/base-1.33.html → build/transform.js 的 patchMobile() → 注入 CSS mobile + theme143 + theme144 + theme145 + theme147 + theme148；JS mobile + theme143..147.js；boot() 前注入 hook137…hook145 + hook147 + hook148。禁止直接改生成后的 index.html。改 src 或 transform 后 node build/transform.js。
-- 新增文件：src/hook148.js、src/theme148.css；qa/ 有 cdp.mjs、e2e.mjs、serve-web.mjs（本地无头浏览器回归）；_parts/ 是拼接 hook148/theme148 的源片段与脚本。1.47 原版源码保留在桌面 handoff 的 mobile-src 与 Git 历史。
-- 发布：网页源码在 chenmoailw/chenmoailw.github.io 的 mobile-src/，推 main 触发 Actions 重建并发布 GitHub Pages（https://chenmoailw.github.io/）。当前 1.48 尚未上线。iOS 壳本次未同步 IPA。
-- 数据键：state=yibei_v1_state（schema 3）、外观=yibei_v147_style、备忘录=yibei_v2_memo_v1、键盘锁、开机图等保留。
+- 生成链：build/base-1.33.html → build/transform.js 的 patchMobile() → 注入 CSS mobile + theme143 + theme144 + theme145 + theme147 + theme148 + theme149；JS mobile + theme143..147.js；boot() 前注入 hook137…hook145 + hook147 + hook148 + hook149。禁止直接改生成后的 index.html。
+- 1.49 新增：_parts/hook149.js、_parts/theme149.custom.css、_parts/assemble-149.mjs → 组装为 mobile-src/src/hook149.js、theme149.css；hook149 与 theme149 只做叠加补丁，不改 1.48 已验证核心。
+- 数据键：state=yibei_v1_state（schema 3）、外观=yibei_v147_style、备忘录=yibei_v2_memo_v1、待办提醒=yibei_v149_todo_reminders_v1（独立键，按 todoId 存时间戳，不写回 memo 对象）、键盘锁、开机图等保留。
+- 发布：网页源码在 chenmoailw/chenmoailw.github.io（app-web/ + mobile-src/），推 main 触发 Actions 重建并发布 GitHub Pages（https://chenmoailw.github.io/）。iOS 源码在 chenmoailw/yibei-ios，改 Swift/Info.plist 后推 main 触发 build-ipa（未签名，约 6.5 分钟），Release 产出 yibei-<版本>-ios-unsigned.ipa。
 
 四、已知验收与注意
-- FSRS 离线模拟（12000 条 × 365 天）已通过 6 项指标；1.48 沿用 v2 验证过的同一组 FSRS 参数。
-- 回归重点：三主题 × 日夜切换的存储与渲染；主题弹窗点选过渡；抽背独立答对 / 提示后答对 / 订正 / 看答案的评分；记得 / 模糊 / 忘记排期；备忘录待办增删改查、笔记自动保存、画板绘制保存删除；旧数据 sched 兼容；无 console/page error。
+- Windows 无法签名或真机验证 iPhone：相机拉起、iOS 本地通知、被拒绝后去系统设置等原生行为，必须在 iPhone 上授权后复核；本机只能回归网页端流程与静态检查。
+- 网页端不关闭页面时可触发浏览器通知/应用内提示；关闭页面后只有 iOS IPA 的原生本地通知能提醒。
+- 新增组件需复检三主题 × 日夜对比度，不破坏 1.48 的 FSRS、评分、主题与备忘录功能；无 console/page error。
 `;
 
 function injectBrief(html) {
-  html = html.replace('<title>医背 1.33 · 医学生的抽背备忘录</title>', '<title>医背 1.48 · 医学生的抽背备忘录（移动端）</title>');
-  html = html.replace('医背 1.33 — 面向医学生的知识点备忘录', '医背 1.48 移动端 — 面向医学生的知识点备忘录');
-  html = html.replace('医背 1.33 · 为医学生而作', '医背 1.48 · 为医学生而作');
-  html = html.replace(/SETTINGS · V 1\.(?:33|34|35|36|37|38|39|4[0-6])/g, 'SETTINGS · V 1.48');
-  html = html.replace('<span class="version-pill">V 1.33</span>', '<span class="version-pill">V 1.48</span>');
-  html = html.replace('<span>VERSION 1.33</span>', '<span>VERSION 1.48</span>');
-  html = html.replace("const APP_VERSION = '1.33';", "const APP_VERSION = '1.48';");
-  html = html.replace(/V 1\.4[0-6]<\/span>/g, 'V 1.48</span>');
+  html = html.replace('<title>医背 1.33 · 医学生的抽背备忘录</title>', '<title>医背 1.49 · 医学生的抽背备忘录（移动端）</title>');
+  html = html.replace('医背 1.33 — 面向医学生的知识点备忘录', '医背 1.49 移动端 — 面向医学生的知识点备忘录');
+  html = html.replace('医背 1.33 · 为医学生而作', '医背 1.49 · 为医学生而作');
+  html = html.replace(/SETTINGS · V 1\.(?:33|34|35|36|37|38|39|4[0-6])/g, 'SETTINGS · V 1.49');
+  html = html.replace('<span class="version-pill">V 1.49</span>', '<span class="version-pill">V 1.49</span>');
+  html = html.replace('<span>VERSION 1.49</span>', '<span>VERSION 1.49</span>');
+  html = html.replace("const APP_VERSION = '1.33';", "const APP_VERSION = '1.49';");
+  html = html.replace(/V 1\.4[0-6]<\/span>/g, 'V 1.49</span>');
   const open = /<script type="text\/plain" id="ai-work-brief"[^>]*>/;
   const m = html.match(open);
   must(!!m, '找不到 AI 必读块');
   const head = m[0]
-    .replace('data-version="1.33"', 'data-version="1.48"')
-    .replace('data-updated="2026-12-14"', 'data-updated="2026-12-21"');
+    .replace('data-version="1.33"', 'data-version="1.49"')
+    .replace('data-updated="2026-12-14"', 'data-updated="2026-12-23"');
   html = html.replace(m[0], head);
   const start = html.indexOf(head) + head.length;
   const end = html.indexOf('</script>', start);
   must(end > start, 'AI 必读块结构异常');
   const WORK_RULE = `
-【每次工作前先讨论 · 硬性规则（2026-12-20 起，优先级高于速度）】
-- 用户每提出一轮新的优化/修改需求，先不要直接动手改代码。先用简明、直白的话和用户沟通一轮（合作讨论，不单向输出）：① 能不能做（可行性）；② 准备怎么改（思路/方案）；③ 可能出现的问题、取舍或需要用户拍板的选择（有推荐就直接给推荐）。
-- 等用户确认后再动手；用户已确认的方案按确认内容执行。若只是继续已确认的修改或修 bug，不重复讨论。
-- 每次迭代同步更新本 AI 必读，防止长对话遗忘硬性要求；用户说“不产生新版本/原地优化”时不改版本号；改完必须真实运行验证，不破坏既有功能。
+【工作方式 · 预审 + 最小决策单 + 默认执行（2026-12-23 起，优先级高于速度）】
+- 收到优化清单先快速预审可行性、真实需求与冲突：可直接做、可逆、低风险的部分直接执行，不逐项等待确认。
+- 只在确实存在 1–3 个会改变方案的问题时发「最小决策单」：每题给推荐项、默认执行方案与后果，并注明“未回复按推荐默认执行，可回滚”；其余事实直接说明，不凑问题。
+- 做不到或本机无法验证的，必须直说原因和边界；执行中只报里程碑与异常，不重复问已确认内容。
+- 删除数据、扩大范围、增加费用、不可逆改动、对外发布/账号权限必须停下确认；新主题须先出图片/动图预览，定案后再加入。
+- 每次优化迭代版本号默认 +0.01（当前 1.49），除非用户注明不改版本号；改完必须真实运行验证并同步 AI 必读。
 `;
   return html.slice(0, start) + '\n' + WORK_RULE.trim() + '\n\n' + BRIEF_SECTION.trim() + '\n' + html.slice(end);
 }
@@ -1609,6 +1625,16 @@ function patchMobile(html) {
     '\n' + hook148 + '\n  boot();\n})();\n</script>',
     'hook-148');
 
+  // 14c) 1.49 行为钩子（工具栏/缩进/图片/编号/提醒/统计/全局日夜），在 hook148 之后、boot() 之前
+  const hook149Path = path.join(ROOT, 'src', 'hook149.js');
+  if (fs.existsSync(hook149Path)) {
+    const hook149 = fs.readFileSync(hook149Path, 'utf8');
+    html = replaceOnce(html,
+      '\n  boot();\n})();\n</script>',
+      '\n' + hook149 + '\n  boot();\n})();\n</script>',
+      'hook-149');
+  }
+
   // 15) 1.47 记忆分排期：替换 finalizeCurrentUnit 旧公式，并把记忆分写入 sched / lastResult / history / 结果卡
   html = replaceOnce(html,
 `    const X = unit.reviewCount || 0;
@@ -1730,6 +1756,8 @@ async function main() {
   if (fs.existsSync(theme147Path)) css += '\n' + fs.readFileSync(theme147Path, 'utf8');
   const theme148Path = path.join(ROOT, 'src', 'theme148.css');
   if (fs.existsSync(theme148Path)) css += '\n' + fs.readFileSync(theme148Path, 'utf8');
+  const theme149Path = path.join(ROOT, 'src', 'theme149.css');
+  if (fs.existsSync(theme149Path)) css += '\n' + fs.readFileSync(theme149Path, 'utf8');
   let js = fs.readFileSync(path.join(ROOT, 'src', 'mobile.js'), 'utf8');
   const jsThemePath = path.join(ROOT, 'src', 'theme143.js');
   if (fs.existsSync(jsThemePath)) js += '\n' + fs.readFileSync(jsThemePath, 'utf8');
