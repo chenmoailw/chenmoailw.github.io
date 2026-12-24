@@ -30,8 +30,8 @@ function get(url, depth = 0) {
 }
 
 const BRIEF_SECTION = `
-医背 · AI 工作必读（1.50 · 当前版本）
-最后更新：2026-12-24 ｜ 形态：单文件 PWA + 可离线重建源码 + iOS WebView 壳
+医背 · AI 工作必读（1.51 · 当前版本）
+最后更新：2026-12-25 ｜ 形态：单文件 PWA + 可离线重建源码 + iOS WebView 壳
 读取方式：搜索 AI_WORK_BRIEF，或读取 #ai-work-brief 的 textContent。完整交接说明见包内 AI_HANDOFF.md / README.md。
 
 一、硬规则（先理解 → 提可选方案 → 用户选定 → 自主执行）
@@ -40,50 +40,53 @@ const BRIEF_SECTION = `
 - 做不到或无法在本机验证的，必须直说原因与边界，不伪造可行性；涉及删除数据、扩大范围、增加费用、不可逆改动、对外发布/账号权限等高风险操作，仍须停下确认。
 - 新增主题/大改版：先理解用户要的是完整 UI 重设计（背景、卡片、按钮、导航、弹窗、图标质感都要有区分度），不是只换配色；按用户选定方向实现后，出真实截图/动图供验收。
 - 改动前先读本段与实际代码，不凭记忆猜锚点；改完必须真实运行验证、无报错、不破坏既有功能；同步更新本段与版本号。
-- 版本规则：每次优化迭代版本号默认 +0.01（如 1.49 → 1.50 → 1.51），除非用户明确注明“不需要改变版本号/原地优化”；改版本号时标题、V 版本、sw.js 缓存名、manifest 版本需同步。
+- 版本规则：每次优化迭代版本号默认 +0.01（如 1.50 → 1.51 → 1.52），除非用户明确注明“不需要改变版本号/原地优化”；改版本号时标题、V 版本、sw.js 缓存名、manifest 版本需同步。
 - 保留用户数据：不清 localStorage、不重置回收站/备份；不要建议用户清除网站数据（会丢知识点）。
 
-二、1.50 改了什么（当前版本）
-- 归纳夹改名：删除归纳夹列表中每个夹下方的编辑按钮，只保留「当前位置 / 当前归纳夹」卡片上的重命名按钮；支持同层重名校验，夹内内容不变。
-- 编辑界面标题栏：编辑区首行升级为独立大标题卡片（约 25px 加粗、至少两行高、浅色底卡 + 底部分隔线），与正文间隔约 24px；五套主题各有对应样式，顶部导航保持轻巧。
-- 文字上下级（共 3 层）：第 1 级（药物作用）→ 第 2 级（详细作用）→ 第 3 级（更细说明），最多往下分 2 次；回车新行默认与当前行同级；工具栏按钮改为「下级 / 上级」带文字，只增删行首固定全角空格（每级 2 个），不加任何框；第 3 级自动禁用「下级」，第 1 级自动禁用「上级」。
-- 全局日夜切换按钮：同一 SVG 连续变形——**日间显示深色月牙配浅色按键底**，**夜间显示浅色太阳配深色按键底**（表示“点它切到另一种模式”）；点击时月牙缺口旋转缩没、日轮展开、光芒自中心旋出，约 0.62 秒弹性缓动，不跳变；仍只在五个主界面显示。
-- 两套完整新主题（与静笺、青岚、经典并列，共 5 套）：
-  · 极光 aurora：流体极光渐变背景、磨砂玻璃卡片、胶囊导航与渐变发光按钮、玻璃工具栏与弹窗；日间清透、夜间深空发光。
-  · 手账 paper：米黄横线/点阵纸背景、和纸胶带、撕纸与虚线边框、贴纸硬阴影按钮、便签纸统计卡、活页/印章式导航与弹窗、手写衬线标题；夜间深棕纸。
-  两套主题功能、按键、设置项完全复刻既有主题；主题弹窗提供 5 张主题卡，选择只保存在本机。
-- 主题弹窗文案更新；旧“只改变强调色”的说明删除。
+二、1.51 改了什么（当前版本）
+- 知识点编码只作内部识别：编辑器编号、复习档案排期编号全部隐藏；知识库卡片前的编码换成 24 枚（6 外形 × 4 配色）精致徽章，按知识点固定映射、不重排；抽背/复习档案不显示徽章。
+- 三级上下级补全：使用下级后回车新行继续继承同级（1.50 已有）；行首退格一次退回一整级（2 个全角空格），行中退格不误退；最多 3 级不变。
+- 正文图片点击放大：编辑页、抽背、翻面卡、答案富文本里的图片均可打开全屏放大层，支持双指缩放、双击放大/还原、拖拽、滚轮与关闭；编辑页可一键转「设为翻面卡 / 管理翻面」。
+- 未设题定位：挖空和翻面都没有才算未设题；知识库导航键左上角显示全库未设题总数（变返回键也显示），每个包含未设题点的祖先归纳夹图标左上角显示递归累计数；当前归纳夹卡片与回收站不显示，0 隐藏，随编辑实时刷新。
+- 复习通知修复：iOS 原生在 WebView 就绪后重发权限/排期状态，首次授权后可正常排未来 30 天本地通知；已授权时设置页提供「5 秒后测试通知」；前后台自动重排，每日保底提醒（当日无到期也会提醒可提前复习）。
+- 挖空跳过标点：选中一段文字时只挖中文/英文/数字（含希腊字母、拉丁扩展），标点、空格、换行保留在正文；长选区拆成多处纯文字挖空。
+- 备忘录增强：有待办未完成时，底部导航「备忘」键左上角显示未完成数量角标；经典/手账主题的备忘录选中果冻图标改为与其他导航一致的一体圆章 blob 造型；备忘录返回/删除按钮固定悬浮在屏幕左上/右上角，不随键盘与弹层移动。
+- 点击挖空/翻面（未选文字）不改变键盘状态：编辑区保持可编辑、工具栏按钮不再抢焦点，键盘开着继续开、关着仍关；已选文字直接转换也不主动收键盘。
+- 极光/静笺/青岚主题导航独立重做（非只换色）：静笺=宣纸书签页签+罗盘墨线+朱砂点；青岚=青玉云岛+云朵/水波纹+青玉果冻；极光=星环玻璃 Dock+极光弧/流动光带+环绕星点；三套图标层、选中浮起果冻动画、容器与角标样式均不同。
+- 字体颜色按钮 A：色板选色、恢复默认、清除格式或移动光标后，按钮上的 A 与下划线颜色实时同步为当前文字颜色。
+- 抽背导航角标上移到图标右上外侧，不再遮挡图标。
+- 设置新增「灵动岛显示」：iOS 16.2+ 通过 Live Activity 在灵动岛实时显示应用图标（最大化/最小化均由系统提供）；关闭立即结束。系统限制：仅前台可发起，活跃约 8 小时/锁屏最多约 12 小时，展开收起由用户/系统控制；免费签名带 Widget Extension 有安装兼容风险。
 
 三、源码入口
-- 生成链：build/base-1.33.html → build/transform.js 的 patchMobile() → 注入 CSS mobile + theme143 + theme144 + theme145 + theme147 + theme148 + theme149 + theme150；JS mobile + theme143..147.js；boot() 前注入 hook137…hook145 + hook147 + hook148 + hook149 + hook150。禁止直接改生成后的 index.html。
-- 1.50 新增：src/theme150.css（五主题标题卡与日夜变形 Orb 全局样式 + 极光/手账两套完整皮肤）、src/hook150.js（回车同级、上下级按钮文案、Orb 新 SVG 结构）；同时改 src/hook149.js（三级缩进、删除列表改名按钮）与 src/hook148.js（五主题注册/弹窗）。
-- 数据键：state=yibei_v1_state（schema 3）、外观=yibei_v147_style（theme 可为 folio/qinglan/classic/aurora/paper）、备忘录=yibei_v2_memo_v1、待办提醒=yibei_v149_todo_reminders_v1、键盘锁、开机图等保留。
+- 生成链：build/base-1.33.html → build/transform.js 的 patchMobile() → 注入 CSS mobile + theme143 + theme144 + theme145 + theme147 + theme148 + theme149 + theme150 + theme151；JS mobile + theme143..147.js；boot() 前注入 hook137…hook145 + hook147 + hook148 + hook149 + hook150 + hook151。禁止直接改生成后的 index.html。
+- 1.51 新增：src/theme151.css（三主题导航艺术层/徽章/图片放大层/备忘录悬浮按钮/灵动岛卡片）、src/hook151.js（14 项行为）、src/mobile.js（挖空/翻面保持键盘焦点与可编辑）；同时改 hook149.js（30 天通知与测试通知按钮、排期表去编号）与 iOS YibeiLiveWidget 扩展。
+- 数据键：state=yibei_v1_state（schema 3，新增 settings.liveActivityEnabled）、外观=yibei_v147_style（theme 可为 folio/qinglan/classic/aurora/paper）、备忘录=yibei_v2_memo_v1、待办提醒=yibei_v149_todo_reminders_v1、键盘锁、开机图等保留。
 - 发布：网页源码在 chenmoailw/chenmoailw.github.io（根目录成品 + mobile-src/ 源码），推 main 触发 Actions 重建并发布 GitHub Pages（https://chenmoailw.github.io/）。iOS 源码在 chenmoailw/yibei-ios，改 Swift/Info.plist 后推 main 触发 build-ipa（未签名，约 6.5 分钟），Release 产出 yibei-<版本>-ios-unsigned.ipa。
 
 四、已知验收与注意
 - 五套主题 × 日夜 = 10 种外观都需检查对比度与功能；主题是完整 UI 设计差异，不是只换配色。
 - 上下级只针对正文行，标题行不参与缩进；列表项（ul/ol）保留原列表逻辑；第 3 级禁用「下级」、第 1 级禁用「上级」。
 - 实时观测台运行在原 Windows 本地，云电脑无法访问其回环端口；在云端开发时以真实运行截图、录屏/动图、自动化回归结果交付，不伪造 Live 更新。
-- Windows 无法签名或真机验证 iPhone：相机拉起、iOS 本地通知、被拒绝后去系统设置等原生行为，必须在 iPhone 上授权后复核；本机只能回归网页端流程与静态检查。
+- Windows 无法签名或真机验证 iPhone：相机拉起、iOS 本地通知、灵动岛显示、实时活动权限与签名安装等原生行为，必须在 iPhone 上授权后复核；本机只能回归网页端流程与静态检查。
 - 网页端不关闭页面时可触发浏览器通知/应用内提示；关闭页面后只有 iOS IPA 的原生本地通知能提醒。
-- 新增组件需复检五主题 × 日夜对比度，不破坏 1.48/1.49 的 FSRS、评分、主题、上下级、图片、提醒与备忘录功能；无 console/page error。
+- 新增组件需复检五主题 × 日夜对比度，不破坏 1.48/1.49/1.50 的 FSRS、评分、主题、上下级、图片、提醒与备忘录功能；无 console/page error。iOS 16.2+ 灵动岛依赖系统 Live Activity；免费 Apple ID 签名含扩展的 IPA 若安装失败请保留旧版回退。
 `;
 
 function injectBrief(html) {
-  html = html.replace(/<title>医背 1\.\d+ · 医学生的抽背备忘录(?:（移动端）)?<\/title>/, '<title>医背 1.50 · 医学生的抽背备忘录（移动端）</title>');
-  html = html.replace(/医背 1\.\d+ (?:移动端 )?— 面向医学生的知识点备忘录/, '医背 1.50 移动端 — 面向医学生的知识点备忘录');
-  html = html.replace(/医背 1\.\d+ · 为医学生而作/, '医背 1.50 · 为医学生而作');
-  html = html.replace(/SETTINGS · V 1\.\d+/g, 'SETTINGS · V 1.50');
-  html = html.replace(/<span class="version-pill">V [\d.]+<\/span>/, '<span class="version-pill">V 1.50</span>');
-  html = html.replace(/<span>VERSION [\d.]+<\/span>/, '<span>VERSION 1.50</span>');
-  html = html.replace(/const APP_VERSION = '[^']*';/, "const APP_VERSION = '1.50';");
-  html = html.replace(/V 1\.\d+<\/span>/g, 'V 1.50</span>');
+  html = html.replace(/<title>医背 1\.\d+ · 医学生的抽背备忘录(?:（移动端）)?<\/title>/, '<title>医背 1.51 · 医学生的抽背备忘录（移动端）</title>');
+  html = html.replace(/医背 1\.\d+ (?:移动端 )?— 面向医学生的知识点备忘录/, '医背 1.51 移动端 — 面向医学生的知识点备忘录');
+  html = html.replace(/医背 1\.\d+ · 为医学生而作/, '医背 1.51 · 为医学生而作');
+  html = html.replace(/SETTINGS · V 1\.\d+/g, 'SETTINGS · V 1.51');
+  html = html.replace(/<span class="version-pill">V [\d.]+<\/span>/, '<span class="version-pill">V 1.51</span>');
+  html = html.replace(/<span>VERSION [\d.]+<\/span>/, '<span>VERSION 1.51</span>');
+  html = html.replace(/const APP_VERSION = '[^']*';/, "const APP_VERSION = '1.51';");
+  html = html.replace(/V 1\.\d+<\/span>/g, 'V 1.51</span>');
   const open = /<script type="text\/plain" id="ai-work-brief"[^>]*>/;
   const m = html.match(open);
   must(!!m, '找不到 AI 必读块');
   const head = m[0]
-    .replace(/data-version="[^"]*"/, 'data-version="1.50"')
-    .replace(/data-updated="[^"]*"/, 'data-updated="2026-12-24"');
+    .replace(/data-version="[^"]*"/, 'data-version="1.51"')
+    .replace(/data-updated="[^"]*"/, 'data-updated="2026-12-25"');
   html = html.replace(m[0], head);
   const start = html.indexOf(head) + head.length;
   const end = html.indexOf('</script>', start);
@@ -94,7 +97,7 @@ function injectBrief(html) {
 - 取消上一版的预审自动推进规则；用户选定后不逐项重复确认，减少用户盯工作状态的频率，只在关键里程碑、异常、完成时汇报。
 - 做不到或本机无法验证的，必须直说原因和边界；新主题/大改版必须先理解用户要的是完整 UI 重设计而不是只换配色，按选定方向实现后给真实截图/动图验收。
 - 删除数据、扩大范围、增加费用、不可逆改动、对外发布/账号权限必须停下确认。
-- 每次优化迭代版本号默认 +0.01（当前 1.50），除非用户注明不改版本号；改完必须真实运行验证并同步 AI 必读。
+- 每次优化迭代版本号默认 +0.01（当前 1.51），除非用户注明不改版本号；改完必须真实运行验证并同步 AI 必读。
 `;
   return html.slice(0, start) + '\n' + WORK_RULE.trim() + '\n\n' + BRIEF_SECTION.trim() + '\n' + html.slice(end);
 }
@@ -1643,6 +1646,16 @@ function patchMobile(html) {
       'hook-150');
   }
 
+  // 14e) 1.51 行为钩子（徽章/缩进退格/图片放大/未设题角标/备忘录悬浮/字体色A/灵动岛设置等），在 hook150 之后、boot() 之前
+  const hook151Path = path.join(ROOT, 'src', 'hook151.js');
+  if (fs.existsSync(hook151Path)) {
+    const hook151 = fs.readFileSync(hook151Path, 'utf8');
+    html = replaceOnce(html,
+      '\n  boot();\n})();\n</script>',
+      '\n' + hook151 + '\n  boot();\n})();\n</script>',
+      'hook-151');
+  }
+
   // 15) 1.47 记忆分排期：替换 finalizeCurrentUnit 旧公式，并把记忆分写入 sched / lastResult / history / 结果卡
   html = replaceOnce(html,
 `    const X = unit.reviewCount || 0;
@@ -1768,6 +1781,8 @@ async function main() {
   if (fs.existsSync(theme149Path)) css += '\n' + fs.readFileSync(theme149Path, 'utf8');
   const theme150Path = path.join(ROOT, 'src', 'theme150.css');
   if (fs.existsSync(theme150Path)) css += '\n' + fs.readFileSync(theme150Path, 'utf8');
+  const theme151Path = path.join(ROOT, 'src', 'theme151.css');
+  if (fs.existsSync(theme151Path)) css += '\n' + fs.readFileSync(theme151Path, 'utf8');
   let js = fs.readFileSync(path.join(ROOT, 'src', 'mobile.js'), 'utf8');
   const jsThemePath = path.join(ROOT, 'src', 'theme143.js');
   if (fs.existsSync(jsThemePath)) js += '\n' + fs.readFileSync(jsThemePath, 'utf8');
@@ -1809,7 +1824,7 @@ async function main() {
 
   // 3. 头部：CSP + manifest + 图标
   const head = `
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://miaoda.feishu.cn https://*.feishucdn.com; img-src 'self' data: blob:; font-src 'self' data: https://miaoda.feishu.cn https://*.feishucdn.com; connect-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://miaoda.feishu.cn https://*.feishucdn.com; img-src 'self' data: blob:; font-src 'self' data: https://miaoda.feishu.cn https://*.feishucdn.com; connect-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#FBF6E8">
 <meta name="mobile-web-app-capable" content="yes">

@@ -10,7 +10,7 @@
   window.__ybV149Booted = true;
   document.body.classList.add('yb149');
 
-  var APP_VER = '1.50';
+  var APP_VER = '1.51';
   var INDENT_UNIT = '\u3000\u3000';           /* 每级 2 个全角空格 */
   var REMIND_KEY = 'yibei_v149_todo_reminders_v1';
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -1260,7 +1260,8 @@
         var u = sorted[i];
         if (!u) return;
         var code = unitCodeOf(u);
-        span.innerHTML = String(span.innerHTML).replace(/NO\.\d+/i, 'ID <span class="v149-code-inline">' + esc(code) + '</span>');
+        /* 1.51：排期表内部编号不对外展示，直接移除 NO.xx 段 */
+        span.innerHTML = String(span.innerHTML).replace(/NO\.\d+\s*·?\s*/i, '').replace(/^\s*·\s*/, '');
       });
     } catch (e) {
       try { console.warn('[yibei149] stats', e); } catch (e2) {}
@@ -1636,11 +1637,18 @@
     var today = todayKey();
     var days = [];
     var dueList = [];
-    try { dueList = reviewableUnits().filter(function (u) { return u && unitReviewItemCount(u) > 0 && u.nextReview; }); } catch (e) {}
-    for (var i = 0; i < 14; i++) {
+    var total = 0;
+    try {
+      var all = reviewableUnits().filter(function (u) { return u && unitReviewItemCount(u) > 0; });
+      total = all.length;
+      dueList = all.filter(function (u) { return u.nextReview; });
+    } catch (e) {}
+    if (total <= 0) return days;
+    /* 1.51：固定排未来 30 天；当日无到期也保留一条保底提醒（due=0） */
+    for (var i = 0; i < 30; i++) {
       var key = addDaysKey(today, i);
       var n = dueList.filter(function (u) { return String(u.nextReview) <= key; }).length;
-      if (n > 0) days.push({ date: key, due: n });
+      days.push({ date: key, due: n });
     }
     return days;
   }
@@ -1665,7 +1673,7 @@
     var text = '';
     var tone = '';
     if (!enabled) {
-      text = '复习提醒已关闭。打开开关后，系统会按到期量安排未来 14 天的本地通知。';
+      text = '复习提醒已关闭。打开开关后，系统会按到期量安排未来 30 天的本地通知。';
     } else if (!native) {
       text = '网页版不会在关闭页面后弹系统通知；iPhone IPA 版可排系统本地通知。';
       tone = 'warn';
@@ -1684,7 +1692,7 @@
       } else if (n.pending > 0) {
         text = '已排好 ' + n.pending + ' 个系统本地通知（权限正常）。';
       } else if (payload && payload.total > 0) {
-        text = '系统通知已授权；当前未来 14 天没有排到期的知识点，有新复习安排时会自动写入。';
+        text = '系统通知已授权；当前未来 30 天没有排到期的知识点，有新复习安排时会自动写入。';
       } else {
         text = '系统通知已授权；目前还没有可抽背的知识点，设题并完成后会按到期日提醒。';
       }
@@ -1713,6 +1721,7 @@
           btns += '<button type="button" class="v149-notify-btn" data-v149-notify="allow">允许通知</button>';
         }
         if (n && n.status === 'authorized') {
+          btns += '<button type="button" class="v149-notify-btn" data-v149-notify="test">5 秒后测试通知</button>';
           btns += '<button type="button" class="v149-notify-btn" data-v149-notify="refresh">重新排期</button>';
         }
       }
@@ -1735,6 +1744,15 @@
       window.__v149ForceRequestAuth = true;
       try { __m145SendSystemNotify(); } catch (err) {}
       setTimeout(function () { window.__v149ForceRequestAuth = false; }, 1200);
+    } else if (act === 'test') {
+      try {
+        if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.yibeiNotifyTest) {
+          window.webkit.messageHandlers.yibeiNotifyTest.postMessage({ seconds: 5 });
+          toast('已安排 5 秒后测试通知，可锁屏或回到桌面查看', 'success', 3200);
+        } else {
+          toast('当前环境不支持系统测试通知（需 iPhone IPA 版）', 'info', 2600);
+        }
+      } catch (err) {}
     }
   }, true);
   window.__yb149ApplyNotifyStatus = function (st) {

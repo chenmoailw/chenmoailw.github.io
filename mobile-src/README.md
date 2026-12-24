@@ -1,4 +1,4 @@
-# 医背 · 移动端 PWA 源码（1.50）
+# 医背 · 移动端 PWA 源码（1.51）
 
 面向 iPhone（CSS 402×874，兼容 ≤820px）的移动端壳工程。以 `build/base-1.33.html` 为只读基线，由 `build/transform.js` 注入各层适配，生成单文件 PWA `index.html`。
 
@@ -14,14 +14,14 @@ npm run pack:web -- ../app-web    # 生成可直接部署的 web 目录（manife
 python3 -m http.server 4173 -d .  # 本地预览 http://127.0.0.1:4173/index.html
 ```
 
-浏览器端回归位于外层 `../qa/e2e150.cjs`（109 项断言）、`../qa/shoot150.cjs`（32 张主题截图）、`../qa/gif150.cjs`（日月变形帧）——需要 Playwright 与 Chromium，不在本目录内。
+浏览器端回归位于外层 `../qa/e2e151.cjs`（175 项断言，含 A–F 历史回归与 1.51 专项）、`../qa/shoot150.cjs`（五主题截图）——需要 Playwright 与 Chromium，不在本目录内。
 
 ## 目录
 
 - `build/base-1.33.html`：只读基线，不直接改。
 - `build/transform.js`：构建脚本；注入 CSS/JS、AI 必读、五主题能力、标题卡与版本/标题/缓存号同步。
 - `build/prepare-web.js`：整理部署目录，把 manifest 引用统一为 `manifest.json`。
-- `build/verify.js`：无依赖自检（1.50）。
+- `build/verify.js`：无依赖自检（1.51）。
 - `build/sim-scheduler.js` / `build/sim-report-1.47.txt`：排期模拟脚本与报告（不参与构建）。
 - `src/mobile.css`、`src/mobile.js`：基础适配、知识库/编辑/抽背/转场/滑动等。
 - `src/theme143.*`、`theme144.*`、`theme145.*`：1.43–1.46 各视觉/行为层；1.47 起作为「经典」外观基础保留。
@@ -33,9 +33,10 @@ python3 -m http.server 4173 -d .  # 本地预览 http://127.0.0.1:4173/index.htm
 - `src/hook150.js`（1.50 新增）：回车同级、上下级按钮「下级/上级」文字、日月变形 SVG 结构与状态监听。
 - `src/theme148.css`、`theme149.css`：青岚/夜间与 1.49 视觉层。
 - `src/theme150.css`（1.50 新增，约 1700 行）：全局大标题卡、上下级按钮、太阳/月牙 Orb 全局动画 + 极光、手账两套完整皮肤 + 对比度修复。
-- `sw.js` / `manifest.webmanifest` / `icon-192.png` / `icon-512.png`：PWA 外壳与图标。缓存名 `yibei-1.50-v2`（版本号仍 1.50，缓存修订）。
+- `src/hook151.js` / `src/theme151.css`（1.51 新增）：知识点随机徽章、未设题递归角标、图片放大层、行首整级退格、挖空跳过标点、备忘录悬浮按钮与待办角标、字体颜色 A 联动、静笺/青岚/极光三主题专属导航与灵动岛设置卡。
+- `sw.js` / `manifest.webmanifest` / `icon-192.png` / `icon-512.png`：PWA 外壳与图标。缓存名 `yibei-1.51-v1`（版本号 1.51）。
 
-## 当前不可回退要点（1.50）
+## 当前不可回退要点（1.51）
 
 1. **五套外观**：`folio` 静笺（6 种强调色）、`qinglan` 青岚、`classic` 经典、`aurora` 极光、`paper` 手账；存储键 `yibei_v147_style`（`{theme, accent, mode}`），`body.dataset.ybTheme` 对 `qinglan` 映射回 `folio` 以复用旧样式，而 `aurora/paper` 使用真实 theme id。
 2. **主题是完整 UI 设计差异**，不允许只换配色；新增组件需在五主题 × 日/夜下检查对比度。

@@ -1844,8 +1844,7 @@
     clearSelMode();
     selMode.kind = kind;
     document.body.classList.add('m-sel-pending');
-    var ed = document.getElementById('editorContent');
-    if (ed) ed.setAttribute('contenteditable', 'false');
+    /* 1.51：进入待选不再把编辑区切成 contenteditable=false（会强制收起键盘）；保持原键盘状态 */
     var btn = document.getElementById(kind === 'cloze' ? 'clozeBtn' : 'flipBtn');
     if (btn) { btn.classList.add('m-tool-pending'); btn.setAttribute('aria-pressed', 'true'); }
     toast('请点击要' + (kind === 'cloze' ? '挖空' : '翻面') + '的文字位置，选好后可拖动两端微调', 'info', 2800);
@@ -2013,6 +2012,46 @@
       finalizeSelMode();
     });
 
+    /* 1.51：点工具栏挖空/翻面时不让按钮抢走编辑区焦点（键盘开着继续开、关着仍关） */
+    var lastToolbarClickAt = 0;
+    var toolbarPointerDownAt = 0;
+    document.addEventListener('pointerdown', function (e) {
+      if (!mq.matches || !isEditorOpen() || kbLocked) return;
+      var t = e.target;
+      if (!t || !t.closest || !t.closest('#clozeBtn,#flipBtn')) return;
+      var ed = document.getElementById('editorContent');
+      var ae = document.activeElement;
+      if (!ed || !ae) return;
+      if (ae === ed || ed.contains(ae) || (ae.closest && ae.closest('[data-cloze],[data-flip]'))) {
+        e.preventDefault();
+        toolbarPointerDownAt = Date.now();
+      }
+    }, true);
+    document.addEventListener('mousedown', function (e) {
+      if (!mq.matches || !isEditorOpen() || kbLocked) return;
+      var t = e.target;
+      if (!t || !t.closest || !t.closest('#clozeBtn,#flipBtn')) return;
+      var ed = document.getElementById('editorContent');
+      var ae = document.activeElement;
+      if (!ed || !ae) return;
+      if (ae === ed || ed.contains(ae) || (ae.closest && ae.closest('[data-cloze],[data-flip]'))) {
+        e.preventDefault();
+      }
+    }, true);
+    /* iOS 等触屏环境：pointerdown 被阻止后可能不派发 click；若 320ms 内没有 click 则补一次 */
+    document.addEventListener('pointerup', function (e) {
+      if (!toolbarPointerDownAt || e.pointerType === 'mouse') return;
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var tb = t.closest('#clozeBtn,#flipBtn');
+      if (!tb) return;
+      var downAt = toolbarPointerDownAt;
+      toolbarPointerDownAt = 0;
+      window.setTimeout(function () {
+        if (lastToolbarClickAt < downAt) handleChipToolbar(tb.id === 'clozeBtn' ? 'cloze' : 'flip');
+      }, 320);
+    }, true);
+
     /* 工具栏挖空/翻面键：捕获阶段先于原逻辑，决定直接转换还是进入待选 */
     document.addEventListener('click', function (e) {
       if (!mq.matches || !isEditorOpen()) return;
@@ -2023,6 +2062,8 @@
       e.preventDefault();
       e.stopPropagation();
       if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      lastToolbarClickAt = Date.now();
+      toolbarPointerDownAt = 0;
       handleChipToolbar(tb.id === 'clozeBtn' ? 'cloze' : 'flip');
     }, true);
 
