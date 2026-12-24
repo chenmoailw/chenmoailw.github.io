@@ -69,7 +69,7 @@ jobs:
           grep -q "__ybV151" _builder/src/hook151.js
           grep -q "yibeiLiveActivity" _builder/src/hook151.js
           grep -q "yibeiNotifyTest" _builder/src/hook149.js
-          grep -q "v151-badge-svg" _builder/src/theme151.css
+          grep -q "v151-unit-badge" _builder/src/theme151.css
           grep -q "MAX_INDENT_LEVEL = 2" _builder/src/hook149.js
           grep -q "v150-orb-morph" _builder/src/hook150.js
           grep -q "v150-hier-txt" _builder/src/hook150.js
