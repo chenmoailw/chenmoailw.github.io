@@ -20,16 +20,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: 应用 1.50 修订覆盖包（一次性）
-        run: |
-          set -e
-          curl -fsSL --retry 3 --max-time 90 "https://aka.doubaocdn.com/s/TV5C2t6i1W" -o /tmp/yb150b.zip
-          unzip -oq /tmp/yb150b.zip -d .
-          grep -q "yibei-1.50-v2" mobile-src/sw.js
-          grep -q -- "--v150-orb-moon" mobile-src/src/theme150.css
-          grep -q "data-yb-orb-icon" mobile-src/src/hook150.js
-          echo "1.50 修订覆盖包已应用"
-
       - name: 准备构建物料（1.50 移动端，mobile-src 自包含离线构建）
         run: |
           set -e
