@@ -146,7 +146,7 @@
     try { if (window.__yb149Indent) window.__yb149Indent.sync(); } catch (e) {}
   }
 
-  /* ---------- 2. 日夜按钮：太阳（白）/ 月牙（黑）同一图形连续变形 ---------- */
+  /* ---------- 2. 日夜按钮：日间 = 深色月牙（浅底）/ 夜间 = 浅色太阳（深底），同一图形连续变形 ---------- */
   var ORB_SVG =
     '<span class="v150-orb-stage" aria-hidden="true">' +
       '<svg class="v150-orb-svg" viewBox="0 0 48 48" focusable="false">' +
@@ -170,6 +170,7 @@
       orb.classList.add('v150-orb');
     }
     var night = document.body.getAttribute('data-yb-mode') === 'night';
+    orb.setAttribute('data-yb-orb-icon', night ? 'sun' : 'moon');
     orb.setAttribute('aria-pressed', night ? 'true' : 'false');
     orb.setAttribute('aria-label', night ? '切换到日间模式（当前夜间）' : '切换到夜间模式（当前日间）');
     orb.setAttribute('title', night ? '日间模式' : '夜间模式');
@@ -180,7 +181,9 @@
         var orb = $('#v2SkinOrb');
         if (!orb) return;
         var night = document.body.getAttribute('data-yb-mode') === 'night';
+        orb.setAttribute('data-yb-orb-icon', night ? 'sun' : 'moon');
         orb.setAttribute('aria-pressed', night ? 'true' : 'false');
+        orb.setAttribute('aria-label', night ? '切换到日间模式（当前夜间）' : '切换到夜间模式（当前日间）');
       });
       mo.observe(document.body, { attributes: true, attributeFilter: ['data-yb-mode'] });
     } catch (e) {}

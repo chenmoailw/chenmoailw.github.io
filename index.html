@@ -33,7 +33,7 @@
 - 归纳夹改名：删除归纳夹列表中每个夹下方的编辑按钮，只保留「当前位置 / 当前归纳夹」卡片上的重命名按钮；支持同层重名校验，夹内内容不变。
 - 编辑界面标题栏：编辑区首行升级为独立大标题卡片（约 25px 加粗、至少两行高、浅色底卡 + 底部分隔线），与正文间隔约 24px；五套主题各有对应样式，顶部导航保持轻巧。
 - 文字上下级（共 3 层）：第 1 级（药物作用）→ 第 2 级（详细作用）→ 第 3 级（更细说明），最多往下分 2 次；回车新行默认与当前行同级；工具栏按钮改为「下级 / 上级」带文字，只增删行首固定全角空格（每级 2 个），不加任何框；第 3 级自动禁用「下级」，第 1 级自动禁用「上级」。
-- 全局日夜切换按钮：重绘为同一 SVG 连续变形——日间为实心白色太阳配深色圆底，夜间为纯黑月牙配浅色圆底；点击时太阳光线旋转收拢、月牙从圆弧中切出，约 0.55–0.64 秒弹性缓动，不跳变；仍只在五个主界面显示。
+- 全局日夜切换按钮：同一 SVG 连续变形——**日间显示深色月牙配浅色按键底**，**夜间显示浅色太阳配深色按键底**（表示“点它切到另一种模式”）；点击时月牙缺口旋转缩没、日轮展开、光芒自中心旋出，约 0.62 秒弹性缓动，不跳变；仍只在五个主界面显示。
 - 两套完整新主题（与静笺、青岚、经典并列，共 5 套）：
   · 极光 aurora：流体极光渐变背景、磨砂玻璃卡片、胶囊导航与渐变发光按钮、玻璃工具栏与弹窗；日间清透、夜间深空发光。
   · 手账 paper：米黄横线/点阵纸背景、和纸胶带、撕纸与虚线边框、贴纸硬阴影按钮、便签纸统计卡、活页/印章式导航与弹窗、手写衬线标题；夜间深棕纸。
@@ -8319,9 +8319,16 @@ body.yb149[data-yb-theme="folio"] .main-nav .nav-btn[data-view="memo"] .nav-icon
 
 /* ---------- 全局变量（默认值，被各主题覆盖） ---------- */
 body.yb150{
-  --v150-orb-day:#24322f;
-  --v150-orb-night:#f6efdf;
+  /* 日间：浅色按键底 + 深色月牙；夜间：深色按键底 + 浅色太阳 */
+  --v150-orb-day:#f6efdf;
+  --v150-orb-night:#24322f;
   --v150-orb-bg:var(--v150-orb-day);
+  --v150-orb-moon:#0d0e12;
+  --v150-orb-sun:#ffffff;
+  --v150-orb-ring:rgba(24,21,16,.14);
+  --v150-orb-ring-night:rgba(255,255,255,.28);
+  --v150-orb-shadow:0 10px 24px -12px rgba(24,21,16,.42),inset 0 1px 0 rgba(255,255,255,.92);
+  --v150-orb-shadow-night:0 10px 26px -10px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.22);
   --v150-title-font:var(--sans,"PingFang SC","Microsoft YaHei",system-ui,sans-serif);
   --v150-title-bg:var(--surface-soft,#f7f2e4);
   --v150-title-border:rgba(24,21,16,.14);
@@ -8462,72 +8469,75 @@ body.yb150 #editorWorkspace #editorToolbar .tool-btn:disabled{
 body.yb150 #editorWorkspace #editorToolbar .tool-btn:disabled:active{transform:none!important}
 
 /* ==========================================================================
-   全局：日夜按钮 —— 白色太阳 / 黑色月牙 同一图形连续变形
+   全局：日夜按钮 —— 日间显示深色月牙（浅底），夜间显示浅色太阳（深底）
+   同一 SVG 连续变形：月牙圆弧展开成完整日轮，光芒自中心旋出
    ========================================================================== */
 body.yb150 #v2SkinOrb.v149-global-orb{
   background:var(--v150-orb-bg)!important;
-  color:#fff!important;
-  border:1.5px solid var(--v150-orb-ring,rgba(255,255,255,.28))!important;
-  box-shadow:var(--v150-orb-shadow,0 10px 26px -10px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.22))!important;
+  color:var(--v150-orb-moon)!important;
+  border:1.5px solid var(--v150-orb-ring,rgba(24,21,16,.14))!important;
+  box-shadow:var(--v150-orb-shadow,0 10px 24px -12px rgba(24,21,16,.42),inset 0 1px 0 rgba(255,255,255,.92))!important;
   overflow:hidden!important;
   padding:0!important;
-  transition:transform .45s cubic-bezier(.34,1.45,.64,1),background .55s ease,box-shadow .55s ease!important;
+  transition:transform .45s cubic-bezier(.34,1.45,.64,1),background .58s cubic-bezier(.4,0,.2,1),box-shadow .58s ease,border-color .58s ease!important;
 }
 body.yb150 #v2SkinOrb.v149-global-orb:active{transform:scale(.88) rotate(-12deg)!important}
 body.yb150 #v2SkinOrb .v150-orb-stage{
   display:grid;place-items:center;width:100%;height:100%;pointer-events:none;
 }
 body.yb150 #v2SkinOrb .v150-orb-svg{width:35px;height:35px;overflow:visible;display:block;}
+/* 日间（默认态）：深色月牙，光芒收拢隐藏，细碎星光低调点缀 */
 body.yb150 #v2SkinOrb .v150-orb-rays{
-  fill:none;stroke:#ffffff;stroke-width:2.35;stroke-linecap:round;
+  fill:none;stroke:var(--v150-orb-sun,#ffffff);stroke-width:2.35;stroke-linecap:round;
   transform-origin:24px 24px;
-  transition:opacity .40s ease,transform .62s cubic-bezier(.34,1.35,.64,1);
-  opacity:1;transform:scale(1) rotate(0deg);
+  transition:opacity .26s ease,transform .52s cubic-bezier(.4,0,.6,1);
+  opacity:0;transform:scale(.3) rotate(110deg);
 }
 body.yb150 #v2SkinOrb .v150-orb-morph{
   transform-origin:24px 24px;
-  transition:transform .62s cubic-bezier(.34,1.25,.64,1);
-  transform:translate(0,0) rotate(0deg);
+  transition:transform .64s cubic-bezier(.34,1.3,.64,1);
+  transform:translate(1.4px,-1.2px) rotate(-26deg);
 }
 body.yb150 #v2SkinOrb .v150-orb-core{
-  fill:#ffffff;
+  fill:var(--v150-orb-moon,#0d0e12);
   transform-origin:24px 24px;
-  transition:fill .52s ease,transform .62s cubic-bezier(.34,1.25,.64,1);
-  transform:scale(1) rotate(0deg);
+  transition:fill .5s cubic-bezier(.4,0,.2,1),transform .64s cubic-bezier(.34,1.3,.64,1);
+  transform:scale(1.14) rotate(12deg);
 }
 body.yb150 #v2SkinOrb .v150-orb-bite{
   fill:var(--v150-orb-bg);
   transform-origin:31.2px 17.4px;
-  transition:transform .64s cubic-bezier(.34,1.42,.64,1),fill .52s ease,opacity .22s ease;
-  transform:translate(5px,-5px) scale(.08) rotate(20deg);
-  opacity:0;
-}
-body.yb150 #v2SkinOrb .v150-orb-spark{
-  fill:#101116;opacity:0;transform-origin:38.4px 9.8px;
-  transition:opacity .35s ease .18s,transform .55s cubic-bezier(.34,1.5,.64,1) .12s;
-  transform:scale(.2);transform-box:fill-box;
-}
-body.yb150 #v2SkinOrb .v150-orb-spark-b{transform-origin:40.8px 21.8px;transition-delay:.24s}
-body.yb150[data-yb-mode="night"] #v2SkinOrb .v150-orb-rays{
-  opacity:0;transform:scale(.3) rotate(-110deg);
-  transition:opacity .26s ease,transform .5s cubic-bezier(.4,0,.6,1);
-}
-body.yb150[data-yb-mode="night"] #v2SkinOrb .v150-orb-morph{
-  transform:translate(1.4px,-1.2px) rotate(-26deg);
-}
-body.yb150[data-yb-mode="night"] #v2SkinOrb .v150-orb-core{
-  fill:#0d0e12;
-  transform:scale(1.14) rotate(12deg);
-}
-body.yb150[data-yb-mode="night"] #v2SkinOrb .v150-orb-bite{
+  transition:transform .65s cubic-bezier(.34,1.42,.64,1),fill .5s cubic-bezier(.4,0,.2,1),opacity .26s ease;
   transform:translate(0,0) scale(1) rotate(0deg);
   opacity:1;
 }
-body.yb150[data-yb-mode="night"] #v2SkinOrb .v150-orb-spark{opacity:1;transform:scale(1)}
+body.yb150 #v2SkinOrb .v150-orb-spark{
+  fill:var(--v150-orb-moon,#0d0e12);opacity:.78;transform-origin:38.4px 9.8px;
+  transition:opacity .3s ease,transform .5s cubic-bezier(.34,1.5,.64,1),fill .5s ease;
+  transform:scale(1);transform-box:fill-box;
+}
+body.yb150 #v2SkinOrb .v150-orb-spark-b{transform-origin:40.8px 21.8px;transition-delay:.04s}
+/* 夜间：浅色太阳，月牙缺口旋出缩没，光芒自中心展开并带轻微回弹 */
+body.yb150[data-yb-mode="night"] #v2SkinOrb .v150-orb-rays{
+  opacity:1;transform:scale(1) rotate(0deg);
+  transition:opacity .34s ease .14s,transform .66s cubic-bezier(.34,1.38,.64,1) .06s;
+}
+body.yb150[data-yb-mode="night"] #v2SkinOrb .v150-orb-morph{
+  transform:translate(0,0) rotate(0deg);
+}
+body.yb150[data-yb-mode="night"] #v2SkinOrb .v150-orb-core{
+  fill:var(--v150-orb-sun,#ffffff);
+  transform:scale(1) rotate(0deg);
+}
+body.yb150[data-yb-mode="night"] #v2SkinOrb .v150-orb-bite{
+  transform:translate(5px,-5px) scale(.08) rotate(20deg);
+  opacity:0;
+}
+body.yb150[data-yb-mode="night"] #v2SkinOrb .v150-orb-spark{opacity:0;transform:scale(.2)}
 body.yb150[data-yb-mode="night"] #v2SkinOrb.v149-global-orb{
-  color:#0d0e12!important;
-  border-color:var(--v150-orb-ring-night,rgba(0,0,0,.10))!important;
-  box-shadow:var(--v150-orb-shadow-night,0 12px 26px -12px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.8))!important;
+  color:var(--v150-orb-sun,#ffffff)!important;
+  border-color:var(--v150-orb-ring-night,rgba(255,255,255,.28))!important;
+  box-shadow:var(--v150-orb-shadow-night,0 10px 26px -10px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.22))!important;
 }
 @media (prefers-reduced-motion: reduce){
   body.yb150 #v2SkinOrb .v150-orb-rays,
@@ -8541,10 +8551,10 @@ body.yb150[data-yb-mode="night"] #v2SkinOrb.v149-global-orb{
    ② 极光 AURORA —— 玻璃拟态 · 流体极光
    ========================================================================== */
 body.yb150[data-yb-theme="aurora"]{
-  --v150-orb-day:#23275f;--v150-orb-night:#eef1ff;
-  --v150-orb-ring:rgba(255,255,255,.35);--v150-orb-ring-night:rgba(255,255,255,.9);
-  --v150-orb-shadow:0 12px 28px -10px rgba(69,65,210,.65),inset 0 1px 0 rgba(255,255,255,.35);
-  --v150-orb-shadow-night:0 12px 28px -10px rgba(120,130,255,.55),inset 0 1px 0 #fff;
+  --v150-orb-day:#eef1ff;--v150-orb-night:#23275f;
+  --v150-orb-ring:rgba(72,78,170,.22);--v150-orb-ring-night:rgba(255,255,255,.4);
+  --v150-orb-shadow:0 10px 24px -10px rgba(120,130,255,.55),inset 0 1px 0 #fff;
+  --v150-orb-shadow-night:0 12px 28px -10px rgba(6,8,30,.75),inset 0 1px 0 rgba(255,255,255,.28);
   --ink:#171a3d;--ink-2:#3c4474;--ink-3:#6a74a4;
   --surface:rgba(255,255,255,.72);--surface-soft:rgba(255,255,255,.46);--surface-2:rgba(244,246,255,.62);
   --line:rgba(64,74,150,.16);--line-strong:rgba(64,74,150,.28);
@@ -9142,10 +9152,10 @@ body.yb150[data-yb-theme="aurora"] select{color:var(--ink)!important}
    ③ 纸质手账 PAPER —— 横线纸 · 和纸胶带 · 便签贴纸 · 印章
    ========================================================================== */
 body.yb150[data-yb-theme="paper"]{
-  --v150-orb-day:#3b2f26;--v150-orb-night:#fff4dc;
-  --v150-orb-ring:rgba(255,244,220,.35);--v150-orb-ring-night:rgba(106,78,54,.35);
-  --v150-orb-shadow:0 10px 22px -10px rgba(42,28,16,.7),inset 0 1px 0 rgba(255,255,255,.2);
-  --v150-orb-shadow-night:0 10px 22px -10px rgba(42,28,16,.55),inset 0 1px 0 #fff;
+  --v150-orb-day:#fff4dc;--v150-orb-night:#3b2f26;
+  --v150-orb-ring:rgba(106,78,54,.35);--v150-orb-ring-night:rgba(255,244,220,.35);
+  --v150-orb-shadow:0 10px 22px -10px rgba(42,28,16,.45),inset 0 1px 0 #fff;
+  --v150-orb-shadow-night:0 10px 22px -10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.2);
   --ink:#3a2f27;--ink-2:#5c4a3b;--ink-3:#88735e;
   --surface:#fffaf0;--surface-soft:#f7eedd;--surface-2:#f3e6d2;
   --line:rgba(106,78,54,.24);--line-strong:rgba(106,78,54,.45);
@@ -24281,6 +24291,7 @@ renderSettings = function () {
       document.body.dataset.v2Skin = night ? 'night' : 'day';
       var orb = $('#v2SkinOrb');
       if (orb) {
+        orb.setAttribute('data-yb-orb-icon', night ? 'sun' : 'moon');
         orb.setAttribute('aria-label', night ? '切换到日间模式' : '切换到夜间模式');
         orb.setAttribute('title', night ? '日间模式' : '夜间模式');
       }
@@ -24574,7 +24585,7 @@ renderSettings = function () {
     try { if (window.__yb149Indent) window.__yb149Indent.sync(); } catch (e) {}
   }
 
-  /* ---------- 2. 日夜按钮：太阳（白）/ 月牙（黑）同一图形连续变形 ---------- */
+  /* ---------- 2. 日夜按钮：日间 = 深色月牙（浅底）/ 夜间 = 浅色太阳（深底），同一图形连续变形 ---------- */
   var ORB_SVG =
     '<span class="v150-orb-stage" aria-hidden="true">' +
       '<svg class="v150-orb-svg" viewBox="0 0 48 48" focusable="false">' +
@@ -24598,6 +24609,7 @@ renderSettings = function () {
       orb.classList.add('v150-orb');
     }
     var night = document.body.getAttribute('data-yb-mode') === 'night';
+    orb.setAttribute('data-yb-orb-icon', night ? 'sun' : 'moon');
     orb.setAttribute('aria-pressed', night ? 'true' : 'false');
     orb.setAttribute('aria-label', night ? '切换到日间模式（当前夜间）' : '切换到夜间模式（当前日间）');
     orb.setAttribute('title', night ? '日间模式' : '夜间模式');
@@ -24608,7 +24620,9 @@ renderSettings = function () {
         var orb = $('#v2SkinOrb');
         if (!orb) return;
         var night = document.body.getAttribute('data-yb-mode') === 'night';
+        orb.setAttribute('data-yb-orb-icon', night ? 'sun' : 'moon');
         orb.setAttribute('aria-pressed', night ? 'true' : 'false');
+        orb.setAttribute('aria-label', night ? '切换到日间模式（当前夜间）' : '切换到夜间模式（当前日间）');
       });
       mo.observe(document.body, { attributes: true, attributeFilter: ['data-yb-mode'] });
     } catch (e) {}

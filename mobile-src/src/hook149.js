@@ -1846,6 +1846,7 @@
       document.body.dataset.v2Skin = night ? 'night' : 'day';
       var orb = $('#v2SkinOrb');
       if (orb) {
+        orb.setAttribute('data-yb-orb-icon', night ? 'sun' : 'moon');
         orb.setAttribute('aria-label', night ? '切换到日间模式' : '切换到夜间模式');
         orb.setAttribute('title', night ? '日间模式' : '夜间模式');
       }

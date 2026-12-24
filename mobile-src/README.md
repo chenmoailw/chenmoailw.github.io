@@ -33,14 +33,14 @@ python3 -m http.server 4173 -d .  # 本地预览 http://127.0.0.1:4173/index.htm
 - `src/hook150.js`（1.50 新增）：回车同级、上下级按钮「下级/上级」文字、日月变形 SVG 结构与状态监听。
 - `src/theme148.css`、`theme149.css`：青岚/夜间与 1.49 视觉层。
 - `src/theme150.css`（1.50 新增，约 1700 行）：全局大标题卡、上下级按钮、太阳/月牙 Orb 全局动画 + 极光、手账两套完整皮肤 + 对比度修复。
-- `sw.js` / `manifest.webmanifest` / `icon-192.png` / `icon-512.png`：PWA 外壳与图标。缓存名 `yibei-1.50-v1`。
+- `sw.js` / `manifest.webmanifest` / `icon-192.png` / `icon-512.png`：PWA 外壳与图标。缓存名 `yibei-1.50-v2`（版本号仍 1.50，缓存修订）。
 
 ## 当前不可回退要点（1.50）
 
 1. **五套外观**：`folio` 静笺（6 种强调色）、`qinglan` 青岚、`classic` 经典、`aurora` 极光、`paper` 手账；存储键 `yibei_v147_style`（`{theme, accent, mode}`），`body.dataset.ybTheme` 对 `qinglan` 映射回 `folio` 以复用旧样式，而 `aurora/paper` 使用真实 theme id。
 2. **主题是完整 UI 设计差异**，不允许只换配色；新增组件需在五主题 × 日/夜下检查对比度。
 3. **三级上下级**：`MAX_INDENT_LEVEL=2`（0/1/2 对应第 1/2/3 级），每级 2 个全角空格 `\u3000\u3000`；只作用于顶层正文行，标题行与列表项除外；回车默认同级；按钮 disabled 状态由选区实时同步。
-4. **日夜按钮**：`#v2SkinOrb.v150-orb` 内 `.v150-orb-core`（白色太阳 / 黑色月牙）、`.v150-orb-bite`（用徽章底色切出月牙）、`.v150-orb-rays`、`.v150-orb-morph`；过渡 0.55–0.64s；只在五个主界面显示。
+4. **日夜按钮**：`#v2SkinOrb.v150-orb` 内 `.v150-orb-core`（日间深色月牙 / 夜间浅色太阳）、`.v150-orb-bite`（用按键底色切出月牙）、`.v150-orb-rays`、`.v150-orb-morph`；日间浅色按键底、夜间深色按键底；过渡约 0.62s；只在五个主界面显示。`data-yb-orb-icon="moon|sun"` 标记当前图标。
 5. **唯一改名入口**：`#folderLocation .v149-folder-current-rename`；`#unitList .folder-row` 内不得再生成 `.v149-folder-rename`（`renderSidebar` 中按行排除 `.folder-current` 清理）。
 6. **记忆分排期**：评分与稳定性公式见 `hook147.js.__m147ScheduleAfterReview`，与 `sim-scheduler.js` 一致；不要擅自改公式。
 7. **数据兼容**：不清理 `yibei_v1_state`（schema 3）、`yibei_v2_memo_v1`、`yibei_v149_todo_reminders_v1` 等用户数据。

@@ -29,6 +29,7 @@ ok(brief.includes('极光') && brief.includes('手账') && brief.includes('三�
 ok(brief.includes('FSRS') && brief.includes('yibei_v2_memo_v1') && brief.includes('yibei_v149_todo_reminders_v1'), 'AI 必读保留 FSRS、备忘录与待办提醒键');
 
 // 1.50 新增能力标记
+ok(index.includes('--v150-orb-moon') && index.includes('data-yb-orb-icon') && /日间显示深色月牙/.test(index), '1.50 修订：日间深色月牙/浅底，夜间浅色太阳/深底');
 ok(index.includes('__ybV150Booted') && index.includes('v150-orb-morph') && index.includes('v150-orb-core') && index.includes('v150-hier-txt'), '1.50 补丁层已注入（日月变形 Orb / 下级上级文字 / 回车同级）');
 ok(index.includes('MAX_INDENT_LEVEL = 2') && index.includes('__yb149Indent'), '三级上下级（MAX_INDENT_LEVEL=2）已注入');
 ok(index.includes('m148-tcard') && index.includes("card('aurora'") && index.includes("card('paper'"), '五主题注册含 aurora / paper');
@@ -46,7 +47,7 @@ ok(index.includes('data-answer-html') && index.includes('yibei_splash_seen_v1'),
 ok(!index.includes('legacy-1.47'), '未引入旧版 legacy-1.47 回退副本');
 
 // 发布外壳
-ok(sw.includes("CACHE = 'yibei-1.50-v1'"), 'Service Worker 缓存名 yibei-1.50-v1');
+ok(sw.includes("CACHE = 'yibei-1.50-v2'"), 'Service Worker 缓存名 yibei-1.50-v2（版本号仍为 1.50，仅刷新缓存）');
 ok(manifest.name.includes('医背 1.50') && manifest.short_name === '医背', 'manifest 版本与短名正确');
 ok(manifest.description.includes('极光') && manifest.description.includes('手账') && manifest.description.includes('三级上下级'), 'manifest 描述同步 1.50 特性');
 ok(JSON.parse(read('package.json')).version === '1.50.0', 'package.json 版本 1.50.0');
