@@ -10,7 +10,7 @@
   window.__ybV149Booted = true;
   document.body.classList.add('yb149');
 
-  var APP_VER = '1.52';
+  var APP_VER = '1.53';
   var INDENT_UNIT = '\u3000\u3000';           /* 每级 2 个全角空格 */
   var REMIND_KEY = 'yibei_v149_todo_reminders_v1';
   var $ = function (sel, root) { return (root || document).querySelector(sel); };

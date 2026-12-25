@@ -1,8 +1,8 @@
 {
   "name": "yibei-mobile",
-  "version": "1.52.0",
+  "version": "1.53.0",
   "private": true,
-  "description": "医背 1.52 移动端 PWA：静笺、青岚、经典、极光、手账五套日夜外观，待办到期绑定灵动岛、知识点徽章、图片放大、未设题角标与三主题专属导航",
+  "description": "医背 1.53 移动端 PWA：静笺、青岚、经典、极光、手账五套日夜外观，知识点自选图标跟随归纳夹色、未设题红字、灵动岛只显示未完成且设提醒的待办、我的信息二级页、到期清单查看更多、14 天数字与滚动优化",
   "scripts": {
     "build": "node build/transform.js",
     "verify": "node build/verify.js",

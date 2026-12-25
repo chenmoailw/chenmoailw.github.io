@@ -1072,7 +1072,7 @@
   /* ====================== 调试接口 ====================== */
   try {
     window.__ybV151 = {
-      version: '1.52',
+      version: '1.53',
       badges: { indexFor: badgeIndexFor, svgFor: badgeSvgFor },
       unsetMap: computeUnsetMap,
       refresh: function () { ensureNavExtras(); scheduleBadges(); try { ensureLiveCard(); } catch (e) {} },

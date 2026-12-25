@@ -30,8 +30,8 @@ function get(url, depth = 0) {
 }
 
 const BRIEF_SECTION = `
-医背 · AI 工作必读（1.52 · 当前版本）
-最后更新：2026-12-25 ｜ 形态：单文件 PWA + 可离线重建源码 + iOS WebView 壳
+医背 · AI 工作必读（1.53 · 当前版本）
+最后更新：2026-12-26 ｜ 形态：单文件 PWA + 可离线重建源码 + iOS WebView 壳
 读取方式：搜索 AI_WORK_BRIEF，或读取 #ai-work-brief 的 textContent。完整交接说明见包内 AI_HANDOFF.md / README.md。
 
 一、硬规则（先理解 → 提可选方案 → 用户选定 → 自主执行）
@@ -40,17 +40,29 @@ const BRIEF_SECTION = `
 - 做不到或无法在本机验证的，必须直说原因与边界，不伪造可行性；涉及删除数据、扩大范围、增加费用、不可逆改动、对外发布/账号权限等高风险操作，仍须停下确认。
 - 新增主题/大改版：先理解用户要的是完整 UI 重设计（背景、卡片、按钮、导航、弹窗、图标质感都要有区分度），不是只换配色；按用户选定方向实现后，出真实截图/动图供验收。
 - 改动前先读本段与实际代码，不凭记忆猜锚点；改完必须真实运行验证、无报错、不破坏既有功能；同步更新本段与版本号。
-- 版本规则：每次优化迭代版本号默认 +0.01（如 1.50 → 1.51 → 1.52），除非用户明确注明“不需要改变版本号/原地优化”；改版本号时标题、V 版本、sw.js 缓存名、manifest 版本需同步。
+- 版本规则：每次优化迭代版本号默认 +0.01（如 1.51 → 1.52 → 1.53），除非用户明确注明“不需要改变版本号/原地优化”；改版本号时标题、V 版本、sw.js 缓存名、manifest 版本需同步。
 - 保留用户数据：不清 localStorage、不重置回收站/备份；不要建议用户清除网站数据（会丢知识点）。
 - IPA 本地数据备份轮换（2026-12-25 起）：每次优化或调整应用前，必须先备份 iPhone 上医背 IPA 的本地数据（App 数据容器，至少含 WebKit LocalStorage 中的 yibei_v1_state、备忘录及设置等）；只保留最新一份：下一次优化或更新开始时，先删除上一份备份，再备份当前最新数据，如此循环。清理的只能是旧备份文件，严禁删除手机里的应用数据或清空 localStorage。
 
-二、1.52 改了什么（当前版本）
-- 待办到期绑定灵动岛：待办设置提醒并到期后仍未完成时，灵动岛与锁屏 Live Activity 显示该待办标题、到期时间；多条到期只显示最早一条并提示其余条数；在备忘录勾选完成后立即切换到下一条，全部完成（或删除 / 清除提醒）立即结束关闭。
-- 无到期待办时保持原「显示医背应用图标」行为；完成到期待办后灵动岛自动关闭，本次运行不自动重新显示图标；重新打开开关或下次冷启动恢复。
-- iOS 限制：Live Activity 只能由 App 前台发起或更新，App 完全在后台时不能准点自动拉起；到点仍由系统本地通知提醒（1.51 修复已保留），点通知或回到医背后立即同步到灵动岛。活跃约 8 小时 / 锁屏最多约 12 小时，超时后回到 App 会自动重新同步。
-- 设置卡「灵动岛显示」文案更新为待办到期说明；网页桥接消息 yibeiTodoNotify 携带 due 列表与 liveOnly 标记，前台到点只刷新灵动岛，不重排尚未触发的本地通知。
+二、1.53 改了什么（当前版本）
+- 知识点图标：删除 24 枚随机徽章与知识点编码显示；知识库列表默认留空，只有手动选过图标才显示。编辑页归纳夹选择栏新增「图标」按钮，可选 5 种轮廓图标（药物胶囊 / 翻开的书 / 大脑线条 / 清单 / 电脑）或「不显示图标」；图标基色跟随父归纳夹颜色；unit.icon 由 normalizeUnit 保留并随知识库数据保存；切换归纳夹后图标与颜色实时同步。
+- 未设题红字：知识库列表里未设题（无挖空且无翻面）知识点的标题显示为主题安全红色（夜间为亮红），编辑时随内容实时更新。
+- 灵动岛（1.53 方案）：只显示「未完成且设了提醒」的待办（按到期时间升序，已到期优先）；全部完成 / 删除 / 清除提醒后自动关闭；没有这类待办时不启动、不显示空闲图标、不发系统通知。最大化灵动岛用「待办卡片」：顶部左图标+“待办提醒”、右到期/剩余时间，中间待办正文最多 2 行，底部橙条“还有 N 项未完成 · 最早 xx:xx 到期”，点整卡进医背；紧凑态“图标+感叹号/数量”，最小态仅图标。网页端 hook152 更新设置卡文案与状态；原生侧 WebVC 从 items+due 合并 pending 交给控制器（1.52 旧版空闲图标逻辑在 1.53 移除）。
+- 登录弹窗：移动端从贴顶改为垂直居中（兼容安全区、限高可滚动）。
+- 导航果冻：非经典主题（静笺 / 青岚 / 极光 / 手账）选中 nav-pill 轮廓统一为经典胶囊圆角，保留各主题原颜色、材质、图标层、高光与 WAAPI 果冻动画。
+- 我的信息：我的页“我的信息”行改为可点击（静笺主题不再被隐藏规则吃掉），进入二级页“我的信息”：可换头像（点击头像选图，canvas 居中裁 256×256 JPEG 压缩后存本机）、改昵称（≤24 字，不改登录账号）、个性签名（≤30 字）、查看账号、等级（1.53 固定 Lv.1 = 1★；星星/月亮/太阳/皇冠 4 进 1，window.__ybV152.levelParts 可测，后续再接学习经验）、会员小图标与会员中心入口；未登录时用本机访客档案 yibei_v152_guest_profile，登录后写入本机账号对象；我的页头像与昵称同步更新。
+- 到期清单：抽背页到期清单只显示前 3 条，下方新增主题风格「查看更多 · 共 N 项」按钮；点开主题色弹窗滚动查看全部到期知识点，关闭回到原位。
+- 删除抽背结算卡：错误与全对结算卡都不再显示（#unitResult 清空隐藏），保留顶部鼓励条、全对彩带、2 秒自动进入下一题/总结与 toast。
+- 数字角标：除“题数”文字胶囊外，所有数字角标（导航、归纳夹、未设题、备忘待办等）统一放右上角（原左上角全部改右上）。
+- 未来 14 天：柱状图数字放大加粗（约 12.5–13px、900 字重，主题色，夜间高对比金色），不加圆章/底色；知识点安排滚动修复：setInterval + rAF 双驱动、重新挂载前移除旧克隆、切回统计/数据更新强制重启、触屏不暂停（鼠标移入仍暂停）。
+- 版本：1.52 → 1.53，iOS build 206 → 207；iPhone 本轮未连接，iOS 侧先改代码，真机安装/备份轮换待下次连接（按规则先删旧备份再备份当前数据）。
 
-三、1.51 改了什么（上一版）
+三、1.52 改了什么（上一版）
+- 待办提醒绑定灵动岛：待办设提醒并到期仍未完成时显示标题与到期时间；多条到期只显示最早一条；完成/删除/清提醒后切换下一条或立即关闭。1.53 起取消“无到期待办显示空闲图标”，改为只显示未完成且设提醒的待办，全部完成即关闭。
+- iOS 限制：Live Activity 只能由 App 前台发起或更新，App 完全在后台时不能准点拉起；到点由系统本地通知提醒，点通知或回到医背后立即同步到灵动岛。活跃约 8 小时 / 锁屏最多约 12 小时，超时回 App 自动重新同步。
+- 网页桥接消息 yibeiTodoNotify 携带 items/due 与 liveOnly；前台到点只刷新灵动岛，不重排尚未触发的本地通知。
+
+四、1.51 改了什么（更早）
 - 知识点编码只作内部识别：编辑器编号、复习档案排期编号全部隐藏；知识库卡片前的编码换成 24 枚（6 外形 × 4 配色）精致徽章，按知识点固定映射、不重排；抽背/复习档案不显示徽章。
 - 三级上下级补全：使用下级后回车新行继续继承同级（1.50 已有）；行首退格一次退回一整级（2 个全角空格），行中退格不误退；最多 3 级不变。
 - 正文图片点击放大：编辑页、抽背、翻面卡、答案富文本里的图片均可打开全屏放大层，支持双指缩放、双击放大/还原、拖拽、滚轮与关闭；编辑页可一键转「设为翻面卡 / 管理翻面」。
@@ -64,14 +76,16 @@ const BRIEF_SECTION = `
 - 抽背导航角标上移到图标右上外侧，不再遮挡图标。
 - 设置新增「灵动岛显示」：iOS 16.2+ 通过 Live Activity 在灵动岛实时显示应用图标（最大化/最小化均由系统提供）；关闭立即结束。系统限制：仅前台可发起，活跃约 8 小时/锁屏最多约 12 小时，展开收起由用户/系统控制；免费签名带 Widget Extension 有安装兼容风险。
 
-四、源码入口
-- 生成链：build/base-1.33.html → build/transform.js 的 patchMobile() → 注入 CSS mobile + theme143 + theme144 + theme145 + theme147 + theme148 + theme149 + theme150 + theme151；JS mobile + theme143..147.js；boot() 前注入 hook137…hook145 + hook147 + hook148 + hook149 + hook150 + hook151。禁止直接改生成后的 index.html。
+五、源码入口
+- 生成链：build/base-1.33.html → build/transform.js 的 patchMobile() → 注入 CSS mobile + theme143..151 + theme152；JS mobile + theme143..147.js；boot() 前注入 hook137…hook145 + hook147 + hook148 + hook149 + hook150 + hook151 + hook152。禁止直接改生成后的 index.html。
 - 1.51 新增：src/theme151.css（三主题导航艺术层/徽章/图片放大层/备忘录悬浮按钮/灵动岛卡片）、src/hook151.js（14 项行为）、src/mobile.js（挖空/翻面保持键盘焦点与可编辑）；同时改 hook149.js（30 天通知与测试通知按钮、排期表去编号）与 iOS YibeiLiveWidget 扩展。
 - 1.52 新增：src/hook149.js 增加 dueTodoItems / liveOnly；src/hook151.js 更新灵动岛设置卡文案与状态；iOS LiveActivityController / WebViewController / YibeiLiveAttributes / YibeiLiveWidget 支持待办到期内容，版本 1.52 build 206。
-- 数据键：state=yibei_v1_state（schema 3，新增 settings.liveActivityEnabled）、外观=yibei_v147_style（theme 可为 folio/qinglan/classic/aurora/paper）、备忘录=yibei_v2_memo_v1、待办提醒=yibei_v149_todo_reminders_v1、键盘锁、开机图等保留。
+- 1.53 新增：src/theme152.css（知识点图标/未设题红字/登录居中/胶囊导航/角标右上/我的信息/到期弹窗/14 天数字/结算卡隐藏）、src/hook152.js（图标选择、未设题红字、灵动岛设置卡、我的信息、到期清单 3 条与弹窗、结算卡清除、ticker 修复）；iOS 侧同步改 LiveActivityController / WebViewController / YibeiLiveAttributes / YibeiLiveWidget（pending 待办卡片、无待办关闭、WKUIDelegate 文件选择）并把版本升到 1.53 build 207。
+- 我的信息与访客档案：本机账号键 yibei_v131_users 的用户对象新增 nickname / signature / avatar（不改 username/password）；未登录访客用 yibei_v152_guest_profile；等级 1.53 固定 Lv.1，4 星→1 月→1 日→1 冠。
+- 数据键：state=yibei_v1_state（schema 3，新增 settings.liveActivityEnabled）、unit.icon（1.53 新增，normalizeUnit 保留）、外观=yibei_v147_style（theme 可为 folio/qinglan/classic/aurora/paper）、备忘录=yibei_v2_memo_v1、待办提醒=yibei_v149_todo_reminders_v1、键盘锁、开机图等保留。
 - 发布：网页源码在 chenmoailw/chenmoailw.github.io（根目录成品 + mobile-src/ 源码），推 main 触发 Actions 重建并发布 GitHub Pages（https://chenmoailw.github.io/）。iOS 源码在 chenmoailw/yibei-ios，改 Swift/Info.plist 后推 main 触发 build-ipa（未签名，约 6.5 分钟），Release 产出 yibei-<版本>-ios-unsigned.ipa。
 
-五、已知验收与注意
+六、已知验收与注意
 - 五套主题 × 日夜 = 10 种外观都需检查对比度与功能；主题是完整 UI 设计差异，不是只换配色。
 - 上下级只针对正文行，标题行不参与缩进；列表项（ul/ol）保留原列表逻辑；第 3 级禁用「下级」、第 1 级禁用「上级」。
 - 实时观测台运行在原 Windows 本地，云电脑无法访问其回环端口；在云端开发时以真实运行截图、录屏/动图、自动化回归结果交付，不伪造 Live 更新。
@@ -81,20 +95,20 @@ const BRIEF_SECTION = `
 `;
 
 function injectBrief(html) {
-  html = html.replace(/<title>医背 1\.\d+ · 医学生的抽背备忘录(?:（移动端）)?<\/title>/, '<title>医背 1.52 · 医学生的抽背备忘录（移动端）</title>');
-  html = html.replace(/医背 1\.\d+ (?:移动端 )?— 面向医学生的知识点备忘录/, '医背 1.52 移动端 — 面向医学生的知识点备忘录');
-  html = html.replace(/医背 1\.\d+ · 为医学生而作/, '医背 1.52 · 为医学生而作');
-  html = html.replace(/SETTINGS · V 1\.\d+/g, 'SETTINGS · V 1.52');
-  html = html.replace(/<span class="version-pill">V [\d.]+<\/span>/, '<span class="version-pill">V 1.52</span>');
-  html = html.replace(/<span>VERSION [\d.]+<\/span>/, '<span>VERSION 1.52</span>');
-  html = html.replace(/const APP_VERSION = '[^']*';/, "const APP_VERSION = '1.52';");
-  html = html.replace(/V 1\.\d+<\/span>/g, 'V 1.52</span>');
+  html = html.replace(/<title>医背 1\.\d+ · 医学生的抽背备忘录(?:（移动端）)?<\/title>/, '<title>医背 1.53 · 医学生的抽背备忘录（移动端）</title>');
+  html = html.replace(/医背 1\.\d+ (?:移动端 )?— 面向医学生的知识点备忘录/, '医背 1.53 移动端 — 面向医学生的知识点备忘录');
+  html = html.replace(/医背 1\.\d+ · 为医学生而作/, '医背 1.53 · 为医学生而作');
+  html = html.replace(/SETTINGS · V 1\.\d+/g, 'SETTINGS · V 1.53');
+  html = html.replace(/<span class="version-pill">V [\d.]+<\/span>/, '<span class="version-pill">V 1.53</span>');
+  html = html.replace(/<span>VERSION [\d.]+<\/span>/, '<span>VERSION 1.53</span>');
+  html = html.replace(/const APP_VERSION = '[^']*';/, "const APP_VERSION = '1.53';");
+  html = html.replace(/V 1\.\d+<\/span>/g, 'V 1.53</span>');
   const open = /<script type="text\/plain" id="ai-work-brief"[^>]*>/;
   const m = html.match(open);
   must(!!m, '找不到 AI 必读块');
   const head = m[0]
-    .replace(/data-version="[^"]*"/, 'data-version="1.52"')
-    .replace(/data-updated="[^"]*"/, 'data-updated="2026-12-25"');
+    .replace(/data-version="[^"]*"/, 'data-version="1.53"')
+    .replace(/data-updated="[^"]*"/, 'data-updated="2026-12-26"');
   html = html.replace(m[0], head);
   const start = html.indexOf(head) + head.length;
   const end = html.indexOf('</script>', start);
@@ -105,7 +119,7 @@ function injectBrief(html) {
 - 取消上一版的预审自动推进规则；用户选定后不逐项重复确认，减少用户盯工作状态的频率，只在关键里程碑、异常、完成时汇报。
 - 做不到或本机无法验证的，必须直说原因和边界；新主题/大改版必须先理解用户要的是完整 UI 重设计而不是只换配色，按选定方向实现后给真实截图/动图验收。
 - 删除数据、扩大范围、增加费用、不可逆改动、对外发布/账号权限必须停下确认。
-- 每次优化迭代版本号默认 +0.01（当前 1.52），除非用户注明不改版本号；改完必须真实运行验证并同步 AI 必读。
+- 每次优化迭代版本号默认 +0.01（当前 1.53），除非用户注明不改版本号；改完必须真实运行验证并同步 AI 必读。
 `;
   return html.slice(0, start) + '\n' + WORK_RULE.trim() + '\n\n' + BRIEF_SECTION.trim() + '\n' + html.slice(end);
 }
@@ -1664,6 +1678,16 @@ function patchMobile(html) {
       'hook-151');
   }
 
+  // 14f) 1.53 行为钩子（知识点自选图标/未设题红字/灵动岛设置卡/我的信息/到期清单 3 条/结算卡清除/ticker 修复），在 hook151 之后、boot() 之前
+  const hook152Path = path.join(ROOT, 'src', 'hook152.js');
+  if (fs.existsSync(hook152Path)) {
+    const hook152 = fs.readFileSync(hook152Path, 'utf8');
+    html = replaceOnce(html,
+      '\n  boot();\n})();\n</script>',
+      '\n' + hook152 + '\n  boot();\n})();\n</script>',
+      'hook-152');
+  }
+
   // 15) 1.47 记忆分排期：替换 finalizeCurrentUnit 旧公式，并把记忆分写入 sched / lastResult / history / 结果卡
   html = replaceOnce(html,
 `    const X = unit.reviewCount || 0;
@@ -1791,6 +1815,8 @@ async function main() {
   if (fs.existsSync(theme150Path)) css += '\n' + fs.readFileSync(theme150Path, 'utf8');
   const theme151Path = path.join(ROOT, 'src', 'theme151.css');
   if (fs.existsSync(theme151Path)) css += '\n' + fs.readFileSync(theme151Path, 'utf8');
+  const theme152Path = path.join(ROOT, 'src', 'theme152.css');
+  if (fs.existsSync(theme152Path)) css += '\n' + fs.readFileSync(theme152Path, 'utf8');
   let js = fs.readFileSync(path.join(ROOT, 'src', 'mobile.js'), 'utf8');
   const jsThemePath = path.join(ROOT, 'src', 'theme143.js');
   if (fs.existsSync(jsThemePath)) js += '\n' + fs.readFileSync(jsThemePath, 'utf8');

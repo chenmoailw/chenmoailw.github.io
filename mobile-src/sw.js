@@ -1,5 +1,5 @@
-/* 医背 1.52 移动端 · 离线外壳（文档走网络优先，避免发版后仍看到旧页） */
-const CACHE = 'yibei-1.52-v1';
+/* 医背 1.53 移动端 · 离线外壳（文档走网络优先，避免发版后仍看到旧页） */
+const CACHE = 'yibei-1.53-v1';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
