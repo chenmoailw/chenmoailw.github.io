@@ -20,13 +20,18 @@ ok(brief.includes('先理解需求') && brief.includes('可选方案') && brief.
 ok(!brief.includes('最小决策单') && !brief.includes('默认执行'), 'AI 必读已删除旧的“最小决策单 / 默认执行”规则');
 ok(brief.includes('+0.01'), 'AI 必读含版本号每次 +0.01 规则');
 
-console.log('== 医背 1.51 自检 ==');
-ok(index.includes('<title>医背 1.51 · 医学生的抽背备忘录（移动端）</title>'), '页面标题为医背 1.51 移动端');
-ok(index.includes('data-version="1.51"'), 'AI 必读声明 data-version=1.51');
+console.log('== 医背 1.52 自检 ==');
+ok(index.includes('<title>医背 1.52 · 医学生的抽背备忘录（移动端）</title>'), '页面标题为医背 1.52 移动端');
+ok(index.includes('data-version="1.52"'), 'AI 必读声明 data-version=1.52');
 ok(/id="ai-work-brief"[^>]*data-updated="2026-12-25"/.test(index), 'AI 必读日期 2026-12-25');
-ok(!!briefMatch && brief.length >= 2000 && brief.length <= 9000, 'AI 必读为精简交接版（' + brief.length + ' 字符，范围 2000–9000）');
+ok(!!briefMatch && brief.length >= 2000 && brief.length <= 9500, 'AI 必读为精简交接版（' + brief.length + ' 字符，范围 2000–9500）');
+ok(brief.includes('1.52 改了什么') && brief.includes('待办到期绑定灵动岛') && brief.includes('liveOnly') && brief.includes('待办到期'), 'AI 必读记录 1.52 待办到期绑定灵动岛与前台/后台边界');
 ok(brief.includes('极光') && brief.includes('青岚') && brief.includes('三级') && brief.includes('灵动岛') && brief.includes('未设题'), 'AI 必读记录 1.51 未设题/三主题导航/灵动岛/通知修复');
 ok(brief.includes('FSRS') && brief.includes('yibei_v2_memo_v1') && brief.includes('yibei_v149_todo_reminders_v1'), 'AI 必读保留 FSRS、备忘录与待办提醒键');
+
+// 1.52 待办到期绑定灵动岛
+ok(index.includes('function dueTodoItems()') && index.includes('dueTodos: dueTodoItems') && index.includes('liveOnly: !!liveOnly'), '1.52 到期待办计算与 liveOnly 桥接已注入');
+ok(index.includes('待办到期显示到灵动岛') && index.includes('灵动岛正在显示到期待办：') && index.includes("liveState.mode = st.mode || ''"), '1.52 灵动岛设置卡文案与待办状态回传已注入');
 
 // 1.50 新增能力标记
 ok(index.includes('--v150-orb-moon') && index.includes('data-yb-orb-icon') && /日间显示深色月牙/.test(index), '1.50 修订：日间深色月牙/浅底，夜间浅色太阳/深底');
@@ -52,10 +57,10 @@ ok(index.includes('data-answer-html') && index.includes('yibei_splash_seen_v1'),
 ok(!index.includes('legacy-1.47'), '未引入旧版 legacy-1.47 回退副本');
 
 // 发布外壳
-ok(sw.includes("CACHE = 'yibei-1.51-v1'"), 'Service Worker 缓存名 yibei-1.51-v1');
-ok(manifest.name.includes('医背 1.51') && manifest.short_name === '医背', 'manifest 版本与短名正确');
-ok(manifest.description.includes('极光') && manifest.description.includes('手账') && manifest.description.includes('未设题'), 'manifest 描述同步 1.51 特性');
-ok(JSON.parse(read('package.json')).version === '1.51.0', 'package.json 版本 1.51.0');
+ok(sw.includes("CACHE = 'yibei-1.52-v1'"), 'Service Worker 缓存名 yibei-1.52-v1');
+ok(manifest.name.includes('医背 1.52') && manifest.short_name === '医背', 'manifest 版本与短名正确');
+ok(manifest.description.includes('待办到期绑定灵动岛') && manifest.description.includes('极光') && manifest.description.includes('手账') && manifest.description.includes('未设题'), 'manifest 描述同步 1.52 特性');
+ok(JSON.parse(read('package.json')).version === '1.52.0', 'package.json 版本 1.52.0');
 
 for (const f of ['icon-192.png', 'icon-512.png', 'build/base-1.33.html', 'src/splash-night.b64.txt', 'build/sim-scheduler.js', 'build/sim-report-1.47.txt']) {
   ok(fs.existsSync(path.join(ROOT, f)) && fs.statSync(path.join(ROOT, f)).size > 500, '静态资源存在：' + f);
@@ -64,4 +69,4 @@ for (const f of ['src/mobile.css', 'src/theme143.css', 'src/theme144.css', 'src/
   ok(fs.existsSync(path.join(ROOT, f)) && fs.statSync(path.join(ROOT, f)).size > 200, '源模块存在：' + f);
 }
 if (failed) { console.error('\n自检失败：' + failed + ' 项'); process.exit(1); }
-console.log('\n自检通过。下一步：浏览器行为验收（qa/e2e151.cjs）→ node build/prepare-web.js ../app-web。');
+console.log('\n自检通过。下一步：浏览器行为验收（qa/e2e151.cjs + 1.52 待办灵动岛用例）→ node build/prepare-web.js ../app-web。');

@@ -10,7 +10,7 @@
   window.__ybV149Booted = true;
   document.body.classList.add('yb149');
 
-  var APP_VER = '1.51';
+  var APP_VER = '1.52';
   var INDENT_UNIT = '\u3000\u3000';           /* 每级 2 个全角空格 */
   var REMIND_KEY = 'yibei_v149_todo_reminders_v1';
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -1584,10 +1584,25 @@
     items.sort(function (a, b) { return a.at - b.at; });
     return items;
   }
-  function sendNativeTodoNotify(items) {
+  function dueTodoItems() {
+    var reminders = readReminders();
+    var memo = readMemoSafe();
+    var now = Date.now();
+    var items = [];
+    (memo.todos || []).forEach(function (t) {
+      if (!t || t.done) return;
+      var ts = Number(reminders[t.id]) || 0;
+      if (!ts || ts > now) return;
+      items.push({ id: t.id, text: String(t.text || '待办事项已到期').slice(0, 80), at: ts });
+    });
+    /* 最早到期的排第一；原生灵动岛显示第一条，全部完成才关闭 */
+    items.sort(function (a, b) { return a.at - b.at; });
+    return items;
+  }
+  function sendNativeTodoNotify(items, due, liveOnly) {
     try {
       if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.yibeiTodoNotify) {
-        window.webkit.messageHandlers.yibeiTodoNotify.postMessage({ items: items });
+        window.webkit.messageHandlers.yibeiTodoNotify.postMessage({ items: items, due: due || [], liveOnly: !!liveOnly });
         return true;
       }
     } catch (e) {}
@@ -1595,6 +1610,7 @@
   }
   function rescheduleTodoNotifications() {
     var items = activeTodoReminders();
+    var due = dueTodoItems();
     /* 清理已删除/已完成待办的陈旧提醒 */
     var reminders = readReminders();
     var memo = readMemoSafe();
@@ -1605,15 +1621,21 @@
       if (!ids[id]) { delete reminders[id]; dirty = true; }
     });
     if (dirty) writeReminders(reminders);
-    sendNativeTodoNotify(items);
+    sendNativeTodoNotify(items, due, false);
     clearTodoTimers();
-    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.yibeiTodoNotify) return;
+    var nativeTodoBridge = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.yibeiTodoNotify);
     items.forEach(function (it) {
       if (todoFired[it.id] === it.at) return;
       var delay = it.at - Date.now();
       if (delay <= 0 || delay > 2147480000) return;
       todoTimers[it.id] = setTimeout(function () {
         todoFired[it.id] = it.at;
+        if (nativeTodoBridge) {
+          /* 只把“刚到期的待办”同步给原生灵动岛，不重排本地通知，避免取消同刻即将触发的系统通知 */
+          sendNativeTodoNotify(activeTodoReminders(), dueTodoItems(), true);
+          try { decorateTodoList(); } catch (e) {}
+          return;
+        }
         decorateTodoList();
         var msg = '待办提醒：' + it.text;
         toast(msg, 'info', 8000);
@@ -1999,6 +2021,7 @@
     computeLearningStats: computeLearningStats,
     getTomorrowUnits: getTomorrowUnits,
     decorateTodos: decorateTodoList,
+    dueTodos: dueTodoItems,
     rescheduleTodos: rescheduleTodoNotifications,
     makeImageFlip: makeImageFlip,
     restoreImageFromFlip: restoreImageFromFlip,

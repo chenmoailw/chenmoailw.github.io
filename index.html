@@ -3,20 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="医背 1.51 移动端 — 面向医学生的知识点备忘录、归纳夹、挖空、翻面、涂鸦板与抽背工具">
+<meta name="description" content="医背 1.52 移动端 — 面向医学生的知识点备忘录、归纳夹、挖空、翻面、涂鸦板与抽背工具">
 <!-- ============================================================
      AI_WORK_BRIEF ·  AI 修改前必读（用户不可见，勿删）
      每次改版先读本段，再读实际代码；改完同步更新版本与记录。
      ============================================================ -->
-<script type="text/plain" id="ai-work-brief" data-version="1.51" data-updated="2026-12-25" data-ai-only="true">
+<script type="text/plain" id="ai-work-brief" data-version="1.52" data-updated="2026-12-25" data-ai-only="true">
 【工作方式 · 先理解需求 → 提可选方案 → 用户选定 → 自主执行（2026-12-24 起，优先级高于速度）】
 - 收到优化/修改清单，先理解真实需求与冲突；只要存在会改变做法、视觉方向或交互的关键选择，必须先用选择题 + 推荐方案向用户提问（1–4 题，每题 2–4 个选项），等用户选定后再执行。
 - 取消上一版的预审自动推进规则；用户选定后不逐项重复确认，减少用户盯工作状态的频率，只在关键里程碑、异常、完成时汇报。
 - 做不到或本机无法验证的，必须直说原因和边界；新主题/大改版必须先理解用户要的是完整 UI 重设计而不是只换配色，按选定方向实现后给真实截图/动图验收。
 - 删除数据、扩大范围、增加费用、不可逆改动、对外发布/账号权限必须停下确认。
-- 每次优化迭代版本号默认 +0.01（当前 1.51），除非用户注明不改版本号；改完必须真实运行验证并同步 AI 必读。
+- 每次优化迭代版本号默认 +0.01（当前 1.52），除非用户注明不改版本号；改完必须真实运行验证并同步 AI 必读。
 
-医背 · AI 工作必读（1.51 · 当前版本）
+医背 · AI 工作必读（1.52 · 当前版本）
 最后更新：2026-12-25 ｜ 形态：单文件 PWA + 可离线重建源码 + iOS WebView 壳
 读取方式：搜索 AI_WORK_BRIEF，或读取 #ai-work-brief 的 textContent。完整交接说明见包内 AI_HANDOFF.md / README.md。
 
@@ -29,7 +29,13 @@
 - 版本规则：每次优化迭代版本号默认 +0.01（如 1.50 → 1.51 → 1.52），除非用户明确注明“不需要改变版本号/原地优化”；改版本号时标题、V 版本、sw.js 缓存名、manifest 版本需同步。
 - 保留用户数据：不清 localStorage、不重置回收站/备份；不要建议用户清除网站数据（会丢知识点）。
 
-二、1.51 改了什么（当前版本）
+二、1.52 改了什么（当前版本）
+- 待办到期绑定灵动岛：待办设置提醒并到期后仍未完成时，灵动岛与锁屏 Live Activity 显示该待办标题、到期时间；多条到期只显示最早一条并提示其余条数；在备忘录勾选完成后立即切换到下一条，全部完成（或删除 / 清除提醒）立即结束关闭。
+- 无到期待办时保持原「显示医背应用图标」行为；完成到期待办后灵动岛自动关闭，本次运行不自动重新显示图标；重新打开开关或下次冷启动恢复。
+- iOS 限制：Live Activity 只能由 App 前台发起或更新，App 完全在后台时不能准点自动拉起；到点仍由系统本地通知提醒（1.51 修复已保留），点通知或回到医背后立即同步到灵动岛。活跃约 8 小时 / 锁屏最多约 12 小时，超时后回到 App 会自动重新同步。
+- 设置卡「灵动岛显示」文案更新为待办到期说明；网页桥接消息 yibeiTodoNotify 携带 due 列表与 liveOnly 标记，前台到点只刷新灵动岛，不重排尚未触发的本地通知。
+
+三、1.51 改了什么（上一版）
 - 知识点编码只作内部识别：编辑器编号、复习档案排期编号全部隐藏；知识库卡片前的编码换成 24 枚（6 外形 × 4 配色）精致徽章，按知识点固定映射、不重排；抽背/复习档案不显示徽章。
 - 三级上下级补全：使用下级后回车新行继续继承同级（1.50 已有）；行首退格一次退回一整级（2 个全角空格），行中退格不误退；最多 3 级不变。
 - 正文图片点击放大：编辑页、抽背、翻面卡、答案富文本里的图片均可打开全屏放大层，支持双指缩放、双击放大/还原、拖拽、滚轮与关闭；编辑页可一键转「设为翻面卡 / 管理翻面」。
@@ -43,13 +49,14 @@
 - 抽背导航角标上移到图标右上外侧，不再遮挡图标。
 - 设置新增「灵动岛显示」：iOS 16.2+ 通过 Live Activity 在灵动岛实时显示应用图标（最大化/最小化均由系统提供）；关闭立即结束。系统限制：仅前台可发起，活跃约 8 小时/锁屏最多约 12 小时，展开收起由用户/系统控制；免费签名带 Widget Extension 有安装兼容风险。
 
-三、源码入口
+四、源码入口
 - 生成链：build/base-1.33.html → build/transform.js 的 patchMobile() → 注入 CSS mobile + theme143 + theme144 + theme145 + theme147 + theme148 + theme149 + theme150 + theme151；JS mobile + theme143..147.js；boot() 前注入 hook137…hook145 + hook147 + hook148 + hook149 + hook150 + hook151。禁止直接改生成后的 index.html。
 - 1.51 新增：src/theme151.css（三主题导航艺术层/徽章/图片放大层/备忘录悬浮按钮/灵动岛卡片）、src/hook151.js（14 项行为）、src/mobile.js（挖空/翻面保持键盘焦点与可编辑）；同时改 hook149.js（30 天通知与测试通知按钮、排期表去编号）与 iOS YibeiLiveWidget 扩展。
+- 1.52 新增：src/hook149.js 增加 dueTodoItems / liveOnly；src/hook151.js 更新灵动岛设置卡文案与状态；iOS LiveActivityController / WebViewController / YibeiLiveAttributes / YibeiLiveWidget 支持待办到期内容，版本 1.52 build 206。
 - 数据键：state=yibei_v1_state（schema 3，新增 settings.liveActivityEnabled）、外观=yibei_v147_style（theme 可为 folio/qinglan/classic/aurora/paper）、备忘录=yibei_v2_memo_v1、待办提醒=yibei_v149_todo_reminders_v1、键盘锁、开机图等保留。
 - 发布：网页源码在 chenmoailw/chenmoailw.github.io（根目录成品 + mobile-src/ 源码），推 main 触发 Actions 重建并发布 GitHub Pages（https://chenmoailw.github.io/）。iOS 源码在 chenmoailw/yibei-ios，改 Swift/Info.plist 后推 main 触发 build-ipa（未签名，约 6.5 分钟），Release 产出 yibei-<版本>-ios-unsigned.ipa。
 
-四、已知验收与注意
+五、已知验收与注意
 - 五套主题 × 日夜 = 10 种外观都需检查对比度与功能；主题是完整 UI 设计差异，不是只换配色。
 - 上下级只针对正文行，标题行不参与缩进；列表项（ul/ol）保留原列表逻辑；第 3 级禁用「下级」、第 1 级禁用「上级」。
 - 实时观测台运行在原 Windows 本地，云电脑无法访问其回环端口；在云端开发时以真实运行截图、录屏/动图、自动化回归结果交付，不伪造 Live 更新。
@@ -58,7 +65,7 @@
 - 新增组件需复检五主题 × 日夜对比度，不破坏 1.48/1.49/1.50 的 FSRS、评分、主题、上下级、图片、提醒与备忘录功能；无 console/page error。iOS 16.2+ 灵动岛依赖系统 Live Activity；免费 Apple ID 签名含扩展的 IPA 若安装失败请保留旧版回退。
 </script>
 <!-- ===================== AI_WORK_BRIEF 结束 ===================== -->
-<title>医背 1.51 · 医学生的抽背备忘录（移动端）</title>
+<title>医背 1.52 · 医学生的抽背备忘录（移动端）</title>
 <!-- 1.33 纯图案应用图标（无文字）：记忆卡 + 金色标记 -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%2317423c'/%3E%3Cpath d='M20 13h13.5l9.5 9.5V49a3 3 0 0 1-3 3H20a3 3 0 0 1-3-3V16a3 3 0 0 1 3-3Z' fill='%23fbf6e9'/%3E%3Cpath d='M33.5 13v6.5a2 2 0 0 0 2 2H42' fill='%23dcc9a0'/%3E%3Crect x='24' y='29' width='14' height='3.6' rx='1.8' fill='%232b6a5f'/%3E%3Crect x='24' y='36.5' width='9.5' height='3.6' rx='1.8' fill='%23a8c0b6'/%3E%3Crect x='24' y='44' width='14' height='3.6' rx='1.8' fill='%23cbb891'/%3E%3Cpath d='M50 36.5l2.1 5.9 5.9 2.1-5.9 2.1-2.1 5.9-2.1-5.9-5.9-2.1 5.9-2.1Z' fill='%23d8b25f'/%3E%3C/svg%3E">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&amp;family=Noto+Serif+SC:wght@500;600;700;900&amp;display=swap">
@@ -10545,7 +10552,7 @@ body.yb151[data-yb-theme="aurora"] .main-nav .nav-label{font-weight:700;letter-s
       </button>
       <div class="top-meta">
         <span class="top-date"><i class="date-dot"></i><span id="todayLabel"></span></span>
-        <span class="version-pill">V 1.51</span>
+        <span class="version-pill">V 1.52</span>
       </div>
     </div>
   </header>
@@ -10840,7 +10847,7 @@ body.yb151[data-yb-theme="aurora"] .main-nav .nav-label{font-weight:700;letter-s
   </main>
 
   <footer class="app-foot">
-    <span class="foot-brand"><i class="dot"></i>医背 1.51 · 为医学生而作</span>
+    <span class="foot-brand"><i class="dot"></i>医背 1.52 · 为医学生而作</span>
     <span class="foot-note">数据仅保存在本机浏览器 · 可在设置中导出备份</span>
   </footer>
 
@@ -11142,7 +11149,7 @@ body.yb151[data-yb-theme="aurora"] .main-nav .nav-label{font-weight:700;letter-s
 (() => {
   'use strict';
 
-  const APP_VERSION = '1.51';
+  const APP_VERSION = '1.52';
   const ACCOUNT_STORAGE_KEY = 'yibei_v131_users';
   const SESSION_STORAGE_KEY = 'yibei_v131_session';
   const MEMBERSHIP_STORAGE_KEY = 'yibei_v132_memberships';
@@ -16155,7 +16162,7 @@ body.yb151[data-yb-theme="aurora"] .main-nav .nav-label{font-weight:700;letter-s
       </div>
       <div class="stats-head">
         <div class="stats-head-copy">
-          <p class="eyebrow">SETTINGS · V 1.51</p>
+          <p class="eyebrow">SETTINGS · V 1.52</p>
           <h1 class="page-title">设置</h1>
           <p class="page-lead">复习规则都在这里。数据只保存在当前浏览器，不会上传服务器。</p>
         </div>
@@ -16276,7 +16283,7 @@ body.yb151[data-yb-theme="aurora"] .main-nav .nav-label{font-weight:700;letter-s
             <p class="eyebrow">ABOUT · 医背</p>
             <h2>把该记的，<br>慢慢记牢。</h2>
             <p>给医学生用的备忘录和抽背本。先写下知识点，再按错误安排下一次复习。</p>
-            <div class="about-meta"><span>VERSION 1.51</span><span>LOCAL-FIRST</span><span>${state.units.length} UNITS</span></div>
+            <div class="about-meta"><span>VERSION 1.52</span><span>LOCAL-FIRST</span><span>${state.units.length} UNITS</span></div>
           </section>
         </div>
       </div>`;
@@ -22874,7 +22881,7 @@ renderSettings = function () {
   window.__ybV149Booted = true;
   document.body.classList.add('yb149');
 
-  var APP_VER = '1.51';
+  var APP_VER = '1.52';
   var INDENT_UNIT = '\u3000\u3000';           /* 每级 2 个全角空格 */
   var REMIND_KEY = 'yibei_v149_todo_reminders_v1';
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -24448,10 +24455,25 @@ renderSettings = function () {
     items.sort(function (a, b) { return a.at - b.at; });
     return items;
   }
-  function sendNativeTodoNotify(items) {
+  function dueTodoItems() {
+    var reminders = readReminders();
+    var memo = readMemoSafe();
+    var now = Date.now();
+    var items = [];
+    (memo.todos || []).forEach(function (t) {
+      if (!t || t.done) return;
+      var ts = Number(reminders[t.id]) || 0;
+      if (!ts || ts > now) return;
+      items.push({ id: t.id, text: String(t.text || '待办事项已到期').slice(0, 80), at: ts });
+    });
+    /* 最早到期的排第一；原生灵动岛显示第一条，全部完成才关闭 */
+    items.sort(function (a, b) { return a.at - b.at; });
+    return items;
+  }
+  function sendNativeTodoNotify(items, due, liveOnly) {
     try {
       if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.yibeiTodoNotify) {
-        window.webkit.messageHandlers.yibeiTodoNotify.postMessage({ items: items });
+        window.webkit.messageHandlers.yibeiTodoNotify.postMessage({ items: items, due: due || [], liveOnly: !!liveOnly });
         return true;
       }
     } catch (e) {}
@@ -24459,6 +24481,7 @@ renderSettings = function () {
   }
   function rescheduleTodoNotifications() {
     var items = activeTodoReminders();
+    var due = dueTodoItems();
     /* 清理已删除/已完成待办的陈旧提醒 */
     var reminders = readReminders();
     var memo = readMemoSafe();
@@ -24469,15 +24492,21 @@ renderSettings = function () {
       if (!ids[id]) { delete reminders[id]; dirty = true; }
     });
     if (dirty) writeReminders(reminders);
-    sendNativeTodoNotify(items);
+    sendNativeTodoNotify(items, due, false);
     clearTodoTimers();
-    if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.yibeiTodoNotify) return;
+    var nativeTodoBridge = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.yibeiTodoNotify);
     items.forEach(function (it) {
       if (todoFired[it.id] === it.at) return;
       var delay = it.at - Date.now();
       if (delay <= 0 || delay > 2147480000) return;
       todoTimers[it.id] = setTimeout(function () {
         todoFired[it.id] = it.at;
+        if (nativeTodoBridge) {
+          /* 只把“刚到期的待办”同步给原生灵动岛，不重排本地通知，避免取消同刻即将触发的系统通知 */
+          sendNativeTodoNotify(activeTodoReminders(), dueTodoItems(), true);
+          try { decorateTodoList(); } catch (e) {}
+          return;
+        }
         decorateTodoList();
         var msg = '待办提醒：' + it.text;
         toast(msg, 'info', 8000);
@@ -24863,6 +24892,7 @@ renderSettings = function () {
     computeLearningStats: computeLearningStats,
     getTomorrowUnits: getTomorrowUnits,
     decorateTodos: decorateTodoList,
+    dueTodos: dueTodoItems,
     rescheduleTodos: rescheduleTodoNotifications,
     makeImageFlip: makeImageFlip,
     restoreImageFromFlip: restoreImageFromFlip,
@@ -25088,7 +25118,7 @@ renderSettings = function () {
   };
 })();
 /* ==========================================================================
-   医背 1.51 · 行为补丁（在 hook150.js 之后、boot() 之前注入）
+   医背 1.52 · 行为补丁（在 hook150.js 之后、boot() 之前注入）
    覆盖：
    1) 知识点编码隐藏，知识库替换为 24 枚主题自适应随机徽章，仅知识库显示
    2) 行首退格整级退回，回车继承已有 hook150 同级逻辑
@@ -26009,16 +26039,16 @@ renderSettings = function () {
   /* ======================================================================
      14. 设置页灵动岛显示（Live Activity）开关
      ====================================================================== */
-  var liveState = { supported: !!isNativeBridge('yibeiLiveActivity'), enabled: false, active: false, message: '' };
+  var liveState = { supported: !!isNativeBridge('yibeiLiveActivity'), enabled: false, active: false, mode: '', todoText: '', dueCount: 0, message: '', error: false };
   function liveCfgEnabled() {
     try { return !!(state && state.settings && state.settings.liveActivityEnabled); } catch (e) { return false; }
   }
   function liveCardHtml() {
     return '<section class="settings-card v151-live-card" id="v151LiveCard">' +
-      '<div class="settings-card-head"><h2>灵动岛显示</h2><p>在 iPhone（iOS 16.2 及以上）灵动岛实时显示医背应用图标；支持系统最大化与最小化形态，展开/收起由系统控制。</p></div>' +
+      '<div class="settings-card-head"><h2>灵动岛显示</h2><p>在 iPhone（iOS 16.2 及以上）灵动岛显示到期待办：待办到期后显示标题与到期时间，完成该待办后自动关闭；支持系统最大化/最小化形态。</p></div>' +
       '<div class="settings-body">' +
         '<div class="m145-notify-row">' +
-          '<div class="m145-notify-copy"><strong>灵动岛应用图标</strong><span>开启后显示实时活动；关闭后立即结束</span></div>' +
+          '<div class="m145-notify-copy"><strong>待办到期显示到灵动岛</strong><span>开启后无到期待办时显示医背图标；有待办到期时切为待办内容</span></div>' +
           '<label class="switch m145-notify-switch"><input type="checkbox" id="v151LiveToggle"><span class="switch-track" aria-hidden="true"></span></label>' +
         '</div>' +
         '<div class="v151-live-status" id="v151LiveStatus">正在检查设备支持…</div>' +
@@ -26048,11 +26078,16 @@ renderSettings = function () {
       text = liveState.message || '当前设备或系统不支持实时活动（需要 iPhone + iOS 16.2 及以上）。';
       tone = 'warn';
     } else if (want) {
-      if (liveState.active) text = '灵动岛正在显示医背应用图标（实时活动已启动）。';
-      else if (liveState.message) { text = liveState.message; tone = 'warn'; }
-      else text = '正在请求灵动岛实时活动…若未出现，请确认系统设置允许「实时活动」。';
+      if (liveState.active) {
+        if (liveState.mode === 'todo' && liveState.todoText) {
+          text = '灵动岛正在显示到期待办：' + liveState.todoText + (liveState.dueCount > 1 ? '（另有 ' + (liveState.dueCount - 1) + ' 项已到期）' : '');
+        } else text = '灵动岛正在显示医背应用图标（实时活动已启动）。';
+      } else if (liveState.message) {
+        text = liveState.message;
+        tone = liveState.error ? 'warn' : '';
+      } else text = '正在请求灵动岛实时活动…若未出现，请确认系统设置允许「实时活动」。';
     } else {
-      text = liveState.message || '已关闭灵动岛显示；开启后会在灵动岛显示应用图标。';
+      text = liveState.message || '已关闭灵动岛显示；开启后，到期待办会显示在灵动岛，完成后自动关闭。';
     }
     if (status) { status.textContent = text; status.setAttribute('data-tone', tone); status.classList.toggle('is-warn', tone === 'warn'); }
     if (actions) {
@@ -26098,7 +26133,13 @@ renderSettings = function () {
     } catch (err) {}
     liveState.enabled = !!t.checked;
     liveState.message = '';
+    liveState.error = false;
+    liveState.mode = '';
+    liveState.todoText = '';
+    liveState.dueCount = 0;
     postLiveState(!!t.checked, true);
+    /* 开关变化后立即把当前到期待办同步给原生，避免开启时先显示图标再等下一次拍 */
+    try { if (window.__v149RescheduleTodo) window.__v149RescheduleTodo(); } catch (e) {}
     if (typeof toast === 'function') toast(t.checked ? '正在开启灵动岛显示…' : '已关闭灵动岛显示', 'success', 1800);
   }, true);
   window.__yb151ApplyLiveState = function (st) {
@@ -26106,12 +26147,14 @@ renderSettings = function () {
     liveState.supported = st.supported !== false;
     liveState.enabled = !!st.enabled;
     liveState.active = !!st.active;
+    liveState.mode = st.mode || '';
+    liveState.todoText = st.todoText || '';
+    liveState.dueCount = Number(st.dueCount) || 0;
     liveState.message = st.message || '';
+    liveState.error = st.error === true;
     updateLiveCard();
-    if (st.message && typeof toast === 'function' && state.settings && state.settings.liveActivityEnabled) {
-      /* 仅错误提示，避免重复提示成功文案 */
-      if (st.supported === false || st.active === false) toast(st.message, 'info', 2600);
-    }
+    /* 仅真正错误时提示；待办完成后的正常关闭不弹 toast */
+    if (liveState.error && liveState.message && typeof toast === 'function') toast(liveState.message, 'info', 2600);
   };
   var __origRenderSettings151 = renderSettings;
   renderSettings = function () {
@@ -26148,7 +26191,7 @@ renderSettings = function () {
   /* ====================== 调试接口 ====================== */
   try {
     window.__ybV151 = {
-      version: '1.51',
+      version: '1.52',
       badges: { indexFor: badgeIndexFor, svgFor: badgeSvgFor },
       unsetMap: computeUnsetMap,
       refresh: function () { ensureNavExtras(); scheduleBadges(); try { ensureLiveCard(); } catch (e) {} },
