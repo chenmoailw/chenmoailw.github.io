@@ -21,7 +21,12 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+      - name: Check trigger
+        id: trig
+        run: |
+          if [ -f .sync152-trigger ]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; fi
       - name: Build 1.52 on fresh branch
+        if: steps.trig.outputs.run == 'true'
         run: |
           set +e
           BRANCH="sync152-result-${GITHUB_RUN_NUMBER}"
@@ -55,8 +60,9 @@ jobs:
           echo "BUILD_STATUS=$status"
           cat /tmp/sync152.log
           echo "$status" > /tmp/sync152.status
+          echo "$BRANCH" > /tmp/sync152.branch
       - name: Publish build log as check run
-        if: always()
+        if: always() && steps.trig.outputs.run == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -70,6 +76,10 @@ jobs:
               status = open('/tmp/sync152.status', encoding='utf-8').read().strip()
           except Exception:
               status = 'unknown'
+          try:
+              branch = open('/tmp/sync152.branch', encoding='utf-8').read().strip()
+          except Exception:
+              branch = 'unknown'
           if len(log) > 60000:
               log = log[-60000:]
           payload = {
@@ -79,7 +89,7 @@ jobs:
               'conclusion': 'success' if status == '0' else 'failure',
               'output': {
                   'title': 'sync152 build status ' + status,
-                  'summary': 'status=' + status + ' branch=sync152-result-' + os.environ['GITHUB_RUN_NUMBER'],
+                  'summary': 'status=' + status + ' branch=' + branch,
                   'text': log
               }
           }
@@ -97,7 +107,14 @@ jobs:
               print('check-run http', resp.status)
           PY
       - name: Fail if build failed
+        if: steps.trig.outputs.run == 'true'
         run: |
           status=$(cat /tmp/sync152.status 2>/dev/null || echo 1)
           echo "build status=$status"
           test "$status" = "0"
+      - name: Push result to main
+        if: steps.trig.outputs.run == 'true'
+        run: |
+          set -eux
+          git log --oneline -2
+          git push origin HEAD:main
