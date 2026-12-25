@@ -22,11 +22,14 @@ jobs:
           fetch-depth: 0
       - name: Apply 1.52 patches
         run: |
-          set -e
+          exec > >(tee /tmp/sync.log) 2>&1
+          set -eux
           if [ ! -f .sync152-trigger ]; then echo "no trigger"; exit 0; fi
+          ls -l deploy152.patch sync152.b64
           git apply --check deploy152.patch
           git apply deploy152.patch
           base64 -d sync152.b64 | gunzip > /tmp/src152.patch
+          wc -c /tmp/src152.patch
           git apply --check /tmp/src152.patch
           git apply /tmp/src152.patch
           rm -f .sync152-trigger sync152.b64 deploy152.patch
@@ -45,3 +48,19 @@ jobs:
             sleep 6
           done
           echo "push failed"; exit 1
+      - name: Report sync failure
+        if: failure()
+        run: |
+          set -e
+          { echo "run: $GITHUB_RUN_ID"; echo '--- sync.log ---'; cat /tmp/sync.log 2>/dev/null || true; } > sync-error-152.txt
+          git config user.name 'yibei-builder'
+          git config user.email 'builder@users.noreply.github.com'
+          git add sync-error-152.txt
+          git commit -m "记录 1.52 同步日志 [skip ci]" || true
+          for i in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase --autostash origin/main || true
+            if git push origin HEAD:main; then echo "log pushed"; exit 0; fi
+            sleep 6
+          done
+          exit 0
