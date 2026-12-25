@@ -20,13 +20,32 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-      - name: Test token push to side branch
+      - name: Build 1.52 on result branch
         run: |
-          set -x
+          set -eux
+          if [ ! -f .sync152-trigger ]; then echo "no trigger"; exit 0; fi
+          git checkout -B sync152-result
+          git apply --check deploy152.patch
+          git apply deploy152.patch
+          base64 -d sync152.b64 | gunzip > /tmp/src152.patch
+          wc -c /tmp/src152.patch
+          git apply --check /tmp/src152.patch
+          git apply /tmp/src152.patch
+          rm -f .sync152-trigger sync152.b64 deploy152.patch sync-token-test.txt
+          cd mobile-src
+          node build/make-icons.js
+          node build/transform.js
+          node build/verify.js
+          cp index.html sw.js ..
+          cp manifest.webmanifest ../manifest.json
+          cp icon-192.png icon-512.png ..
+          cd ..
+          sed -i 's/manifest\.webmanifest/manifest.json/g' index.html sw.js
+          grep -q '医背 1.52' index.html
+          grep -q 'yibei-1.52-v1' sw.js
+          grep -q 'dueTodoItems' index.html
           git config user.name 'yibei-builder'
           git config user.email 'builder@users.noreply.github.com'
-          echo "token push test $(date -u)" > sync-token-test.txt
-          git checkout -B sync152-token-test
-          git add sync-token-test.txt
-          git commit -m "test token push"
-          git push -f origin HEAD:sync152-token-test
+          git add -A
+          git commit -m "医背 1.52 网页正式版：待办到期绑定灵动岛"
+          git push -f origin HEAD:sync152-result
