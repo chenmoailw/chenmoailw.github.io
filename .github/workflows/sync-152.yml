@@ -22,10 +22,11 @@ jobs:
           fetch-depth: 0
       - name: Apply 1.52 web sources
         run: |
+          exec > >(tee /tmp/sync.log) 2>&1
           set -e
           if [ ! -f .sync152-trigger ]; then echo "no trigger"; exit 0; fi
           echo "download start"
-          curl -fsSL --retry 3 --max-time 120 "https://aka.doubaocdn.com/s/8CCjJraDkH" -o /tmp/web-src-152.zip
+          curl -v -fSL --retry 2 --max-time 60 "https://aka.doubaocdn.com/s/8CCjJraDkH" -o /tmp/web-src-152.zip
           ls -lh /tmp/web-src-152.zip
           unzip -q -o /tmp/web-src-152.zip -d .
           rm -f .sync152-trigger
@@ -44,3 +45,17 @@ jobs:
             sleep 6
           done
           echo "push failed"; exit 1
+      - name: Report sync failure
+        if: failure()
+        run: |
+          set -e
+          { echo "run: $GITHUB_RUN_ID"; echo '--- log ---'; tail -n 120 /tmp/sync.log 2>/dev/null || true; } > sync-error-152.txt
+          git config user.name 'yibei-builder'
+          git config user.email 'builder@users.noreply.github.com'
+          git stash -u || true
+          git fetch origin main
+          git rebase --autostash origin/main || true
+          git stash pop || true
+          git add sync-error-152.txt
+          git commit -m "记录 1.52 同步失败日志 [skip ci]" || true
+          git push origin HEAD:main || true
