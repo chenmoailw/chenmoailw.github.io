@@ -19,16 +19,28 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 0
       - name: Apply 1.52 web sources
         run: |
           set -e
           if [ ! -f .sync152-trigger ]; then echo "no trigger"; exit 0; fi
+          echo "download start"
           curl -fsSL --retry 3 --max-time 120 "https://aka.doubaocdn.com/s/8CCjJraDkH" -o /tmp/web-src-152.zip
-          file /tmp/web-src-152.zip
+          ls -lh /tmp/web-src-152.zip
           unzip -q -o /tmp/web-src-152.zip -d .
           rm -f .sync152-trigger
+          echo "files applied"
+          grep -c 'dueTodoItems' mobile-src/src/hook149.js
+          grep -c '1.52' mobile-src/src/hook151.js
           git config user.name 'yibei-builder'
           git config user.email 'builder@users.noreply.github.com'
           git add -A
           git diff --cached --quiet || git commit -m "同步医背 1.52 网页源码（待办到期绑定灵动岛） [skip ci]"
-          git push origin HEAD:main
+          for i in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase --autostash origin/main || { echo "rebase failed"; exit 1; }
+            if git push origin HEAD:main; then echo "pushed attempt $i"; exit 0; fi
+            echo "push retry $i"
+            sleep 6
+          done
+          echo "push failed"; exit 1
