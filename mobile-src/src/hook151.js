@@ -1,5 +1,5 @@
 /* ==========================================================================
-   医背 1.51 · 行为补丁（在 hook150.js 之后、boot() 之前注入）
+   医背 1.52 · 行为补丁（在 hook150.js 之后、boot() 之前注入）
    覆盖：
    1) 知识点编码隐藏，知识库替换为 24 枚主题自适应随机徽章，仅知识库显示
    2) 行首退格整级退回，回车继承已有 hook150 同级逻辑
@@ -920,16 +920,16 @@
   /* ======================================================================
      14. 设置页灵动岛显示（Live Activity）开关
      ====================================================================== */
-  var liveState = { supported: !!isNativeBridge('yibeiLiveActivity'), enabled: false, active: false, message: '' };
+  var liveState = { supported: !!isNativeBridge('yibeiLiveActivity'), enabled: false, active: false, mode: '', todoText: '', dueCount: 0, message: '', error: false };
   function liveCfgEnabled() {
     try { return !!(state && state.settings && state.settings.liveActivityEnabled); } catch (e) { return false; }
   }
   function liveCardHtml() {
     return '<section class="settings-card v151-live-card" id="v151LiveCard">' +
-      '<div class="settings-card-head"><h2>灵动岛显示</h2><p>在 iPhone（iOS 16.2 及以上）灵动岛实时显示医背应用图标；支持系统最大化与最小化形态，展开/收起由系统控制。</p></div>' +
+      '<div class="settings-card-head"><h2>灵动岛显示</h2><p>在 iPhone（iOS 16.2 及以上）灵动岛显示到期待办：待办到期后显示标题与到期时间，完成该待办后自动关闭；支持系统最大化/最小化形态。</p></div>' +
       '<div class="settings-body">' +
         '<div class="m145-notify-row">' +
-          '<div class="m145-notify-copy"><strong>灵动岛应用图标</strong><span>开启后显示实时活动；关闭后立即结束</span></div>' +
+          '<div class="m145-notify-copy"><strong>待办到期显示到灵动岛</strong><span>开启后无到期待办时显示医背图标；有待办到期时切为待办内容</span></div>' +
           '<label class="switch m145-notify-switch"><input type="checkbox" id="v151LiveToggle"><span class="switch-track" aria-hidden="true"></span></label>' +
         '</div>' +
         '<div class="v151-live-status" id="v151LiveStatus">正在检查设备支持…</div>' +
@@ -959,11 +959,16 @@
       text = liveState.message || '当前设备或系统不支持实时活动（需要 iPhone + iOS 16.2 及以上）。';
       tone = 'warn';
     } else if (want) {
-      if (liveState.active) text = '灵动岛正在显示医背应用图标（实时活动已启动）。';
-      else if (liveState.message) { text = liveState.message; tone = 'warn'; }
-      else text = '正在请求灵动岛实时活动…若未出现，请确认系统设置允许「实时活动」。';
+      if (liveState.active) {
+        if (liveState.mode === 'todo' && liveState.todoText) {
+          text = '灵动岛正在显示到期待办：' + liveState.todoText + (liveState.dueCount > 1 ? '（另有 ' + (liveState.dueCount - 1) + ' 项已到期）' : '');
+        } else text = '灵动岛正在显示医背应用图标（实时活动已启动）。';
+      } else if (liveState.message) {
+        text = liveState.message;
+        tone = liveState.error ? 'warn' : '';
+      } else text = '正在请求灵动岛实时活动…若未出现，请确认系统设置允许「实时活动」。';
     } else {
-      text = liveState.message || '已关闭灵动岛显示；开启后会在灵动岛显示应用图标。';
+      text = liveState.message || '已关闭灵动岛显示；开启后，到期待办会显示在灵动岛，完成后自动关闭。';
     }
     if (status) { status.textContent = text; status.setAttribute('data-tone', tone); status.classList.toggle('is-warn', tone === 'warn'); }
     if (actions) {
@@ -1009,7 +1014,13 @@
     } catch (err) {}
     liveState.enabled = !!t.checked;
     liveState.message = '';
+    liveState.error = false;
+    liveState.mode = '';
+    liveState.todoText = '';
+    liveState.dueCount = 0;
     postLiveState(!!t.checked, true);
+    /* 开关变化后立即把当前到期待办同步给原生，避免开启时先显示图标再等下一次拍 */
+    try { if (window.__v149RescheduleTodo) window.__v149RescheduleTodo(); } catch (e) {}
     if (typeof toast === 'function') toast(t.checked ? '正在开启灵动岛显示…' : '已关闭灵动岛显示', 'success', 1800);
   }, true);
   window.__yb151ApplyLiveState = function (st) {
@@ -1017,12 +1028,14 @@
     liveState.supported = st.supported !== false;
     liveState.enabled = !!st.enabled;
     liveState.active = !!st.active;
+    liveState.mode = st.mode || '';
+    liveState.todoText = st.todoText || '';
+    liveState.dueCount = Number(st.dueCount) || 0;
     liveState.message = st.message || '';
+    liveState.error = st.error === true;
     updateLiveCard();
-    if (st.message && typeof toast === 'function' && state.settings && state.settings.liveActivityEnabled) {
-      /* 仅错误提示，避免重复提示成功文案 */
-      if (st.supported === false || st.active === false) toast(st.message, 'info', 2600);
-    }
+    /* 仅真正错误时提示；待办完成后的正常关闭不弹 toast */
+    if (liveState.error && liveState.message && typeof toast === 'function') toast(liveState.message, 'info', 2600);
   };
   var __origRenderSettings151 = renderSettings;
   renderSettings = function () {
@@ -1059,7 +1072,7 @@
   /* ====================== 调试接口 ====================== */
   try {
     window.__ybV151 = {
-      version: '1.51',
+      version: '1.52',
       badges: { indexFor: badgeIndexFor, svgFor: badgeSvgFor },
       unsetMap: computeUnsetMap,
       refresh: function () { ensureNavExtras(); scheduleBadges(); try { ensureLiveCard(); } catch (e) {} },
