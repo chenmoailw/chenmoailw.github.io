@@ -33,7 +33,7 @@ jobs:
             echo "无同步标记，使用仓库内源码"
           fi
 
-      - name: 准备构建物料（1.51 移动端，mobile-src 自包含离线构建）
+      - name: 准备构建物料（1.52 移动端，mobile-src 自包含离线构建）
         run: |
           set -e
           rm -rf _builder
@@ -55,8 +55,11 @@ jobs:
           test -s _builder/src/theme148.css
           test -s _builder/src/theme149.css
           test -s _builder/src/theme150.css
-          grep -q "yibei-1.51-v1" _builder/sw.js
-          grep -q "医背 1.51" _builder/build/transform.js
+          grep -q "yibei-1.52-v1" _builder/sw.js
+          grep -q "医背 1.52" _builder/build/transform.js
+          grep -q "dueTodoItems" _builder/src/hook149.js
+          grep -q "liveOnly" _builder/src/hook149.js
+          grep -q "待办到期显示到灵动岛" _builder/src/hook151.js
           grep -q "yibei_v2_memo_v1" _builder/src/hook148.js
           grep -q "__m148FSRS" _builder/src/hook148.js
           grep -q "__m148ScoreAttempt" _builder/src/hook148.js
@@ -87,7 +90,7 @@ jobs:
           grep -q "m145-notify-switch" _builder/src/hook145.js
           grep -q "animateParallaxPair" _builder/src/mobile.js
           grep -q "m147-in" _builder/src/mobile.js
-          echo "1.51 source verify ok"
+          echo "1.52 source verify ok"
 
       - name: 生成图标与页面
         run: |
@@ -95,8 +98,10 @@ jobs:
           node _builder/build/make-icons.js
           node _builder/build/transform.js
           node _builder/build/verify.js
-          grep -q "医背 1.51" _builder/index.html
-          grep -q "yibei-1.51-v1" _builder/sw.js
+          grep -q "医背 1.52" _builder/index.html
+          grep -q "yibei-1.52-v1" _builder/sw.js
+          grep -q "dueTodoItems" _builder/index.html
+          grep -q "待办到期显示到灵动岛" _builder/index.html
           grep -q "__ybV149" _builder/index.html
           grep -q "__ybV150Booted" _builder/index.html
           grep -q "__ybV151" _builder/index.html
@@ -108,7 +113,7 @@ jobs:
           grep -q -- "--v150-orb-moon" _builder/index.html
           grep -q "data-yb-orb-icon" _builder/index.html
           ! grep -q "legacy-1.47" _builder/index.html
-          echo "1.51 build verify ok"
+          echo "1.52 build verify ok"
 
       - name: 拷到站点根目录并回写 mobile-src
         run: |
@@ -130,5 +135,5 @@ jobs:
           git config user.name 'yibei-builder'
           git config user.email 'builder@users.noreply.github.com'
           git add -A
-          git diff --cached --quiet || git commit -m "构建 1.51 网页正式版 PWA [skip ci]"
+          git diff --cached --quiet || git commit -m "构建 1.52 网页正式版 PWA [skip ci]"
           git push
