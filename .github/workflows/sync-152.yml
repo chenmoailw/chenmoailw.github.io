@@ -20,42 +20,47 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-      - name: Build 1.52 on result branch
+      - name: Build 1.52 and push branch
         run: |
-          exec > >(tee /tmp/sync152.log) 2>&1
-          set -eux
-          if [ ! -f .sync152-trigger ]; then echo "no trigger"; exit 0; fi
-          git checkout -B sync152-result
-          git apply --check deploy152.patch
-          git apply deploy152.patch
-          base64 -d sync152.b64 | gunzip > /tmp/src152.patch
-          wc -c /tmp/src152.patch
-          git apply --check /tmp/src152.patch
-          git apply /tmp/src152.patch
-          rm -f .sync152-trigger sync152.b64 deploy152.patch sync-token-test.txt
-          cd mobile-src
-          node build/make-icons.js
-          node build/transform.js
-          node build/verify.js
-          cp index.html sw.js ..
-          cp manifest.webmanifest ../manifest.json
-          cp icon-192.png icon-512.png ..
-          cd ..
-          sed -i 's/manifest\.webmanifest/manifest.json/g' index.html sw.js
-          grep -q '医背 1.52' index.html
-          grep -q 'yibei-1.52-v1' sw.js
-          grep -q 'dueTodoItems' index.html
           git config user.name 'yibei-builder'
           git config user.email 'builder@users.noreply.github.com'
+          git checkout -B sync152-token-test
+          set +e
+          (
+            set -eux
+            if [ ! -f .sync152-trigger ]; then echo "no trigger"; exit 0; fi
+            git apply --check deploy152.patch
+            git apply deploy152.patch
+            base64 -d sync152.b64 | gunzip > /tmp/src152.patch
+            wc -c /tmp/src152.patch
+            git apply --check /tmp/src152.patch
+            git apply /tmp/src152.patch
+            rm -f .sync152-trigger sync152.b64 deploy152.patch sync-token-test.txt
+            cd mobile-src
+            node build/make-icons.js
+            node build/transform.js
+            node build/verify.js
+            cp index.html sw.js ..
+            cp manifest.webmanifest ../manifest.json
+            cp icon-192.png icon-512.png ..
+            cd ..
+            sed -i 's/manifest\.webmanifest/manifest.json/g' index.html sw.js
+            grep -q '医背 1.52' index.html
+            grep -q 'yibei-1.52-v1' sw.js
+            grep -q 'dueTodoItems' index.html
+          ) > /tmp/sync152.log 2>&1
+          status=$?
+          if [ $status -ne 0 ]; then
+            git reset --hard HEAD
+            cp /tmp/sync152.log sync-debug.txt
+            echo '--- git status ---' >> sync-debug.txt
+            git status >> sync-debug.txt 2>&1
+            git add -f sync-debug.txt
+            git commit -m 'sync 1.52 debug log'
+            git push -f origin HEAD:sync152-token-test
+            exit $status
+          fi
+          rm -f sync-debug.txt
           git add -A
           git commit -m "医背 1.52 网页正式版：待办到期绑定灵动岛"
-          git push -f origin HEAD:sync152-result
-      - name: Report failure to debug branch
-        if: failure()
-        run: |
-          set -x
-          git checkout -B sync152-debug || true
-          { echo '--- sync152.log ---'; cat /tmp/sync152.log 2>/dev/null || true; echo '--- git status ---'; git status 2>&1 || true; echo '--- files ---'; ls -la 2>&1 || true; echo '--- patches ---'; ls -la /tmp 2>&1 || true; } > sync-debug.txt
-          git add -f sync-debug.txt
-          git -c user.name='yibei-builder' -c user.email='builder@users.noreply.github.com' commit -m 'sync 1.52 debug log' || true
-          git push -f origin HEAD:sync152-debug || true
+          git push -f origin HEAD:sync152-token-test
