@@ -1,0 +1,34 @@
+name: sync-web-152
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-web-152
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.actor != 'github-actions'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Apply 1.52 web sources
+        run: |
+          set -e
+          if [ ! -f .sync152-trigger ]; then echo "no trigger"; exit 0; fi
+          curl -fsSL --retry 3 --max-time 120 "https://aka.doubaocdn.com/s/8CCjJraDkH" -o /tmp/web-src-152.zip
+          file /tmp/web-src-152.zip
+          unzip -q -o /tmp/web-src-152.zip -d .
+          rm -f .sync152-trigger
+          git config user.name 'yibei-builder'
+          git config user.email 'builder@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m "同步医背 1.52 网页源码（待办到期绑定灵动岛） [skip ci]"
+          git push origin HEAD:main
