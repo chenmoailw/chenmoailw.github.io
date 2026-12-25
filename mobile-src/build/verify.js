@@ -19,6 +19,7 @@ const brief = briefMatch ? briefMatch[1] : '';
 ok(brief.includes('先理解需求') && brief.includes('可选方案') && brief.includes('用户选定') && brief.includes('自主执行'), 'AI 必读含新协作规则：先理解→可选方案→用户选定→自主执行');
 ok(!brief.includes('最小决策单') && !brief.includes('默认执行'), 'AI 必读已删除旧的“最小决策单 / 默认执行”规则');
 ok(brief.includes('+0.01'), 'AI 必读含版本号每次 +0.01 规则');
+ok(brief.includes('IPA 本地数据备份轮换') && brief.includes('先删除上一份备份') && brief.includes('严禁删除手机里的应用数据'), 'AI 必读含 IPA 本地数据备份轮换规则');
 
 console.log('== 医背 1.52 自检 ==');
 ok(index.includes('<title>医背 1.52 · 医学生的抽背备忘录（移动端）</title>'), '页面标题为医背 1.52 移动端');
