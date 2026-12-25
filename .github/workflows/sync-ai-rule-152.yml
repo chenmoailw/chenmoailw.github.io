@@ -55,7 +55,7 @@ jobs:
               fs.writeFileSync(vpath, v);
             }
             console.log('patched');
-            NODE
+          NODE
             rm -f .ai-rule-trigger
             cd mobile-src
             node build/transform.js
