@@ -1,0 +1,70 @@
+name: sync-ai-rule-152
+
+on:
+  push:
+    branches: [ai-rule-152]
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 写入 AI 必读并构建
+        run: |
+          set -e
+          node <<'NODE'
+          const fs = require('fs');
+          const tpath = 'mobile-src/build/transform.js';
+          let t = fs.readFileSync(tpath, 'utf8');
+          const anchor = '- 保留用户数据：不清 localStorage、不重置回收站/备份；不要建议用户清除网站数据（会丢知识点）。';
+          const line = '- IPA 本地数据备份轮换（2026-12-25 起）：每次优化或调整应用前，必须先备份 iPhone 上医背 IPA 的本地数据（App 数据容器，至少含 WebKit LocalStorage 中的 yibei_v1_state、备忘录及设置等）；只保留最新一份：下一次优化或更新开始时，先删除上一份备份，再备份当前最新数据，如此循环。清理的只能是旧备份文件，严禁删除手机里的应用数据或清空 localStorage。';
+          if (!t.includes('IPA 本地数据备份轮换')) {
+            if (!t.includes(anchor)) throw new Error('transform anchor not found');
+            t = t.replace(anchor, anchor + '\n' + line);
+            fs.writeFileSync(tpath, t);
+          }
+          const vpath = 'mobile-src/build/verify.js';
+          let v = fs.readFileSync(vpath, 'utf8');
+          const vanchor = "ok(brief.includes('+0.01'), 'AI 必读含版本号每次 +0.01 规则');";
+          const vline = "ok(brief.includes('IPA 本地数据备份轮换') && brief.includes('先删除上一份备份') && brief.includes('严禁删除手机里的应用数据'), 'AI 必读含 IPA 本地数据备份轮换规则');";
+          if (!v.includes('IPA 本地数据备份轮换')) {
+            if (!v.includes(vanchor)) throw new Error('verify anchor not found');
+            v = v.replace(vanchor, vanchor + '\n' + vline);
+            fs.writeFileSync(vpath, v);
+          }
+          console.log('patched');
+          NODE
+          rm -rf _builder
+          cp -r mobile-src _builder
+          node _builder/build/transform.js
+          node _builder/build/verify.js
+          cp _builder/index.html _builder/sw.js .
+          cp _builder/manifest.webmanifest ./manifest.json
+          cp _builder/icon-192.png _builder/icon-512.png .
+          sed -i 's/manifest\.webmanifest/manifest.json/g' index.html sw.js
+          rm -rf mobile-src
+          mkdir -p mobile-src
+          cp -r _builder/build _builder/src _builder/sw.js _builder/manifest.webmanifest _builder/README.md _builder/package.json mobile-src/
+          cp _builder/icon-192.png _builder/icon-512.png mobile-src/
+          rm -rf _builder
+          touch .nojekyll
+
+      - name: 提交到 main
+        run: |
+          set -e
+          git config user.name 'yibei-builder'
+          git config user.email 'builder@users.noreply.github.com'
+          git fetch origin main
+          git reset origin/main
+          git add index.html sw.js manifest.json mobile-src/build/transform.js mobile-src/build/verify.js mobile-src/index.html mobile-src/sw.js mobile-src/manifest.webmanifest mobile-src/README.md mobile-src/package.json
+          git status --short
+          git diff --cached --quiet && { echo 'no changes to commit'; exit 1; }
+          git commit -m "更新 AI 必读：IPA 本地数据备份轮换规则 [skip ci]"
+          git push origin HEAD:main
