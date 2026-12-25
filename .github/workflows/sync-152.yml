@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: write
+  checks: write
 
 concurrency:
   group: sync-web-152
@@ -20,22 +21,20 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-      - name: Build 1.52 and push branch
+      - name: Build 1.52 on fresh branch
         run: |
+          set +e
+          BRANCH="sync152-result-${GITHUB_RUN_NUMBER}"
           git config user.name 'yibei-builder'
           git config user.email 'builder@users.noreply.github.com'
-          git checkout -B sync152-token-test
-          set +e
+          git checkout -B "$BRANCH"
           (
             set -eux
-            if [ ! -f .sync152-trigger ]; then echo "no trigger"; exit 0; fi
-            git apply --check deploy152.patch
-            git apply deploy152.patch
-            base64 -d sync152.b64 | gunzip > /tmp/src152.patch
+            tr -d '\r\n' < sync152.b64 | base64 -d | gunzip > /tmp/src152.patch
             wc -c /tmp/src152.patch
             git apply --check /tmp/src152.patch
             git apply /tmp/src152.patch
-            rm -f .sync152-trigger sync152.b64 deploy152.patch sync-token-test.txt
+            rm -f .sync152-trigger sync152.b64 sync-token-test.txt deploy152.patch
             cd mobile-src
             node build/make-icons.js
             node build/transform.js
@@ -48,19 +47,57 @@ jobs:
             grep -q '医背 1.52' index.html
             grep -q 'yibei-1.52-v1' sw.js
             grep -q 'dueTodoItems' index.html
+            git add -A
+            git commit -m "医背 1.52 网页正式版：待办到期绑定灵动岛"
+            git push -f origin HEAD:"$BRANCH"
           ) > /tmp/sync152.log 2>&1
           status=$?
-          if [ $status -ne 0 ]; then
-            git reset --hard HEAD
-            cp /tmp/sync152.log sync-debug.txt
-            echo '--- git status ---' >> sync-debug.txt
-            git status >> sync-debug.txt 2>&1
-            git add -f sync-debug.txt
-            git commit -m 'sync 1.52 debug log'
-            git push -f origin HEAD:sync152-token-test
-            exit $status
-          fi
-          rm -f sync-debug.txt
-          git add -A
-          git commit -m "医背 1.52 网页正式版：待办到期绑定灵动岛"
-          git push -f origin HEAD:sync152-token-test
+          echo "BUILD_STATUS=$status"
+          cat /tmp/sync152.log
+          echo "$status" > /tmp/sync152.status
+      - name: Publish build log as check run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          try:
+              log = open('/tmp/sync152.log', encoding='utf-8', errors='replace').read()
+          except Exception as e:
+              log = 'no log: %r' % (e,)
+          try:
+              status = open('/tmp/sync152.status', encoding='utf-8').read().strip()
+          except Exception:
+              status = 'unknown'
+          if len(log) > 60000:
+              log = log[-60000:]
+          payload = {
+              'name': 'sync152-log',
+              'head_sha': os.environ['GITHUB_SHA'],
+              'status': 'completed',
+              'conclusion': 'success' if status == '0' else 'failure',
+              'output': {
+                  'title': 'sync152 build status ' + status,
+                  'summary': 'status=' + status + ' branch=sync152-result-' + os.environ['GITHUB_RUN_NUMBER'],
+                  'text': log
+              }
+          }
+          req = urllib.request.Request(
+              'https://api.github.com/repos/' + os.environ['GITHUB_REPOSITORY'] + '/check-runs',
+              data=json.dumps(payload).encode('utf-8'),
+              headers={
+                  'Authorization': 'Bearer ' + os.environ['GH_TOKEN'],
+                  'Accept': 'application/vnd.github+json',
+                  'Content-Type': 'application/json',
+                  'User-Agent': 'yibei-builder'
+              },
+              method='POST')
+          with urllib.request.urlopen(req, timeout=30) as resp:
+              print('check-run http', resp.status)
+          PY
+      - name: Fail if build failed
+        run: |
+          status=$(cat /tmp/sync152.status 2>/dev/null || echo 1)
+          echo "build status=$status"
+          test "$status" = "0"
