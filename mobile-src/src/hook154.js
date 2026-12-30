@@ -217,7 +217,7 @@
       mb.innerHTML = '<span class="v154-mode-dot"></span><span>' + (reviewMode154 === 'fast' ? '快速' : '普通') + '</span>';
       mb.setAttribute('aria-label', '切换抽背模式，当前为' + (reviewMode154 === 'fast' ? '快速抽背' : '普通抽背'));
     }
-    /* 1.55 细节精修（版本号保持 1.55）：上下题切换键原位替换「检查全部 / 结束本知识点」，
+    /* 1.56：上下题切换键原位替换「检查全部 / 结束本知识点」（固定常显在底部导航上方，theme156.css 布局），
        放进卡片底部固定操作区 #reviewActions 内（配合 theme155.css 静态布局），不再 fixed 悬浮压按钮。 */
     var acts = document.getElementById('reviewActions');
     if (!bar) {
@@ -243,8 +243,9 @@
       '<button type="button" class="v154-rb-btn v154-rb-next" data-v154-action="next-unit-154" aria-label="下一题">下一题' +
         '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
 
-    bar.style.bottom = 'auto';
+    bar.style.bottom = '';
     document.documentElement.style.setProperty('--v154-rb-space', '0px');
+    try { if (window.__ybFixContrast156) window.__ybFixContrast156(bar); } catch (e) {}
   }
 
   function goPrevReview154() {
@@ -264,6 +265,7 @@
     captureCurrentSnapshot154();
     try { clearReviewTimers(); } catch (e) {}
     nextUnit();
+    try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { try { window.scrollTo(0, 0); } catch (e2) {} }
     renderReviewBar154();
   }
 
@@ -663,18 +665,48 @@
     var auds = (n && Array.isArray(n.audios)) ? n.audios : [];
     if (!auds.length) { listEl.hidden = true; listEl.innerHTML = ''; return; }
     listEl.hidden = false;
-    listEl.innerHTML = auds.map(function (a) {
-      var sec = Math.max(1, Math.round(a.duration || 1));
-      var mm = Math.floor(sec / 60), ss = String(sec % 60).padStart(2, '0');
+    /* 1.56 原地增量更新：不整棵 innerHTML 重写、不替换已存在的按钮节点，点按/播放状态切换绝不丢事件 */
+    var wantIds = {};
+    auds.forEach(function (a) { wantIds[a.id] = true; });
+    Array.prototype.slice.call(listEl.children).forEach(function (el) {
+      if (!wantIds[el.getAttribute('data-v154-chip')]) el.remove();
+    });
+    auds.forEach(function (a) {
+      var chip = null;
+      for (var i = 0; i < listEl.children.length; i++) {
+        if (listEl.children[i].getAttribute('data-v154-chip') === a.id) { chip = listEl.children[i]; break; }
+      }
+      if (!chip) {
+        chip = document.createElement('div');
+        chip.className = 'v154-audio-chip';
+        chip.setAttribute('data-v154-chip', a.id);
+        chip.innerHTML =
+          '<button type="button" class="v154-a-play" data-v154-aud-act="play"><span class="v154-a-ico" aria-hidden="true">▶</span></button>' +
+          '<span class="v154-a-dur"></span>' +
+          '<span class="v154-a-text" hidden></span>' +
+          '<button type="button" class="v154-a-btn" data-v154-aud-act="transcribe">转文字</button>' +
+          '<button type="button" class="v154-a-btn del" data-v154-aud-act="del" aria-label="删除语音">×</button>';
+        var bs = chip.querySelectorAll('[data-v154-aud-act]');
+        for (var k = 0; k < bs.length; k++) bs[k].setAttribute('data-v154-chip-id', a.id);
+      }
       var playing = voiceState154.playingChipId === a.id;
-      return '<div class="v154-audio-chip' + (playing ? ' is-playing' : '') + '" data-v154-chip="' + esc(a.id) + '">' +
-        '<button type="button" class="v154-a-play" data-v154-aud-act="play" data-v154-chip-id="' + esc(a.id) + '" aria-label="' + (playing ? '暂停' : '播放') + '语音">' + (playing ? '❚❚' : '▶') + '</button>' +
-        '<span class="v154-a-dur">' + mm + ':' + ss + '</span>' +
-        (a.text ? '<span class="v154-a-text">' + esc(a.text.slice(0, 18)) + '</span>' : '') +
-        '<button type="button" class="v154-a-btn" data-v154-aud-act="transcribe" data-v154-chip-id="' + esc(a.id) + '" aria-label="识别为文字">转文字</button>' +
-        '<button type="button" class="v154-a-btn del" data-v154-aud-act="del" data-v154-chip-id="' + esc(a.id) + '" aria-label="删除语音">×</button>' +
-      '</div>';
-    }).join('');
+      chip.classList.toggle('is-playing', playing);
+      var playBtn = chip.querySelector('[data-v154-aud-act="play"]');
+      if (playBtn) {
+        playBtn.setAttribute('aria-label', playing ? '暂停语音' : '播放语音');
+        var ico = playBtn.querySelector('.v154-a-ico');
+        if (ico) ico.textContent = playing ? '❚❚' : '▶';
+      }
+      var sec = Math.max(1, Math.round(a.duration || 1));
+      var durEl = chip.querySelector('.v154-a-dur');
+      if (durEl) durEl.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+      var txtEl = chip.querySelector('.v154-a-text');
+      if (txtEl) {
+        txtEl.hidden = !a.text;
+        txtEl.textContent = a.text ? String(a.text).slice(0, 18) : '';
+      }
+      listEl.appendChild(chip);
+    });
   }
 
   window.__v154VoiceOnOpenNote = function (n) {
@@ -694,12 +726,39 @@
     if (window.__v154MemoBarHide) window.__v154MemoBarHide();
   };
 
+  var sharedAudio154 = null; /* 复用同一常驻 <audio>，iOS WebKit 在用户手势解锁后可稳定再次播放 */
+  function getSharedAudio154() {
+    if (!sharedAudio154) {
+      sharedAudio154 = new Audio();
+      sharedAudio154.setAttribute('playsinline', '');
+      sharedAudio154.setAttribute('webkit-playsinline', '');
+      sharedAudio154.preload = 'auto';
+    }
+    return sharedAudio154;
+  }
+  function canNativePlayAudio154() {
+    try {
+      return hasNative('yibeiAudio') && window.__ybNativeShell && Array.isArray(window.__ybNativeShell.audioActions)
+        && window.__ybNativeShell.audioActions.indexOf('play') !== -1;
+    } catch (e) { return false; }
+  }
   function stopPlayingAudio154() {
-    if (voiceState154.playingAudio) {
+    voiceState154.playToken = (voiceState154.playToken || 0) + 1;
+    if (voiceState154.nativePlaying) {
+      voiceState154.nativePlaying = false;
+      postNative('yibeiAudio', { action: 'stopPlay', chipId: voiceState154.playingChipId || '' });
+    }
+    if (sharedAudio154) {
+      try { sharedAudio154.pause(); } catch (e) {}
+      try { if (sharedAudio154._ybUrl) URL.revokeObjectURL(sharedAudio154._ybUrl); } catch (e) {}
+      sharedAudio154._ybUrl = '';
+      try { sharedAudio154.removeAttribute('src'); } catch (e) {}
+    }
+    if (voiceState154.playingAudio && voiceState154.playingAudio !== sharedAudio154) {
       try { voiceState154.playingAudio.pause(); } catch (e) {}
       try { URL.revokeObjectURL(voiceState154.playingAudio._ybUrl); } catch (e) {}
-      voiceState154.playingAudio = null;
     }
+    voiceState154.playingAudio = null;
     var prev = voiceState154.playingChipId;
     voiceState154.playingChipId = null;
     if (prev) { var n = activeNoteForVoice154(false); renderVoiceList154(n); }
@@ -766,11 +825,11 @@
       else if (isIosAppShell()) sh = '旧版原生壳（无壳版本标识）';
       else sh = '浏览器网页环境';
     } catch (e) { sh = '未知'; }
-    return '当前运行：' + sh + ' ｜ 网页版本：V 1.55';
+    return '当前运行：' + sh + ' ｜ 网页版本：V 1.56';
   }
 
   function showBridgeGate155(featureName, allowAlbumFallback) {
-    setVoiceStatus154('当前 App 外壳缺少「' + featureName + '」原生模块，请安装 1.55 版 IPA', true);
+    setVoiceStatus154('当前 App 外壳缺少「' + featureName + '」原生模块，请安装 1.56 版 IPA', true);
     var buttons = [
       { text: '复制最新 IPA 下载链接', value: 'copy', primary: true },
       { text: '打开 App 系统设置', value: 'settings' }
@@ -778,8 +837,8 @@
     if (allowAlbumFallback) buttons.push({ text: '本次改用相册选图', value: 'album' });
     buttons.push({ text: '我知道了', value: 'ok' });
     return ask155({
-      title: featureName + '需安装 1.55 版安装包',
-      message: '您当前的 App 原生外壳版本较旧，但网页已被在线热更新到了新版。旧外壳里没有内置原生「' + featureName + '」模块，强行调用会导致闪退或报错。\n\n请下载安装医背 1.55 版 IPA（使用同一 Apple ID 覆盖安装不会丢失数据，安装前可先在「我的 → 备份」导出 JSON 备份）。',
+      title: featureName + '需安装 1.56 版安装包',
+      message: '您当前的 App 原生外壳版本较旧，但网页已被在线热更新到了新版。旧外壳里没有内置原生「' + featureName + '」模块，强行调用会导致闪退或报错。\n\n请下载安装医背 1.56 版 IPA（使用同一 Apple ID 覆盖安装不会丢失数据，安装前可先在「我的 → 备份」导出 JSON 备份）。',
       diag: shellDiagText155(),
       buttons: buttons
     }).then(function (v) {
@@ -859,6 +918,36 @@
         return;
       }
       saveAudioDataUrlToNote154(ev.dataUrl, ev.duration);
+      return;
+    }
+    if (ev.event === 'audioPlay') {
+      voiceState154.nativeLoading = false;
+      if (!ev.ok) {
+        voiceState154.nativePlaying = false;
+        var failChip = ev.chipId || voiceState154.playingChipId;
+        var fbBlob = voiceState154.lastPlayBlob;
+        stopPlayingAudio154();
+        setVoiceStatus154(ev.message || '原生播放器未响应，正在尝试备用播放…', true);
+        /* 原生播放失败时自动降级到常驻 <audio> 播放一次 */
+        if (fbBlob && failChip) {
+          playBlobWeb154(failChip, fbBlob);
+        }
+        return;
+      }
+      voiceState154.nativePlaying = true;
+      if (ev.chipId) voiceState154.playingChipId = ev.chipId;
+      renderVoiceList154(activeNoteForVoice154(false));
+      setVoiceStatus154('正在播放语音…（再点播放键可暂停）');
+      return;
+    }
+    if (ev.event === 'audioStop') {
+      voiceState154.nativePlaying = false;
+      voiceState154.nativeLoading = false;
+      var wasChip = voiceState154.playingChipId;
+      if (!ev.chipId || !wasChip || ev.chipId === wasChip) {
+        stopPlayingAudio154();
+        setVoiceStatus154('');
+      }
       return;
     }
     if (ev.event === 'speechAuth') {
@@ -1145,84 +1234,184 @@
     if (webRec154) { try { webRec154.stop(); } catch (e) {} webRec154 = null; }
   }
 
-  /* ---------------- 语音条播放 / 转写 / 删除 / 录音切换 ---------------- */
+  /* ---------------- 语音条播放 / 转写 / 删除 / 录音切换（1.56 捕获阶段直达 + 原地更新） ---------------- */
+  function findAudioOwner154(chipId) {
+    var api = window.__v148MemoApi154;
+    var cur = activeNoteForVoice154(false);
+    if (cur) {
+      var hit = (cur.audios || []).filter(function (x) { return x.id === chipId; })[0];
+      if (hit) return { note: cur, audio: hit };
+    }
+    /* 兜底：跨笔记按 chipId 查找（activeNote 返回的是“单条笔记对象”而非 m 容器，旧版误写 m.notes 导致永远查不到！） */
+    try {
+      var all = api ? (api.get().notes || []) : [];
+      for (var i = 0; i < all.length; i++) {
+        var list = all[i].audios || [];
+        for (var j = 0; j < list.length; j++) {
+          if (list[j].id === chipId) return { note: all[i], audio: list[j] };
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function blobToDataUrl154(blob) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () { resolve(String(fr.result || '')); };
+      fr.onerror = function () { reject(new Error('read failed')); };
+      fr.readAsDataURL(blob);
+    });
+  }
+
+  function playBlobWeb154(chipId, blob) {
+    var au = getSharedAudio154();
+    var url = URL.createObjectURL(blob);
+    voiceState154.playingAudio = au;
+    voiceState154.playingChipId = chipId;
+    au._ybUrl = url;
+    au.onended = function () { if (voiceState154.playingChipId === chipId) { stopPlayingAudio154(); setVoiceStatus154(''); } };
+    au.onerror = function () {
+      if (voiceState154.playingChipId !== chipId) return;
+      stopPlayingAudio154();
+      setVoiceStatus154('该格式语音暂无法在此环境播放', true);
+      toast('语音解码失败，请重新录制一段', 'error', 2400);
+    };
+    au.src = url;
+    au.currentTime = 0;
+    var pr = au.play();
+    renderVoiceList154(activeNoteForVoice154(false));
+    setVoiceStatus154('正在播放语音…（再点播放键可暂停）');
+    if (pr && pr.catch) pr.catch(function () {
+      if (voiceState154.playingChipId !== chipId) return;
+      stopPlayingAudio154();
+      setVoiceStatus154('播放被系统拦截，请再点一次「播放」键', true);
+      toast('点一下即可播放', 'info', 1800);
+    });
+  }
+
+  function handleVoiceChipAction154(act, chipId) {
+    var found = findAudioOwner154(chipId);
+    if (!found) {
+      setVoiceStatus154('未找到这条语音记录，请重新打开备忘录', true);
+      toast('语音记录已变动，正在刷新列表', 'info', 2000);
+      renderVoiceList154(activeNoteForVoice154(false));
+      return;
+    }
+    var note = found.note, audioItem = found.audio;
+    if (act === 'play') {
+      if (voiceState154.playingChipId === audioItem.id && !voiceState154.nativeLoading) {
+        stopPlayingAudio154();
+        setVoiceStatus154('已暂停');
+        return;
+      }
+      stopPlayingAudio154();
+      var myTok = (voiceState154.playToken || 0);
+      voiceState154.playingChipId = audioItem.id;
+      voiceState154.nativeLoading = canNativePlayAudio154();
+      renderVoiceList154(note);
+      setVoiceStatus154('正在加载语音…');
+      if (!window.__ybMedia154) {
+        stopPlayingAudio154();
+        setVoiceStatus154('媒体存储模块未就绪', true);
+        return;
+      }
+      window.__ybMedia154.getBlob(audioItem.mediaId).then(function (blob) {
+        if (!blob) {
+          if (voiceState154.playingChipId === audioItem.id) {
+            stopPlayingAudio154();
+            setVoiceStatus154('语音文件未找到或已损坏', true);
+            toast('语音文件未找到', 'error', 2200);
+          }
+          return;
+        }
+        if (voiceState154.playToken !== myTok || voiceState154.playingChipId !== audioItem.id) return;
+        voiceState154.lastPlayBlob = blob;
+        if (voiceState154.nativeLoading && canNativePlayAudio154()) {
+          return blobToDataUrl154(blob).then(function (dataUrl) {
+            if (voiceState154.playToken !== myTok || voiceState154.playingChipId !== audioItem.id) return;
+            var sent = postNative('yibeiAudio', { action: 'play', chipId: audioItem.id, dataUrl: dataUrl });
+            if (!sent) { voiceState154.nativeLoading = false; playBlobWeb154(audioItem.id, blob); }
+            else setVoiceStatus154('正在播放语音…');
+          });
+        }
+        voiceState154.nativeLoading = false;
+        playBlobWeb154(audioItem.id, blob);
+      }).catch(function (e) {
+        if (voiceState154.playingChipId !== audioItem.id) return;
+        stopPlayingAudio154();
+        setVoiceStatus154('读取语音失败：' + ((e && e.message) || '未知错误'), true);
+        toast('语音读取失败，请重试', 'error', 2200);
+      });
+    } else if (act === 'transcribe') {
+      stopPlayingAudio154();
+      setVoiceStatus154('正在准备识别这条语音…');
+      if (!hasNative('yibeiSpeech')) {
+        if (isIosAppShell()) showBridgeGate155('语音转文字', false);
+        else {
+          setVoiceStatus154('语音条转文字需在医背 iPhone App 中使用', true);
+          toast('语音条转文字请在医背 iPhone App 中使用', 'info', 2800);
+        }
+        return;
+      }
+      if (voiceState154.transcribeTimer) clearTimeout(voiceState154.transcribeTimer);
+      voiceState154.transcribeTimer = setTimeout(function () {
+        voiceState154.transcribeTimer = 0;
+        setVoiceStatus154('这条语音识别超时，请重试', true);
+        toast('识别超时，请重试', 'error', 2400);
+      }, 30000);
+      window.__ybMedia154.getBlob(audioItem.mediaId).then(function (blob) {
+        if (!blob) throw new Error('empty');
+        setVoiceStatus154('正在识别这条语音…');
+        return blobToDataUrl154(blob);
+      }).then(function (dataUrl) {
+        postNative('yibeiSpeech', { action: 'transcribeAudio', mediaId: audioItem.mediaId, chipId: audioItem.id, dataUrl: dataUrl });
+      }).catch(function () {
+        if (voiceState154.transcribeTimer) { clearTimeout(voiceState154.transcribeTimer); voiceState154.transcribeTimer = 0; }
+        setVoiceStatus154('读取语音文件失败', true);
+        toast('读取语音失败，请重试', 'error', 2200);
+      });
+    } else if (act === 'del') {
+      if (voiceState154.playingChipId === audioItem.id || voiceState154.nativePlaying) stopPlayingAudio154();
+      note.audios = (note.audios || []).filter(function (x) { return x.id !== audioItem.id; });
+      note.updated = Date.now();
+      window.__v148MemoApi154.save(true);
+      renderVoiceList154(note);
+      setVoiceStatus154('语音已删除');
+      toast('语音已删除', 'success', 1200);
+    }
+  }
+
+  function handleVoiceTopAction154(kind) {
+    if (kind === 'dictate') {
+      if (voiceState154.dictating || voiceState154.speechStarting) stopDictation154(); else startDictation154();
+    } else if (kind === 'record') {
+      if (voiceState154.recording) stopRecording154(false);
+      else if (voiceState154.audioStarting) stopRecording154(true);
+      else startRecording154();
+    }
+  }
+
+  /* 捕获阶段（第三参 true）最先收到 click：防止备忘录编辑器/选取胶囊等冒泡监听吞掉或拦截按钮 */
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
-    var vb = t.closest('[data-v154-voice]');
-    if (vb) {
-      e.preventDefault();
-      var kind = vb.getAttribute('data-v154-voice');
-      if (kind === 'dictate') {
-        if (voiceState154.dictating || voiceState154.speechStarting) stopDictation154(); else startDictation154();
-      } else if (kind === 'record') {
-        if (voiceState154.recording) stopRecording154(false);
-        else if (voiceState154.audioStarting) stopRecording154(true);
-        else startRecording154();
-      }
-      return;
-    }
     var ab = t.closest('[data-v154-aud-act]');
     if (ab) {
       e.preventDefault();
-      var act = ab.getAttribute('data-v154-aud-act');
-      var chipId = ab.getAttribute('data-v154-chip-id');
-      var m = activeNoteForVoice154(false);
-      if (!m) return;
-      var note = null, audioItem = null;
-      (m.notes || []).forEach(function (nn) {
-        (nn.audios || []).forEach(function (aa) { if (aa.id === chipId) { note = nn; audioItem = aa; } });
-      });
-      if (!audioItem) return;
-      if (act === 'play') {
-        if (voiceState154.playingChipId === audioItem.id) { stopPlayingAudio154(); return; }
-        stopPlayingAudio154();
-        setVoiceStatus154('正在加载语音…');
-        window.__ybMedia154.getBlob(audioItem.mediaId).then(function (blob) {
-          if (!blob) { setVoiceStatus154('语音文件未找到', true); return; }
-          var url = URL.createObjectURL(blob);
-          var au = new Audio(url);
-          au._ybUrl = url;
-          voiceState154.playingAudio = au;
-          voiceState154.playingChipId = audioItem.id;
-          au.onended = function () { stopPlayingAudio154(); setVoiceStatus154(''); };
-          au.onerror = function () { stopPlayingAudio154(); setVoiceStatus154('该格式语音暂无法在此环境播放', true); };
-          renderVoiceList154(activeNoteForVoice154(false));
-          setVoiceStatus154('正在播放语音…');
-          au.play().catch(function () { stopPlayingAudio154(); setVoiceStatus154('播放被系统中断，请重试', true); });
-        });
-      } else if (act === 'transcribe') {
-        if (!hasNative('yibeiSpeech')) {
-          if (isIosAppShell()) showBridgeGate155('语音转文字', false);
-          else toast('语音条转文字功能请在医背 iPhone IPA 版中使用', 'info', 2800);
-          return;
-        }
-        setVoiceStatus154('正在识别这条语音…');
-        if (voiceState154.transcribeTimer) clearTimeout(voiceState154.transcribeTimer);
-        voiceState154.transcribeTimer = setTimeout(function () {
-          voiceState154.transcribeTimer = 0;
-          setVoiceStatus154('这条语音识别超时，请重试', true);
-        }, 30000);
-        window.__ybMedia154.getBlob(audioItem.mediaId).then(function (blob) {
-          var fr = new FileReader();
-          fr.onload = function () {
-            postNative('yibeiSpeech', { action: 'transcribeAudio', mediaId: audioItem.mediaId, dataUrl: String(fr.result || '') });
-          };
-          if (blob) fr.readAsDataURL(blob);
-        }).catch(function () {
-          if (voiceState154.transcribeTimer) { clearTimeout(voiceState154.transcribeTimer); voiceState154.transcribeTimer = 0; }
-          setVoiceStatus154('读取语音文件失败', true);
-        });
-      } else if (act === 'del') {
-        if (voiceState154.playingChipId === audioItem.id) stopPlayingAudio154();
-        note.audios = (note.audios || []).filter(function (x) { return x.id !== audioItem.id; });
-        note.updated = Date.now();
-        window.__v148MemoApi154.save(true);
-        renderVoiceList154(note);
-        toast('语音已删除', 'success', 1200);
-      }
+      e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      handleVoiceChipAction154(ab.getAttribute('data-v154-aud-act'), ab.getAttribute('data-v154-chip-id'));
+      return;
     }
-  });
+    var vb = t.closest('[data-v154-voice]');
+    if (vb) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      handleVoiceTopAction154(vb.getAttribute('data-v154-voice'));
+    }
+  }, true);
 
   /* ======================================================================
      5. 备忘录「紧邻选取胶囊 + 范围微调」悬浮条
@@ -1737,7 +1926,7 @@
         window.__ybMedia154.hydrateAll();
         setTimeout(function () { window.__ybMedia154.hydrateAll(); }, 800);
       }
-      try { APP_VER = '1.55'; bumpVersionText(); } catch (e) {}
+      try { APP_VER = '1.56'; bumpVersionText(); } catch (e) {}
       /* 清理 theme144 可能写过的旧版本文案 */
       try {
         document.querySelectorAll('.profile-menu-value').forEach(function (el) {

@@ -1,8 +1,8 @@
 {
   "name": "yibei-mobile",
-  "version": "1.55.0",
+  "version": "1.56.0",
   "private": true,
-  "description": "医背 1.55 移动端：语音防闪退与原生桥门禁、原生相机/录音权限引导、图片块级插入与键盘删除保护、400ms 视差推入过渡，及目录式 AI 必读定稿。",
+  "description": "医背 1.56 移动端：iPhone 17 视觉/转场/果冻惯性/帧率调节/抽背宽卡可达/挖空滑动手势/备忘录语音播放全面修复。",
   "scripts": {
     "build": "node build/transform.js",
     "verify": "node build/verify.js",

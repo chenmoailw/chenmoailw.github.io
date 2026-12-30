@@ -30,131 +30,82 @@ function get(url, depth = 0) {
 }
 
 const BRIEF_SECTION = `
-医背 · AI 工作必读（基线 1.55 · PWA + iOS WebView）
-读取：#ai-work-brief 的 textContent（无 __YIBEI_AI_BRIEF__）；源：build/transform.js 的 BRIEF_SECTION。
-约定：搜「【编号】」只命中标题行一次，只读该段；交叉引用写 →编号。base=build/base-1.33.html；transform/verify 在 build/；未标目录的 js/css 均在 src/。函数锚点省略数字后缀，按子串搜即中。
+医背 · AI 工作必读（基线 1.56 · PWA + iOS WebView / WKWebView）
+读取：#ai-work-brief 的 textContent（无 __YIBEI_AI_BRIEF__）；源：mobile-src/build/transform.js 的 BRIEF_SECTION。本文件与交付的外置《AI必读》txt 同源，改动时两处同步更新。
 
-【目录】速查（R 规则｜M CRUD｜C 版本｜D 数据｜B 原生｜P 构建验收）
-R1–R6 协作/备份轮换/版本/改码/性能验证/迁移 ｜ C 版本索引 ｜ D1–D4 键名/字段白名单/保存链/导出
-M01 编辑器｜M02 图标未设题｜M03 抽背FSRS｜M04 存储媒体库｜M05 备忘语音｜M06 灵动岛通知｜M07 果冻切页｜M08 图片拍照｜M09 主题角标｜M10 我的信息
-B1–B3 原生文件/桥表/禁回退 ｜ P1–P4 构建/自检/发布/边界
-高频直达：卡顿满存 →M04 →M07｜灵动岛异常 →M06｜拍照变相册/丢图 →M08｜字段丢失 →D2｜语音闪退/报错 →M05｜图片键盘锁/转场 →M01/M07。
+【目录】R1–R2 协作与发布纪律 ｜ M01–M10 模块速查 ｜ B1–B4 原生桥与热更 ｜ D1–D4 存储/键/主题 ｜ 版本沿革（1.56 → 1.51）
 
-【R】硬规则
-【R1】先理解需求；关键分歧先出选择题+可选方案(1–4题标推荐与后果)，用户选定后自主执行到底，里程碑汇报、少打扰；做不到直说边界；大改版出完整 UI 真实截图。
-【R2】删数据/清 localStorage/发布先确认；严禁删除手机里的应用数据。IPA 本地数据备份轮换：改前备份 iPhone 数据，下次先删除上一份备份再备份当前，只留一份。
-【R3】版本默认 +0.01(注明不改除外)：同步 transform 版本、sw.js 缓存 yibei-<版本>-v1、manifest 与 iOS project/build.yml。
-【R4】只改 mobile-src/ 源码禁改产物 index.html；saveState/switchView/normalizeUnit/sanitizeHtml 在 base(不在 mobile.js)，新全局键用 __yb*。
-【R5】改完跑 verify+E2E(0报错)并更新本必读；动画只动 transform/opacity 尊重 reduced-motion；禁二次包 switchView(→M07)与全量写 localStorage(→M04)。
-【R6】兼容 schema 3；迁移写新库→回读校验→原生快照→通过才删旧键(→M04)。
+【R1】需求澄清与协作规则
+1. 动手前先理解需求：复述目标与边界，指出歧义点与潜在风险；若是多项视觉/交互验收反馈，逐条对照确认现象（可先读源码与录屏定位根因）。
+2. 给出 2–4 个可选方案，写明每个方案的体验效果、代价与推荐项，交用户选定；只有用户明确选定（或明确授权你拍板）后才进入自主执行实施。若澄清问题暂未获回复，必须先向用户明确公告你准备采用的方案要点，得到认可或按已公告方案推进，不可悄悄替用户做关键取舍。
+3. 大改版（改布局、转场、导航动效、弹窗或核心交互）完成后，必须出与真机比例一致的完整真实 UI 截图（iPhone 17 用 402×874 CSS px、DPR 3，并注入安全区上 62 / 下 34 做双组对照），逐条对照验收项自查后再交付。
+4. 涉及数据删除、覆盖安装、清库、重置排期等高风险操作，必须先说明影响并取得确认；不得为了“跑通测试”删掉用户本机笔记、录音或复习记录。
 
-【M】功能 CRUD 卡
-【M01】编辑器（挖空/翻面/上下级/字色）
-- 查：base(sanitizeHtml)；hook145(__m145Wrap)；hook149(__yb149Indent)；图片键盘锁/禁键盘删图在 hook155.js。
-- 增：按钮在 base 加；新标签进 sanitizeHtml 白名单。
-- 改：缩进改 MAX_INDENT_LEVEL/INDENT_UNIT(≤3级全角空格×2)；退格在 hook151；跳标点/保键盘在 mobile.js(标题列表不缩进)。
-- 删：删格式须在 sanitizeHtml 转纯文本，勿清空旧正文。
-- 联：→M03(无挖空无翻面=未设题)；→M08(翻面图)。
-【M02】知识点图标与未设题红字
-- 查：hook152.js(ICON_DEFS 5键、unitIsEmpty、editorFolderColor)。
-- 增：ICON_DEFS 加键即入新建门(名改 hook154 labels)。
-- 改：新建门在 hook154(openIconGate/#v154IconGate，5选1无不显示)，编辑用 openIconSheet；色随父归纳夹；未设题=无挖空无翻面。
-- 删：删图标键会被 normalizeIconKey 归 ''。
-- 联：→D2(icon 靠包装 normalizeUnit 留)；→M09(角标)。
-【M03】抽背（普通/快速/上一题）与统计
-- 查：base(startReview)；hook154(reviewMode)；FSRS 在 hook148(__m148FSRS)。
-- 增：挂 #v154ReviewBar 或 __v154AfterView。
-- 改：ensureModeDialog(#v154ModeModal) 快速=仅手动下一题(无特效/自动跳)；goPrevReview 只读不计次；到期清单/隐结算卡/ticker 在 hook152(applyDueLimit)。
-- 删：删模式须清 body 的 v154-fast-mode / v154-review-session 类与 theme154 对应隐藏规则。
-- 联：→M04(history 增量存)；→M06(完卷重排通知)。
-【M04】存储与 Blob 媒体库（治卡顿核心）
-- 查：storage154.js(__ybStorage154/__ybMedia154)；saveState 见 transform 补丁。
-- 增：新集合同改 buildSnapshotSig/doFlush 与原生读写。
-- 改：IndexedDB→yibeiStorage→localStorage；220ms 防抖增量、隐藏 flushNow；令牌 yibei-media:<id> 转 blob:；按 →R6 才删旧键。
-- 删：禁全量 JSON 写 localStorage；全清走 clearAllData。
-- 联：→B2(文件布局)；→D4(导出内联)；→M05 →M08(Blob)。
-【M05】备忘录（筛选/选取/语音）
-- 查：主体 hook148(memoUi/#v2TodoFilters)；语音选取在 hook154。
-- 增：新 memo 字段进 lastSavedMemoStr 比对才保存。
-- 改：todoFilter 仅 'todo'/'done'(勿混 memoUi.tab)；选取 #v154MemoSelBar；语音在 hook154(桥门禁 isIosAppShell/showBridgeGate155/防连点 audioStarting/speechStarting)。
-- 删：删功能须去 __v154VoiceOnOpenNote 包装与监听。
-- 联：→M06(关岛不受 todoFilter 筛选影响)；→B2(权限桥)。
-【M06】通知与灵动岛
-- 查：hook152(pendingTodoItems152)；hook149(buildNotifySchedule)；原生 Controller/Widget。
-- 增：ContentState 字段同改 Attributes/构造/Widget 3 处。
-- 改：未完成且 now>=due-5分钟显(T-5 过滤、离开窗口即关闭)见 visibleWindowTodos；展开两侧只小图标、文字收 bottom(锁屏 YibeiLockCardView 勿混)；30天/5秒测试通知走 yibeiNotify / yibeiNotifyTest。
-- 删：删发 yibeiLiveActivity 会留旧岛；勿改通知 id 前缀。
-- 联：→M05(岛只取未完成)；→P4(无 APNs/8h 上限)。
-【M07】果冻与切页包装
-- 查：唯一 switchView 在 hook154；钩子 __v154BeforeView/AfterView(storage154 定义)。
-- 增：切页逻辑挂上述钩子，禁再包 switchView。
-- 改：切页过渡挂钩子禁另包 switchView；上下级视差转场在 mobile.js(animateParallaxPair 400ms)，禁在 hook154 叠 animateEnter；果冻在 hook150(v150-orb-morph)。
-- 删：删动画须置终态(防卡透明)。
-- 联：→M04(切页保存防抖合并)；→P2(包装深度=1)。
-【M08】图片与原生拍照
-- 查：插入 hook149(__v154InsertImageBlob/insertImageBlockNoFocus155)；悬浮组 hook154(showImgBar)；点图防键盘/禁删图 hook155.js。
-- 增：新插图统一走 __v154InsertImageBlob 禁拼 base64。
-- 改：插图走 insertImageBlockNoFocus155 产 <p><img></p><p><br></p> 不 focus；openImagePicker 先 blur 收键盘；App 内拍照无 yibeiCamera 桥弹 showBridgeGate155(禁静默开相册冒充相机)，浏览器才点 #v149CameraInput。
-- 删：删组须复位 __yb154ImgCapture 留放大回落。
-- 联：→M04(Blob 水合)；→B3(相册强转已删)。
-【M09】主题、角标与开机图
-- 查：主题属性 [data-yb-theme]（键 yibei_v147_style，值 classic/folio/qinglan/aurora/paper）；配色属性 [data-yb-palette]。
-- 增：新主题改 48ThemeNames(hook148) 及各 css 中 [data-yb-theme=...] 规则；新 css 在 transform 登记。
-- 改：胶囊圆角/角标右上(题数除外)/登录居中/14天数字在 theme152.css；开机图 splash-night.b64.txt 替换 __YB_SPLASH_SRC__(先压缩)。
-- 删：删 theme152 覆盖会放出旧样式；改配色注意两属性组合。
-- 联：→M07(胶囊与果冻共存)。
-【M10】我的信息与账号
-- 查：hook152.js(openMyInfo/saveMyProfile/levelParts152)。
-- 增：新字段同改 getMyProfile 与 readGuestProfile 两路。
-- 改：账号 yibei_v131_users(不动密码)、访客 yibei_v152_guest_profile；头像裁 256²JPEG(handleAvatarFile)；昵称≤24签名≤30；等级现固定 Lv.1 起、4 进 1 只改 levelParts152。
-- 删：字段读取给默认值防 undefined.trim。
-- 联：→M04(头像只准小图，大图入 Blob 库)；→M09(入口显隐)。
+【R2】版本递增、IPA 交付与本机数据保护
+1. 每次正式业务版本更新号固定 +0.01（例如 1.55 → 1.56），同步：index 标题/VERSION/version-pill/SETTINGS/APP_VERSION、meta yb-web-build 与 yb-min-shell-build、hook152 的 V152、package.json（1.56.0）、manifest.webmanifest、sw.js 的 CACHE；iOS 壳 Info/project.yml 的 MARKETING_VERSION 与 CURRENT_PROJECT_VERSION 同步递增。每次必须升 build，否则 WKWebView 缓存与 LocalSchemeHandler 可能继续用旧包。
+2. IPA 升级一律用同一 Apple ID 覆盖安装；严禁删除手机里的应用数据（先卸载会清空 IndexedDB、本机备忘录与 FSRS 复习进度，用户数据不可恢复）。
+3. IPA 本地数据备份轮换：原生桥写新本地备份前先确认新备份落盘成功，再删上一份备份（绝不可在新备份落盘前先删除上一份备份（旧错误口诀即“先删除上一份备份”，已废止），顺序绝不能反；轮换是滚动保留最新可用份，不是把备份全删光）。
+4. 交付清单：可安装 IPA（及未签名包/构建产物说明）、更新后的本《AI必读》外置 txt、真实 UI 截图、变更摘要与测试结论。若当前环境无法直接操作用户 Windows 电脑上的 Sideloadly，如实说明并给出用同一 Apple ID 覆盖安装步骤，安装后提醒打开 App 完成一次备份轮换。
 
-【C】版本索引（细节见上方卡）
-1.55 改了什么：目录版必读替换(基线 1.55)、旧壳热更新缺原生桥门禁与 __ybNativeShell 标识、原生语音防重入防任务裂变、拍照顶层 present 与权限引导、插图下一行回车/点图不弹键盘/禁键盘删图、归纳夹视差转场 →M01/M05/M07/M08/B2；1.54 方案 / 1.54 改了什么 →M03–M06、M08–M10；1.53 改了什么：知识点图标(24随机徽章已删勿恢复)/未设题红字/我的信息/到期清单/14 天 →M02/M09/M10；1.52 改了什么(待办绑岛旧空闲卡已废)与 1.51 改了什么(挖空/三级/放大/通知) →M01/M06。FSRS 在 M03。
+【M01】知识库三级归纳夹：最多三级（MAX_INDENT_LEVEL=2），排序/增删/移入移出在 base 与 mobile.js；三级夹角标右上小圆牌由 theme151/hook151 处理。
+【M02】知识点图标与未设题红字：hook152.js 提供 5 种自选图标（胶囊/书/脑/单/电脑，ICON_KEYS），编辑页标题旁入口打开 v152IconSheet；早期 24 枚随机徽章已删勿恢复。未设题标题红色（#c23a2b / #ff8f7d 昼夜两套）。
+【M03】抽背、模式与 FSRS：
+- FSRS 评分与排期在 hook148（__m148ScheduleAfterReview / __m148ScoreAttempt / __m148FSRS）；结算卡片（错误/全对旧大结算）已按现契约精简（#unitResult 隐藏）。
+- 普通抽背 / 快速抽背切换、翻面对话框规则、上一题/下一题原位替换（替换检查全部/结束本知识点）在 hook154.js：renderReviewBar154 / goPrevReview154 / goNextReview154 / advanceAfterCurrent154。普通模式按既有判分流程走，快速模式手动点下一题才推进（无自动连跳特效），复习过的知识点回看保持只读规则。
+- 1.56 布局：抽背会话中外层页面允许上下滚动，.session-shell 与 .recall-card 强制宽 100%（根因：纵向 flex 容器内 margin:0 auto 触发 shrink-to-fit 把短标题卡缩窄到 ~272px）；#reviewContent 不再单独内滚，整页自然滚动；#v154ReviewBar 改为 position:fixed 固定在底部导航上方常显（bottom = safe-b + 84px，左右 12px 与卡片对齐，按钮高 46px），样式集中在 theme156.css（specificity 高于 theme155）。fitReviewCard（mobile.js）在 v154-review-session 下不再写 --m-card-max；hook155.js 的 isLockedScope 只对 m-editor-open（编辑器）锁外层 window 滚动，绝不锁 v154-review-session。切题后回到顶部 window.scrollTo instant。
+【M04】我的信息、会员与到期清单：我的信息二级页（头像/昵称/签名/账号/等级/六档会员）在 hook152（键 yibei_v152_guest_profile，函数 levelParts152）；我的页到期清单只显示 3 条 + 「查看更多」弹窗 v152DueModalRoot（全部到期知识点）。
+【M05】备忘录与语音（重点防踩坑）：
+- 数据键 yibei_v2_memo_v1；统一经 window.__v148MemoApi154（get() 返回含 notes 的备忘录容器 m；save(true) 落盘）。媒体 Blob 存 IndexedDB（__ybMedia154.putImageBlob/getBlob），笔记里存 audios 数组（元素含 id、mediaId、duration、text）。
+- 1.56 血泪根因：activeNoteForVoice154() 返回的是“单条笔记对象 n”（含 n.audios），不是 m！旧版在播放/转写/删除按钮里写 (m.notes||[]).forEach 导致循环空数组、audioItem 恒为 null、三个按钮全部静默无响应。现在由 findAudioOwner154(chipId) 在当前笔记及全部笔记兜底查找，找不到也会明确提示绝不静默。
+- 事件与列表：语音条与录音/听写按钮走 document 捕获阶段 click（第三参 true）委托，e.preventDefault + stopPropagation 后直达 handleVoiceChipAction154 / handleVoiceTopAction154，避开备忘录编辑区冒泡拦截；renderVoiceList154 用原地增量 reconcile（不整棵 innerHTML 重写），点击过程中不替换按钮节点。
+- 播放：新壳支持原生播放（window.__ybNativeShell.audioActions 含 play 且 yibeiAudio 桥可用）时发 {action:'play', chipId, dataUrl} 给原生 AVAudioPlayer（AVAudioSession 切 .playback），回调 __ybNativeAudioEvent 的 audioPlay / audioStop；播放失败自动降级到常驻共享 <audio>（playsinline，复用同一元素提高 iOS 解锁率）；再点同一播放键暂停（发 stopPlay 或 pause）。旧壳不支持原生 play 时直接用常驻 <audio> blob: URL 播放（CSP 允许 media-src blob:）。删除按钮同时停止该条播放并保存列表。录音先停播放（原生侧同样先停 player 再开麦）。
+- 转写：yibeiSpeech {action:'transcribeAudio', mediaId, dataUrl} → 原生回调 __ybNativeSpeechEvent({event:'transcribe', ok, text, mediaId}) → 正文末尾插入识别文字（不强行 focus 弹键盘）并写对应 aa.text 更新语音条副标题。
+【M06】14 天图表与待办提醒：14 天数字与柱高滚动修复在 hook152（restartTicker152 / data-v152-clone）；待办提醒键 yibei_v149_todo_reminders_v1，设置页开关 m145-notify-switch。
+【M07】底部果冻导航、上下级转场与帧率（1.56 核心，勿回退）：
+- 果冻物理在 hook144.js（不是旧文档误写的 hook150）。对外测试/控制接口 window.__ybNavJelly156（version/getFps/setFps/getState），内部状态 __m144Nav（L/R/vL/vR/stretchCur/baseW/baseTop/raf/targetKey 等字段保留兼容 hook145 长按拖拽，targetKey='__m145drag__' 时主循环退出让拖拽 loop 独占渲染）。
+- 运动规则：位移用“45% easeOutCubic + 55% quintic”单调无过冲曲线，距离越远时长在 0.185–0.34s 内增加、峰值速度显著更高（按距离产生不同速度）；快速折返反向时进入 brake 阶段做线性减速到速度精确为 0 的惯性滑停（停点距刹车点约十几至四十几像素），刹车到停止那一刻才从停点测量到最新目标的距离并进入纯 quintic（起步加速度从 0 连续）move 阶段；刹车中再点新键只更新最终目标不打断减速。全程单 rAF（S.raf 非 0 不重复 start），静止后 S.raf=0 完全停止（不会越用越卡）；__m144NavSync(false)/Resync 在移动途中绝不 SnapTo 瞬移打断，只更新几何基准；移除旧版 kickUntil 78ms 假冲出逻辑。
+- 帧率：hook156.js 在设置页顶部挂载 #ybJellyFpsCard（两枚 radio 按钮 data-yb-jelly-fps="60"/"120"，仅 60 与 120 可选、无关闭项，默认 120，存 localStorage yibei_nav_jelly_fps_v1——纯界面偏好非业务数据）。renderSettings 只有 hook156 这一层新增包装（__ybRenderSettingsWrapDepth156=1）。iOS Info.plist 已加 CADisableMinimumFrameDurationOnPhone=true 解锁 ProMotion 120Hz。
+- 上下级/编辑进出/我的↔设置转场：mobile.js 的 runLiveSlide156，只对 live 容器（#view-library / #view-settings / #view-profile）做 transform:translate3d 位移动画（fill:'none'，播完无内联残留），绝不生成 .m-page-layer 快照、不隐藏真身、不碰 opacity（不会由无变有/闪白）、不改 #mFloatAdd（悬浮加号始终稳定留在原位且全程可点，z-index 62 上方再无任何快照层，theme156 也强制 .m-page-layer display:none）。不再有 pageAnimating 拦截、不再有 300ms pointer-events:none 锁（theme156 强制解除 m-page-animating/m-page-swiping 禁点），WAAPI 可随时 cancel 并从当前 getComputedStyle transform 位置接续，快速来回点不丢返回。pushIntoEditor 签名是 (action, focusTitle)（action 为函数，内部调 h.createUnit()/h.selectUnit(id)），不要改成别的参数；popToFolder 负责 commitCurrentUnit、suppressEditor=true、sync()、清草稿。
+- 严禁二次包装 switchView：只有 hook154 的一层包装（window.__ybSwitchViewWrapDepth154 必须为 1）。所有 .view / .m147-in 入场淡入上浮动画已在 theme156.css 关闭（切 tab 无由无变有）；底栏切 tab 保持原生即时切换 + 果冻胶囊运动，tab 切换不加整页淡入。
+【M08】编辑器与图片：挖空/翻面 chip 触摸在 mobile.js setupChipBubble——touchstart 为 passive 且绝不 preventDefault（否则系统直接取消滚动手势），位移 >8px 标记滑动并关气泡、touchend 不干预保留原生上下滚动，纯轻点才 preventDefault 并 openChipBubble；chip CSS touch-action:pan-y（theme156）。插图下一行回车与图片规范化在 hook149/hook155，点图不弹键盘/禁键盘删图在 hook155（wouldDeleteImage / insertImageBlockNoFocus155 / __ybHook155），图片选中悬浮组在 hook154（showImgBar154）。
+【M09】灵动岛、通知与键：1.54 方案中的灵动岛 T-5 过滤（到点前 5 分钟才显示临近到期待办，函数 dueTodoItems / pendingTodoItems152 与 liveOnly 桥标记）、离开窗口即关闭测试通知保留；桥名 yibeiLiveActivity / yibeiTodoNotify / yibeiNotify / yibeiOpenSettings 由 WebViewController 分发。知识点图标、未设题红字见 M02。
+【M10】启动与壳标识：storage154.js 在 </head> 前注入（idb 增量存储 yibei_main_154、媒体库令牌 yibei-media:），主 IIFE 末尾 __runBoot154 等 __ybStorage154.bootstrap() 完成后才 boot() 并写 APP_VER（现 1.56）；window.__ybNativeShell = {ver, build, bridges, audioActions} 在原生 atDocumentStart 注入。
 
-【D】数据契约
-【D1】键：yibei_v1_state 与 yibei_v2_memo_v1 仅迁移前或 localStorage 兜底用；提醒 yibei_v149_todo_reminders_v1；外观 yibei_v147_style；抽背 yibei_v154_review_mode。
-【D2】白名单：base 的 normalizeUnit 只留固定字段！unit 新字段(如 icon)须在 hook152 包装层保留否则重载丢。schema=3。
-【D3】链路：saveState→__ybStorage154.save；loadState 读 __ybRawStateOverride154；memo 经 setMemoProvider；boot 在 storage154 bootstrap 后跑(异常兜底)。
-【D4】导出：offloadHtmlMedia 跳过带 data-media-id 占位 gif；导出前必调 __v154InlineForBackup(tag 154-export-inline-media)把令牌还原 base64，新导出入口须复用。
+【B1】iOS 原生文件：Yibei/WebViewController.swift（WKWebView 配置、contentInsetAdjustmentBehavior=.never、桥注册分发、__ybNativeShell 注入）、MediaVoiceBridge154.swift（AudioBridge154 含录音+1.56 新增 AVAudioPlayer 播放、Speech/相机/存储媒体处理）、StorageBridge154.swift（IndexedDB 原生后备/备份轮换）、LocalSchemeHandler.swift（yibei://app 本地优先与热更比较）。
+【B2】原生回调总线：录音/播放回调 window.__ybNativeAudioEvent（recordStart / recordStop / audioPlay / audioStop），听写/转写回调 window.__ybNativeSpeechEvent（dictationStart / partial / dictationStop / transcribe（带 mediaId）/ speechAuth），原生侧 emit 在主线程执行，录音前 setCategory(.playAndRecord, defaultToSpeaker)，播放设 .playback 并激活会话。
+【B3】热更新防回退与旧壳保护：线上 Pages 网页由 LocalSchemeHandler 比较 yb-web-build 与原生 bundle build；yb-min-shell-build 设为 210，build<210 的旧壳不会强拉 1.56 网页（旧壳继续用其打包的兼容页，避免缺原生 audioActions play 等功能）。禁止恢复 PHPicker 强转 runOpenPanelWith 等已禁写法。
+【B4】权限与安全：麦克风/语音识别被拒时走 promptPermissionSettings155 引导去系统设置；权限申请由原生 requestMediaCapturePermissionFor 只放行 yibei://app 源；HTML 白名单清洗在 base sanitizeHtml 与 hook145 __m145Wrap。
 
-【B】iOS 原生壳与桥（仓 chenmoailw/yibei-ios）
-【B1】iOS 文件(Yibei/ 下除注明)：WebViewController.swift、StorageBridge154.swift(含 BackupBridge154，无 DataBackup154)、MediaVoiceBridge154.swift(Camera/Audio/SpeechBridge154)、LiveActivityController.swift；YibeiLiveWidget/YibeiLiveWidget.swift 与 Yibei/Shared/YibeiLiveAttributes.swift；Info.plist、project.yml。
-【B2】桥表（消息→原生回调 JS）：
-- yibeiStorage(WithReply，Swift 名 addScriptMessageHandler)：loadAll/commit/putMedia/getMedia/clearAll → Application Support/YibeiStore。
-- yibeiDataBackup(preMigration)：写 yibei-latest-backup.json(只留一份)，另按版本轮换备份 WebKit 目录。
-- yibeiCamera → __ybNativeCameraEvent；yibeiAudio → __ybNativeAudioEvent(recordStop 带 mp4 dataUrl/duration)。
-- yibeiSpeech → __ybNativeSpeechEvent(partial 带 isFinal / transcribe 带 mediaId / error)。
-- yibeiLiveActivity / yibeiTodoNotify / yibeiNotify / yibeiOpenSettings 在 WebViewController 分发；壳 atDocumentStart 注 window.__ybNativeShell{ver,build,bridges}；热更受 <meta name="yb-web-build"> 比较与 min-shell-build 门禁保护(→B3)。
-【B3】禁回退：①已删 runOpenPanelWith 强转 PHPicker(.json 走文件选择器)；②热更只缓存不立即 loadLocal 且写前比 yb-web-build/min-shell-build、读缓存前比 bundle build；③requestMediaCapturePermissionFor 只放 yibei://app；④回前台跑 __v154SyncLive154 与 flushNow；⑤LocalSchemeHandler 优先加载 build 更高者。
+【D1】业务键与存储：主数据 yibei_main_154（__ybStorage154.save 增量入库），备忘录 yibei_v2_memo_v1，待办提醒 yibei_v149_todo_reminders_v1，访客资料 yibei_v152_guest_profile，外观 yibei_v147_style。备份导出用 __v154InlineForBackup 把媒体令牌还原 base64（__inlined154）。界面帧率偏好键 yibei_nav_jelly_fps_v1 不参与业务备份合并。
+【D2】测试与诊断句柄：__ybNavJelly156（果冻）、__ybV156（帧率卡挂载）、__yb142（navigateFolder/selectUnit/createUnit/switchView/activeFolderId/getFolder/commitCurrentUnit 等，无 parentOf/closeDrawer 方法）、__ybHook155、__ybMedia154、__v148MemoApi154、__ybSwitchViewWrapDepth154、__ybRenderSettingsWrapDepth156。
+【D3】主题：5 套配色 folio（静笺，6 强调色）/ qinglan（青岚）/ classic（经典）/ aurora（极光）/ paper（手账），各含 day / night；切主题键 yibei_v147_style = {theme, accent, mode}。新增强调色按钮/选中态文字颜色经 __ybFixContrast156 按实际背景亮度自动选白/深字，保证对比度。
+【D4】常用回归底线：MAX_INDENT_LEVEL=2、switchView 包装层数=1、录音前停播放、热更 min-shell-build 不降级、已删 24 随机徽章勿恢复。
 
-【P】构建、自检与发布验收
-【P1】构建：mobile-src 下 npm run build(patchMobile)：base→注 CSS(末位 theme155)/storage154→boot 前按序注 hook137…152、hook154 再注 hook155→bootstrap 后 boot 回调 __ybAfterBoot154。
-【P2】自检：verify 查本必读 2000–10000 字与短语(删短语须同步改 verify)及 vm.Script 门禁；E2E 因 CSP 禁 eval 用 page.evaluate。探针 __ybMeasurePerf154() 查 __ybSwitchViewWrapDepth154(恒=1)。
-【P3】发布：仓 chenmoailw.github.io 与 yibei-ios 均 push main 触发 Actions：Web 发 https://chenmoailw.github.io/(换 SW 重开)，iOS 用 macos-15-intel 出未签名 IPA 发 Release(失败回写 ios-build-error.log)。查状态用 git ls-remote。
-【P4】边界：五主题×日夜查对比度；无真机不虚报 60fps 或原生已验(iPhone 权限/灵动岛/自签覆盖须真机验，覆盖前先导出 JSON 备份)。个人签名无 APNs：App 被杀后 T-5 岛不自醒，靠前台 Timer/通知/回前台兜底；灵动岛活跃约 8h、锁屏约 12h 上限。
+版本沿革：
+1.56 改了什么：① 移除归纳夹/进出编辑/抽背入口的整页克隆快照舞台（删除 makePanelSnapshot 等死函数），转场改 runLiveSlide156 纯 transform 可打断位移，关掉 .view/.m147-in 淡入上浮并解除 m-page-animating 禁点，#mFloatAdd 不再消失重现；② 编辑器 chip touchstart 不 preventDefault，挖空/翻面位置可上下滑动；③ 抽背恢复 100% 宽卡（修 margin:0 auto 收缩），放开 v154-review-session 外层滚动锁，上一题/下一题固定底栏上方常显可点；④ 修备忘录语音条播放/转写/删除全部无响应（activeNoteForVoice154 单笔记对象误当 m.notes 遍历 + 捕获阶段点击委托 + 原地 DOM reconcile + 原生 AVAudioPlayer 播放桥与共享 <audio> 降级）；⑤ 底部果冻重写为距离驱动速度 + 惯性刹车滑停再折返 + 单 rAF + 移动中不瞬移，设置新增仅 60/120 两档帧率调节器（默认 120）；⑥ 按 iPhone 17（402×874、安全区 62/34、连续曲率同心圆角）精修卡片/底栏/语音条/帧率卡圆角与尺寸，并做 5 主题×日夜对比度自适应。详见 M03/M05/M07。
+1.54 改了什么：普通抽背/快速抽背、上一题原位替换、强制图标门 v154IconGate、图片悬浮组、备忘录选取胶囊 v154MemoSelBar、IndexedDB 存储与媒体令牌库、原生相机/录音/语音识别桥、唯一 switchView 包装。1.54 方案：原生桥 yibeiAudio / yibeiSpeech / yibeiCamera 与 __ybNativeShell 标识契约沿用至今（1.56 在其上扩展了 audioActions play/stopPlay）。
+1.53 改了什么：知识点 5 种自选图标、未设题红字、我的信息二级页与等级会员、到期清单只显示 3 条 + 查看更多弹窗、14 天数字与柱高滚动修复。知识点图标相关历史命名见 M02。
+1.52 改了什么：到期待办灵动岛 T-5 规则、liveOnly 桥标记、访客档案键与退出登录保护（保留本机数据）。1.51 改了什么：三级上下级缩进上限、挖空与图片预览放大、图片查看层 v151-iv-backdrop 与本地通知排期基础。
 `;
-
 function injectBrief(html) {
   /* 壳网页构建门禁：供 LocalSchemeHandler 与 WebContent 比较版本 */
   if (!/name="yb-web-build"/.test(html)) {
-    html = html.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n<meta name="yb-web-build" content="209">\n<meta name="yb-min-shell-build" content="1">');
+    html = html.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n<meta name="yb-web-build" content="210">\n<meta name="yb-min-shell-build" content="210">');
   }
-  html = html.replace(/<title>医背 1\.\d+ · 医学生的抽背备忘录(?:（移动端）)?<\/title>/, '<title>医背 1.55 · 医学生的抽背备忘录（移动端）</title>');
-  html = html.replace(/医背 1\.\d+ (?:移动端 )?— 面向医学生的知识点备忘录/, '医背 1.55 移动端 — 面向医学生的知识点备忘录');
-  html = html.replace(/医背 1\.\d+ · 为医学生而作/, '医背 1.55 · 为医学生而作');
-  html = html.replace(/SETTINGS · V 1\.\d+/g, 'SETTINGS · V 1.55');
-  html = html.replace(/<span class="version-pill">V [\d.]+<\/span>/, '<span class="version-pill">V 1.55</span>');
-  html = html.replace(/<span>VERSION [\d.]+<\/span>/, '<span>VERSION 1.55</span>');
-  html = html.replace(/const APP_VERSION = '[^']*';/, "const APP_VERSION = '1.55';");
-  html = html.replace(/V 1\.\d+<\/span>/g, 'V 1.55</span>');
+  html = html.replace(/<title>医背 1\.\d+ · 医学生的抽背备忘录(?:（移动端）)?<\/title>/, '<title>医背 1.56 · 医学生的抽背备忘录（移动端）</title>');
+  html = html.replace(/医背 1\.\d+ (?:移动端 )?— 面向医学生的知识点备忘录/, '医背 1.56 移动端 — 面向医学生的知识点备忘录');
+  html = html.replace(/医背 1\.\d+ · 为医学生而作/, '医背 1.56 · 为医学生而作');
+  html = html.replace(/SETTINGS · V 1\.\d+/g, 'SETTINGS · V 1.56');
+  html = html.replace(/<span class="version-pill">V [\d.]+<\/span>/, '<span class="version-pill">V 1.56</span>');
+  html = html.replace(/<span>VERSION [\d.]+<\/span>/, '<span>VERSION 1.56</span>');
+  html = html.replace(/const APP_VERSION = '[^']*';/, "const APP_VERSION = '1.56';");
+  html = html.replace(/V 1\.\d+<\/span>/g, 'V 1.56</span>');
   const open = /<script type="text\/plain" id="ai-work-brief"[^>]*>/;
   const m = html.match(open);
   must(!!m, '找不到 AI 必读块');
   const head = m[0]
-    .replace(/data-version="[^"]*"/, 'data-version="1.55"')
-    .replace(/data-updated="[^"]*"/, 'data-updated="2026-12-30"');
+    .replace(/data-version="[^"]*"/, 'data-version="1.56"')
+    .replace(/data-updated="[^"]*"/, 'data-updated="2026-12-31"');
   html = html.replace(m[0], head);
   const start = html.indexOf(head) + head.length;
   const end = html.indexOf('</script>', start);
@@ -1710,7 +1661,7 @@ function patchMobile(html) {
     '  var __runBoot154 = function () {',
     '    if (__boot154Done) return;',
     '    __boot154Done = true;',
-    '    try { APP_VER = "1.55"; if (typeof bumpVersionText === "function") bumpVersionText(); } catch (e) {}',
+    '    try { APP_VER = "1.56"; if (typeof bumpVersionText === "function") bumpVersionText(); } catch (e) {}',
     '    boot();',
     '    window.__ybCurrentStateRef154 = state;',
     '    window.__ybBootDone154 = true;',
@@ -1730,9 +1681,12 @@ function patchMobile(html) {
   const hook155Path = path.join(ROOT, 'src', 'hook155.js');
   must(fs.existsSync(hook155Path), '找不到 src/hook155.js');
   const hook155 = fs.readFileSync(hook155Path, 'utf8');
+  const hook156Path = path.join(ROOT, 'src', 'hook156.js');
+  must(fs.existsSync(hook156Path), '找不到 src/hook156.js');
+  const hook156 = fs.readFileSync(hook156Path, 'utf8');
   html = replaceOnce(html,
     '\n  boot();\n})();\n</script>',
-    '\n' + hook154 + '\n' + hook155 + '\n' + bootGate154,
+    '\n' + hook154 + '\n' + hook155 + '\n' + hook156 + '\n' + bootGate154,
     'hook-154-and-boot-gate');
 
   // 15) 1.47 记忆分排期：替换 finalizeCurrentUnit 旧公式，并把记忆分写入 sched / lastResult / history / 结果卡
@@ -2070,6 +2024,9 @@ async function main() {
   if (fs.existsSync(theme154Path)) css += '\n' + fs.readFileSync(theme154Path, 'utf8');
   const theme155Path = path.join(ROOT, 'src', 'theme155.css');
   if (fs.existsSync(theme155Path)) css += '\n' + fs.readFileSync(theme155Path, 'utf8');
+  const theme156Path = path.join(ROOT, 'src', 'theme156.css');
+  must(fs.existsSync(theme156Path), '找不到 src/theme156.css');
+  css += '\n' + fs.readFileSync(theme156Path, 'utf8');
   let js = fs.readFileSync(path.join(ROOT, 'src', 'mobile.js'), 'utf8');
   const jsThemePath = path.join(ROOT, 'src', 'theme143.js');
   if (fs.existsSync(jsThemePath)) js += '\n' + fs.readFileSync(jsThemePath, 'utf8');

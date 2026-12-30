@@ -363,7 +363,7 @@
     var ticking = false;
     function isLockedScope() {
       var cls = document.body && document.body.classList;
-      return !!(cls && (cls.contains('m-editor-open') || cls.contains('v154-review-session')));
+      return !!(cls && cls.contains('m-editor-open'));
     }
     function syncVvh() {
       ticking = false;
@@ -400,5 +400,5 @@
     scheduleSync();
   })();
 
-  window.__ybHook155 = { version: '1.55', imgKeyboardGuard: true };
+  window.__ybHook155 = { version: '1.56', imgKeyboardGuard: true, reviewOuterScroll: true };
 })();

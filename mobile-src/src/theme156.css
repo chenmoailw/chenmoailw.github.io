@@ -1,0 +1,428 @@
+/* ==========================================================================
+   医背 1.56 · iPhone 17 专项视觉 / 转场 / 抽背宽卡 / 语音条 / 果冻帧率样式
+   目标：iPhone 17（CSS 402×874pt、@3x 1206×2622、灵动岛安全区上约 62pt 下 34pt、连续曲率圆角）
+   原则：纯位移无透明度闪烁；无整页快照遮挡；抽背宽卡 + 外层自然滚动 + 上下题条固定可点。
+   ========================================================================== */
+
+/* ---------- ① 消灭“由无变有”淡入上浮 & 转场禁点 ---------- */
+html body .view,
+html body .view.m147-in,
+html body .m147-in .library-panel > .panel-heading,
+html body .m147-in .library-panel > .search-wrap,
+html body .m147-in .library-panel > .folder-panel,
+html body .m147-in .library-panel > .list-tools,
+html body .m147-in .library-panel > .new-unit-btn,
+html body .m147-in .library-panel > #unitList,
+html body .m147-in #reviewStage > *,
+html body #view-library > .library-panel,
+html body #editorContent .m147-in {
+  animation: none !important;
+  animation-delay: 0s !important;
+  opacity: 1;
+}
+
+html body.m-page-animating main,
+html body.m-page-animating .main-nav,
+html body.m-page-animating #mFloatAdd,
+html body.m-page-animating .app-foot,
+html body.m-page-swiping main,
+html body.m-page-swiping .main-nav,
+html body.m-page-swiping #mFloatAdd,
+html body.m-page-swiping .app-foot {
+  pointer-events: auto !important;
+}
+html body .m-page-layer,
+html body .yb155-page-card {
+  display: none !important;
+}
+html body #mFloatAdd {
+  left: 14px !important;
+  bottom: calc(var(--m-safe-b, env(safe-area-inset-bottom, 0px)) + 88px) !important;
+  animation: none !important;
+  z-index: 62;
+  /* 保留主题自带 20px 圆角胶囊造型 */
+}
+/* 底部导航连续圆角同心：外框 26px / 胶囊 20px（与 6px 内边距同心） */
+html body .main-nav { border-radius: 26px !important; }
+html body .main-nav .nav-pill { border-radius: 20px !important; }
+
+/* ---------- ② 抽背会话：宽卡恢复 + 外层可上下滚动 + 上下题固定底栏上方常显 ---------- */
+html:has(body.v154-review-session) {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  height: auto !important;
+  max-height: none !important;
+  overscroll-behavior: none !important;
+}
+html body.v154-review-session,
+html body.v154-review-session.m-kb-open {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  height: auto !important;
+  min-height: 100dvh !important;
+  max-height: none !important;
+  overscroll-behavior-y: auto !important;
+  position: static !important;
+}
+html body.v154-review-session .app-shell:not([hidden]) {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 100dvh !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+  padding-bottom: calc(178px + var(--m-safe-b, env(safe-area-inset-bottom, 0px))) !important;
+  box-sizing: border-box !important;
+}
+html body.v154-review-session main:not([hidden]),
+html body.v154-review-session #view-review:not([hidden]),
+html body.v154-review-session #stage:not([hidden]),
+html body.v154-review-session #reviewStage:not([hidden]) {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  flex: none !important;
+  align-self: stretch !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  overflow: visible !important;
+  overscroll-behavior: auto !important;
+  box-sizing: border-box !important;
+}
+html body.v154-review-session #view-review {
+  padding-top: 4px !important;
+  margin-bottom: 0 !important;
+}
+html body.v154-review-session .session-shell,
+html body.v154-review-session .session-shell:not([hidden]) {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  flex: none !important;
+  align-self: stretch !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+}
+html body.v154-review-session .session-top {
+  display: flex !important;
+  position: static !important;
+  flex: none !important;
+  width: 100% !important;
+  margin: 0 0 10px 0 !important;
+  box-sizing: border-box !important;
+}
+html body.v154-review-session #reviewStage .recall-card:not([hidden]),
+html body.v154-review-session .recall-card {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  flex: none !important;
+  align-self: stretch !important;
+  margin: 0 !important;
+  height: auto !important;
+  min-height: max(300px, calc(100dvh - 310px - var(--m-safe-t, env(safe-area-inset-top, 0px)) - var(--m-safe-b, env(safe-area-inset-bottom, 0px)))) !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  border-radius: 22px !important;
+  box-sizing: border-box !important;
+}
+html body.v154-review-session .recall-card-top {
+  border-radius: 22px 22px 0 0 !important;
+  padding: 13px 18px !important;
+}
+html body.v154-review-session .question-title-block {
+  padding-left: 18px !important;
+  padding-right: 18px !important;
+}
+html body.v154-review-session #reviewContent.review-content {
+  display: block !important;
+  width: 100% !important;
+  flex: none !important;
+  height: auto !important;
+  min-height: 120px !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 14px 18px 18px !important;
+  overflow: visible !important;
+  overscroll-behavior: auto !important;
+  -webkit-overflow-scrolling: auto !important;
+  touch-action: pan-y !important;
+  box-sizing: border-box !important;
+  overflow-wrap: anywhere;
+}
+html body.v154-review-session #allCorrectRibbon,
+html body.v154-review-session #unitResult {
+  position: static !important;
+}
+html body.v154-review-session #reviewActions:not([hidden]) {
+  display: block !important;
+  position: static !important;
+  width: 100% !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  flex: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+html body.v154-review-session #reviewActions .review-hint-line,
+html body.v154-review-session #reviewActions .action-buttons {
+  display: none !important;
+}
+/* 固定上下题条：底部导航上方常显，左右边距与卡片（12px）精确对齐 */
+html body.v154-review-session #reviewActions #v154ReviewBar.v154-review-bar:not([hidden]),
+html body.v154-review-session #v154ReviewBar.v154-review-bar:not([hidden]) {
+  position: fixed !important;
+  left: 12px !important;
+  right: 12px !important;
+  top: auto !important;
+  bottom: calc(var(--m-safe-b, env(safe-area-inset-bottom, 0px)) + 84px) !important;
+  width: auto !important;
+  max-width: none !important;
+  min-height: 58px !important;
+  height: auto !important;
+  transform: none !important;
+  z-index: 68 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 6px !important;
+  border-radius: 18px !important;
+  background: var(--surface, #fffdf7) !important;
+  border: 1px solid var(--line, rgba(31, 66, 56, .14)) !important;
+  box-shadow: 0 -6px 26px -18px rgba(15, 40, 32, .4), 0 8px 24px -14px rgba(15, 40, 32, .35) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  box-sizing: border-box !important;
+  animation: none !important;
+}
+html body.v154-review-session #v154ReviewBar[hidden] {
+  display: none !important;
+}
+html body.v154-review-session #v154ReviewBar .v154-rb-btn,
+html body.v154-review-session #v154ReviewBar .v154-rb-btn.v154-rb-next,
+html body.v154-fast-mode #v154ReviewBar .v154-rb-btn.v154-rb-next {
+  flex: 0 0 auto !important;
+  height: 46px !important;
+  min-height: 46px !important;
+  max-height: 46px !important;
+  min-width: 94px !important;
+  max-width: none !important;
+  padding: 0 15px !important;
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  border-radius: 12px !important;
+  white-space: nowrap !important;
+  margin: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  box-sizing: border-box !important;
+  touch-action: manipulation !important;
+}
+html body.v154-review-session #v154ReviewBar .v154-rb-btn.v154-rb-prev {
+  min-width: 92px !important;
+}
+html body.v154-review-session #v154ReviewBar .v154-rb-meta {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  text-align: center !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+html body.v154-review-session .blank-input { font-size: 16px !important; }
+
+/* ---------- ③ 编辑器挖空/翻面 chip：手指落 chip 上可上下滑 ---------- */
+html body.m-editor-open #editorContent [data-cloze],
+html body.m-editor-open #editorContent [data-flip],
+html body.m-editor-open #editorContent .cloze-chip {
+  touch-action: pan-y !important;
+}
+html body.m-editor-open #editorContent.editor-content {
+  touch-action: pan-y !important;
+}
+
+/* ---------- ④ 备忘录语音条：大触控热区、单行舒展不挤压 ---------- */
+html body #v154VoiceList,
+html body .v154-voice-list {
+  box-sizing: border-box !important;
+  width: calc(100% - 24px) !important;
+  max-width: calc(100% - 24px) !important;
+  margin-left: 12px !important;
+  margin-right: 12px !important;
+  padding: 4px 0 6px 0 !important;
+  gap: 8px !important;
+}
+html body #v154VoiceList[hidden] { display: none !important; }
+html body .v154-audio-chip {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 54px !important;
+  height: auto !important;
+  margin: 0 0 8px 0 !important;
+  padding: 6px 8px !important;
+  gap: 6px !important;
+  border-radius: 18px !important;
+  box-sizing: border-box !important;
+  touch-action: pan-y !important;
+}
+html body .v154-audio-chip .v154-a-play {
+  flex: 0 0 40px !important;
+  width: 40px !important;
+  min-width: 40px !important;
+  max-width: 40px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 13px !important;
+  line-height: 1 !important;
+  touch-action: manipulation !important;
+  cursor: pointer !important;
+}
+html body .v154-audio-chip .v154-a-dur {
+  flex: 0 0 auto !important;
+  font-size: 12px !important;
+  font-variant-numeric: tabular-nums !important;
+  white-space: nowrap !important;
+  margin-right: auto !important;
+  color: var(--ink-2, var(--ink, #2b3b36)) !important;
+}
+html body .v154-audio-chip .v154-a-text {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  max-width: 96px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  font-size: 11.5px !important;
+  color: var(--ink-3, #677771) !important;
+}
+html body .v154-audio-chip .v154-a-text[hidden] { display: none !important; }
+html body .v154-audio-chip .v154-a-btn {
+  flex: 0 0 auto !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  min-width: 38px !important;
+  margin: 0 !important;
+  padding: 0 11px !important;
+  border-radius: 11px !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  touch-action: manipulation !important;
+  cursor: pointer !important;
+}
+html body .v154-audio-chip .v154-a-btn { margin-left: 0 !important; }
+html body .v154-audio-chip .v154-a-btn.del {
+  width: 38px !important;
+  padding: 0 !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+}
+html body .v154-audio-chip .v154-a-play.is-playing,
+html body .v154-audio-chip.is-playing .v154-a-play {
+  background: var(--accent, #1f6f61) !important;
+  color: #ffffff !important;
+}
+
+/* ---------- ⑤ 设置页：果冻帧率调节器（只可选 60 / 120） ---------- */
+html body #ybJellyFpsCard {
+  scroll-margin-top: calc(var(--m-safe-t, 0px) + 16px);
+}
+html body .yb156-fps-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+}
+html body .yb156-fps-seg {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 10px !important;
+  margin-top: 12px !important;
+  width: 100% !important;
+}
+html body .yb156-fps-btn {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  min-height: 48px !important;
+  border-radius: 14px !important;
+  border: 1.5px solid var(--line, rgba(31, 66, 56, .2)) !important;
+  background: var(--surface-soft, rgba(31, 66, 56, .05)) !important;
+  color: var(--ink, #1d302b) !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  font-family: inherit !important;
+  touch-action: manipulation !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  transition: background-color .16s ease, color .16s ease, transform .12s ease !important;
+}
+html body .yb156-fps-btn:active { transform: scale(.97); }
+html body .yb156-fps-btn.is-on {
+  background: var(--accent, #1f6f61) !important;
+  border-color: var(--accent, #1f6f61) !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 18px -12px rgba(16, 52, 40, .65) !important;
+}
+html body .yb156-fps-sub {
+  margin-top: 10px !important;
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+  color: var(--ink-3, #677771) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .yb156-fps-btn { transition: none !important; }
+}
+
+/* 语音工具行允许换行不顶出屏幕右缘 */
+html body #v154VoiceBar {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  padding: 0 12px !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+}
+html body #v154VoiceStatus {
+  flex: 1 1 120px !important;
+  min-width: 0 !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+}

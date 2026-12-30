@@ -1434,17 +1434,28 @@ const __m144JellyIcons = {
     <path d="M49.6 13.2 l1.4 3 3.2 .5 -2.4 2.2 .6 3.2 -2.8 -1.6 -2.8 1.6 .6 -3.2 -2.4 -2.2 3.2 -.5Z" fill="#F7C948" stroke="#181510" stroke-width="1.25" stroke-linejoin="round"/>
   </svg>`
 };
+/* 1.56 果冻导航重写：距离驱动速度 + 真实惯性刹车滑停后折返 + 单 rAF 实例 + 60/120 帧率可调
+   保留 __m144Nav 的 L/R/vL/vR/stretchCur/baseW/raf/targetKey 等字段与 __m144Nav* 函数签名，
+   兼容 hook145 长按拖拽直接写 S.L/S.R 并调 __m144NavRender / __m144NavApplyTarget。 */
 const __m144Nav = {
   ready: false, nav: null, pill: null,
   targetKey: null, fromKey: null, targetAt: 0,
   targetL: 0, targetR: 0, targetCX: 0, targetW: 0, moveDir: 0,
   baseLeft: 0, baseTop: 0, baseW: 0, baseH: 0, navW: 0,
-  L: 0, R: 0, vL: 0, vR: 0,
-  vmaxCap: 0, stretchCur: 1, stretchGoal: 1, profile: null,
-  raf: 0, lastT: 0,
+  L: 0, R: 0, vL: 0, vR: 0, vCenter: 0,
+  stretchCur: 1, stretchGoal: 1,
+  raf: 0, lastT: 0, lastRenderAt: 0,
+  phase: 'idle',
+  moveFromCX: 0, moveToCX: 0, moveDist: 0, moveDur: 0.22, moveStartAt: 0,
+  brakeStartCX: 0, brakeDir: 1, brakeDist: 0, brakeDur: 0.1, brakeStartAt: 0, brakeOriginalKey: null,
   kickOriginX: 0, pendingFinalKey: null, kickUntil: 0,
-  lastGlint: null, lastShine: null
+  fps: 120, loopStarts: 0, lastGlint: null, lastShine: null
 };
+try {
+  var __savedFps144 = String(localStorage.getItem('yibei_nav_jelly_fps_v1') || '');
+  if (__savedFps144 === '60' || __savedFps144 === '120') __m144Nav.fps = Number(__savedFps144);
+} catch (e) {}
+window.__m144NavState = __m144Nav;
 const __m144NavReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
 function __m144NavClamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
@@ -1464,19 +1475,26 @@ function __m144NavPitch() {
     const p = Math.abs((b.left + b.right - a.left - a.right) / 2);
     if (p > 10) return p;
   }
-  return (__m144Nav.baseW || 88) * 1.02;
+  return (__m144Nav.baseW || 72) * 1.12;
 }
-/* 按目标距离连续插值：1 格轻弹 / 2 格标准 / 3 格快而长弹；无档位跳变 */
-function __m144NavProfile(dist) {
-  const steps = __m144NavClamp(dist / __m144NavPitch(), 0, 3);
-  const t = __m144NavClamp((steps - 1) / 2, 0, 1);
-  const u = t * t * (3 - 2 * t);
-  const L = function (a, b) { return a + (b - a) * u; };
-  return {
-    KL: L(480, 640), CL: L(19, 23),
-    KT: L(220, 280), CT: L(13.8, 16.2),
-    VMAX: L(410, 710), STRETCH: L(1.24, 1.34)
-  };
+
+/* 距离 → 移动时长（秒）：近移短促、远移时长更长但峰值速度高得多（按距离产生不同速度） */
+function __m144NavDurForDist(px) {
+  const d = Math.max(0, px);
+  return __m144NavClamp(0.175 + d * 0.00052, 0.185, 0.34);
+}
+/* 单调平滑曲线（两端导数均为 0，无过冲）：45% 三次 easeOut + 55% quintic */
+function __m144JellyCurve(s, pureQuint) {
+  s = __m144NavClamp(s, 0, 1);
+  if (pureQuint) return s * s * s * (s * (s * 6 - 15) + 10);
+  const om = 1 - s;
+  return 0.45 * (1 - om * om * om) + 0.55 * (s * s * s * (s * (s * 6 - 15) + 10));
+}
+function __m144JellyCurveVel(s, pureQuint) {
+  s = __m144NavClamp(s, 0, 1);
+  const om = 1 - s;
+  if (pureQuint) return 30 * s * s * om * om;
+  return 0.45 * 3 * om * om + 0.55 * 30 * s * s * om * om;
 }
 
 function __m144NavMountIcons() {
@@ -1540,10 +1558,9 @@ function __m144NavRender() {
   const pill = __m144NavGetPill();
   if (!pill || !S.baseW || !S.baseH) return;
   const baseW = S.baseW;
-  const maxW = baseW * __m144NavClamp(S.stretchCur || 1.34, 0.80, 1.34);
-  const minW = baseW * 0.80;
+  const maxW = baseW * __m144NavClamp(S.stretchCur || 1.26, 0.84, 1.34);
+  const minW = baseW * 0.86;
   let l = S.L, r = S.R;
-  /* 渲染兜底：宽度与位置始终收在安全范围（物理层已同样约束） */
   if (r - l > maxW) { const c = (l + r) / 2; l = c - maxW / 2; r = c + maxW / 2; }
   if (r - l < minW) { const c = (l + r) / 2; l = c - minW / 2; r = c + minW / 2; }
   if (S.navW > 0) {
@@ -1558,16 +1575,14 @@ function __m144NavRender() {
   }
   const w = Math.max(4, r - l);
   const sx = w / baseW;
-  /* 横向拉长时纵向略压扁，压缩时略微回弹变高，产生橡皮糖的体积感（微调：幅度 0.26，Q 弹更明显） */
-  const sy = __m144NavClamp(1 - 0.26 * (sx - 1), 0.88, 1.06);
+  const sy = __m144NavClamp(1 - 0.24 * (sx - 1), 0.9, 1.05);
   const cxCur = (l + r) / 2;
   const cxBase = S.baseLeft + baseW / 2;
   const dx = cxCur - cxBase;
   pill.style.transform = 'translate3d(' + dx.toFixed(2) + 'px,0,0) scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')';
-  const vC = (S.vL + S.vR) / 2;
-  /* 1.54：光斑位移取整像素、亮度按 0.1 档量化，减少果冻减速段伪元素样式重算频次 */
-  const glint = Math.round(__m144NavClamp(vC / 2400, -1, 1) * 14);
-  const shine = Math.round(__m144NavClamp(Math.abs(vC) / 2100, 0, 1) * 10) / 10;
+  const vC = S.vCenter || ((S.vL + S.vR) / 2);
+  const glint = Math.round(__m144NavClamp(vC / 1900, -1, 1) * 14);
+  const shine = Math.round(__m144NavClamp(Math.abs(vC) / 1700, 0, 1) * 10) / 10;
   if (S.lastGlint !== glint) {
     S.lastGlint = glint;
     pill.style.setProperty('--nav-glint', glint + 'px');
@@ -1596,38 +1611,25 @@ function __m144NavSnapTo(key, rect) {
   S.targetCX = rect.cx;
   S.targetW = rect.width;
   S.targetAt = performance.now();
-  S.kickOriginX = rect.cx;
   S.pendingFinalKey = null;
   S.kickUntil = 0;
+  S.phase = 'idle';
+  S.vCenter = 0;
   S.L = S.targetL; S.R = S.targetR; S.vL = 0; S.vR = 0;
-  S.vmaxCap = 0; S.stretchCur = 1; S.stretchGoal = 1; S.profile = null;
+  S.stretchCur = 1; S.stretchGoal = 1;
   S.moveDir = 0;
   S.lastGlint = 0; S.lastShine = 0;
+  S.lastRenderAt = 0;
   __m144NavSetBase(rect);
   pill.style.transform = 'translate3d(0,0,0) scale(1,1)';
   pill.style.setProperty('--nav-glint', '0px');
   pill.style.setProperty('--nav-shine', '0');
-  pill._navX = rect.left;
-  pill._navW = rect.width;
   S.ready = true;
 }
 
-/* 只改目标左右边缘（保留当前左右位置与速度，可打断并继承速度），同步写一次基础框与 transform */
-function __m144NavApplyTarget(key, rect, now) {
+/* 从当前中心直接平滑移动到 rect.cx（距离决定时长与峰值速度），供正常切换与拖拽归位共用 */
+function __m144NavStartMoveFrom(curCX, key, rect, now, pureStart) {
   const S = __m144Nav;
-  const pill = __m144NavGetPill();
-  if (!pill) return;
-  const curCX = __m144NavCurCX();
-  const cvc = Math.abs((S.vL + S.vR) / 2);
-  /* 目标距离取「当前位置→新目标」与「上一目标→新目标」的较大值：
-     极速折返保留远跳的冲劲；正常换键按实际位移连续插值；改目标不阶跃降速 */
-  const dCur = Math.abs(rect.cx - curCX);
-  const dPrev = S.targetKey ? Math.abs(rect.cx - S.targetCX) : 0;
-  const prof = __m144NavProfile(Math.max(dCur, dPrev));
-  S.profile = prof;
-  S.vmaxCap = Math.max(prof.VMAX, cvc);
-  S.stretchGoal = prof.STRETCH;
-  S.stretchCur = Math.max(prof.STRETCH, Math.min(1.34, (S.R - S.L) / (S.baseW || 1)));
   S.fromKey = S.targetKey;
   S.targetKey = key;
   S.targetL = rect.left;
@@ -1635,123 +1637,161 @@ function __m144NavApplyTarget(key, rect, now) {
   S.targetCX = rect.cx;
   S.targetW = rect.width;
   S.targetAt = now;
-  S.kickOriginX = curCX;
-  S.moveDir = rect.cx > curCX ? 1 : (rect.cx < curCX ? -1 : 0);
   __m144NavSetBase(rect);
-  __m144NavRender();
-  pill._navX = rect.left;
-  pill._navW = rect.width;
+  S.phase = 'move';
+  S.moveFromCX = curCX;
+  S.moveToCX = rect.cx;
+  S.moveDist = Math.abs(rect.cx - curCX);
+  S.moveDur = __m144NavDurForDist(S.moveDist);
+  S.moveStartAt = now;
+  S.movePureQuint = !!pureStart;
+  S.moveDir = rect.cx > curCX ? 1 : (rect.cx < curCX ? -1 : 0);
+  S.pendingFinalKey = null;
+  S.kickOriginX = curCX;
+  if (S.moveDist < 0.6) {
+    __m144NavFinishIdle(rect);
+    return;
+  }
+  __m144NavKickLoop();
 }
 
-function __m144NavTick() {
+function __m144NavFinishIdle(rect) {
+  const S = __m144Nav;
+  if (S.raf) { window.cancelAnimationFrame(S.raf); S.raf = 0; }
+  S.phase = 'idle';
+  S.vCenter = 0;
+  S.vL = 0; S.vR = 0;
+  S.stretchCur = 1; S.stretchGoal = 1;
+  if (rect) {
+    S.targetL = rect.left; S.targetR = rect.left + rect.width; S.targetCX = rect.cx; S.targetW = rect.width;
+    __m144NavSetBase(rect);
+  }
+  S.L = S.targetL; S.R = S.targetR;
+  const pill = __m144NavGetPill();
+  if (pill) {
+    pill.style.transform = 'translate3d(0,0,0) scale(1,1)';
+    pill.style.setProperty('--nav-glint', '0px');
+    pill.style.setProperty('--nav-shine', '0');
+  }
+  S.lastGlint = 0; S.lastShine = 0;
+}
+
+/* 外部兼容入口（hook145 restoreHome 等）：保留当前视觉宽度，从当前中心平滑移动 */
+function __m144NavApplyTarget(key, rect, now) {
+  const S = __m144Nav;
+  const curCX = S.ready ? __m144NavCurCX() : rect.cx;
+  const baseNow = S.baseW || rect.width;
+  const wNow = S.R > S.L ? (S.R - S.L) : baseNow;
+  S.stretchCur = __m144NavClamp(wNow / baseNow, 0.88, 1.32);
+  __m144NavStartMoveFrom(curCX, key, rect, now || performance.now());
+}
+
+function __m144NavEnterBrake(curCX, v0, key, rect, now) {
+  const S = __m144Nav;
+  const speed = Math.abs(v0);
+  const dir = v0 >= 0 ? 1 : -1;
+  S.fromKey = S.targetKey;
+  S.brakeOriginalKey = S.targetKey;
+  S.targetKey = key;
+  S.targetL = rect.left;
+  S.targetR = rect.left + rect.width;
+  S.targetCX = rect.cx;
+  S.targetW = rect.width;
+  S.targetAt = now;
+  __m144NavSetBase(rect);
+  let dur = __m144NavClamp(0.05 + speed * 0.000045, 0.078, 0.13);
+  let dist = speed * dur * 0.5; /* 线性减速积分面积 = v0*T/2，末端速度精确为 0 */
+  if (dist > 44) { dist = 44; dur = 2 * dist / Math.max(200, speed); }
+  if (S.navW > 0 && S.baseW > 0) {
+    const inset = 4;
+    const stopCX = curCX + dir * dist;
+    const minCX = inset + S.baseW / 2, maxCX = S.navW - inset - S.baseW / 2;
+    const clampedCX = __m144NavClamp(stopCX, minCX, maxCX);
+    dist = Math.abs(clampedCX - curCX);
+    if (dist < 1) { __m144NavStartMoveFrom(curCX, key, rect, now); return; }
+    dur = 2 * dist / Math.max(200, speed);
+  }
+  S.phase = 'brake';
+  S.brakeStartCX = curCX;
+  S.brakeDir = dir;
+  S.brakeDist = dist;
+  S.brakeDur = dur;
+  S.brakeStartAt = now;
+  S.moveDir = -dir; /* 意图折返方向 */
+  S.pendingFinalKey = null;
+  S.kickOriginX = curCX;
+  __m144NavKickLoop();
+}
+
+function __m144NavTick(rafNow) {
   const S = __m144Nav;
   S.raf = 0;
   if (!S.ready || !__m144NavGetPill() || !__m144NavGetEl()) return;
-  /* 真实时钟 + 单帧上限 1/50s：卡顿帧不追帧、不瞬移 */
-  const now = performance.now();
-  let dt = (now - S.lastT) / 1000;
-  S.lastT = now;
-  if (!(dt > 0)) dt = 1 / 60;
-  if (dt > 1 / 50) dt = 1 / 50;
+  if (S.targetKey === '__m145drag__') return; /* 长按拖拽接管期间主循环不渲染 */
 
-  /* 极速往返：先朝中间目标冲出约 78ms，再切回最终目标（保留冲出速度再折返） */
-  if (S.pendingFinalKey && now >= S.kickUntil) {
-    const finalKey = S.pendingFinalKey;
-    S.pendingFinalKey = null;
-    const rect = __m144NavMeasure(finalKey);
-    if (rect) __m144NavApplyTarget(finalKey, rect, now);
-  }
-
-  const steps = Math.max(1, Math.ceil(dt / (1 / 240)));
-  const h = dt / steps;
-  const prof = S.profile || { KL: 560, CL: 21, KT: 250, CT: 15, VMAX: 510, STRETCH: 1.34 };
-  const baseW = S.baseW || 1;
-  const minW = baseW * 0.80;
-  if (!(S.vmaxCap > 0)) S.vmaxCap = prof.VMAX;
-  if (!(S.stretchCur > 0)) S.stretchCur = S.stretchGoal || 1;
-  for (let i = 0; i < steps; i++) {
-    /* 改目标/折返时速度上限、拉伸上限逐小步平滑靠拢，避免瞬态卡一下 */
-    const ease = 1 - Math.exp(-h * 8);
-    S.vmaxCap += (prof.VMAX - S.vmaxCap) * ease;
-    S.stretchCur += (S.stretchGoal - S.stretchCur) * ease;
-    const VMAX = S.vmaxCap;
-    const maxW = baseW * __m144NavClamp(S.stretchCur, 0.80, 1.34);
-    const curCX = (S.L + S.R) / 2;
-    const dCX = S.targetCX - curCX;
-    if (Math.abs(S.vL + S.vR) < 40 && Math.abs(dCX) > 0.5) S.moveDir = dCX > 0 ? 1 : -1;
-    const dir = S.moveDir;
-    const ledL = dir <= 0, ledR = dir >= 0;
-    const kL = ledL ? prof.KL : prof.KT, cL = ledL ? prof.CL : prof.CT;
-    const kR = ledR ? prof.KL : prof.KT, cR = ledR ? prof.CL : prof.CT;
-    S.vL += (-kL * (S.L - S.targetL) - cL * S.vL) * h;
-    S.L += S.vL * h;
-    S.vR += (-kR * (S.R - S.targetR) - cR * S.vR) * h;
-    S.R += S.vR * h;
-
-    /* 软约束：拉伸/压缩不超过安全倍率，超出时向中心收拢（保留整块速度，不拖慢滑行） */
-    let w = S.R - S.L;
-    if (w > maxW || w < minW) {
-      const c = (S.L + S.R) / 2;
-      const nw = __m144NavClamp(w, minW, maxW);
-      S.L = c - nw / 2; S.R = c + nw / 2;
-    }
-    /* 整块限速：中心速度超过 VMAX 时整体降速，保留两端相对速度（拉伸/压缩手感不变） */
-    {
-      const vc = (S.vL + S.vR) / 2, vr = S.vR - S.vL;
-      if (Math.abs(vc) > VMAX) {
-        const nvc = vc > 0 ? VMAX : -VMAX;
-        S.vL = nvc - vr / 2; S.vR = nvc + vr / 2;
-      }
-    }
-    /* 容器边界：左右各留 4px，撞到边界时挤压而不是越出导航条 */
-    if (S.navW > 0) {
-      const inset = 4, maxR = S.navW - inset;
-      if (S.L < inset) { S.L = inset; if (S.vL < 0) S.vL = 0; }
-      if (S.R > maxR) { S.R = maxR; if (S.vR > 0) S.vR = 0; }
-      w = S.R - S.L;
-      if (w < minW) {
-        if (S.L <= inset + 0.05) { S.R = Math.min(maxR, S.L + minW); if (S.vR > 0) S.vR = 0; }
-        else { S.L = Math.max(inset, S.R - minW); if (S.vL < 0) S.vL = 0; }
-      }
-      if (w > maxW) {
-        const c = __m144NavClamp((S.L + S.R) / 2, inset + maxW / 2, maxR - maxW / 2);
-        S.L = c - maxW / 2; S.R = c + maxW / 2;
-      }
-    }
-  }
-  S.vL = __m144NavClamp(S.vL, -7000, 7000);
-  S.vR = __m144NavClamp(S.vR, -7000, 7000);
-  __m144NavRender();
-
-  const settled = !S.pendingFinalKey
-    && Math.abs(S.L - S.targetL) < 0.30 && Math.abs(S.R - S.targetR) < 0.30
-    && Math.abs(S.vL) < 3.2 && Math.abs(S.vR) < 3.2;
-  if (settled) {
-    S.L = S.targetL; S.R = S.targetR; S.vL = 0; S.vR = 0; S.moveDir = 0;
-    S.stretchCur = 1; S.stretchGoal = 1; S.vmaxCap = 0;
-    const pill = __m144NavGetPill();
-    if (pill) {
-      pill.style.transform = 'translate3d(0,0,0) scale(1,1)';
-      pill.style.setProperty('--nav-glint', '0px');
-      pill.style.setProperty('--nav-shine', '0');
-    }
-    S.lastGlint = 0; S.lastShine = 0;
+  const now = typeof rafNow === 'number' ? rafNow : performance.now();
+  const minInterval = 1000 / (S.fps || 120);
+  if (S.lastRenderAt && (now - S.lastRenderAt) < (minInterval - 0.75)) {
+    S.raf = window.requestAnimationFrame(__m144NavTick);
     return;
   }
-  S.raf = window.requestAnimationFrame(__m144NavTick);
+  const dt = S.lastRenderAt ? __m144NavClamp((now - S.lastRenderAt) / 1000, 0.001, 0.05) : (1 / 120);
+  S.lastRenderAt = now;
+  S.lastT = now;
+
+  let cx = __m144NavCurCX();
+  if (S.phase === 'brake') {
+    const u = __m144NavClamp((now - S.brakeStartAt) / 1000 / S.brakeDur, 0, 1);
+    const posU = 2 * u - u * u;
+    cx = S.brakeStartCX + S.brakeDir * S.brakeDist * posU;
+    S.vCenter = S.brakeDir * (S.brakeDist / S.brakeDur) * 2 * (1 - u);
+    if (u >= 1) {
+      /* 惯性滑停完成：停在刹车站点，此刻才按“停点 → 最新目标”距离计算后续速度与时长 */
+      const fresh = __m144NavMeasure(S.targetKey) || { left: S.targetL, top: S.baseTop, width: S.targetW, height: S.baseH, cx: S.targetCX };
+      const stopCX = S.brakeStartCX + S.brakeDir * S.brakeDist;
+      __m144NavStartMoveFrom(stopCX, S.targetKey, fresh, now, true);
+      if (S.phase !== 'move') return;
+      cx = stopCX;
+    }
+  }
+  if (S.phase === 'move') {
+    const s = __m144NavClamp((now - S.moveStartAt) / 1000 / S.moveDur, 0, 1);
+    const u = __m144JellyCurve(s, S.movePureQuint);
+    const delta = S.moveToCX - S.moveFromCX;
+    cx = S.moveFromCX + delta * u;
+    S.vCenter = (s >= 1) ? 0 : (__m144JellyCurveVel(s, S.movePureQuint) * delta / S.moveDur);
+    if (s >= 1) {
+      __m144NavFinishIdle({ left: S.targetL, top: S.baseTop, width: S.targetW, height: S.baseH, cx: S.moveToCX });
+      return;
+    }
+  }
+  const stretchTarget = 1 + __m144NavClamp(Math.abs(S.vCenter) / 1650, 0, 1) * 0.26;
+  S.stretchGoal = stretchTarget;
+  S.stretchCur += (S.stretchGoal - S.stretchCur) * (1 - Math.exp(-dt * 22));
+  const w = (S.baseW || 1) * S.stretchCur;
+  S.L = cx - w / 2;
+  S.R = cx + w / 2;
+  S.vL = S.vCenter * S.stretchCur;
+  S.vR = S.vCenter * S.stretchCur;
+  __m144NavRender();
+
+  if (S.phase !== 'idle') S.raf = window.requestAnimationFrame(__m144NavTick);
 }
 
 function __m144NavKickLoop() {
   const S = __m144Nav;
   if (S.raf) return;
-  if (__m144NavReduce.matches) {
-    const key = __m144NavActiveKey();
-    const rect = key ? __m144NavMeasure(key) : null;
-    if (rect) __m144NavSnapTo(key, rect);
+  if (__m144NavReduce.matches || S.targetKey === '__m145drag__') {
+    if (S.targetKey !== '__m145drag__') {
+      const key = __m144NavActiveKey();
+      const rect = key ? __m144NavMeasure(key) : null;
+      if (rect) __m144NavSnapTo(key, rect);
+    }
     return;
   }
-  S.lastT = performance.now();
+  S.lastRenderAt = 0;
   S.raf = window.requestAnimationFrame(__m144NavTick);
+  S.loopStarts++;
 }
 
 function __m144NavGo(key) {
@@ -1761,40 +1801,32 @@ function __m144NavGo(key) {
   if (!rect) return;
   const now = performance.now();
   if (!S.ready || __m144NavReduce.matches) { __m144NavSnapTo(key, rect); return; }
-
-  if (S.pendingFinalKey) {
-    if (key === S.targetKey) {
-      /* 又点回正在冲出的中间目标：取消折返，继续前往它 */
-      S.pendingFinalKey = null;
-    } else {
-      S.pendingFinalKey = null;
-      __m144NavApplyTarget(key, rect, now);
-      __m144NavKickLoop();
-      return;
-    }
-  }
+  if (S.targetKey === '__m145drag__') return;
 
   if (key === S.targetKey) {
-    if (__m144NavRectDiff(rect)) __m144NavSnapTo(key, rect);
+    if (S.phase === 'brake' && S.brakeOriginalKey === key) {
+      /* 刹车途中又点回原来正在前往的目标：取消刹车，从当前位置平滑继续前往 */
+      __m144NavStartMoveFrom(__m144NavCurCX(), key, rect, now);
+      return;
+    }
+    if (S.phase === 'idle' && __m144NavRectDiff(rect)) __m144NavApplyTarget(key, rect, now);
     return;
   }
 
   const curCX = __m144NavCurCX();
-  const targetDist = Math.abs(S.targetCX - S.kickOriginX);
-  const isBounceBack = key === S.fromKey && S.targetKey && S.targetKey !== key
-    && (now - S.targetAt) < 75
-    && Math.abs(curCX - S.kickOriginX) < 52
-    && targetDist > 24;
-  if (isBounceBack) {
-    /* 极速点回：目标仍指向中间按钮，先冲出约 78ms，由 tick 切回最终按钮 */
-    S.pendingFinalKey = key;
-    S.kickUntil = now + 78;
-    __m144NavKickLoop();
+  const v = S.vCenter || 0;
+  const dToNew = rect.cx - curCX;
+  const opposite = Math.abs(v) > 95 && Math.abs(dToNew) > 4 && (v * dToNew) < 0;
+  if (S.phase !== 'idle' && opposite) {
+    if (S.phase === 'brake') {
+      /* 已在刹车中：仅更新最终目标（刹停后统一奔向最新目标），不打断当前减速过程 */
+      S.targetKey = key; S.targetL = rect.left; S.targetR = rect.left + rect.width; S.targetW = rect.width; S.targetCX = rect.cx;
+      return;
+    }
+    __m144NavEnterBrake(curCX, v, key, rect, now);
     return;
   }
-
-  __m144NavApplyTarget(key, rect, now);
-  __m144NavKickLoop();
+  __m144NavStartMoveFrom(curCX, key, rect, now);
 }
 
 function __m144NavSync(animate) {
@@ -1807,27 +1839,36 @@ function __m144NavSync(animate) {
   const rect = __m144NavMeasure(key);
   if (!rect) return;
   if (!S.ready) { __m144NavSnapTo(key, rect); return; }
+  if (S.targetKey === '__m145drag__') return;
 
-  if (S.pendingFinalKey === key) return; /* 折返等待期：不要被 updateHeader 的 sync(false) 打断 */
-  if (S.targetKey !== key) {
-    if (animate === true && !S.pendingFinalKey) __m144NavGo(key);
-    else if (!S.raf && !S.pendingFinalKey) __m144NavSnapTo(key, rect);
+  /* 移动途中绝不 SnapTo 瞬移：只更新目标或几何基准，动画由物理曲线无缝接续 */
+  if (S.phase !== 'idle') {
+    if (S.targetKey !== key && animate === true) __m144NavGo(key);
     return;
   }
-  if (__m144NavRectDiff(rect)) __m144NavSnapTo(key, rect);
+  if (S.targetKey !== key) {
+    if (animate === true) __m144NavGo(key);
+    else __m144NavSnapTo(key, rect);
+    return;
+  }
+  if (__m144NavRectDiff(rect)) __m144NavApplyTarget(key, rect, performance.now());
 }
 
 function __m144NavResync() {
   const S = __m144Nav;
   if (!S.ready) { __m144NavSync(false); return; }
-  const key = __m144NavActiveKey();
+  if (S.targetKey === '__m145drag__') return;
+  const key = (S.phase !== 'idle' && S.targetKey) ? S.targetKey : __m144NavActiveKey();
   const rect = key ? __m144NavMeasure(key) : null;
   if (!rect) return;
-  /* 只有几何真的发生变化（横竖屏 / 视口变化）才落位；初始化延时回调或 ResizeObserver
-     在尺寸未变时不得打断正在播放的切换动画 */
-  if (__m144NavRectDiff(rect) || (S.targetKey && S.targetKey !== key)) {
-    __m144NavSnapTo(key, rect);
+  if (S.phase === 'idle') {
+    if (__m144NavRectDiff(rect) || S.targetKey !== key) __m144NavSnapTo(key, rect);
+    return;
   }
+  /* 移动途中窗口尺寸变化：仅同步目标基准，保留当前位置与速度不打断 */
+  S.targetL = rect.left; S.targetR = rect.left + rect.width; S.targetW = rect.width; S.targetCX = rect.cx;
+  __m144NavSetBase(rect);
+  if (S.phase === 'move') S.moveToCX = rect.cx;
 }
 
 function __m144NavBind() {
@@ -1853,6 +1894,26 @@ function __m144NavBind() {
     } catch (e) {}
   }
 }
+
+window.__ybNavJelly156 = {
+  version: '1.56',
+  setFps: function (fps) {
+    fps = Number(fps) === 60 ? 60 : 120;
+    __m144Nav.fps = fps;
+    try { localStorage.setItem('yibei_nav_jelly_fps_v1', String(fps)); } catch (e) {}
+    return __m144Nav.fps;
+  },
+  getFps: function () { return __m144Nav.fps || 120; },
+  getState: function () {
+    const S = __m144Nav;
+    return {
+      phase: S.phase, targetKey: S.targetKey, activeKey: __m144NavActiveKey(),
+      fps: S.fps, cx: __m144NavCurCX(), v: S.vCenter || 0,
+      stretch: S.stretchCur, rafActive: !!S.raf, loopStarts: S.loopStarts,
+      baseW: S.baseW, ready: S.ready
+    };
+  }
+};
 
 /* 覆盖激活导航键：同步切换 active（触发 3D 图标弹跳）并立刻把目标交给双端弹簧引擎 */
 activateNav = function (view) {

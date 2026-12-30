@@ -2,122 +2,74 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="yb-web-build" content="209">
-<meta name="yb-min-shell-build" content="1">
+<meta name="yb-web-build" content="210">
+<meta name="yb-min-shell-build" content="210">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="医背 1.55 移动端 — 面向医学生的知识点备忘录、归纳夹、挖空、翻面、涂鸦板与抽背工具">
+<meta name="description" content="医背 1.56 移动端 — 面向医学生的知识点备忘录、归纳夹、挖空、翻面、涂鸦板与抽背工具">
 <!-- ============================================================
      AI_WORK_BRIEF ·  AI 修改前必读（用户不可见，勿删）
      每次改版先读本段，再读实际代码；改完同步更新版本与记录。
      ============================================================ -->
-<script type="text/plain" id="ai-work-brief" data-version="1.55" data-updated="2026-12-30" data-ai-only="true">
-医背 · AI 工作必读（基线 1.55 · PWA + iOS WebView）
-读取：#ai-work-brief 的 textContent（无 __YIBEI_AI_BRIEF__）；源：build/transform.js 的 BRIEF_SECTION。
-约定：搜「【编号】」只命中标题行一次，只读该段；交叉引用写 →编号。base=build/base-1.33.html；transform/verify 在 build/；未标目录的 js/css 均在 src/。函数锚点省略数字后缀，按子串搜即中。
+<script type="text/plain" id="ai-work-brief" data-version="1.56" data-updated="2026-12-31" data-ai-only="true">
+医背 · AI 工作必读（基线 1.56 · PWA + iOS WebView / WKWebView）
+读取：#ai-work-brief 的 textContent（无 __YIBEI_AI_BRIEF__）；源：mobile-src/build/transform.js 的 BRIEF_SECTION。本文件与交付的外置《AI必读》txt 同源，改动时两处同步更新。
 
-【目录】速查（R 规则｜M CRUD｜C 版本｜D 数据｜B 原生｜P 构建验收）
-R1–R6 协作/备份轮换/版本/改码/性能验证/迁移 ｜ C 版本索引 ｜ D1–D4 键名/字段白名单/保存链/导出
-M01 编辑器｜M02 图标未设题｜M03 抽背FSRS｜M04 存储媒体库｜M05 备忘语音｜M06 灵动岛通知｜M07 果冻切页｜M08 图片拍照｜M09 主题角标｜M10 我的信息
-B1–B3 原生文件/桥表/禁回退 ｜ P1–P4 构建/自检/发布/边界
-高频直达：卡顿满存 →M04 →M07｜灵动岛异常 →M06｜拍照变相册/丢图 →M08｜字段丢失 →D2｜语音闪退/报错 →M05｜图片键盘锁/转场 →M01/M07。
+【目录】R1–R2 协作与发布纪律 ｜ M01–M10 模块速查 ｜ B1–B4 原生桥与热更 ｜ D1–D4 存储/键/主题 ｜ 版本沿革（1.56 → 1.51）
 
-【R】硬规则
-【R1】先理解需求；关键分歧先出选择题+可选方案(1–4题标推荐与后果)，用户选定后自主执行到底，里程碑汇报、少打扰；做不到直说边界；大改版出完整 UI 真实截图。
-【R2】删数据/清 localStorage/发布先确认；严禁删除手机里的应用数据。IPA 本地数据备份轮换：改前备份 iPhone 数据，下次先删除上一份备份再备份当前，只留一份。
-【R3】版本默认 +0.01(注明不改除外)：同步 transform 版本、sw.js 缓存 yibei-<版本>-v1、manifest 与 iOS project/build.yml。
-【R4】只改 mobile-src/ 源码禁改产物 index.html；saveState/switchView/normalizeUnit/sanitizeHtml 在 base(不在 mobile.js)，新全局键用 __yb*。
-【R5】改完跑 verify+E2E(0报错)并更新本必读；动画只动 transform/opacity 尊重 reduced-motion；禁二次包 switchView(→M07)与全量写 localStorage(→M04)。
-【R6】兼容 schema 3；迁移写新库→回读校验→原生快照→通过才删旧键(→M04)。
+【R1】需求澄清与协作规则
+1. 动手前先理解需求：复述目标与边界，指出歧义点与潜在风险；若是多项视觉/交互验收反馈，逐条对照确认现象（可先读源码与录屏定位根因）。
+2. 给出 2–4 个可选方案，写明每个方案的体验效果、代价与推荐项，交用户选定；只有用户明确选定（或明确授权你拍板）后才进入自主执行实施。若澄清问题暂未获回复，必须先向用户明确公告你准备采用的方案要点，得到认可或按已公告方案推进，不可悄悄替用户做关键取舍。
+3. 大改版（改布局、转场、导航动效、弹窗或核心交互）完成后，必须出与真机比例一致的完整真实 UI 截图（iPhone 17 用 402×874 CSS px、DPR 3，并注入安全区上 62 / 下 34 做双组对照），逐条对照验收项自查后再交付。
+4. 涉及数据删除、覆盖安装、清库、重置排期等高风险操作，必须先说明影响并取得确认；不得为了“跑通测试”删掉用户本机笔记、录音或复习记录。
 
-【M】功能 CRUD 卡
-【M01】编辑器（挖空/翻面/上下级/字色）
-- 查：base(sanitizeHtml)；hook145(__m145Wrap)；hook149(__yb149Indent)；图片键盘锁/禁键盘删图在 hook155.js。
-- 增：按钮在 base 加；新标签进 sanitizeHtml 白名单。
-- 改：缩进改 MAX_INDENT_LEVEL/INDENT_UNIT(≤3级全角空格×2)；退格在 hook151；跳标点/保键盘在 mobile.js(标题列表不缩进)。
-- 删：删格式须在 sanitizeHtml 转纯文本，勿清空旧正文。
-- 联：→M03(无挖空无翻面=未设题)；→M08(翻面图)。
-【M02】知识点图标与未设题红字
-- 查：hook152.js(ICON_DEFS 5键、unitIsEmpty、editorFolderColor)。
-- 增：ICON_DEFS 加键即入新建门(名改 hook154 labels)。
-- 改：新建门在 hook154(openIconGate/#v154IconGate，5选1无不显示)，编辑用 openIconSheet；色随父归纳夹；未设题=无挖空无翻面。
-- 删：删图标键会被 normalizeIconKey 归 ''。
-- 联：→D2(icon 靠包装 normalizeUnit 留)；→M09(角标)。
-【M03】抽背（普通/快速/上一题）与统计
-- 查：base(startReview)；hook154(reviewMode)；FSRS 在 hook148(__m148FSRS)。
-- 增：挂 #v154ReviewBar 或 __v154AfterView。
-- 改：ensureModeDialog(#v154ModeModal) 快速=仅手动下一题(无特效/自动跳)；goPrevReview 只读不计次；到期清单/隐结算卡/ticker 在 hook152(applyDueLimit)。
-- 删：删模式须清 body 的 v154-fast-mode / v154-review-session 类与 theme154 对应隐藏规则。
-- 联：→M04(history 增量存)；→M06(完卷重排通知)。
-【M04】存储与 Blob 媒体库（治卡顿核心）
-- 查：storage154.js(__ybStorage154/__ybMedia154)；saveState 见 transform 补丁。
-- 增：新集合同改 buildSnapshotSig/doFlush 与原生读写。
-- 改：IndexedDB→yibeiStorage→localStorage；220ms 防抖增量、隐藏 flushNow；令牌 yibei-media:<id> 转 blob:；按 →R6 才删旧键。
-- 删：禁全量 JSON 写 localStorage；全清走 clearAllData。
-- 联：→B2(文件布局)；→D4(导出内联)；→M05 →M08(Blob)。
-【M05】备忘录（筛选/选取/语音）
-- 查：主体 hook148(memoUi/#v2TodoFilters)；语音选取在 hook154。
-- 增：新 memo 字段进 lastSavedMemoStr 比对才保存。
-- 改：todoFilter 仅 'todo'/'done'(勿混 memoUi.tab)；选取 #v154MemoSelBar；语音在 hook154(桥门禁 isIosAppShell/showBridgeGate155/防连点 audioStarting/speechStarting)。
-- 删：删功能须去 __v154VoiceOnOpenNote 包装与监听。
-- 联：→M06(关岛不受 todoFilter 筛选影响)；→B2(权限桥)。
-【M06】通知与灵动岛
-- 查：hook152(pendingTodoItems152)；hook149(buildNotifySchedule)；原生 Controller/Widget。
-- 增：ContentState 字段同改 Attributes/构造/Widget 3 处。
-- 改：未完成且 now>=due-5分钟显(T-5 过滤、离开窗口即关闭)见 visibleWindowTodos；展开两侧只小图标、文字收 bottom(锁屏 YibeiLockCardView 勿混)；30天/5秒测试通知走 yibeiNotify / yibeiNotifyTest。
-- 删：删发 yibeiLiveActivity 会留旧岛；勿改通知 id 前缀。
-- 联：→M05(岛只取未完成)；→P4(无 APNs/8h 上限)。
-【M07】果冻与切页包装
-- 查：唯一 switchView 在 hook154；钩子 __v154BeforeView/AfterView(storage154 定义)。
-- 增：切页逻辑挂上述钩子，禁再包 switchView。
-- 改：切页过渡挂钩子禁另包 switchView；上下级视差转场在 mobile.js(animateParallaxPair 400ms)，禁在 hook154 叠 animateEnter；果冻在 hook150(v150-orb-morph)。
-- 删：删动画须置终态(防卡透明)。
-- 联：→M04(切页保存防抖合并)；→P2(包装深度=1)。
-【M08】图片与原生拍照
-- 查：插入 hook149(__v154InsertImageBlob/insertImageBlockNoFocus155)；悬浮组 hook154(showImgBar)；点图防键盘/禁删图 hook155.js。
-- 增：新插图统一走 __v154InsertImageBlob 禁拼 base64。
-- 改：插图走 insertImageBlockNoFocus155 产 <p><img></p><p><br></p> 不 focus；openImagePicker 先 blur 收键盘；App 内拍照无 yibeiCamera 桥弹 showBridgeGate155(禁静默开相册冒充相机)，浏览器才点 #v149CameraInput。
-- 删：删组须复位 __yb154ImgCapture 留放大回落。
-- 联：→M04(Blob 水合)；→B3(相册强转已删)。
-【M09】主题、角标与开机图
-- 查：主题属性 [data-yb-theme]（键 yibei_v147_style，值 classic/folio/qinglan/aurora/paper）；配色属性 [data-yb-palette]。
-- 增：新主题改 48ThemeNames(hook148) 及各 css 中 [data-yb-theme=...] 规则；新 css 在 transform 登记。
-- 改：胶囊圆角/角标右上(题数除外)/登录居中/14天数字在 theme152.css；开机图 splash-night.b64.txt 替换 __YB_SPLASH_SRC__(先压缩)。
-- 删：删 theme152 覆盖会放出旧样式；改配色注意两属性组合。
-- 联：→M07(胶囊与果冻共存)。
-【M10】我的信息与账号
-- 查：hook152.js(openMyInfo/saveMyProfile/levelParts152)。
-- 增：新字段同改 getMyProfile 与 readGuestProfile 两路。
-- 改：账号 yibei_v131_users(不动密码)、访客 yibei_v152_guest_profile；头像裁 256²JPEG(handleAvatarFile)；昵称≤24签名≤30；等级现固定 Lv.1 起、4 进 1 只改 levelParts152。
-- 删：字段读取给默认值防 undefined.trim。
-- 联：→M04(头像只准小图，大图入 Blob 库)；→M09(入口显隐)。
+【R2】版本递增、IPA 交付与本机数据保护
+1. 每次正式业务版本更新号固定 +0.01（例如 1.55 → 1.56），同步：index 标题/VERSION/version-pill/SETTINGS/APP_VERSION、meta yb-web-build 与 yb-min-shell-build、hook152 的 V152、package.json（1.56.0）、manifest.json、sw.js 的 CACHE；iOS 壳 Info/project.yml 的 MARKETING_VERSION 与 CURRENT_PROJECT_VERSION 同步递增。每次必须升 build，否则 WKWebView 缓存与 LocalSchemeHandler 可能继续用旧包。
+2. IPA 升级一律用同一 Apple ID 覆盖安装；严禁删除手机里的应用数据（先卸载会清空 IndexedDB、本机备忘录与 FSRS 复习进度，用户数据不可恢复）。
+3. IPA 本地数据备份轮换：原生桥写新本地备份前先确认新备份落盘成功，再删上一份备份（绝不可在新备份落盘前先删除上一份备份（旧错误口诀即“先删除上一份备份”，已废止），顺序绝不能反；轮换是滚动保留最新可用份，不是把备份全删光）。
+4. 交付清单：可安装 IPA（及未签名包/构建产物说明）、更新后的本《AI必读》外置 txt、真实 UI 截图、变更摘要与测试结论。若当前环境无法直接操作用户 Windows 电脑上的 Sideloadly，如实说明并给出用同一 Apple ID 覆盖安装步骤，安装后提醒打开 App 完成一次备份轮换。
 
-【C】版本索引（细节见上方卡）
-1.55 改了什么：目录版必读替换(基线 1.55)、旧壳热更新缺原生桥门禁与 __ybNativeShell 标识、原生语音防重入防任务裂变、拍照顶层 present 与权限引导、插图下一行回车/点图不弹键盘/禁键盘删图、归纳夹视差转场 →M01/M05/M07/M08/B2；1.54 方案 / 1.54 改了什么 →M03–M06、M08–M10；1.53 改了什么：知识点图标(24随机徽章已删勿恢复)/未设题红字/我的信息/到期清单/14 天 →M02/M09/M10；1.52 改了什么(待办绑岛旧空闲卡已废)与 1.51 改了什么(挖空/三级/放大/通知) →M01/M06。FSRS 在 M03。
+【M01】知识库三级归纳夹：最多三级（MAX_INDENT_LEVEL=2），排序/增删/移入移出在 base 与 mobile.js；三级夹角标右上小圆牌由 theme151/hook151 处理。
+【M02】知识点图标与未设题红字：hook152.js 提供 5 种自选图标（胶囊/书/脑/单/电脑，ICON_KEYS），编辑页标题旁入口打开 v152IconSheet；早期 24 枚随机徽章已删勿恢复。未设题标题红色（#c23a2b / #ff8f7d 昼夜两套）。
+【M03】抽背、模式与 FSRS：
+- FSRS 评分与排期在 hook148（__m148ScheduleAfterReview / __m148ScoreAttempt / __m148FSRS）；结算卡片（错误/全对旧大结算）已按现契约精简（#unitResult 隐藏）。
+- 普通抽背 / 快速抽背切换、翻面对话框规则、上一题/下一题原位替换（替换检查全部/结束本知识点）在 hook154.js：renderReviewBar154 / goPrevReview154 / goNextReview154 / advanceAfterCurrent154。普通模式按既有判分流程走，快速模式手动点下一题才推进（无自动连跳特效），复习过的知识点回看保持只读规则。
+- 1.56 布局：抽背会话中外层页面允许上下滚动，.session-shell 与 .recall-card 强制宽 100%（根因：纵向 flex 容器内 margin:0 auto 触发 shrink-to-fit 把短标题卡缩窄到 ~272px）；#reviewContent 不再单独内滚，整页自然滚动；#v154ReviewBar 改为 position:fixed 固定在底部导航上方常显（bottom = safe-b + 84px，左右 12px 与卡片对齐，按钮高 46px），样式集中在 theme156.css（specificity 高于 theme155）。fitReviewCard（mobile.js）在 v154-review-session 下不再写 --m-card-max；hook155.js 的 isLockedScope 只对 m-editor-open（编辑器）锁外层 window 滚动，绝不锁 v154-review-session。切题后回到顶部 window.scrollTo instant。
+【M04】我的信息、会员与到期清单：我的信息二级页（头像/昵称/签名/账号/等级/六档会员）在 hook152（键 yibei_v152_guest_profile，函数 levelParts152）；我的页到期清单只显示 3 条 + 「查看更多」弹窗 v152DueModalRoot（全部到期知识点）。
+【M05】备忘录与语音（重点防踩坑）：
+- 数据键 yibei_v2_memo_v1；统一经 window.__v148MemoApi154（get() 返回含 notes 的备忘录容器 m；save(true) 落盘）。媒体 Blob 存 IndexedDB（__ybMedia154.putImageBlob/getBlob），笔记里存 audios 数组（元素含 id、mediaId、duration、text）。
+- 1.56 血泪根因：activeNoteForVoice154() 返回的是“单条笔记对象 n”（含 n.audios），不是 m！旧版在播放/转写/删除按钮里写 (m.notes||[]).forEach 导致循环空数组、audioItem 恒为 null、三个按钮全部静默无响应。现在由 findAudioOwner154(chipId) 在当前笔记及全部笔记兜底查找，找不到也会明确提示绝不静默。
+- 事件与列表：语音条与录音/听写按钮走 document 捕获阶段 click（第三参 true）委托，e.preventDefault + stopPropagation 后直达 handleVoiceChipAction154 / handleVoiceTopAction154，避开备忘录编辑区冒泡拦截；renderVoiceList154 用原地增量 reconcile（不整棵 innerHTML 重写），点击过程中不替换按钮节点。
+- 播放：新壳支持原生播放（window.__ybNativeShell.audioActions 含 play 且 yibeiAudio 桥可用）时发 {action:'play', chipId, dataUrl} 给原生 AVAudioPlayer（AVAudioSession 切 .playback），回调 __ybNativeAudioEvent 的 audioPlay / audioStop；播放失败自动降级到常驻共享 <audio>（playsinline，复用同一元素提高 iOS 解锁率）；再点同一播放键暂停（发 stopPlay 或 pause）。旧壳不支持原生 play 时直接用常驻 <audio> blob: URL 播放（CSP 允许 media-src blob:）。删除按钮同时停止该条播放并保存列表。录音先停播放（原生侧同样先停 player 再开麦）。
+- 转写：yibeiSpeech {action:'transcribeAudio', mediaId, dataUrl} → 原生回调 __ybNativeSpeechEvent({event:'transcribe', ok, text, mediaId}) → 正文末尾插入识别文字（不强行 focus 弹键盘）并写对应 aa.text 更新语音条副标题。
+【M06】14 天图表与待办提醒：14 天数字与柱高滚动修复在 hook152（restartTicker152 / data-v152-clone）；待办提醒键 yibei_v149_todo_reminders_v1，设置页开关 m145-notify-switch。
+【M07】底部果冻导航、上下级转场与帧率（1.56 核心，勿回退）：
+- 果冻物理在 hook144.js（不是旧文档误写的 hook150）。对外测试/控制接口 window.__ybNavJelly156（version/getFps/setFps/getState），内部状态 __m144Nav（L/R/vL/vR/stretchCur/baseW/baseTop/raf/targetKey 等字段保留兼容 hook145 长按拖拽，targetKey='__m145drag__' 时主循环退出让拖拽 loop 独占渲染）。
+- 运动规则：位移用“45% easeOutCubic + 55% quintic”单调无过冲曲线，距离越远时长在 0.185–0.34s 内增加、峰值速度显著更高（按距离产生不同速度）；快速折返反向时进入 brake 阶段做线性减速到速度精确为 0 的惯性滑停（停点距刹车点约十几至四十几像素），刹车到停止那一刻才从停点测量到最新目标的距离并进入纯 quintic（起步加速度从 0 连续）move 阶段；刹车中再点新键只更新最终目标不打断减速。全程单 rAF（S.raf 非 0 不重复 start），静止后 S.raf=0 完全停止（不会越用越卡）；__m144NavSync(false)/Resync 在移动途中绝不 SnapTo 瞬移打断，只更新几何基准；移除旧版 kickUntil 78ms 假冲出逻辑。
+- 帧率：hook156.js 在设置页顶部挂载 #ybJellyFpsCard（两枚 radio 按钮 data-yb-jelly-fps="60"/"120"，仅 60 与 120 可选、无关闭项，默认 120，存 localStorage yibei_nav_jelly_fps_v1——纯界面偏好非业务数据）。renderSettings 只有 hook156 这一层新增包装（__ybRenderSettingsWrapDepth156=1）。iOS Info.plist 已加 CADisableMinimumFrameDurationOnPhone=true 解锁 ProMotion 120Hz。
+- 上下级/编辑进出/我的↔设置转场：mobile.js 的 runLiveSlide156，只对 live 容器（#view-library / #view-settings / #view-profile）做 transform:translate3d 位移动画（fill:'none'，播完无内联残留），绝不生成 .m-page-layer 快照、不隐藏真身、不碰 opacity（不会由无变有/闪白）、不改 #mFloatAdd（悬浮加号始终稳定留在原位且全程可点，z-index 62 上方再无任何快照层，theme156 也强制 .m-page-layer display:none）。不再有 pageAnimating 拦截、不再有 300ms pointer-events:none 锁（theme156 强制解除 m-page-animating/m-page-swiping 禁点），WAAPI 可随时 cancel 并从当前 getComputedStyle transform 位置接续，快速来回点不丢返回。pushIntoEditor 签名是 (action, focusTitle)（action 为函数，内部调 h.createUnit()/h.selectUnit(id)），不要改成别的参数；popToFolder 负责 commitCurrentUnit、suppressEditor=true、sync()、清草稿。
+- 严禁二次包装 switchView：只有 hook154 的一层包装（window.__ybSwitchViewWrapDepth154 必须为 1）。所有 .view / .m147-in 入场淡入上浮动画已在 theme156.css 关闭（切 tab 无由无变有）；底栏切 tab 保持原生即时切换 + 果冻胶囊运动，tab 切换不加整页淡入。
+【M08】编辑器与图片：挖空/翻面 chip 触摸在 mobile.js setupChipBubble——touchstart 为 passive 且绝不 preventDefault（否则系统直接取消滚动手势），位移 >8px 标记滑动并关气泡、touchend 不干预保留原生上下滚动，纯轻点才 preventDefault 并 openChipBubble；chip CSS touch-action:pan-y（theme156）。插图下一行回车与图片规范化在 hook149/hook155，点图不弹键盘/禁键盘删图在 hook155（wouldDeleteImage / insertImageBlockNoFocus155 / __ybHook155），图片选中悬浮组在 hook154（showImgBar154）。
+【M09】灵动岛、通知与键：1.54 方案中的灵动岛 T-5 过滤（到点前 5 分钟才显示临近到期待办，函数 dueTodoItems / pendingTodoItems152 与 liveOnly 桥标记）、离开窗口即关闭测试通知保留；桥名 yibeiLiveActivity / yibeiTodoNotify / yibeiNotify / yibeiOpenSettings 由 WebViewController 分发。知识点图标、未设题红字见 M02。
+【M10】启动与壳标识：storage154.js 在 </head> 前注入（idb 增量存储 yibei_main_154、媒体库令牌 yibei-media:），主 IIFE 末尾 __runBoot154 等 __ybStorage154.bootstrap() 完成后才 boot() 并写 APP_VER（现 1.56）；window.__ybNativeShell = {ver, build, bridges, audioActions} 在原生 atDocumentStart 注入。
 
-【D】数据契约
-【D1】键：yibei_v1_state 与 yibei_v2_memo_v1 仅迁移前或 localStorage 兜底用；提醒 yibei_v149_todo_reminders_v1；外观 yibei_v147_style；抽背 yibei_v154_review_mode。
-【D2】白名单：base 的 normalizeUnit 只留固定字段！unit 新字段(如 icon)须在 hook152 包装层保留否则重载丢。schema=3。
-【D3】链路：saveState→__ybStorage154.save；loadState 读 __ybRawStateOverride154；memo 经 setMemoProvider；boot 在 storage154 bootstrap 后跑(异常兜底)。
-【D4】导出：offloadHtmlMedia 跳过带 data-media-id 占位 gif；导出前必调 __v154InlineForBackup(tag 154-export-inline-media)把令牌还原 base64，新导出入口须复用。
+【B1】iOS 原生文件：Yibei/WebViewController.swift（WKWebView 配置、contentInsetAdjustmentBehavior=.never、桥注册分发、__ybNativeShell 注入）、MediaVoiceBridge154.swift（AudioBridge154 含录音+1.56 新增 AVAudioPlayer 播放、Speech/相机/存储媒体处理）、StorageBridge154.swift（IndexedDB 原生后备/备份轮换）、LocalSchemeHandler.swift（yibei://app 本地优先与热更比较）。
+【B2】原生回调总线：录音/播放回调 window.__ybNativeAudioEvent（recordStart / recordStop / audioPlay / audioStop），听写/转写回调 window.__ybNativeSpeechEvent（dictationStart / partial / dictationStop / transcribe（带 mediaId）/ speechAuth），原生侧 emit 在主线程执行，录音前 setCategory(.playAndRecord, defaultToSpeaker)，播放设 .playback 并激活会话。
+【B3】热更新防回退与旧壳保护：线上 Pages 网页由 LocalSchemeHandler 比较 yb-web-build 与原生 bundle build；yb-min-shell-build 设为 210，build<210 的旧壳不会强拉 1.56 网页（旧壳继续用其打包的兼容页，避免缺原生 audioActions play 等功能）。禁止恢复 PHPicker 强转 runOpenPanelWith 等已禁写法。
+【B4】权限与安全：麦克风/语音识别被拒时走 promptPermissionSettings155 引导去系统设置；权限申请由原生 requestMediaCapturePermissionFor 只放行 yibei://app 源；HTML 白名单清洗在 base sanitizeHtml 与 hook145 __m145Wrap。
 
-【B】iOS 原生壳与桥（仓 chenmoailw/yibei-ios）
-【B1】iOS 文件(Yibei/ 下除注明)：WebViewController.swift、StorageBridge154.swift(含 BackupBridge154，无 DataBackup154)、MediaVoiceBridge154.swift(Camera/Audio/SpeechBridge154)、LiveActivityController.swift；YibeiLiveWidget/YibeiLiveWidget.swift 与 Yibei/Shared/YibeiLiveAttributes.swift；Info.plist、project.yml。
-【B2】桥表（消息→原生回调 JS）：
-- yibeiStorage(WithReply，Swift 名 addScriptMessageHandler)：loadAll/commit/putMedia/getMedia/clearAll → Application Support/YibeiStore。
-- yibeiDataBackup(preMigration)：写 yibei-latest-backup.json(只留一份)，另按版本轮换备份 WebKit 目录。
-- yibeiCamera → __ybNativeCameraEvent；yibeiAudio → __ybNativeAudioEvent(recordStop 带 mp4 dataUrl/duration)。
-- yibeiSpeech → __ybNativeSpeechEvent(partial 带 isFinal / transcribe 带 mediaId / error)。
-- yibeiLiveActivity / yibeiTodoNotify / yibeiNotify / yibeiOpenSettings 在 WebViewController 分发；壳 atDocumentStart 注 window.__ybNativeShell{ver,build,bridges}；热更受 <meta name="yb-web-build"> 比较与 min-shell-build 门禁保护(→B3)。
-【B3】禁回退：①已删 runOpenPanelWith 强转 PHPicker(.json 走文件选择器)；②热更只缓存不立即 loadLocal 且写前比 yb-web-build/min-shell-build、读缓存前比 bundle build；③requestMediaCapturePermissionFor 只放 yibei://app；④回前台跑 __v154SyncLive154 与 flushNow；⑤LocalSchemeHandler 优先加载 build 更高者。
+【D1】业务键与存储：主数据 yibei_main_154（__ybStorage154.save 增量入库），备忘录 yibei_v2_memo_v1，待办提醒 yibei_v149_todo_reminders_v1，访客资料 yibei_v152_guest_profile，外观 yibei_v147_style。备份导出用 __v154InlineForBackup 把媒体令牌还原 base64（__inlined154）。界面帧率偏好键 yibei_nav_jelly_fps_v1 不参与业务备份合并。
+【D2】测试与诊断句柄：__ybNavJelly156（果冻）、__ybV156（帧率卡挂载）、__yb142（navigateFolder/selectUnit/createUnit/switchView/activeFolderId/getFolder/commitCurrentUnit 等，无 parentOf/closeDrawer 方法）、__ybHook155、__ybMedia154、__v148MemoApi154、__ybSwitchViewWrapDepth154、__ybRenderSettingsWrapDepth156。
+【D3】主题：5 套配色 folio（静笺，6 强调色）/ qinglan（青岚）/ classic（经典）/ aurora（极光）/ paper（手账），各含 day / night；切主题键 yibei_v147_style = {theme, accent, mode}。新增强调色按钮/选中态文字颜色经 __ybFixContrast156 按实际背景亮度自动选白/深字，保证对比度。
+【D4】常用回归底线：MAX_INDENT_LEVEL=2、switchView 包装层数=1、录音前停播放、热更 min-shell-build 不降级、已删 24 随机徽章勿恢复。
 
-【P】构建、自检与发布验收
-【P1】构建：mobile-src 下 npm run build(patchMobile)：base→注 CSS(末位 theme155)/storage154→boot 前按序注 hook137…152、hook154 再注 hook155→bootstrap 后 boot 回调 __ybAfterBoot154。
-【P2】自检：verify 查本必读 2000–10000 字与短语(删短语须同步改 verify)及 vm.Script 门禁；E2E 因 CSP 禁 eval 用 page.evaluate。探针 __ybMeasurePerf154() 查 __ybSwitchViewWrapDepth154(恒=1)。
-【P3】发布：仓 chenmoailw.github.io 与 yibei-ios 均 push main 触发 Actions：Web 发 https://chenmoailw.github.io/(换 SW 重开)，iOS 用 macos-15-intel 出未签名 IPA 发 Release(失败回写 ios-build-error.log)。查状态用 git ls-remote。
-【P4】边界：五主题×日夜查对比度；无真机不虚报 60fps 或原生已验(iPhone 权限/灵动岛/自签覆盖须真机验，覆盖前先导出 JSON 备份)。个人签名无 APNs：App 被杀后 T-5 岛不自醒，靠前台 Timer/通知/回前台兜底；灵动岛活跃约 8h、锁屏约 12h 上限。
+版本沿革：
+1.56 改了什么：① 移除归纳夹/进出编辑/抽背入口的整页克隆快照舞台（删除 makePanelSnapshot 等死函数），转场改 runLiveSlide156 纯 transform 可打断位移，关掉 .view/.m147-in 淡入上浮并解除 m-page-animating 禁点，#mFloatAdd 不再消失重现；② 编辑器 chip touchstart 不 preventDefault，挖空/翻面位置可上下滑动；③ 抽背恢复 100% 宽卡（修 margin:0 auto 收缩），放开 v154-review-session 外层滚动锁，上一题/下一题固定底栏上方常显可点；④ 修备忘录语音条播放/转写/删除全部无响应（activeNoteForVoice154 单笔记对象误当 m.notes 遍历 + 捕获阶段点击委托 + 原地 DOM reconcile + 原生 AVAudioPlayer 播放桥与共享 <audio> 降级）；⑤ 底部果冻重写为距离驱动速度 + 惯性刹车滑停再折返 + 单 rAF + 移动中不瞬移，设置新增仅 60/120 两档帧率调节器（默认 120）；⑥ 按 iPhone 17（402×874、安全区 62/34、连续曲率同心圆角）精修卡片/底栏/语音条/帧率卡圆角与尺寸，并做 5 主题×日夜对比度自适应。详见 M03/M05/M07。
+1.54 改了什么：普通抽背/快速抽背、上一题原位替换、强制图标门 v154IconGate、图片悬浮组、备忘录选取胶囊 v154MemoSelBar、IndexedDB 存储与媒体令牌库、原生相机/录音/语音识别桥、唯一 switchView 包装。1.54 方案：原生桥 yibeiAudio / yibeiSpeech / yibeiCamera 与 __ybNativeShell 标识契约沿用至今（1.56 在其上扩展了 audioActions play/stopPlay）。
+1.53 改了什么：知识点 5 种自选图标、未设题红字、我的信息二级页与等级会员、到期清单只显示 3 条 + 查看更多弹窗、14 天数字与柱高滚动修复。知识点图标相关历史命名见 M02。
+1.52 改了什么：到期待办灵动岛 T-5 规则、liveOnly 桥标记、访客档案键与退出登录保护（保留本机数据）。1.51 改了什么：三级上下级缩进上限、挖空与图片预览放大、图片查看层 v151-iv-backdrop 与本地通知排期基础。
 </script>
 <!-- ===================== AI_WORK_BRIEF 结束 ===================== -->
-<title>医背 1.55 · 医学生的抽背备忘录（移动端）</title>
+<title>医背 1.56 · 医学生的抽背备忘录（移动端）</title>
 <!-- 1.33 纯图案应用图标（无文字）：记忆卡 + 金色标记 -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%2317423c'/%3E%3Cpath d='M20 13h13.5l9.5 9.5V49a3 3 0 0 1-3 3H20a3 3 0 0 1-3-3V16a3 3 0 0 1 3-3Z' fill='%23fbf6e9'/%3E%3Cpath d='M33.5 13v6.5a2 2 0 0 0 2 2H42' fill='%23dcc9a0'/%3E%3Crect x='24' y='29' width='14' height='3.6' rx='1.8' fill='%232b6a5f'/%3E%3Crect x='24' y='36.5' width='9.5' height='3.6' rx='1.8' fill='%23a8c0b6'/%3E%3Crect x='24' y='44' width='14' height='3.6' rx='1.8' fill='%23cbb891'/%3E%3Cpath d='M50 36.5l2.1 5.9 5.9 2.1-5.9 2.1-2.1 5.9-2.1-5.9-5.9-2.1 5.9-2.1Z' fill='%23d8b25f'/%3E%3C/svg%3E">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&amp;family=Noto+Serif+SC:wght@500;600;700;900&amp;display=swap">
@@ -12412,6 +12364,435 @@ body.v154-fast-mode #v154ReviewBar .v154-rb-btn.v154-rb-next {
   background: var(--accent-deep, #164f45) !important;
 }
 
+/* ==========================================================================
+   医背 1.56 · iPhone 17 专项视觉 / 转场 / 抽背宽卡 / 语音条 / 果冻帧率样式
+   目标：iPhone 17（CSS 402×874pt、@3x 1206×2622、灵动岛安全区上约 62pt 下 34pt、连续曲率圆角）
+   原则：纯位移无透明度闪烁；无整页快照遮挡；抽背宽卡 + 外层自然滚动 + 上下题条固定可点。
+   ========================================================================== */
+
+/* ---------- ① 消灭“由无变有”淡入上浮 & 转场禁点 ---------- */
+html body .view,
+html body .view.m147-in,
+html body .m147-in .library-panel > .panel-heading,
+html body .m147-in .library-panel > .search-wrap,
+html body .m147-in .library-panel > .folder-panel,
+html body .m147-in .library-panel > .list-tools,
+html body .m147-in .library-panel > .new-unit-btn,
+html body .m147-in .library-panel > #unitList,
+html body .m147-in #reviewStage > *,
+html body #view-library > .library-panel,
+html body #editorContent .m147-in {
+  animation: none !important;
+  animation-delay: 0s !important;
+  opacity: 1;
+}
+
+html body.m-page-animating main,
+html body.m-page-animating .main-nav,
+html body.m-page-animating #mFloatAdd,
+html body.m-page-animating .app-foot,
+html body.m-page-swiping main,
+html body.m-page-swiping .main-nav,
+html body.m-page-swiping #mFloatAdd,
+html body.m-page-swiping .app-foot {
+  pointer-events: auto !important;
+}
+html body .m-page-layer,
+html body .yb155-page-card {
+  display: none !important;
+}
+html body #mFloatAdd {
+  left: 14px !important;
+  bottom: calc(var(--m-safe-b, env(safe-area-inset-bottom, 0px)) + 88px) !important;
+  animation: none !important;
+  z-index: 62;
+  /* 保留主题自带 20px 圆角胶囊造型 */
+}
+/* 底部导航连续圆角同心：外框 26px / 胶囊 20px（与 6px 内边距同心） */
+html body .main-nav { border-radius: 26px !important; }
+html body .main-nav .nav-pill { border-radius: 20px !important; }
+
+/* ---------- ② 抽背会话：宽卡恢复 + 外层可上下滚动 + 上下题固定底栏上方常显 ---------- */
+html:has(body.v154-review-session) {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  height: auto !important;
+  max-height: none !important;
+  overscroll-behavior: none !important;
+}
+html body.v154-review-session,
+html body.v154-review-session.m-kb-open {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  height: auto !important;
+  min-height: 100dvh !important;
+  max-height: none !important;
+  overscroll-behavior-y: auto !important;
+  position: static !important;
+}
+html body.v154-review-session .app-shell:not([hidden]) {
+  display: block !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 100dvh !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding-left: 12px !important;
+  padding-right: 12px !important;
+  padding-bottom: calc(178px + var(--m-safe-b, env(safe-area-inset-bottom, 0px))) !important;
+  box-sizing: border-box !important;
+}
+html body.v154-review-session main:not([hidden]),
+html body.v154-review-session #view-review:not([hidden]),
+html body.v154-review-session #stage:not([hidden]),
+html body.v154-review-session #reviewStage:not([hidden]) {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  flex: none !important;
+  align-self: stretch !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  overflow: visible !important;
+  overscroll-behavior: auto !important;
+  box-sizing: border-box !important;
+}
+html body.v154-review-session #view-review {
+  padding-top: 4px !important;
+  margin-bottom: 0 !important;
+}
+html body.v154-review-session .session-shell,
+html body.v154-review-session .session-shell:not([hidden]) {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  flex: none !important;
+  align-self: stretch !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+}
+html body.v154-review-session .session-top {
+  display: flex !important;
+  position: static !important;
+  flex: none !important;
+  width: 100% !important;
+  margin: 0 0 10px 0 !important;
+  box-sizing: border-box !important;
+}
+html body.v154-review-session #reviewStage .recall-card:not([hidden]),
+html body.v154-review-session .recall-card {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  flex: none !important;
+  align-self: stretch !important;
+  margin: 0 !important;
+  height: auto !important;
+  min-height: max(300px, calc(100dvh - 310px - var(--m-safe-t, env(safe-area-inset-top, 0px)) - var(--m-safe-b, env(safe-area-inset-bottom, 0px)))) !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  border-radius: 22px !important;
+  box-sizing: border-box !important;
+}
+html body.v154-review-session .recall-card-top {
+  border-radius: 22px 22px 0 0 !important;
+  padding: 13px 18px !important;
+}
+html body.v154-review-session .question-title-block {
+  padding-left: 18px !important;
+  padding-right: 18px !important;
+}
+html body.v154-review-session #reviewContent.review-content {
+  display: block !important;
+  width: 100% !important;
+  flex: none !important;
+  height: auto !important;
+  min-height: 120px !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 14px 18px 18px !important;
+  overflow: visible !important;
+  overscroll-behavior: auto !important;
+  -webkit-overflow-scrolling: auto !important;
+  touch-action: pan-y !important;
+  box-sizing: border-box !important;
+  overflow-wrap: anywhere;
+}
+html body.v154-review-session #allCorrectRibbon,
+html body.v154-review-session #unitResult {
+  position: static !important;
+}
+html body.v154-review-session #reviewActions:not([hidden]) {
+  display: block !important;
+  position: static !important;
+  width: 100% !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  flex: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+html body.v154-review-session #reviewActions .review-hint-line,
+html body.v154-review-session #reviewActions .action-buttons {
+  display: none !important;
+}
+/* 固定上下题条：底部导航上方常显，左右边距与卡片（12px）精确对齐 */
+html body.v154-review-session #reviewActions #v154ReviewBar.v154-review-bar:not([hidden]),
+html body.v154-review-session #v154ReviewBar.v154-review-bar:not([hidden]) {
+  position: fixed !important;
+  left: 12px !important;
+  right: 12px !important;
+  top: auto !important;
+  bottom: calc(var(--m-safe-b, env(safe-area-inset-bottom, 0px)) + 84px) !important;
+  width: auto !important;
+  max-width: none !important;
+  min-height: 58px !important;
+  height: auto !important;
+  transform: none !important;
+  z-index: 68 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 6px !important;
+  border-radius: 18px !important;
+  background: var(--surface, #fffdf7) !important;
+  border: 1px solid var(--line, rgba(31, 66, 56, .14)) !important;
+  box-shadow: 0 -6px 26px -18px rgba(15, 40, 32, .4), 0 8px 24px -14px rgba(15, 40, 32, .35) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  box-sizing: border-box !important;
+  animation: none !important;
+}
+html body.v154-review-session #v154ReviewBar[hidden] {
+  display: none !important;
+}
+html body.v154-review-session #v154ReviewBar .v154-rb-btn,
+html body.v154-review-session #v154ReviewBar .v154-rb-btn.v154-rb-next,
+html body.v154-fast-mode #v154ReviewBar .v154-rb-btn.v154-rb-next {
+  flex: 0 0 auto !important;
+  height: 46px !important;
+  min-height: 46px !important;
+  max-height: 46px !important;
+  min-width: 94px !important;
+  max-width: none !important;
+  padding: 0 15px !important;
+  font-size: 14.5px !important;
+  font-weight: 700 !important;
+  border-radius: 12px !important;
+  white-space: nowrap !important;
+  margin: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  box-sizing: border-box !important;
+  touch-action: manipulation !important;
+}
+html body.v154-review-session #v154ReviewBar .v154-rb-btn.v154-rb-prev {
+  min-width: 92px !important;
+}
+html body.v154-review-session #v154ReviewBar .v154-rb-meta {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  text-align: center !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+html body.v154-review-session .blank-input { font-size: 16px !important; }
+
+/* ---------- ③ 编辑器挖空/翻面 chip：手指落 chip 上可上下滑 ---------- */
+html body.m-editor-open #editorContent [data-cloze],
+html body.m-editor-open #editorContent [data-flip],
+html body.m-editor-open #editorContent .cloze-chip {
+  touch-action: pan-y !important;
+}
+html body.m-editor-open #editorContent.editor-content {
+  touch-action: pan-y !important;
+}
+
+/* ---------- ④ 备忘录语音条：大触控热区、单行舒展不挤压 ---------- */
+html body #v154VoiceList,
+html body .v154-voice-list {
+  box-sizing: border-box !important;
+  width: calc(100% - 24px) !important;
+  max-width: calc(100% - 24px) !important;
+  margin-left: 12px !important;
+  margin-right: 12px !important;
+  padding: 4px 0 6px 0 !important;
+  gap: 8px !important;
+}
+html body #v154VoiceList[hidden] { display: none !important; }
+html body .v154-audio-chip {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 54px !important;
+  height: auto !important;
+  margin: 0 0 8px 0 !important;
+  padding: 6px 8px !important;
+  gap: 6px !important;
+  border-radius: 18px !important;
+  box-sizing: border-box !important;
+  touch-action: pan-y !important;
+}
+html body .v154-audio-chip .v154-a-play {
+  flex: 0 0 40px !important;
+  width: 40px !important;
+  min-width: 40px !important;
+  max-width: 40px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 13px !important;
+  line-height: 1 !important;
+  touch-action: manipulation !important;
+  cursor: pointer !important;
+}
+html body .v154-audio-chip .v154-a-dur {
+  flex: 0 0 auto !important;
+  font-size: 12px !important;
+  font-variant-numeric: tabular-nums !important;
+  white-space: nowrap !important;
+  margin-right: auto !important;
+  color: var(--ink-2, var(--ink, #2b3b36)) !important;
+}
+html body .v154-audio-chip .v154-a-text {
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  max-width: 96px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  font-size: 11.5px !important;
+  color: var(--ink-3, #677771) !important;
+}
+html body .v154-audio-chip .v154-a-text[hidden] { display: none !important; }
+html body .v154-audio-chip .v154-a-btn {
+  flex: 0 0 auto !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  min-width: 38px !important;
+  margin: 0 !important;
+  padding: 0 11px !important;
+  border-radius: 11px !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  touch-action: manipulation !important;
+  cursor: pointer !important;
+}
+html body .v154-audio-chip .v154-a-btn { margin-left: 0 !important; }
+html body .v154-audio-chip .v154-a-btn.del {
+  width: 38px !important;
+  padding: 0 !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+}
+html body .v154-audio-chip .v154-a-play.is-playing,
+html body .v154-audio-chip.is-playing .v154-a-play {
+  background: var(--accent, #1f6f61) !important;
+  color: #ffffff !important;
+}
+
+/* ---------- ⑤ 设置页：果冻帧率调节器（只可选 60 / 120） ---------- */
+html body #ybJellyFpsCard {
+  scroll-margin-top: calc(var(--m-safe-t, 0px) + 16px);
+}
+html body .yb156-fps-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+}
+html body .yb156-fps-seg {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 10px !important;
+  margin-top: 12px !important;
+  width: 100% !important;
+}
+html body .yb156-fps-btn {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  min-height: 48px !important;
+  border-radius: 14px !important;
+  border: 1.5px solid var(--line, rgba(31, 66, 56, .2)) !important;
+  background: var(--surface-soft, rgba(31, 66, 56, .05)) !important;
+  color: var(--ink, #1d302b) !important;
+  font-size: 15px !important;
+  font-weight: 800 !important;
+  font-family: inherit !important;
+  touch-action: manipulation !important;
+  cursor: pointer !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  transition: background-color .16s ease, color .16s ease, transform .12s ease !important;
+}
+html body .yb156-fps-btn:active { transform: scale(.97); }
+html body .yb156-fps-btn.is-on {
+  background: var(--accent, #1f6f61) !important;
+  border-color: var(--accent, #1f6f61) !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 18px -12px rgba(16, 52, 40, .65) !important;
+}
+html body .yb156-fps-sub {
+  margin-top: 10px !important;
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+  color: var(--ink-3, #677771) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body .yb156-fps-btn { transition: none !important; }
+}
+
+/* 语音工具行允许换行不顶出屏幕右缘 */
+html body #v154VoiceBar {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  padding: 0 12px !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+}
+html body #v154VoiceStatus {
+  flex: 1 1 120px !important;
+  min-width: 0 !important;
+  white-space: normal !important;
+  word-break: break-word !important;
+}
+
 </style>
 </head>
 <body>
@@ -12483,7 +12864,7 @@ body.v154-fast-mode #v154ReviewBar .v154-rb-btn.v154-rb-next {
       </button>
       <div class="top-meta">
         <span class="top-date"><i class="date-dot"></i><span id="todayLabel"></span></span>
-        <span class="version-pill">V 1.55</span>
+        <span class="version-pill">V 1.56</span>
       </div>
     </div>
   </header>
@@ -12778,7 +13159,7 @@ body.v154-fast-mode #v154ReviewBar .v154-rb-btn.v154-rb-next {
   </main>
 
   <footer class="app-foot">
-    <span class="foot-brand"><i class="dot"></i>医背 1.55 · 为医学生而作</span>
+    <span class="foot-brand"><i class="dot"></i>医背 1.56 · 为医学生而作</span>
     <span class="foot-note">数据仅保存在本机浏览器 · 可在设置中导出备份</span>
   </footer>
 
@@ -13080,7 +13461,7 @@ body.v154-fast-mode #v154ReviewBar .v154-rb-btn.v154-rb-next {
 (() => {
   'use strict';
 
-  const APP_VERSION = '1.55';
+  const APP_VERSION = '1.56';
   const ACCOUNT_STORAGE_KEY = 'yibei_v131_users';
   const SESSION_STORAGE_KEY = 'yibei_v131_session';
   const MEMBERSHIP_STORAGE_KEY = 'yibei_v132_memberships';
@@ -18121,7 +18502,7 @@ body.v154-fast-mode #v154ReviewBar .v154-rb-btn.v154-rb-next {
       </div>
       <div class="stats-head">
         <div class="stats-head-copy">
-          <p class="eyebrow">SETTINGS · V 1.55</p>
+          <p class="eyebrow">SETTINGS · V 1.56</p>
           <h1 class="page-title">设置</h1>
           <p class="page-lead">复习规则都在这里。数据只保存在当前浏览器，不会上传服务器。</p>
         </div>
@@ -18242,7 +18623,7 @@ body.v154-fast-mode #v154ReviewBar .v154-rb-btn.v154-rb-next {
             <p class="eyebrow">ABOUT · 医背</p>
             <h2>把该记的，<br>慢慢记牢。</h2>
             <p>给医学生用的备忘录和抽背本。先写下知识点，再按错误安排下一次复习。</p>
-            <div class="about-meta"><span>VERSION 1.55</span><span>LOCAL-FIRST</span><span>${state.units.length} UNITS</span></div>
+            <div class="about-meta"><span>VERSION 1.56</span><span>LOCAL-FIRST</span><span>${state.units.length} UNITS</span></div>
           </section>
         </div>
       </div>`;
@@ -21829,17 +22210,28 @@ const __m144JellyIcons = {
     <path d="M49.6 13.2 l1.4 3 3.2 .5 -2.4 2.2 .6 3.2 -2.8 -1.6 -2.8 1.6 .6 -3.2 -2.4 -2.2 3.2 -.5Z" fill="#F7C948" stroke="#181510" stroke-width="1.25" stroke-linejoin="round"/>
   </svg>`
 };
+/* 1.56 果冻导航重写：距离驱动速度 + 真实惯性刹车滑停后折返 + 单 rAF 实例 + 60/120 帧率可调
+   保留 __m144Nav 的 L/R/vL/vR/stretchCur/baseW/raf/targetKey 等字段与 __m144Nav* 函数签名，
+   兼容 hook145 长按拖拽直接写 S.L/S.R 并调 __m144NavRender / __m144NavApplyTarget。 */
 const __m144Nav = {
   ready: false, nav: null, pill: null,
   targetKey: null, fromKey: null, targetAt: 0,
   targetL: 0, targetR: 0, targetCX: 0, targetW: 0, moveDir: 0,
   baseLeft: 0, baseTop: 0, baseW: 0, baseH: 0, navW: 0,
-  L: 0, R: 0, vL: 0, vR: 0,
-  vmaxCap: 0, stretchCur: 1, stretchGoal: 1, profile: null,
-  raf: 0, lastT: 0,
+  L: 0, R: 0, vL: 0, vR: 0, vCenter: 0,
+  stretchCur: 1, stretchGoal: 1,
+  raf: 0, lastT: 0, lastRenderAt: 0,
+  phase: 'idle',
+  moveFromCX: 0, moveToCX: 0, moveDist: 0, moveDur: 0.22, moveStartAt: 0,
+  brakeStartCX: 0, brakeDir: 1, brakeDist: 0, brakeDur: 0.1, brakeStartAt: 0, brakeOriginalKey: null,
   kickOriginX: 0, pendingFinalKey: null, kickUntil: 0,
-  lastGlint: null, lastShine: null
+  fps: 120, loopStarts: 0, lastGlint: null, lastShine: null
 };
+try {
+  var __savedFps144 = String(localStorage.getItem('yibei_nav_jelly_fps_v1') || '');
+  if (__savedFps144 === '60' || __savedFps144 === '120') __m144Nav.fps = Number(__savedFps144);
+} catch (e) {}
+window.__m144NavState = __m144Nav;
 const __m144NavReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
 function __m144NavClamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
@@ -21859,19 +22251,26 @@ function __m144NavPitch() {
     const p = Math.abs((b.left + b.right - a.left - a.right) / 2);
     if (p > 10) return p;
   }
-  return (__m144Nav.baseW || 88) * 1.02;
+  return (__m144Nav.baseW || 72) * 1.12;
 }
-/* 按目标距离连续插值：1 格轻弹 / 2 格标准 / 3 格快而长弹；无档位跳变 */
-function __m144NavProfile(dist) {
-  const steps = __m144NavClamp(dist / __m144NavPitch(), 0, 3);
-  const t = __m144NavClamp((steps - 1) / 2, 0, 1);
-  const u = t * t * (3 - 2 * t);
-  const L = function (a, b) { return a + (b - a) * u; };
-  return {
-    KL: L(480, 640), CL: L(19, 23),
-    KT: L(220, 280), CT: L(13.8, 16.2),
-    VMAX: L(410, 710), STRETCH: L(1.24, 1.34)
-  };
+
+/* 距离 → 移动时长（秒）：近移短促、远移时长更长但峰值速度高得多（按距离产生不同速度） */
+function __m144NavDurForDist(px) {
+  const d = Math.max(0, px);
+  return __m144NavClamp(0.175 + d * 0.00052, 0.185, 0.34);
+}
+/* 单调平滑曲线（两端导数均为 0，无过冲）：45% 三次 easeOut + 55% quintic */
+function __m144JellyCurve(s, pureQuint) {
+  s = __m144NavClamp(s, 0, 1);
+  if (pureQuint) return s * s * s * (s * (s * 6 - 15) + 10);
+  const om = 1 - s;
+  return 0.45 * (1 - om * om * om) + 0.55 * (s * s * s * (s * (s * 6 - 15) + 10));
+}
+function __m144JellyCurveVel(s, pureQuint) {
+  s = __m144NavClamp(s, 0, 1);
+  const om = 1 - s;
+  if (pureQuint) return 30 * s * s * om * om;
+  return 0.45 * 3 * om * om + 0.55 * 30 * s * s * om * om;
 }
 
 function __m144NavMountIcons() {
@@ -21935,10 +22334,9 @@ function __m144NavRender() {
   const pill = __m144NavGetPill();
   if (!pill || !S.baseW || !S.baseH) return;
   const baseW = S.baseW;
-  const maxW = baseW * __m144NavClamp(S.stretchCur || 1.34, 0.80, 1.34);
-  const minW = baseW * 0.80;
+  const maxW = baseW * __m144NavClamp(S.stretchCur || 1.26, 0.84, 1.34);
+  const minW = baseW * 0.86;
   let l = S.L, r = S.R;
-  /* 渲染兜底：宽度与位置始终收在安全范围（物理层已同样约束） */
   if (r - l > maxW) { const c = (l + r) / 2; l = c - maxW / 2; r = c + maxW / 2; }
   if (r - l < minW) { const c = (l + r) / 2; l = c - minW / 2; r = c + minW / 2; }
   if (S.navW > 0) {
@@ -21953,16 +22351,14 @@ function __m144NavRender() {
   }
   const w = Math.max(4, r - l);
   const sx = w / baseW;
-  /* 横向拉长时纵向略压扁，压缩时略微回弹变高，产生橡皮糖的体积感（微调：幅度 0.26，Q 弹更明显） */
-  const sy = __m144NavClamp(1 - 0.26 * (sx - 1), 0.88, 1.06);
+  const sy = __m144NavClamp(1 - 0.24 * (sx - 1), 0.9, 1.05);
   const cxCur = (l + r) / 2;
   const cxBase = S.baseLeft + baseW / 2;
   const dx = cxCur - cxBase;
   pill.style.transform = 'translate3d(' + dx.toFixed(2) + 'px,0,0) scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')';
-  const vC = (S.vL + S.vR) / 2;
-  /* 1.54：光斑位移取整像素、亮度按 0.1 档量化，减少果冻减速段伪元素样式重算频次 */
-  const glint = Math.round(__m144NavClamp(vC / 2400, -1, 1) * 14);
-  const shine = Math.round(__m144NavClamp(Math.abs(vC) / 2100, 0, 1) * 10) / 10;
+  const vC = S.vCenter || ((S.vL + S.vR) / 2);
+  const glint = Math.round(__m144NavClamp(vC / 1900, -1, 1) * 14);
+  const shine = Math.round(__m144NavClamp(Math.abs(vC) / 1700, 0, 1) * 10) / 10;
   if (S.lastGlint !== glint) {
     S.lastGlint = glint;
     pill.style.setProperty('--nav-glint', glint + 'px');
@@ -21991,38 +22387,25 @@ function __m144NavSnapTo(key, rect) {
   S.targetCX = rect.cx;
   S.targetW = rect.width;
   S.targetAt = performance.now();
-  S.kickOriginX = rect.cx;
   S.pendingFinalKey = null;
   S.kickUntil = 0;
+  S.phase = 'idle';
+  S.vCenter = 0;
   S.L = S.targetL; S.R = S.targetR; S.vL = 0; S.vR = 0;
-  S.vmaxCap = 0; S.stretchCur = 1; S.stretchGoal = 1; S.profile = null;
+  S.stretchCur = 1; S.stretchGoal = 1;
   S.moveDir = 0;
   S.lastGlint = 0; S.lastShine = 0;
+  S.lastRenderAt = 0;
   __m144NavSetBase(rect);
   pill.style.transform = 'translate3d(0,0,0) scale(1,1)';
   pill.style.setProperty('--nav-glint', '0px');
   pill.style.setProperty('--nav-shine', '0');
-  pill._navX = rect.left;
-  pill._navW = rect.width;
   S.ready = true;
 }
 
-/* 只改目标左右边缘（保留当前左右位置与速度，可打断并继承速度），同步写一次基础框与 transform */
-function __m144NavApplyTarget(key, rect, now) {
+/* 从当前中心直接平滑移动到 rect.cx（距离决定时长与峰值速度），供正常切换与拖拽归位共用 */
+function __m144NavStartMoveFrom(curCX, key, rect, now, pureStart) {
   const S = __m144Nav;
-  const pill = __m144NavGetPill();
-  if (!pill) return;
-  const curCX = __m144NavCurCX();
-  const cvc = Math.abs((S.vL + S.vR) / 2);
-  /* 目标距离取「当前位置→新目标」与「上一目标→新目标」的较大值：
-     极速折返保留远跳的冲劲；正常换键按实际位移连续插值；改目标不阶跃降速 */
-  const dCur = Math.abs(rect.cx - curCX);
-  const dPrev = S.targetKey ? Math.abs(rect.cx - S.targetCX) : 0;
-  const prof = __m144NavProfile(Math.max(dCur, dPrev));
-  S.profile = prof;
-  S.vmaxCap = Math.max(prof.VMAX, cvc);
-  S.stretchGoal = prof.STRETCH;
-  S.stretchCur = Math.max(prof.STRETCH, Math.min(1.34, (S.R - S.L) / (S.baseW || 1)));
   S.fromKey = S.targetKey;
   S.targetKey = key;
   S.targetL = rect.left;
@@ -22030,123 +22413,161 @@ function __m144NavApplyTarget(key, rect, now) {
   S.targetCX = rect.cx;
   S.targetW = rect.width;
   S.targetAt = now;
-  S.kickOriginX = curCX;
-  S.moveDir = rect.cx > curCX ? 1 : (rect.cx < curCX ? -1 : 0);
   __m144NavSetBase(rect);
-  __m144NavRender();
-  pill._navX = rect.left;
-  pill._navW = rect.width;
+  S.phase = 'move';
+  S.moveFromCX = curCX;
+  S.moveToCX = rect.cx;
+  S.moveDist = Math.abs(rect.cx - curCX);
+  S.moveDur = __m144NavDurForDist(S.moveDist);
+  S.moveStartAt = now;
+  S.movePureQuint = !!pureStart;
+  S.moveDir = rect.cx > curCX ? 1 : (rect.cx < curCX ? -1 : 0);
+  S.pendingFinalKey = null;
+  S.kickOriginX = curCX;
+  if (S.moveDist < 0.6) {
+    __m144NavFinishIdle(rect);
+    return;
+  }
+  __m144NavKickLoop();
 }
 
-function __m144NavTick() {
+function __m144NavFinishIdle(rect) {
+  const S = __m144Nav;
+  if (S.raf) { window.cancelAnimationFrame(S.raf); S.raf = 0; }
+  S.phase = 'idle';
+  S.vCenter = 0;
+  S.vL = 0; S.vR = 0;
+  S.stretchCur = 1; S.stretchGoal = 1;
+  if (rect) {
+    S.targetL = rect.left; S.targetR = rect.left + rect.width; S.targetCX = rect.cx; S.targetW = rect.width;
+    __m144NavSetBase(rect);
+  }
+  S.L = S.targetL; S.R = S.targetR;
+  const pill = __m144NavGetPill();
+  if (pill) {
+    pill.style.transform = 'translate3d(0,0,0) scale(1,1)';
+    pill.style.setProperty('--nav-glint', '0px');
+    pill.style.setProperty('--nav-shine', '0');
+  }
+  S.lastGlint = 0; S.lastShine = 0;
+}
+
+/* 外部兼容入口（hook145 restoreHome 等）：保留当前视觉宽度，从当前中心平滑移动 */
+function __m144NavApplyTarget(key, rect, now) {
+  const S = __m144Nav;
+  const curCX = S.ready ? __m144NavCurCX() : rect.cx;
+  const baseNow = S.baseW || rect.width;
+  const wNow = S.R > S.L ? (S.R - S.L) : baseNow;
+  S.stretchCur = __m144NavClamp(wNow / baseNow, 0.88, 1.32);
+  __m144NavStartMoveFrom(curCX, key, rect, now || performance.now());
+}
+
+function __m144NavEnterBrake(curCX, v0, key, rect, now) {
+  const S = __m144Nav;
+  const speed = Math.abs(v0);
+  const dir = v0 >= 0 ? 1 : -1;
+  S.fromKey = S.targetKey;
+  S.brakeOriginalKey = S.targetKey;
+  S.targetKey = key;
+  S.targetL = rect.left;
+  S.targetR = rect.left + rect.width;
+  S.targetCX = rect.cx;
+  S.targetW = rect.width;
+  S.targetAt = now;
+  __m144NavSetBase(rect);
+  let dur = __m144NavClamp(0.05 + speed * 0.000045, 0.078, 0.13);
+  let dist = speed * dur * 0.5; /* 线性减速积分面积 = v0*T/2，末端速度精确为 0 */
+  if (dist > 44) { dist = 44; dur = 2 * dist / Math.max(200, speed); }
+  if (S.navW > 0 && S.baseW > 0) {
+    const inset = 4;
+    const stopCX = curCX + dir * dist;
+    const minCX = inset + S.baseW / 2, maxCX = S.navW - inset - S.baseW / 2;
+    const clampedCX = __m144NavClamp(stopCX, minCX, maxCX);
+    dist = Math.abs(clampedCX - curCX);
+    if (dist < 1) { __m144NavStartMoveFrom(curCX, key, rect, now); return; }
+    dur = 2 * dist / Math.max(200, speed);
+  }
+  S.phase = 'brake';
+  S.brakeStartCX = curCX;
+  S.brakeDir = dir;
+  S.brakeDist = dist;
+  S.brakeDur = dur;
+  S.brakeStartAt = now;
+  S.moveDir = -dir; /* 意图折返方向 */
+  S.pendingFinalKey = null;
+  S.kickOriginX = curCX;
+  __m144NavKickLoop();
+}
+
+function __m144NavTick(rafNow) {
   const S = __m144Nav;
   S.raf = 0;
   if (!S.ready || !__m144NavGetPill() || !__m144NavGetEl()) return;
-  /* 真实时钟 + 单帧上限 1/50s：卡顿帧不追帧、不瞬移 */
-  const now = performance.now();
-  let dt = (now - S.lastT) / 1000;
-  S.lastT = now;
-  if (!(dt > 0)) dt = 1 / 60;
-  if (dt > 1 / 50) dt = 1 / 50;
+  if (S.targetKey === '__m145drag__') return; /* 长按拖拽接管期间主循环不渲染 */
 
-  /* 极速往返：先朝中间目标冲出约 78ms，再切回最终目标（保留冲出速度再折返） */
-  if (S.pendingFinalKey && now >= S.kickUntil) {
-    const finalKey = S.pendingFinalKey;
-    S.pendingFinalKey = null;
-    const rect = __m144NavMeasure(finalKey);
-    if (rect) __m144NavApplyTarget(finalKey, rect, now);
-  }
-
-  const steps = Math.max(1, Math.ceil(dt / (1 / 240)));
-  const h = dt / steps;
-  const prof = S.profile || { KL: 560, CL: 21, KT: 250, CT: 15, VMAX: 510, STRETCH: 1.34 };
-  const baseW = S.baseW || 1;
-  const minW = baseW * 0.80;
-  if (!(S.vmaxCap > 0)) S.vmaxCap = prof.VMAX;
-  if (!(S.stretchCur > 0)) S.stretchCur = S.stretchGoal || 1;
-  for (let i = 0; i < steps; i++) {
-    /* 改目标/折返时速度上限、拉伸上限逐小步平滑靠拢，避免瞬态卡一下 */
-    const ease = 1 - Math.exp(-h * 8);
-    S.vmaxCap += (prof.VMAX - S.vmaxCap) * ease;
-    S.stretchCur += (S.stretchGoal - S.stretchCur) * ease;
-    const VMAX = S.vmaxCap;
-    const maxW = baseW * __m144NavClamp(S.stretchCur, 0.80, 1.34);
-    const curCX = (S.L + S.R) / 2;
-    const dCX = S.targetCX - curCX;
-    if (Math.abs(S.vL + S.vR) < 40 && Math.abs(dCX) > 0.5) S.moveDir = dCX > 0 ? 1 : -1;
-    const dir = S.moveDir;
-    const ledL = dir <= 0, ledR = dir >= 0;
-    const kL = ledL ? prof.KL : prof.KT, cL = ledL ? prof.CL : prof.CT;
-    const kR = ledR ? prof.KL : prof.KT, cR = ledR ? prof.CL : prof.CT;
-    S.vL += (-kL * (S.L - S.targetL) - cL * S.vL) * h;
-    S.L += S.vL * h;
-    S.vR += (-kR * (S.R - S.targetR) - cR * S.vR) * h;
-    S.R += S.vR * h;
-
-    /* 软约束：拉伸/压缩不超过安全倍率，超出时向中心收拢（保留整块速度，不拖慢滑行） */
-    let w = S.R - S.L;
-    if (w > maxW || w < minW) {
-      const c = (S.L + S.R) / 2;
-      const nw = __m144NavClamp(w, minW, maxW);
-      S.L = c - nw / 2; S.R = c + nw / 2;
-    }
-    /* 整块限速：中心速度超过 VMAX 时整体降速，保留两端相对速度（拉伸/压缩手感不变） */
-    {
-      const vc = (S.vL + S.vR) / 2, vr = S.vR - S.vL;
-      if (Math.abs(vc) > VMAX) {
-        const nvc = vc > 0 ? VMAX : -VMAX;
-        S.vL = nvc - vr / 2; S.vR = nvc + vr / 2;
-      }
-    }
-    /* 容器边界：左右各留 4px，撞到边界时挤压而不是越出导航条 */
-    if (S.navW > 0) {
-      const inset = 4, maxR = S.navW - inset;
-      if (S.L < inset) { S.L = inset; if (S.vL < 0) S.vL = 0; }
-      if (S.R > maxR) { S.R = maxR; if (S.vR > 0) S.vR = 0; }
-      w = S.R - S.L;
-      if (w < minW) {
-        if (S.L <= inset + 0.05) { S.R = Math.min(maxR, S.L + minW); if (S.vR > 0) S.vR = 0; }
-        else { S.L = Math.max(inset, S.R - minW); if (S.vL < 0) S.vL = 0; }
-      }
-      if (w > maxW) {
-        const c = __m144NavClamp((S.L + S.R) / 2, inset + maxW / 2, maxR - maxW / 2);
-        S.L = c - maxW / 2; S.R = c + maxW / 2;
-      }
-    }
-  }
-  S.vL = __m144NavClamp(S.vL, -7000, 7000);
-  S.vR = __m144NavClamp(S.vR, -7000, 7000);
-  __m144NavRender();
-
-  const settled = !S.pendingFinalKey
-    && Math.abs(S.L - S.targetL) < 0.30 && Math.abs(S.R - S.targetR) < 0.30
-    && Math.abs(S.vL) < 3.2 && Math.abs(S.vR) < 3.2;
-  if (settled) {
-    S.L = S.targetL; S.R = S.targetR; S.vL = 0; S.vR = 0; S.moveDir = 0;
-    S.stretchCur = 1; S.stretchGoal = 1; S.vmaxCap = 0;
-    const pill = __m144NavGetPill();
-    if (pill) {
-      pill.style.transform = 'translate3d(0,0,0) scale(1,1)';
-      pill.style.setProperty('--nav-glint', '0px');
-      pill.style.setProperty('--nav-shine', '0');
-    }
-    S.lastGlint = 0; S.lastShine = 0;
+  const now = typeof rafNow === 'number' ? rafNow : performance.now();
+  const minInterval = 1000 / (S.fps || 120);
+  if (S.lastRenderAt && (now - S.lastRenderAt) < (minInterval - 0.75)) {
+    S.raf = window.requestAnimationFrame(__m144NavTick);
     return;
   }
-  S.raf = window.requestAnimationFrame(__m144NavTick);
+  const dt = S.lastRenderAt ? __m144NavClamp((now - S.lastRenderAt) / 1000, 0.001, 0.05) : (1 / 120);
+  S.lastRenderAt = now;
+  S.lastT = now;
+
+  let cx = __m144NavCurCX();
+  if (S.phase === 'brake') {
+    const u = __m144NavClamp((now - S.brakeStartAt) / 1000 / S.brakeDur, 0, 1);
+    const posU = 2 * u - u * u;
+    cx = S.brakeStartCX + S.brakeDir * S.brakeDist * posU;
+    S.vCenter = S.brakeDir * (S.brakeDist / S.brakeDur) * 2 * (1 - u);
+    if (u >= 1) {
+      /* 惯性滑停完成：停在刹车站点，此刻才按“停点 → 最新目标”距离计算后续速度与时长 */
+      const fresh = __m144NavMeasure(S.targetKey) || { left: S.targetL, top: S.baseTop, width: S.targetW, height: S.baseH, cx: S.targetCX };
+      const stopCX = S.brakeStartCX + S.brakeDir * S.brakeDist;
+      __m144NavStartMoveFrom(stopCX, S.targetKey, fresh, now, true);
+      if (S.phase !== 'move') return;
+      cx = stopCX;
+    }
+  }
+  if (S.phase === 'move') {
+    const s = __m144NavClamp((now - S.moveStartAt) / 1000 / S.moveDur, 0, 1);
+    const u = __m144JellyCurve(s, S.movePureQuint);
+    const delta = S.moveToCX - S.moveFromCX;
+    cx = S.moveFromCX + delta * u;
+    S.vCenter = (s >= 1) ? 0 : (__m144JellyCurveVel(s, S.movePureQuint) * delta / S.moveDur);
+    if (s >= 1) {
+      __m144NavFinishIdle({ left: S.targetL, top: S.baseTop, width: S.targetW, height: S.baseH, cx: S.moveToCX });
+      return;
+    }
+  }
+  const stretchTarget = 1 + __m144NavClamp(Math.abs(S.vCenter) / 1650, 0, 1) * 0.26;
+  S.stretchGoal = stretchTarget;
+  S.stretchCur += (S.stretchGoal - S.stretchCur) * (1 - Math.exp(-dt * 22));
+  const w = (S.baseW || 1) * S.stretchCur;
+  S.L = cx - w / 2;
+  S.R = cx + w / 2;
+  S.vL = S.vCenter * S.stretchCur;
+  S.vR = S.vCenter * S.stretchCur;
+  __m144NavRender();
+
+  if (S.phase !== 'idle') S.raf = window.requestAnimationFrame(__m144NavTick);
 }
 
 function __m144NavKickLoop() {
   const S = __m144Nav;
   if (S.raf) return;
-  if (__m144NavReduce.matches) {
-    const key = __m144NavActiveKey();
-    const rect = key ? __m144NavMeasure(key) : null;
-    if (rect) __m144NavSnapTo(key, rect);
+  if (__m144NavReduce.matches || S.targetKey === '__m145drag__') {
+    if (S.targetKey !== '__m145drag__') {
+      const key = __m144NavActiveKey();
+      const rect = key ? __m144NavMeasure(key) : null;
+      if (rect) __m144NavSnapTo(key, rect);
+    }
     return;
   }
-  S.lastT = performance.now();
+  S.lastRenderAt = 0;
   S.raf = window.requestAnimationFrame(__m144NavTick);
+  S.loopStarts++;
 }
 
 function __m144NavGo(key) {
@@ -22156,40 +22577,32 @@ function __m144NavGo(key) {
   if (!rect) return;
   const now = performance.now();
   if (!S.ready || __m144NavReduce.matches) { __m144NavSnapTo(key, rect); return; }
-
-  if (S.pendingFinalKey) {
-    if (key === S.targetKey) {
-      /* 又点回正在冲出的中间目标：取消折返，继续前往它 */
-      S.pendingFinalKey = null;
-    } else {
-      S.pendingFinalKey = null;
-      __m144NavApplyTarget(key, rect, now);
-      __m144NavKickLoop();
-      return;
-    }
-  }
+  if (S.targetKey === '__m145drag__') return;
 
   if (key === S.targetKey) {
-    if (__m144NavRectDiff(rect)) __m144NavSnapTo(key, rect);
+    if (S.phase === 'brake' && S.brakeOriginalKey === key) {
+      /* 刹车途中又点回原来正在前往的目标：取消刹车，从当前位置平滑继续前往 */
+      __m144NavStartMoveFrom(__m144NavCurCX(), key, rect, now);
+      return;
+    }
+    if (S.phase === 'idle' && __m144NavRectDiff(rect)) __m144NavApplyTarget(key, rect, now);
     return;
   }
 
   const curCX = __m144NavCurCX();
-  const targetDist = Math.abs(S.targetCX - S.kickOriginX);
-  const isBounceBack = key === S.fromKey && S.targetKey && S.targetKey !== key
-    && (now - S.targetAt) < 75
-    && Math.abs(curCX - S.kickOriginX) < 52
-    && targetDist > 24;
-  if (isBounceBack) {
-    /* 极速点回：目标仍指向中间按钮，先冲出约 78ms，由 tick 切回最终按钮 */
-    S.pendingFinalKey = key;
-    S.kickUntil = now + 78;
-    __m144NavKickLoop();
+  const v = S.vCenter || 0;
+  const dToNew = rect.cx - curCX;
+  const opposite = Math.abs(v) > 95 && Math.abs(dToNew) > 4 && (v * dToNew) < 0;
+  if (S.phase !== 'idle' && opposite) {
+    if (S.phase === 'brake') {
+      /* 已在刹车中：仅更新最终目标（刹停后统一奔向最新目标），不打断当前减速过程 */
+      S.targetKey = key; S.targetL = rect.left; S.targetR = rect.left + rect.width; S.targetW = rect.width; S.targetCX = rect.cx;
+      return;
+    }
+    __m144NavEnterBrake(curCX, v, key, rect, now);
     return;
   }
-
-  __m144NavApplyTarget(key, rect, now);
-  __m144NavKickLoop();
+  __m144NavStartMoveFrom(curCX, key, rect, now);
 }
 
 function __m144NavSync(animate) {
@@ -22202,27 +22615,36 @@ function __m144NavSync(animate) {
   const rect = __m144NavMeasure(key);
   if (!rect) return;
   if (!S.ready) { __m144NavSnapTo(key, rect); return; }
+  if (S.targetKey === '__m145drag__') return;
 
-  if (S.pendingFinalKey === key) return; /* 折返等待期：不要被 updateHeader 的 sync(false) 打断 */
-  if (S.targetKey !== key) {
-    if (animate === true && !S.pendingFinalKey) __m144NavGo(key);
-    else if (!S.raf && !S.pendingFinalKey) __m144NavSnapTo(key, rect);
+  /* 移动途中绝不 SnapTo 瞬移：只更新目标或几何基准，动画由物理曲线无缝接续 */
+  if (S.phase !== 'idle') {
+    if (S.targetKey !== key && animate === true) __m144NavGo(key);
     return;
   }
-  if (__m144NavRectDiff(rect)) __m144NavSnapTo(key, rect);
+  if (S.targetKey !== key) {
+    if (animate === true) __m144NavGo(key);
+    else __m144NavSnapTo(key, rect);
+    return;
+  }
+  if (__m144NavRectDiff(rect)) __m144NavApplyTarget(key, rect, performance.now());
 }
 
 function __m144NavResync() {
   const S = __m144Nav;
   if (!S.ready) { __m144NavSync(false); return; }
-  const key = __m144NavActiveKey();
+  if (S.targetKey === '__m145drag__') return;
+  const key = (S.phase !== 'idle' && S.targetKey) ? S.targetKey : __m144NavActiveKey();
   const rect = key ? __m144NavMeasure(key) : null;
   if (!rect) return;
-  /* 只有几何真的发生变化（横竖屏 / 视口变化）才落位；初始化延时回调或 ResizeObserver
-     在尺寸未变时不得打断正在播放的切换动画 */
-  if (__m144NavRectDiff(rect) || (S.targetKey && S.targetKey !== key)) {
-    __m144NavSnapTo(key, rect);
+  if (S.phase === 'idle') {
+    if (__m144NavRectDiff(rect) || S.targetKey !== key) __m144NavSnapTo(key, rect);
+    return;
   }
+  /* 移动途中窗口尺寸变化：仅同步目标基准，保留当前位置与速度不打断 */
+  S.targetL = rect.left; S.targetR = rect.left + rect.width; S.targetW = rect.width; S.targetCX = rect.cx;
+  __m144NavSetBase(rect);
+  if (S.phase === 'move') S.moveToCX = rect.cx;
 }
 
 function __m144NavBind() {
@@ -22248,6 +22670,26 @@ function __m144NavBind() {
     } catch (e) {}
   }
 }
+
+window.__ybNavJelly156 = {
+  version: '1.56',
+  setFps: function (fps) {
+    fps = Number(fps) === 60 ? 60 : 120;
+    __m144Nav.fps = fps;
+    try { localStorage.setItem('yibei_nav_jelly_fps_v1', String(fps)); } catch (e) {}
+    return __m144Nav.fps;
+  },
+  getFps: function () { return __m144Nav.fps || 120; },
+  getState: function () {
+    const S = __m144Nav;
+    return {
+      phase: S.phase, targetKey: S.targetKey, activeKey: __m144NavActiveKey(),
+      fps: S.fps, cx: __m144NavCurCX(), v: S.vCenter || 0,
+      stretch: S.stretchCur, rafActive: !!S.raf, loopStarts: S.loopStarts,
+      baseW: S.baseW, ready: S.ready
+    };
+  }
+};
 
 /* 覆盖激活导航键：同步切换 active（触发 3D 图标弹跳）并立刻把目标交给双端弹簧引擎 */
 activateNav = function (view) {
@@ -28323,7 +28765,7 @@ renderSettings = function () {
   window.__ybV152Booted = true;
   try { document.body.classList.add('yb152'); } catch (e) {}
 
-  var V152 = '1.55';
+  var V152 = '1.56';
   var MY_GUEST_KEY = 'yibei_v152_guest_profile';
   var MY_LEVEL = 1; /* 1.53 固定初始等级 Lv.1 = 1★；后续再接学习经验 */
   var REMIND_KEY = 'yibei_v149_todo_reminders_v1';
@@ -29558,7 +30000,7 @@ renderSettings = function () {
       mb.innerHTML = '<span class="v154-mode-dot"></span><span>' + (reviewMode154 === 'fast' ? '快速' : '普通') + '</span>';
       mb.setAttribute('aria-label', '切换抽背模式，当前为' + (reviewMode154 === 'fast' ? '快速抽背' : '普通抽背'));
     }
-    /* 1.55 细节精修（版本号保持 1.55）：上下题切换键原位替换「检查全部 / 结束本知识点」，
+    /* 1.56：上下题切换键原位替换「检查全部 / 结束本知识点」（固定常显在底部导航上方，theme156.css 布局），
        放进卡片底部固定操作区 #reviewActions 内（配合 theme155.css 静态布局），不再 fixed 悬浮压按钮。 */
     var acts = document.getElementById('reviewActions');
     if (!bar) {
@@ -29584,8 +30026,9 @@ renderSettings = function () {
       '<button type="button" class="v154-rb-btn v154-rb-next" data-v154-action="next-unit-154" aria-label="下一题">下一题' +
         '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
 
-    bar.style.bottom = 'auto';
+    bar.style.bottom = '';
     document.documentElement.style.setProperty('--v154-rb-space', '0px');
+    try { if (window.__ybFixContrast156) window.__ybFixContrast156(bar); } catch (e) {}
   }
 
   function goPrevReview154() {
@@ -29605,6 +30048,7 @@ renderSettings = function () {
     captureCurrentSnapshot154();
     try { clearReviewTimers(); } catch (e) {}
     nextUnit();
+    try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { try { window.scrollTo(0, 0); } catch (e2) {} }
     renderReviewBar154();
   }
 
@@ -30004,18 +30448,48 @@ renderSettings = function () {
     var auds = (n && Array.isArray(n.audios)) ? n.audios : [];
     if (!auds.length) { listEl.hidden = true; listEl.innerHTML = ''; return; }
     listEl.hidden = false;
-    listEl.innerHTML = auds.map(function (a) {
-      var sec = Math.max(1, Math.round(a.duration || 1));
-      var mm = Math.floor(sec / 60), ss = String(sec % 60).padStart(2, '0');
+    /* 1.56 原地增量更新：不整棵 innerHTML 重写、不替换已存在的按钮节点，点按/播放状态切换绝不丢事件 */
+    var wantIds = {};
+    auds.forEach(function (a) { wantIds[a.id] = true; });
+    Array.prototype.slice.call(listEl.children).forEach(function (el) {
+      if (!wantIds[el.getAttribute('data-v154-chip')]) el.remove();
+    });
+    auds.forEach(function (a) {
+      var chip = null;
+      for (var i = 0; i < listEl.children.length; i++) {
+        if (listEl.children[i].getAttribute('data-v154-chip') === a.id) { chip = listEl.children[i]; break; }
+      }
+      if (!chip) {
+        chip = document.createElement('div');
+        chip.className = 'v154-audio-chip';
+        chip.setAttribute('data-v154-chip', a.id);
+        chip.innerHTML =
+          '<button type="button" class="v154-a-play" data-v154-aud-act="play"><span class="v154-a-ico" aria-hidden="true">▶</span></button>' +
+          '<span class="v154-a-dur"></span>' +
+          '<span class="v154-a-text" hidden></span>' +
+          '<button type="button" class="v154-a-btn" data-v154-aud-act="transcribe">转文字</button>' +
+          '<button type="button" class="v154-a-btn del" data-v154-aud-act="del" aria-label="删除语音">×</button>';
+        var bs = chip.querySelectorAll('[data-v154-aud-act]');
+        for (var k = 0; k < bs.length; k++) bs[k].setAttribute('data-v154-chip-id', a.id);
+      }
       var playing = voiceState154.playingChipId === a.id;
-      return '<div class="v154-audio-chip' + (playing ? ' is-playing' : '') + '" data-v154-chip="' + esc(a.id) + '">' +
-        '<button type="button" class="v154-a-play" data-v154-aud-act="play" data-v154-chip-id="' + esc(a.id) + '" aria-label="' + (playing ? '暂停' : '播放') + '语音">' + (playing ? '❚❚' : '▶') + '</button>' +
-        '<span class="v154-a-dur">' + mm + ':' + ss + '</span>' +
-        (a.text ? '<span class="v154-a-text">' + esc(a.text.slice(0, 18)) + '</span>' : '') +
-        '<button type="button" class="v154-a-btn" data-v154-aud-act="transcribe" data-v154-chip-id="' + esc(a.id) + '" aria-label="识别为文字">转文字</button>' +
-        '<button type="button" class="v154-a-btn del" data-v154-aud-act="del" data-v154-chip-id="' + esc(a.id) + '" aria-label="删除语音">×</button>' +
-      '</div>';
-    }).join('');
+      chip.classList.toggle('is-playing', playing);
+      var playBtn = chip.querySelector('[data-v154-aud-act="play"]');
+      if (playBtn) {
+        playBtn.setAttribute('aria-label', playing ? '暂停语音' : '播放语音');
+        var ico = playBtn.querySelector('.v154-a-ico');
+        if (ico) ico.textContent = playing ? '❚❚' : '▶';
+      }
+      var sec = Math.max(1, Math.round(a.duration || 1));
+      var durEl = chip.querySelector('.v154-a-dur');
+      if (durEl) durEl.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+      var txtEl = chip.querySelector('.v154-a-text');
+      if (txtEl) {
+        txtEl.hidden = !a.text;
+        txtEl.textContent = a.text ? String(a.text).slice(0, 18) : '';
+      }
+      listEl.appendChild(chip);
+    });
   }
 
   window.__v154VoiceOnOpenNote = function (n) {
@@ -30035,12 +30509,39 @@ renderSettings = function () {
     if (window.__v154MemoBarHide) window.__v154MemoBarHide();
   };
 
+  var sharedAudio154 = null; /* 复用同一常驻 <audio>，iOS WebKit 在用户手势解锁后可稳定再次播放 */
+  function getSharedAudio154() {
+    if (!sharedAudio154) {
+      sharedAudio154 = new Audio();
+      sharedAudio154.setAttribute('playsinline', '');
+      sharedAudio154.setAttribute('webkit-playsinline', '');
+      sharedAudio154.preload = 'auto';
+    }
+    return sharedAudio154;
+  }
+  function canNativePlayAudio154() {
+    try {
+      return hasNative('yibeiAudio') && window.__ybNativeShell && Array.isArray(window.__ybNativeShell.audioActions)
+        && window.__ybNativeShell.audioActions.indexOf('play') !== -1;
+    } catch (e) { return false; }
+  }
   function stopPlayingAudio154() {
-    if (voiceState154.playingAudio) {
+    voiceState154.playToken = (voiceState154.playToken || 0) + 1;
+    if (voiceState154.nativePlaying) {
+      voiceState154.nativePlaying = false;
+      postNative('yibeiAudio', { action: 'stopPlay', chipId: voiceState154.playingChipId || '' });
+    }
+    if (sharedAudio154) {
+      try { sharedAudio154.pause(); } catch (e) {}
+      try { if (sharedAudio154._ybUrl) URL.revokeObjectURL(sharedAudio154._ybUrl); } catch (e) {}
+      sharedAudio154._ybUrl = '';
+      try { sharedAudio154.removeAttribute('src'); } catch (e) {}
+    }
+    if (voiceState154.playingAudio && voiceState154.playingAudio !== sharedAudio154) {
       try { voiceState154.playingAudio.pause(); } catch (e) {}
       try { URL.revokeObjectURL(voiceState154.playingAudio._ybUrl); } catch (e) {}
-      voiceState154.playingAudio = null;
     }
+    voiceState154.playingAudio = null;
     var prev = voiceState154.playingChipId;
     voiceState154.playingChipId = null;
     if (prev) { var n = activeNoteForVoice154(false); renderVoiceList154(n); }
@@ -30107,11 +30608,11 @@ renderSettings = function () {
       else if (isIosAppShell()) sh = '旧版原生壳（无壳版本标识）';
       else sh = '浏览器网页环境';
     } catch (e) { sh = '未知'; }
-    return '当前运行：' + sh + ' ｜ 网页版本：V 1.55';
+    return '当前运行：' + sh + ' ｜ 网页版本：V 1.56';
   }
 
   function showBridgeGate155(featureName, allowAlbumFallback) {
-    setVoiceStatus154('当前 App 外壳缺少「' + featureName + '」原生模块，请安装 1.55 版 IPA', true);
+    setVoiceStatus154('当前 App 外壳缺少「' + featureName + '」原生模块，请安装 1.56 版 IPA', true);
     var buttons = [
       { text: '复制最新 IPA 下载链接', value: 'copy', primary: true },
       { text: '打开 App 系统设置', value: 'settings' }
@@ -30119,8 +30620,8 @@ renderSettings = function () {
     if (allowAlbumFallback) buttons.push({ text: '本次改用相册选图', value: 'album' });
     buttons.push({ text: '我知道了', value: 'ok' });
     return ask155({
-      title: featureName + '需安装 1.55 版安装包',
-      message: '您当前的 App 原生外壳版本较旧，但网页已被在线热更新到了新版。旧外壳里没有内置原生「' + featureName + '」模块，强行调用会导致闪退或报错。\n\n请下载安装医背 1.55 版 IPA（使用同一 Apple ID 覆盖安装不会丢失数据，安装前可先在「我的 → 备份」导出 JSON 备份）。',
+      title: featureName + '需安装 1.56 版安装包',
+      message: '您当前的 App 原生外壳版本较旧，但网页已被在线热更新到了新版。旧外壳里没有内置原生「' + featureName + '」模块，强行调用会导致闪退或报错。\n\n请下载安装医背 1.56 版 IPA（使用同一 Apple ID 覆盖安装不会丢失数据，安装前可先在「我的 → 备份」导出 JSON 备份）。',
       diag: shellDiagText155(),
       buttons: buttons
     }).then(function (v) {
@@ -30200,6 +30701,36 @@ renderSettings = function () {
         return;
       }
       saveAudioDataUrlToNote154(ev.dataUrl, ev.duration);
+      return;
+    }
+    if (ev.event === 'audioPlay') {
+      voiceState154.nativeLoading = false;
+      if (!ev.ok) {
+        voiceState154.nativePlaying = false;
+        var failChip = ev.chipId || voiceState154.playingChipId;
+        var fbBlob = voiceState154.lastPlayBlob;
+        stopPlayingAudio154();
+        setVoiceStatus154(ev.message || '原生播放器未响应，正在尝试备用播放…', true);
+        /* 原生播放失败时自动降级到常驻 <audio> 播放一次 */
+        if (fbBlob && failChip) {
+          playBlobWeb154(failChip, fbBlob);
+        }
+        return;
+      }
+      voiceState154.nativePlaying = true;
+      if (ev.chipId) voiceState154.playingChipId = ev.chipId;
+      renderVoiceList154(activeNoteForVoice154(false));
+      setVoiceStatus154('正在播放语音…（再点播放键可暂停）');
+      return;
+    }
+    if (ev.event === 'audioStop') {
+      voiceState154.nativePlaying = false;
+      voiceState154.nativeLoading = false;
+      var wasChip = voiceState154.playingChipId;
+      if (!ev.chipId || !wasChip || ev.chipId === wasChip) {
+        stopPlayingAudio154();
+        setVoiceStatus154('');
+      }
       return;
     }
     if (ev.event === 'speechAuth') {
@@ -30486,84 +31017,184 @@ renderSettings = function () {
     if (webRec154) { try { webRec154.stop(); } catch (e) {} webRec154 = null; }
   }
 
-  /* ---------------- 语音条播放 / 转写 / 删除 / 录音切换 ---------------- */
+  /* ---------------- 语音条播放 / 转写 / 删除 / 录音切换（1.56 捕获阶段直达 + 原地更新） ---------------- */
+  function findAudioOwner154(chipId) {
+    var api = window.__v148MemoApi154;
+    var cur = activeNoteForVoice154(false);
+    if (cur) {
+      var hit = (cur.audios || []).filter(function (x) { return x.id === chipId; })[0];
+      if (hit) return { note: cur, audio: hit };
+    }
+    /* 兜底：跨笔记按 chipId 查找（activeNote 返回的是“单条笔记对象”而非 m 容器，旧版误写 m.notes 导致永远查不到！） */
+    try {
+      var all = api ? (api.get().notes || []) : [];
+      for (var i = 0; i < all.length; i++) {
+        var list = all[i].audios || [];
+        for (var j = 0; j < list.length; j++) {
+          if (list[j].id === chipId) return { note: all[i], audio: list[j] };
+        }
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function blobToDataUrl154(blob) {
+    return new Promise(function (resolve, reject) {
+      var fr = new FileReader();
+      fr.onload = function () { resolve(String(fr.result || '')); };
+      fr.onerror = function () { reject(new Error('read failed')); };
+      fr.readAsDataURL(blob);
+    });
+  }
+
+  function playBlobWeb154(chipId, blob) {
+    var au = getSharedAudio154();
+    var url = URL.createObjectURL(blob);
+    voiceState154.playingAudio = au;
+    voiceState154.playingChipId = chipId;
+    au._ybUrl = url;
+    au.onended = function () { if (voiceState154.playingChipId === chipId) { stopPlayingAudio154(); setVoiceStatus154(''); } };
+    au.onerror = function () {
+      if (voiceState154.playingChipId !== chipId) return;
+      stopPlayingAudio154();
+      setVoiceStatus154('该格式语音暂无法在此环境播放', true);
+      toast('语音解码失败，请重新录制一段', 'error', 2400);
+    };
+    au.src = url;
+    au.currentTime = 0;
+    var pr = au.play();
+    renderVoiceList154(activeNoteForVoice154(false));
+    setVoiceStatus154('正在播放语音…（再点播放键可暂停）');
+    if (pr && pr.catch) pr.catch(function () {
+      if (voiceState154.playingChipId !== chipId) return;
+      stopPlayingAudio154();
+      setVoiceStatus154('播放被系统拦截，请再点一次「播放」键', true);
+      toast('点一下即可播放', 'info', 1800);
+    });
+  }
+
+  function handleVoiceChipAction154(act, chipId) {
+    var found = findAudioOwner154(chipId);
+    if (!found) {
+      setVoiceStatus154('未找到这条语音记录，请重新打开备忘录', true);
+      toast('语音记录已变动，正在刷新列表', 'info', 2000);
+      renderVoiceList154(activeNoteForVoice154(false));
+      return;
+    }
+    var note = found.note, audioItem = found.audio;
+    if (act === 'play') {
+      if (voiceState154.playingChipId === audioItem.id && !voiceState154.nativeLoading) {
+        stopPlayingAudio154();
+        setVoiceStatus154('已暂停');
+        return;
+      }
+      stopPlayingAudio154();
+      var myTok = (voiceState154.playToken || 0);
+      voiceState154.playingChipId = audioItem.id;
+      voiceState154.nativeLoading = canNativePlayAudio154();
+      renderVoiceList154(note);
+      setVoiceStatus154('正在加载语音…');
+      if (!window.__ybMedia154) {
+        stopPlayingAudio154();
+        setVoiceStatus154('媒体存储模块未就绪', true);
+        return;
+      }
+      window.__ybMedia154.getBlob(audioItem.mediaId).then(function (blob) {
+        if (!blob) {
+          if (voiceState154.playingChipId === audioItem.id) {
+            stopPlayingAudio154();
+            setVoiceStatus154('语音文件未找到或已损坏', true);
+            toast('语音文件未找到', 'error', 2200);
+          }
+          return;
+        }
+        if (voiceState154.playToken !== myTok || voiceState154.playingChipId !== audioItem.id) return;
+        voiceState154.lastPlayBlob = blob;
+        if (voiceState154.nativeLoading && canNativePlayAudio154()) {
+          return blobToDataUrl154(blob).then(function (dataUrl) {
+            if (voiceState154.playToken !== myTok || voiceState154.playingChipId !== audioItem.id) return;
+            var sent = postNative('yibeiAudio', { action: 'play', chipId: audioItem.id, dataUrl: dataUrl });
+            if (!sent) { voiceState154.nativeLoading = false; playBlobWeb154(audioItem.id, blob); }
+            else setVoiceStatus154('正在播放语音…');
+          });
+        }
+        voiceState154.nativeLoading = false;
+        playBlobWeb154(audioItem.id, blob);
+      }).catch(function (e) {
+        if (voiceState154.playingChipId !== audioItem.id) return;
+        stopPlayingAudio154();
+        setVoiceStatus154('读取语音失败：' + ((e && e.message) || '未知错误'), true);
+        toast('语音读取失败，请重试', 'error', 2200);
+      });
+    } else if (act === 'transcribe') {
+      stopPlayingAudio154();
+      setVoiceStatus154('正在准备识别这条语音…');
+      if (!hasNative('yibeiSpeech')) {
+        if (isIosAppShell()) showBridgeGate155('语音转文字', false);
+        else {
+          setVoiceStatus154('语音条转文字需在医背 iPhone App 中使用', true);
+          toast('语音条转文字请在医背 iPhone App 中使用', 'info', 2800);
+        }
+        return;
+      }
+      if (voiceState154.transcribeTimer) clearTimeout(voiceState154.transcribeTimer);
+      voiceState154.transcribeTimer = setTimeout(function () {
+        voiceState154.transcribeTimer = 0;
+        setVoiceStatus154('这条语音识别超时，请重试', true);
+        toast('识别超时，请重试', 'error', 2400);
+      }, 30000);
+      window.__ybMedia154.getBlob(audioItem.mediaId).then(function (blob) {
+        if (!blob) throw new Error('empty');
+        setVoiceStatus154('正在识别这条语音…');
+        return blobToDataUrl154(blob);
+      }).then(function (dataUrl) {
+        postNative('yibeiSpeech', { action: 'transcribeAudio', mediaId: audioItem.mediaId, chipId: audioItem.id, dataUrl: dataUrl });
+      }).catch(function () {
+        if (voiceState154.transcribeTimer) { clearTimeout(voiceState154.transcribeTimer); voiceState154.transcribeTimer = 0; }
+        setVoiceStatus154('读取语音文件失败', true);
+        toast('读取语音失败，请重试', 'error', 2200);
+      });
+    } else if (act === 'del') {
+      if (voiceState154.playingChipId === audioItem.id || voiceState154.nativePlaying) stopPlayingAudio154();
+      note.audios = (note.audios || []).filter(function (x) { return x.id !== audioItem.id; });
+      note.updated = Date.now();
+      window.__v148MemoApi154.save(true);
+      renderVoiceList154(note);
+      setVoiceStatus154('语音已删除');
+      toast('语音已删除', 'success', 1200);
+    }
+  }
+
+  function handleVoiceTopAction154(kind) {
+    if (kind === 'dictate') {
+      if (voiceState154.dictating || voiceState154.speechStarting) stopDictation154(); else startDictation154();
+    } else if (kind === 'record') {
+      if (voiceState154.recording) stopRecording154(false);
+      else if (voiceState154.audioStarting) stopRecording154(true);
+      else startRecording154();
+    }
+  }
+
+  /* 捕获阶段（第三参 true）最先收到 click：防止备忘录编辑器/选取胶囊等冒泡监听吞掉或拦截按钮 */
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (!t || !t.closest) return;
-    var vb = t.closest('[data-v154-voice]');
-    if (vb) {
-      e.preventDefault();
-      var kind = vb.getAttribute('data-v154-voice');
-      if (kind === 'dictate') {
-        if (voiceState154.dictating || voiceState154.speechStarting) stopDictation154(); else startDictation154();
-      } else if (kind === 'record') {
-        if (voiceState154.recording) stopRecording154(false);
-        else if (voiceState154.audioStarting) stopRecording154(true);
-        else startRecording154();
-      }
-      return;
-    }
     var ab = t.closest('[data-v154-aud-act]');
     if (ab) {
       e.preventDefault();
-      var act = ab.getAttribute('data-v154-aud-act');
-      var chipId = ab.getAttribute('data-v154-chip-id');
-      var m = activeNoteForVoice154(false);
-      if (!m) return;
-      var note = null, audioItem = null;
-      (m.notes || []).forEach(function (nn) {
-        (nn.audios || []).forEach(function (aa) { if (aa.id === chipId) { note = nn; audioItem = aa; } });
-      });
-      if (!audioItem) return;
-      if (act === 'play') {
-        if (voiceState154.playingChipId === audioItem.id) { stopPlayingAudio154(); return; }
-        stopPlayingAudio154();
-        setVoiceStatus154('正在加载语音…');
-        window.__ybMedia154.getBlob(audioItem.mediaId).then(function (blob) {
-          if (!blob) { setVoiceStatus154('语音文件未找到', true); return; }
-          var url = URL.createObjectURL(blob);
-          var au = new Audio(url);
-          au._ybUrl = url;
-          voiceState154.playingAudio = au;
-          voiceState154.playingChipId = audioItem.id;
-          au.onended = function () { stopPlayingAudio154(); setVoiceStatus154(''); };
-          au.onerror = function () { stopPlayingAudio154(); setVoiceStatus154('该格式语音暂无法在此环境播放', true); };
-          renderVoiceList154(activeNoteForVoice154(false));
-          setVoiceStatus154('正在播放语音…');
-          au.play().catch(function () { stopPlayingAudio154(); setVoiceStatus154('播放被系统中断，请重试', true); });
-        });
-      } else if (act === 'transcribe') {
-        if (!hasNative('yibeiSpeech')) {
-          if (isIosAppShell()) showBridgeGate155('语音转文字', false);
-          else toast('语音条转文字功能请在医背 iPhone IPA 版中使用', 'info', 2800);
-          return;
-        }
-        setVoiceStatus154('正在识别这条语音…');
-        if (voiceState154.transcribeTimer) clearTimeout(voiceState154.transcribeTimer);
-        voiceState154.transcribeTimer = setTimeout(function () {
-          voiceState154.transcribeTimer = 0;
-          setVoiceStatus154('这条语音识别超时，请重试', true);
-        }, 30000);
-        window.__ybMedia154.getBlob(audioItem.mediaId).then(function (blob) {
-          var fr = new FileReader();
-          fr.onload = function () {
-            postNative('yibeiSpeech', { action: 'transcribeAudio', mediaId: audioItem.mediaId, dataUrl: String(fr.result || '') });
-          };
-          if (blob) fr.readAsDataURL(blob);
-        }).catch(function () {
-          if (voiceState154.transcribeTimer) { clearTimeout(voiceState154.transcribeTimer); voiceState154.transcribeTimer = 0; }
-          setVoiceStatus154('读取语音文件失败', true);
-        });
-      } else if (act === 'del') {
-        if (voiceState154.playingChipId === audioItem.id) stopPlayingAudio154();
-        note.audios = (note.audios || []).filter(function (x) { return x.id !== audioItem.id; });
-        note.updated = Date.now();
-        window.__v148MemoApi154.save(true);
-        renderVoiceList154(note);
-        toast('语音已删除', 'success', 1200);
-      }
+      e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      handleVoiceChipAction154(ab.getAttribute('data-v154-aud-act'), ab.getAttribute('data-v154-chip-id'));
+      return;
     }
-  });
+    var vb = t.closest('[data-v154-voice]');
+    if (vb) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+      handleVoiceTopAction154(vb.getAttribute('data-v154-voice'));
+    }
+  }, true);
 
   /* ======================================================================
      5. 备忘录「紧邻选取胶囊 + 范围微调」悬浮条
@@ -31078,7 +31709,7 @@ renderSettings = function () {
         window.__ybMedia154.hydrateAll();
         setTimeout(function () { window.__ybMedia154.hydrateAll(); }, 800);
       }
-      try { APP_VER = '1.55'; bumpVersionText(); } catch (e) {}
+      try { APP_VER = '1.56'; bumpVersionText(); } catch (e) {}
       /* 清理 theme144 可能写过的旧版本文案 */
       try {
         document.querySelectorAll('.profile-menu-value').forEach(function (el) {
@@ -31554,7 +32185,7 @@ renderSettings = function () {
     var ticking = false;
     function isLockedScope() {
       var cls = document.body && document.body.classList;
-      return !!(cls && (cls.contains('m-editor-open') || cls.contains('v154-review-session')));
+      return !!(cls && cls.contains('m-editor-open'));
     }
     function syncVvh() {
       ticking = false;
@@ -31591,7 +32222,180 @@ renderSettings = function () {
     scheduleSync();
   })();
 
-  window.__ybHook155 = { version: '1.55', imgKeyboardGuard: true };
+  window.__ybHook155 = { version: '1.56', imgKeyboardGuard: true, reviewOuterScroll: true };
+})();
+
+/* ==========================================================================
+   医背 1.56 · 交互与视觉收口钩子（注入在 hook155 之后、boot 之前，位于主 IIFE 内）
+   - 设置页新增「果冻动画帧率」调节器：只可选 60 帧 / 120 帧（默认 120，无关闭项）
+   - 持久化 localStorage: yibei_nav_jelly_fps_v1（界面偏好，不属业务数据）
+   - 提供按键对比度自适应工具，保证 5 套主题 × 日夜模式下文字对比度 ≥ 4.5
+   ========================================================================== */
+(function __ybHook156Init() {
+  'use strict';
+  if (window.__ybV156Booted) return;
+  window.__ybV156Booted = true;
+
+  function getFps() {
+    try {
+      if (window.__ybNavJelly156) return window.__ybNavJelly156.getFps();
+      var raw = String(localStorage.getItem('yibei_nav_jelly_fps_v1') || '120');
+      return raw === '60' ? 60 : 120;
+    } catch (e) { return 120; }
+  }
+
+  /* ---------- WCAG 对比度自适应 ---------- */
+  function parseColor(str) {
+    if (!str) return null;
+    var m = String(str).match(/rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?\s*\)/i);
+    if (m) return { r: +m[1], g: +m[2], b: +m[3], a: m[4] !== undefined ? +m[4] : 1 };
+    var h = String(str).trim().replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    if (/^[0-9a-fA-F]{6}$/.test(h)) {
+      return { r: parseInt(h.substr(0, 2), 16), g: parseInt(h.substr(2, 2), 16), b: parseInt(h.substr(4, 2), 16), a: 1 };
+    }
+    return null;
+  }
+  function lum(c) {
+    var f = function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+  }
+  function ratio(a, b) {
+    var l1 = lum(a), l2 = lum(b);
+    if (l1 < l2) { var t = l1; l1 = l2; l2 = t; }
+    return (l1 + 0.05) / (l2 + 0.05);
+  }
+  function bgOf(el) {
+    var cur = el;
+    while (cur && cur.nodeType === 1) {
+      var bg = parseColor(window.getComputedStyle(cur).backgroundColor);
+      if (bg && bg.a > 0.9) return bg;
+      cur = cur.parentElement;
+    }
+    var bodyBg = parseColor(window.getComputedStyle(document.body).backgroundColor);
+    return bodyBg && bodyBg.a > 0.5 ? bodyBg : { r: 255, g: 255, b: 255, a: 1 };
+  }
+  function fixContrast156(root) {
+    if (!root || !root.querySelectorAll) return;
+    var list = root.querySelectorAll('.v154-rb-next, .v154-audio-chip.is-playing .v154-a-play, .yb156-fps-btn.is-on');
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      var cs = window.getComputedStyle(el);
+      var bg = parseColor(cs.backgroundColor);
+      if (!bg || bg.a < 0.15) bg = bgOf(el);
+      var w = ratio({ r: 255, g: 255, b: 255, a: 1 }, bg);
+      var d = ratio({ r: 18, g: 35, b: 29, a: 1 }, bg);
+      el.style.color = w >= d ? '#ffffff' : '#12231d';
+    }
+  }
+  window.__ybFixContrast156 = fixContrast156;
+
+  function syncFpsUi() {
+    var card = document.getElementById('ybJellyFpsCard');
+    if (!card) return;
+    var fps = getFps();
+    var btns = card.querySelectorAll('[data-yb-jelly-fps]');
+    for (var i = 0; i < btns.length; i++) {
+      var v = Number(btns[i].getAttribute('data-yb-jelly-fps')) === 60 ? 60 : 120;
+      var on = v === fps;
+      btns[i].classList.toggle('is-on', on);
+      btns[i].setAttribute('aria-checked', on ? 'true' : 'false');
+      btns[i].tabIndex = on ? 0 : -1;
+    }
+    var val = document.getElementById('ybJellyFpsVal');
+    if (val) val.textContent = fps + ' 帧';
+    fixContrast156(card);
+  }
+
+  function buildFpsCard() {
+    var sec = document.createElement('section');
+    sec.className = 'settings-card yb156-fps-card';
+    sec.id = 'ybJellyFpsCard';
+    sec.innerHTML =
+      '<div class="settings-card-head">' +
+        '<div class="yb156-fps-head"><h2>果冻动画帧率</h2><span id="ybJellyFpsVal" class="v154-a-dur" aria-live="polite">120 帧</span></div>' +
+        '<p>调节底部导航果冻胶囊滑动时的刷新帧率，切换立即生效。</p>' +
+      '</div>' +
+      '<div class="settings-body">' +
+        '<div class="yb156-fps-seg" role="radiogroup" aria-label="果冻动画帧率">' +
+          '<button type="button" class="yb156-fps-btn" role="radio" data-yb-jelly-fps="60" aria-checked="false">60 帧</button>' +
+          '<button type="button" class="yb156-fps-btn" role="radio" data-yb-jelly-fps="120" aria-checked="true">120 帧</button>' +
+        '</div>' +
+        '<div class="yb156-fps-sub">提供 60 帧与 120 帧两档：60 帧更省电，120 帧更丝滑（iPhone 17 ProMotion 屏幕建议选 120 帧）。不支持关闭。</div>' +
+      '</div>';
+    return sec;
+  }
+
+  function mountJellyFps156() {
+    var stage = document.getElementById('settingsStage');
+    if (!stage) return;
+    var card = document.getElementById('ybJellyFpsCard');
+    if (card && !stage.contains(card)) card = null;
+    if (!card) {
+      if (!stage.querySelector('.settings-card') && !stage.innerHTML.trim()) return;
+      card = buildFpsCard();
+      var firstCard = stage.querySelector('.settings-card');
+      if (firstCard && firstCard.parentNode) firstCard.parentNode.insertBefore(card, firstCard);
+      else stage.insertBefore(card, stage.firstChild);
+    }
+    syncFpsUi();
+  }
+  window.__ybMountJellyFps156 = mountJellyFps156;
+
+  /* 唯一一层 renderSettings 包装 */
+  if (typeof renderSettings === 'function' && window.__ybRenderSettingsWrapDepth156 !== 1) {
+    var __baseRenderSettings156 = renderSettings;
+    renderSettings = function () {
+      var r = __baseRenderSettings156.apply(this, arguments);
+      try { mountJellyFps156(); } catch (e) {}
+      return r;
+    };
+    window.__ybRenderSettingsWrapDepth156 = 1;
+  }
+
+  window.__v154ViewAfter = window.__v154ViewAfter || [];
+  window.__v154ViewAfter.push(function (prevView, view) {
+    if (view === 'settings') mountJellyFps156();
+    if (view === 'review' || view === 'memo') {
+      setTimeout(function () { try { fixContrast156(document.body); } catch (e) {} }, 60);
+    }
+  });
+
+  /* 捕获阶段拦截帧率按钮，避免设置页内其他冒泡处理误响应 */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var btn = t && t.closest ? t.closest('[data-yb-jelly-fps]') : null;
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    var fps = Number(btn.getAttribute('data-yb-jelly-fps')) === 60 ? 60 : 120;
+    if (window.__ybNavJelly156) window.__ybNavJelly156.setFps(fps);
+    else { try { localStorage.setItem('yibei_nav_jelly_fps_v1', String(fps)); } catch (er) {} }
+    syncFpsUi();
+    try { showToast('果冻帧率已设为 ' + fps + ' 帧', 'success', 1400); } catch (er2) {}
+  }, true);
+
+  /* 语音条播放/状态变化后同步播放键对比色（MutationObserver 仅监听类名变化，轻量且不打字时不触发） */
+  try {
+    var voiceList = document.getElementById('v154VoiceList');
+    if (voiceList && typeof MutationObserver !== 'undefined') {
+      var pendingC = 0;
+      new MutationObserver(function () {
+        if (pendingC) return;
+        pendingC = requestAnimationFrame(function () { pendingC = 0; fixContrast156(voiceList); });
+      }).observe(voiceList, { attributes: true, subtree: true, attributeFilter: ['class'] });
+    }
+  } catch (e) {}
+
+  window.__ybV156 = {
+    version: '1.56',
+    getFps: getFps,
+    mountJellyFps: mountJellyFps156
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountJellyFps156);
+  else mountJellyFps156();
 })();
 
 
@@ -31600,7 +32404,7 @@ renderSettings = function () {
   var __runBoot154 = function () {
     if (__boot154Done) return;
     __boot154Done = true;
-    try { APP_VER = "1.55"; if (typeof bumpVersionText === "function") bumpVersionText(); } catch (e) {}
+    try { APP_VER = "1.56"; if (typeof bumpVersionText === "function") bumpVersionText(); } catch (e) {}
     boot();
     window.__ybCurrentStateRef154 = state;
     window.__ybBootDone154 = true;
@@ -31801,7 +32605,10 @@ renderSettings = function () {
       var wantAria = canBack ? '返回上一级' : '知识库';
       if ((navBtn.getAttribute('aria-label') || '') !== wantAria) navBtn.setAttribute('aria-label', wantAria);
     }
-    if (mq.matches && window.__yb142) {
+    var navSig156 = (document.body.classList.contains('m-nav-back') ? 'b' : 'n') + '|' +
+      (document.body.classList.contains('m-editor-open') ? 'e' : 'p');
+    if (mq.matches && window.__yb142 && navSig156 !== window.__ybLastNavSig156) {
+      window.__ybLastNavSig156 = navSig156;
       window.requestAnimationFrame(function () {
         if (!document.body.classList.contains('m-kb-open')) {
           try { window.__yb142.syncNavPill(false); } catch (err) {}
@@ -31909,744 +32716,232 @@ renderSettings = function () {
     catch (e) { window.scrollTo(0, y || 0); }
   }
 
-  function syncCloneState(src, dst) {
-    if (!src || !dst) return;
-    try {
-      var sAll = src.querySelectorAll('input,textarea,select');
-      var dAll = dst.querySelectorAll('input,textarea,select');
-      var n = Math.min(sAll.length, dAll.length);
-      for (var i = 0; i < n; i++) {
-        var a = sAll[i], b = dAll[i];
-        if (a.tagName === 'SELECT') b.value = a.value;
-        else if (a.type === 'checkbox' || a.type === 'radio') b.checked = a.checked;
-        else {
-          b.value = a.value;
-          if (a.tagName === 'TEXTAREA') b.textContent = a.value;
-        }
-      }
-      var sc = src.querySelectorAll('canvas'), dc = dst.querySelectorAll('canvas');
-      var cn = Math.min(sc.length, dc.length);
-      for (var j = 0; j < cn; j++) {
-        try {
-          var c = dc[j], x = c.getContext('2d');
-          if (!x) continue;
-          x.clearRect(0, 0, c.width, c.height);
-          x.drawImage(sc[j], 0, 0);
-        } catch (e) {}
-      }
-      var sa = src.querySelectorAll('*'), da = dst.querySelectorAll('*');
-      var en = Math.min(sa.length, da.length);
-      for (var k = 0; k < en; k++) {
-        if (sa[k].scrollTop || sa[k].scrollLeft) {
-          try { da[k].scrollTop = sa[k].scrollTop; da[k].scrollLeft = sa[k].scrollLeft; } catch (e) {}
-        }
-      }
-    } catch (e) {}
+  /* 1.56 转场重构（消灭“重新刷新 / 由无变有 / 悬浮加号消失重现”）：
+     - 彻底停用整页克隆快照舞台（不再生成 .m-page-layer / 克隆封面 / visibility:hidden 真身暂隐 / 不透明底遮挡）；
+     - 只对当前 live 视图容器做纯 transform（位移）动画：不碰 opacity、不改宽高、不遮挡任何元素；
+     - 可随时打断：接当前视觉位移无缝过渡，绝不卡 300ms 输入锁、绝不丢返回点击；
+     - 保留原入口签名（pushIntoFolder / pushIntoEditor(action, focusTitle) / popToFolder / goBackInLibraryAnimated /
+       pushSettingsView / popSettingsView / __m142BeforeReviewPush / __m142AfterReviewPush），switchView 包装层数保持 1。 */
+  var liveSlideAnims156 = new WeakMap();
+  var liveNavSeq156 = 0;
+
+  function slideTargetLibrary() {
+    var v = document.getElementById('view-library');
+    return (v && !v.hidden) ? v : null;
+  }
+  function slideTargetSettings() {
+    var v = document.getElementById('view-settings');
+    return (v && !v.hidden) ? v : null;
   }
 
-  function makePanelSnapshot(el, host) {
-    if (!el) return null;
-    var rect = el.getBoundingClientRect();
-    var layer = document.createElement('div');
-    layer.className = 'm-page-layer';
-    layer.setAttribute('aria-hidden', 'true');
-    var clone = el.cloneNode(true);
-    clone.classList.add('m-page-snap');
-    clone.style.position = 'absolute';
-    clone.style.left = rect.left + 'px';
-    clone.style.top = rect.top + 'px';
-    clone.style.width = rect.width + 'px';
-    clone.style.height = rect.height + 'px';
-    clone.style.maxHeight = 'none';
-    clone.style.margin = '0';
-    clone.style.boxSizing = 'border-box';
-    clone.style.transform = 'translate3d(0,0,0)';
-    clone.style.willChange = 'transform';
-    syncCloneState(el, clone);
-    layer.appendChild(clone);
-    (host || (viewLibrary && viewLibrary.contains(el) ? viewLibrary : document.body)).appendChild(layer);
-    return { layer: layer, clone: clone, rect: rect };
-  }
-
-  function makeSlideAnim(el, fromX, toX, duration, easing) {
-    if (!el) return null;
-    el.style.transform = 'translate3d(' + fromX + 'px,0,0)';
-    void el.offsetWidth;
-    if (typeof el.animate !== 'function') {
-      el.style.transform = 'translate3d(' + toX + 'px,0,0)';
-      return null;
+  function runLiveSlide156(el, offsetPx, forceFromX) {
+    if (!el || !mq.matches) return;
+    var prev = liveSlideAnims156.get(el);
+    if (prev) {
+      try { prev.cancel(); } catch (e) {}
+      liveSlideAnims156.delete(el);
     }
-    return el.animate([
-      { transform: 'translate3d(' + fromX + 'px,0,0)' },
-      { transform: 'translate3d(' + toX + 'px,0,0)' }
-    ], { duration: duration, easing: easing, fill: 'both' });
-  }
-
-  function makeFadeAnim(el, from, to, duration, easing) {
-    if (!el) return null;
-    el.style.opacity = String(to);
-    if (typeof el.animate !== 'function') return null;
-    return el.animate([
-      { opacity: from },
-      { opacity: to }
-    ], { duration: duration, easing: easing, fill: 'both' });
-  }
-
-  function animatePagePair(elA, fromA, toA, elB, fromB, toB, duration, easing, done, dimEl, dimFrom, dimTo) {
-    pageAnimating = true;
-    document.body.classList.add('m-page-animating');
-    var a1 = makeSlideAnim(elA, fromA, toA, duration, easing);
-    var a2 = elB ? makeSlideAnim(elB, fromB, toB, duration, easing) : null;
-    var aDim = dimEl ? makeFadeAnim(dimEl, dimFrom, dimTo, duration, easing) : null;
-    var finished = false;
-    var pending = 3;
-    var timer = 0;
-    if (!a1) pending--;
-    if (!a2) pending--;
-    if (!aDim) pending--;
-    function finish() {
-      if (finished) return;
-      finished = true;
-      window.clearTimeout(timer);
-      /* 先把基础样式设到动画终点，再取消 WAAPI 填充并回调；避免快照/新页在移除前闪回起点 */
-      if (elA) elA.style.transform = 'translate3d(' + toA + 'px,0,0)';
-      if (elB) elB.style.transform = 'translate3d(' + toB + 'px,0,0)';
-      if (dimEl) dimEl.style.opacity = String(dimTo);
-      try { a1 && a1.cancel(); } catch (e) {}
-      try { a2 && a2.cancel(); } catch (e) {}
-      try { aDim && aDim.cancel(); } catch (e) {}
-      if (done) done();
-      if (elA) elA.style.transform = '';
-      if (elB) elB.style.transform = '';
-      pageAnimating = false;
-      document.body.classList.remove('m-page-animating');
+    var reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (reduce) return;
+    var startX = typeof forceFromX === 'number' ? forceFromX : NaN;
+    if (isNaN(startX)) {
+      try {
+        var cs = window.getComputedStyle(el).transform;
+        if (cs && cs !== 'none') startX = new DOMMatrixReadOnly(cs).m41;
+      } catch (e) { startX = NaN; }
     }
-    timer = window.setTimeout(finish, duration + 140);
-    function oneDone() { if (--pending <= 0) finish(); }
-    [a1, a2, aDim].forEach(function (a) {
-      if (a) { a.onfinish = oneDone; a.oncancel = function () {}; }
+    if (isNaN(startX) || Math.abs(startX) < 0.4) startX = offsetPx;
+    var dist = Math.abs(startX);
+    var dur = Math.max(140, Math.min(260, dist * 1.6 + 110));
+    var anim = el.animate([
+      { transform: 'translate3d(' + startX.toFixed(2) + 'px,0,0)' },
+      { transform: 'translate3d(0px,0,0)' }
+    ], {
+      duration: dur,
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      fill: 'none'
     });
-    if (pending <= 0) window.setTimeout(finish, 0);
+    liveSlideAnims156.set(el, anim);
+    var done = function () { if (liveSlideAnims156.get(el) === anim) liveSlideAnims156.delete(el); };
+    if (anim.finished) anim.finished.then(done, done);
   }
 
-  function makePageDim(layer, aboveClone) {
-    if (!layer) return null;
-    var dim = document.createElement('div');
-    dim.className = 'm145-page-dim';
-    dim.style.opacity = '0';
-    if (aboveClone) layer.appendChild(dim);
-    else if (layer.firstChild) layer.insertBefore(dim, layer.firstChild);
-    else layer.appendChild(dim);
-    return dim;
-  }
-
-  function addPageCoverBg(layer) {
-    if (!layer) return;
-    layer.classList.add('m146-cover-bg');
-  }
-
-  /* 1.47 · 轻量交叉淡切（取代 1.46 方案 B 全屏封面）：
-     push：旧页快照向左轻移 28px 并淡出（300ms）；新页原位从右侧 46px 滑入并淡入（340ms）；
-     pop ：旧页快照向右 42px 滑出并淡出；上级页从左侧 -24px 归位并淡入（340ms）；
-     不再抓取新页整页封面、不再整页压暗，透明容器直接可见自身底色。 */
-  /* 1.55：对标参考视频的整屏视差推入/返回（双快照同舞台 + 真身暂隐 + 不透明底衬，纯 GPU transform/opacity） */
-  var activePageCleanup = null;
-
-  function pageUnderColor() {
-    try {
-      var c = window.getComputedStyle(document.body).backgroundColor;
-      if (c && c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return c;
-      var sc = window.getComputedStyle(document.documentElement).getPropertyValue('--surface').trim();
-      if (sc) return sc;
-    } catch (e) {}
-    return '#f6f4ef';
-  }
-
-  function prepareStageLayer(snap) {
-    var layer = snap.layer;
-    layer.style.cssText = 'position:fixed!important;left:0!important;top:0!important;right:0!important;bottom:0!important;' +
-      'width:auto!important;height:auto!important;margin:0!important;padding:0!important;background:transparent!important;' +
-      'background-image:none!important;z-index:66!important;overflow:hidden!important;pointer-events:none!important;' +
-      'contain:layout style!important;border-radius:0!important;transform:none!important;';
-    layer.classList.remove('m146-cover-bg');
-    if (layer.parentNode !== document.body) document.body.appendChild(layer);
-    return layer;
-  }
-
-  function wrapStageCard(layer, innerEl, rect, zIndex, underColor, withShadow, placeholderClone) {
-    var target = innerEl;
-    if (placeholderClone) {
-      target = placeholderClone.cloneNode(true);
-      syncCloneState(placeholderClone, target);
-    }
-    var card = document.createElement('div');
-    card.className = 'yb155-page-card';
-    card.style.cssText = 'position:fixed;left:' + Math.round(rect.left) + 'px;top:' + Math.round(rect.top) +
-      'px;width:' + Math.round(rect.width) + 'px;height:' + Math.round(rect.height) +
-      'px;margin:0;padding:0;overflow:hidden;box-sizing:border-box;pointer-events:none;z-index:' + zIndex +
-      ';background:' + underColor + ';will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden;' +
-      (withShadow ? 'box-shadow:-18px 0 40px rgba(10,20,18,0.14);' : '');
-    target.style.position = 'absolute';
-    target.style.left = '0';
-    target.style.top = '0';
-    target.style.width = '100%';
-    target.style.height = '100%';
-    target.style.maxHeight = 'none';
-    target.style.margin = '0';
-    target.style.transform = 'none';
-    target.style.opacity = '1';
-    target.style.boxShadow = 'none';
-    target.style.pointerEvents = 'none';
-    card.appendChild(target);
-    var dim = document.createElement('div');
-    dim.className = 'yb155-dim';
-    dim.style.cssText = 'position:absolute;left:0;top:0;right:0;bottom:0;background:#0b1512;opacity:0;pointer-events:none;';
-    card.appendChild(dim);
-    layer.appendChild(card);
-    return { card: card, dim: dim, rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height } };
-  }
-
-  function animateParallaxPair(mode, snap, liveEl, dur, done) {
-    if (activePageCleanup) { try { activePageCleanup(); } catch (e) {} activePageCleanup = null; }
-    if (!snap || !snap.layer) { if (done) done(); return; }
-    try { pageAnimating = true; } catch (e) {}
-    setPageAnimatingClass();
-    var D = dur || PAGE_DUR || 400;
-    var isPush = mode !== 'pop';
-    var W = vwWidth();
-    var under = pageUnderColor();
-    var layer = prepareStageLayer(snap);
-    layer.querySelectorAll(':scope > .yb155-page-card').forEach(function (n) { try { n.remove(); } catch (e) {} });
-    layer.querySelectorAll(':scope > .m-page-snap, :scope > .m145-page-dim').forEach(function (n) { try { n.remove(); } catch (e) {} });
-
-    var rectA = snap.rect || snap.clone.getBoundingClientRect();
-    /* 新页若已渲染（pushIntoFolder / popToFolder 等传入的是新路由后的 liveEl）直接克隆；手势等场景传什么克隆什么 */
-    var newClone = liveEl ? liveEl.cloneNode(true) : document.createElement('div');
-    if (liveEl) syncCloneState(liveEl, newClone);
-    var rectB = liveEl ? liveEl.getBoundingClientRect() : rectA;
-    if (!rectB || rectB.width < 20) rectB = rectA;
-
-    var oldCardWrap, newCardWrap;
-    if (isPush) {
-      /* push：旧页在下层左移 28% 视差并压暗；新页在上层从屏幕右缘整页推入 */
-      oldCardWrap = wrapStageCard(layer, snap.clone, rectA, 1, under, false, null);
-      newCardWrap = wrapStageCard(layer, null, rectB, 2, under, true, liveEl || snap.clone);
-    } else {
-      /* pop：当前页（要离开）在上层向右滑出；上级页（新克隆）在下层从 -28% 回位并由暗转亮 */
-      newCardWrap = wrapStageCard(layer, null, rectB, 1, under, false, liveEl || snap.clone);
-      oldCardWrap = wrapStageCard(layer, snap.clone, rectA, 2, under, true, null);
-    }
-
-    var prevVis = liveEl ? liveEl.style.visibility : '';
-    if (liveEl) liveEl.style.visibility = 'hidden';
-
-    var cleanFinished = false;
-    var anims = [];
-    var timer = 0;
-    var cleanup = function (immediate) {
-      if (cleanFinished) return;
-      cleanFinished = true;
-      window.clearTimeout(timer);
-      for (var i = 0; i < anims.length; i++) { try { anims[i].cancel(); } catch (e) {} }
-      if (liveEl) liveEl.style.visibility = prevVis;
-      try { layer.remove(); } catch (e) {}
-      pageAnimating = false;
-      try { document.body.classList.remove('m-page-animating'); } catch (e) {}
-      activePageCleanup = null;
-      if (!immediate && done) { try { done(); } catch (e) {} }
-    };
-    activePageCleanup = function () { cleanup(true); if (done) { try { done(); } catch (e) {} } };
-
-    var reduced = false;
-    try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-    if (reduced || typeof oldCardWrap.card.animate !== 'function') {
-      cleanup(false);
-      return;
-    }
-
-    var enterFromX = Math.max(1, W - rectB.left);
-    var exitToX = Math.max(1, W - rectA.left + 16);
-    /* 注：1.47 旧 m147-in 内部阶梯淡入已停用，改由本层整页视差推入接管，避免多层动画叠加卡顿 */
-    if (isPush) {
-      anims.push(oldCardWrap.card.animate([
-        { transform: 'translate3d(0px,0,0)' },
-        { transform: 'translate3d(' + Math.round(-0.28 * W) + 'px,0,0)' }
-      ], { duration: D, easing: PAGE_EASE, fill: 'both' }));
-      anims.push(newCardWrap.card.animate([
-        { transform: 'translate3d(' + Math.round(enterFromX) + 'px,0,0)' },
-        { transform: 'translate3d(0px,0,0)' }
-      ], { duration: D, easing: PAGE_EASE, fill: 'both' }));
-      anims.push(oldCardWrap.dim.animate([
-        { opacity: 0 }, { opacity: 0.24 }
-      ], { duration: D, easing: PAGE_EASE, fill: 'both' }));
-    } else {
-      anims.push(oldCardWrap.card.animate([
-        { transform: 'translate3d(0px,0,0)' },
-        { transform: 'translate3d(' + Math.round(exitToX) + 'px,0,0)' }
-      ], { duration: D, easing: PAGE_EASE, fill: 'both' }));
-      anims.push(newCardWrap.card.animate([
-        { transform: 'translate3d(' + Math.round(-0.28 * W) + 'px,0,0)' },
-        { transform: 'translate3d(0px,0,0)' }
-      ], { duration: D, easing: PAGE_EASE, fill: 'both' }));
-      anims.push(newCardWrap.dim.animate([
-        { opacity: 0.24 }, { opacity: 0 }
-      ], { duration: D, easing: PAGE_EASE, fill: 'both' }));
-    }
-
-    var left = anims.length;
-    var onOneDone = function () { left -= 1; if (left <= 0) cleanup(false); };
-    anims.forEach(function (a) {
-      a.onfinish = function () { onOneDone(); };
-    });
-    timer = window.setTimeout(function () { cleanup(false); }, D + 140);
-  }
-
-  function setPageAnimatingClass() {
-    document.body.classList.add('m-page-animating');
-  }
-
-  function finishPush(snap, liveEl, done) {
-    animateParallaxPair('push', snap, liveEl, PAGE_DUR, function () {
-      try { snap.layer.remove(); } catch (e) {}
-      if (done) done();
-    });
-  }
-
-  function finishPop(snap, liveEl, done) {
-    animateParallaxPair('pop', snap, liveEl, PAGE_DUR, function () {
-      try { snap.layer.remove(); } catch (e) {}
-      if (done) done();
-    });
-  }
-
-  /* 进入子归纳夹：旧列表左移出屏，新列表从右缘左移入场 */
-  function pushIntoFolder(folderId) {
+  var pushIntoFolder, pushIntoEditor, popToFolder, goBackInLibraryAnimated;
+  pushIntoFolder = function (folderId) {
     var h = window.__yb142;
-    if (!h || pageAnimating || !inLibraryView() || !mq.matches) {
-      if (h) h.navigateFolder(folderId);
-      return;
-    }
-    var editingNow = document.body.classList.contains('m-focus-editor');
-    var curEl = editingNow ? editorPanel : libraryPanel;
+    if (!h || !inLibraryView() || !mq.matches) { if (h) h.navigateFolder(folderId); return false; }
+    liveNavSeq156++;
+    try { suppressEditor = true; } catch (e) {}
     libScrollMem[libKeyForState()] = currentScrollY();
-    var snap = makePanelSnapshot(curEl);
-    if (!snap) { h.navigateFolder(folderId); return; }
-    suppressEditor = true;
     h.navigateFolder(folderId);
     sync();
     setScrollInstant(libScrollMem[libKeyForState()] || 0);
-    if (!libraryPanel) { snap.layer.remove(); return; }
-    finishPush(snap, libraryPanel, function () { sync(); });
-  }
+    runLiveSlide156(slideTargetLibrary(), Math.round(vwWidth() * 0.22));
+    return true;
+  };
 
-  /* 打开知识点 / 新建知识点：旧页面左移出屏，编辑页从右缘左移入场 */
-  function pushIntoEditor(action, focusTitle) {
+  pushIntoEditor = function (action, focusTitle) {
     var h = window.__yb142;
-    if (!h || pageAnimating || !inLibraryView() || !mq.matches) {
+    if (!h || !inLibraryView() || !mq.matches) {
       if (action) action();
       suppressEditor = false;
       sync();
-      if (focusTitle) window.setTimeout(function () { var ti = document.getElementById('titleInput'); if (ti) ti.focus(); }, 80);
-      return;
+      if (focusTitle) window.setTimeout(function () {
+        if (!document.body.classList.contains('m-editor-open')) return;
+        var ti = document.getElementById('titleInput'); if (ti) ti.focus();
+      }, 80);
+      return false;
     }
-    var editingNow = document.body.classList.contains('m-focus-editor');
-    var curEl = editingNow ? editorPanel : libraryPanel;
+    liveNavSeq156++;
+    var mySeq = liveNavSeq156;
     libScrollMem[libKeyForState()] = currentScrollY();
-    var snap = makePanelSnapshot(curEl);
-    if (!snap) { if (action) action(); suppressEditor = false; sync(); return; }
     if (action) action();
     suppressEditor = false;
     sync();
-    if (!editorPanel) { snap.layer.remove(); return; }
-    finishPush(snap, editorPanel, function () {
-      updateFloating();
-      if (focusTitle) window.setTimeout(function () {
-        var ti = document.getElementById('titleInput');
-        if (ti) { try { ti.focus(); } catch (e) {} }
-      }, 40);
-    });
-  }
+    setScrollInstant(0);
+    runLiveSlide156(slideTargetLibrary(), Math.round(vwWidth() * 0.22));
+    if (focusTitle) window.setTimeout(function () {
+      if (mySeq !== liveNavSeq156 || !document.body.classList.contains('m-editor-open')) return;
+      var ti = document.getElementById('titleInput');
+      if (ti) { try { ti.focus(); } catch (e) {} }
+    }, 40);
+    return true;
+  };
 
-  /* 面包屑 / 返回：旧页面右移出屏，上级页面从左缘右移入场 */
-  function popToFolder(folderId, direction) {
+  popToFolder = function (folderId, direction) {
     var h = window.__yb142;
     if (!h || !inLibraryView()) return false;
-    if (pageAnimating) return true;
+    liveNavSeq156++;
     var editingNow = document.body.classList.contains('m-focus-editor');
-    var curEl = editingNow ? editorPanel : libraryPanel;
     libScrollMem[libKeyForState()] = currentScrollY();
-    var snap = makePanelSnapshot(curEl);
-    if (!snap) {
-      suppressEditor = true;
-      h.navigateFolder(folderId || null);
-      sync();
-      setScrollInstant(libScrollMem[folderId ? 'folder:' + folderId : 'root'] || 0);
-      return true;
-    }
     suppressEditor = true;
-    if (editingNow) h.commitCurrentUnit();
+    if (editingNow) { try { h.commitCurrentUnit(); } catch (e) {} }
     h.navigateFolder(folderId || null);
     sync();
-    h.renderSidebar();
-    if (editingNow) {
-      try { h.purgeDraft(null); } catch (e) {}
-    }
-    setScrollInstant(libScrollMem[folderId ? 'folder:' + folderId : 'root'] || 0);
-    if (!libraryPanel) { snap.layer.remove(); return true; }
-    finishPop(snap, libraryPanel, function () { updateFloating(); });
+    try { h.renderSidebar(); } catch (e) {}
+    if (editingNow) { try { h.purgeDraft(null); } catch (e) {} }
+    var key = folderId ? ('folder:' + folderId) : 'root';
+    var y = libScrollMem[key] || 0;
+    setScrollInstant(y);
+    requestAnimationFrame(function () { setScrollInstant(y); });
+    runLiveSlide156(slideTargetLibrary(), -Math.round(vwWidth() * 0.18));
     return true;
-  }
+  };
 
-  /* 知识库返回上一级（带动画）：编辑页→列表，子夹→父级 */
-  function goBackInLibraryAnimated() {
-    if (!mq.matches || !inLibraryView() || pageAnimating) return false;
-    if (!canGoBackInLibrary()) return false;
+  goBackInLibraryAnimated = function () {
+    if (!mq.matches || !inLibraryView() || !canGoBackInLibrary()) return false;
     if (isMultiSelect()) {
       var cancel = document.querySelector('#bulkBar [data-bulk="cancel"]');
       if (cancel) cancel.click();
       return true;
     }
-    var editingNow = document.body.classList.contains('m-focus-editor');
-    if (editingNow) {
-      popToFolder(activeFolderId(), 'back');
-      return true;
+    if (document.body.classList.contains('m-focus-editor')) {
+      return popToFolder(activeFolderId(), 'back');
     }
     var fid = activeFolderId();
-    if (!fid) return false;
+    if (!fid) { suppressEditor = true; sync(); return false; }
     var h = window.__yb142;
     var f = h && h.getFolder ? h.getFolder(fid) : null;
     var parentId = f && f.parentId ? f.parentId : null;
-    popToFolder(parentId, 'back');
-    return true;
-  }
+    return popToFolder(parentId, 'back');
+  };
   goBackInLibrary = function () { return goBackInLibraryAnimated(); };
+  window.pushIntoFolder = pushIntoFolder;
+  window.pushIntoEditor = pushIntoEditor;
+  window.popToFolder = popToFolder;
+  window.goBackInLibraryAnimated = goBackInLibraryAnimated;
 
-  /* 1.42：「我的 → 设置」也采用左移入场 / 右移返回的平移转场 */
-  var settingsAnimating = false;
   function pushSettingsView() {
     var h = window.__yb142;
-    if (!h || !mq.matches || pageAnimating || settingsAnimating) { if (h) h.switchView('settings'); return; }
-    var prof = document.querySelector('#profileStage .profile-wrap');
-    var settingsStage = document.getElementById('settingsStage');
-    if (!prof || !settingsStage) { h.switchView('settings'); return; }
+    if (!h) return;
+    var curView = h.currentView ? h.currentView() : '';
+    if (curView === 'settings') return;
     libScrollMem['view:profile'] = currentScrollY();
-    var snap = makePanelSnapshot(prof, document.body);
-    if (!snap) { h.switchView('settings'); return; }
-    settingsAnimating = true;
-    try { h.switchView('settings'); } catch (e) {}
-    setScrollInstant(0);
-    var live = document.getElementById('settingsStage');
-    if (!live) { snap.layer.remove(); settingsAnimating = false; return; }
-    animateParallaxPair('push', snap, live, PAGE_DUR, function () {
-      try { snap.layer.remove(); } catch (e) {}
-      settingsAnimating = false;
-      document.body.classList.remove('m-page-animating');
-      updateFloating();
-    });
-  }
-  function popSettingsView() {
-    var h = window.__yb142;
-    if (!h || !mq.matches || pageAnimating || settingsAnimating) { if (h) h.switchView('profile'); return; }
-    var settingsStage = document.getElementById('settingsStage');
-    if (!settingsStage) { h.switchView('profile'); return; }
-    var snap = makePanelSnapshot(settingsStage, document.body);
-    if (!snap) { h.switchView('profile'); return; }
-    settingsAnimating = true;
-    try { h.switchView('profile'); } catch (e) {}
-    setScrollInstant(libScrollMem['view:profile'] || 0);
-    var live = document.querySelector('#profileStage .profile-wrap');
-    if (!live) { snap.layer.remove(); settingsAnimating = false; return; }
-    animateParallaxPair('pop', snap, live, PAGE_DUR, function () {
-      try { snap.layer.remove(); } catch (e) {}
-      settingsAnimating = false;
-      document.body.classList.remove('m-page-animating');
-      updateFloating();
+    var r;
+    try { r = h.switchView('settings'); } catch (e) { h.switchView('settings'); }
+    Promise.resolve(r).then(function () {
+      setScrollInstant(0);
+      runLiveSlide156(slideTargetSettings(), Math.round(vwWidth() * 0.22));
     });
   }
 
-  /* 1.42：抽背首页 → 答题卡 平移转场（从 reviewStage 内容切换，旧页快照左移、新卡从右缘左移入场） */
-  function beforeReviewPush() {
+  function popSettingsView() {
     var h = window.__yb142;
-    if (!mq.matches || pageAnimating || !h || h.currentView() !== 'review') return null;
-    var stage = document.getElementById('reviewStage');
-    var viewReview = document.getElementById('view-review');
-    if (!stage || !viewReview || viewReview.hidden) return null;
-    /* 只在抽背首页（landing）发起时做入场转场 */
-    var landing = stage.querySelector('.recall-hero');
-    var summary = stage.querySelector('.review-summary');
-    if (!landing && !summary) return null;
-    var snap = makePanelSnapshot(stage, viewReview);
-    if (!snap) return null;
-    return { snap: snap, w: vwWidth() };
-  }
-  function afterReviewPush(ctx) {
-    if (!ctx) return;
-    var h = window.__yb142;
-    var stage = document.getElementById('reviewStage');
-    var hasCard = !!(stage && (stage.querySelector('.session-shell') || stage.querySelector('.recall-card')));
-    if (!h || h.currentView() !== 'review' || !stage || !hasCard) {
-      try { ctx.snap.layer.remove(); } catch (e) {}
-      return;
-    }
-    animateParallaxPair('push', ctx.snap, stage, PAGE_DUR, function () {
-      try { ctx.snap.layer.remove(); } catch (e) {}
-      updateFloating();
-      scheduleFit();
+    if (!h) return;
+    if (h.currentView && h.currentView() === 'profile') return;
+    var r;
+    try { r = h.switchView('profile'); } catch (e) { h.switchView('profile'); }
+    var y = libScrollMem['view:profile'] || 0;
+    Promise.resolve(r).then(function () {
+      setScrollInstant(y);
+      requestAnimationFrame(function () { setScrollInstant(y); });
+      var pv = document.getElementById('view-profile');
+      if (pv && !pv.hidden) runLiveSlide156(pv, -Math.round(vwWidth() * 0.18));
     });
+  }
+
+  /* 抽背入口不再抓整页快照（杜绝进入答题卡时的闪白/由无变有），仅重置到顶部 */
+  function beforeReviewPush() { return null; }
+  function afterReviewPush() {
+    try { window.scrollTo({ top: 0, left: 0, behavior: 'instant' }); } catch (e) { try { window.scrollTo(0, 0); } catch (e2) {} }
+    scheduleFit();
+    return true;
   }
   window.__m142BeforeReviewPush = beforeReviewPush;
   window.__m142AfterReviewPush = afterReviewPush;
 
-  /* ---------- 1.42 左缘右滑返回：上下级双页跟手平移 + 松手速度/阈值完成或回弹 ---------- */
-  var edgeSwipe = null;
-  var EDGE_START_PX = 26;
-
+  /* 边缘左滑跟手返回：直接拖当前 live 视图容器本身（transform），无快照、可被打断 */
   function setupEdgeBack() {
-    document.addEventListener('touchstart', function (e) {
-      if (!mq.matches || !e.touches || e.touches.length !== 1) { edgeSwipe = null; return; }
-      if (pageAnimating || !inLibraryView() || !canGoBackInLibrary()) { edgeSwipe = null; return; }
+    if (window.__ybLiveEdgeBack156) return;
+    window.__ybLiveEdgeBack156 = true;
+    var edge = null;
+    docEl.addEventListener('touchstart', function (e) {
+      if (!mq.matches || !inLibraryView() || !canGoBackInLibrary()) return;
+      if (!e.touches || e.touches.length !== 1) return;
       var t = e.touches[0];
-      if (t.clientX > EDGE_START_PX) { edgeSwipe = null; return; }
-      if (e.target && e.target.closest && e.target.closest('.bar-chart')) { edgeSwipe = null; return; }
-      if (isMultiSelect()) { edgeSwipe = null; return; }
-      edgeSwipe = {
-        x: t.clientX, y: t.clientY, lastX: t.clientX, lastT: Date.now(),
-        started: false, cancelled: false, prep: null, boundary: 0, vx: 0
-      };
-    }, { capture: true, passive: true });
-
-    document.addEventListener('touchmove', function (e) {
-      var sw = edgeSwipe;
-      if (!sw || !e.touches || e.touches.length !== 1) return;
-      var t = e.touches[0];
-      var dx = t.clientX - sw.x;
-      var dy = t.clientY - sw.y;
-      if (!sw.started) {
-        if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 12) { edgeSwipe = null; return; }
-        if (dx < 6) return;
-        if (dx <= Math.abs(dy) * 1.1) return;
-        sw.started = true;
-        sw.prep = beginInteractiveBack();
-        if (!sw.prep) { edgeSwipe = null; return; }
-        sw.lastX = t.clientX; sw.lastT = Date.now();
+      if (t.clientX > 36) return;
+      var tag = (e.target && e.target.tagName) || '';
+      if (/INPUT|TEXTAREA|SELECT/i.test(tag)) return;
+      edge = { id: t.identifier, x0: t.clientX, y0: t.clientY, dx: 0, t0: performance.now(), active: false };
+    }, { passive: true, capture: true });
+    docEl.addEventListener('touchmove', function (e) {
+      if (!edge || !e.touches || !e.touches.length) return;
+      var t = null;
+      for (var i = 0; i < e.touches.length; i++) if (e.touches[i].identifier === edge.id) t = e.touches[i];
+      if (!t) return;
+      var dx = t.clientX - edge.x0, dy = t.clientY - edge.y0;
+      if (!edge.active) {
+        if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { edge = null; return; }
+        if (dx > 10 && dx > Math.abs(dy) * 1.2) {
+          edge.active = true;
+          var el0 = slideTargetLibrary();
+          var prev = el0 && liveSlideAnims156.get(el0);
+          if (prev) { try { prev.cancel(); } catch (er) {} liveSlideAnims156.delete(el0); }
+        } else return;
       }
-      if (e.cancelable) e.preventDefault();
-      var now = Date.now();
-      var dt = now - sw.lastT;
-      if (dt > 0) {
-        var inst = (t.clientX - sw.lastX) / dt;
-        sw.vx = sw.vx * 0.55 + inst * 0.45;
-        sw.lastX = t.clientX; sw.lastT = now;
-      }
-      var w = sw.prep.w || vwWidth();
-      var boundary = Math.max(0, Math.min(w, t.clientX));
-      sw.boundary = boundary;
-      /* 1.55：当前页快照跟手右移，上级页恒不透明从 -28% 视差归位，压暗层同步减淡 */
-      var moveX = Math.max(0, boundary - 18);
-      var w2 = sw.prep.w || vwWidth();
-      var progMove = Math.max(0, Math.min(1, moveX / Math.max(1, w2)));
-      sw.prep.lastMoveX = moveX;
-      if (sw.prep.topWrap) {
-        sw.prep.topWrap.card.style.transform = 'translate3d(' + moveX + 'px,0,0)';
-      } else {
-        sw.prep.snap.clone.style.transform = 'translate3d(' + moveX + 'px,0,0)';
-      }
-      if (sw.prep.liveEl) {
-        sw.prep.liveEl.style.transform = 'translate3d(' + Math.round(-0.28 * w2 * (1 - progMove)) + 'px,0,0)';
-        sw.prep.liveEl.style.opacity = '1';
-      }
-      if (sw.prep.dim) sw.prep.dim.style.opacity = String((0.24 * (1 - progMove)).toFixed(3));
-    }, { capture: true, passive: false });
-
-    function finishSwipe(e, cancelled) {
-      var sw = edgeSwipe;
-      edgeSwipe = null;
-      if (!sw || !sw.started || !sw.prep) return;
-      var prep = sw.prep;
-      var w = prep.w || vwWidth();
-      var t = (e && e.changedTouches && e.changedTouches[0]) || null;
-      var now = Date.now();
-      var dt = Math.max(1, now - sw.lastT);
-      var vx = cancelled ? 0 : (t ? (t.clientX - sw.lastX) / dt : 0);
-      var velocity = Math.max(sw.vx || 0, vx || 0);
-      var topCard = prep.topWrap ? prep.topWrap.card : prep.snap.clone;
-      var curMoveX = typeof prep.lastMoveX === 'number' ? prep.lastMoveX : Math.max(0, (sw.boundary || 0) - 18);
-      var boundary = curMoveX + 18;
-      var prog = Math.max(0, Math.min(1, curMoveX / Math.max(1, w)));
-      /* 1.55：位移超 96px 或速度超 0.45px/ms 完成；收尾时长按剩余距离 200–340ms 自适应，无半透明闪烁 */
-      var shouldComplete = !cancelled && (curMoveX > 96 || (velocity > 0.45 && curMoveX > 28));
-      var canAnimate = typeof topCard.animate === 'function';
-
-      var runPair = function (topFrom, topTo, liveFrom, liveTo, dimFrom, dimTo, dur, onDone) {
-        var anims = [];
-        var finished = false;
-        var timer = 0;
-        var finishOnce = function () {
-          if (finished) return;
-          finished = true;
-          window.clearTimeout(timer);
-          anims.forEach(function (a) { try { a.cancel(); } catch (err) {} });
-          onDone();
-        };
-        if (!canAnimate || typeof prep.liveEl.animate !== 'function') { finishOnce(); return; }
-        var a1 = topCard.animate([
-          { transform: 'translate3d(' + Math.round(topFrom) + 'px,0,0)' },
-          { transform: 'translate3d(' + Math.round(topTo) + 'px,0,0)' }
-        ], { duration: dur, easing: PAGE_EASE, fill: 'both' });
-        var a2 = prep.liveEl.animate([
-          { transform: 'translate3d(' + Math.round(liveFrom) + 'px,0,0)' },
-          { transform: 'translate3d(' + Math.round(liveTo) + 'px,0,0)' }
-        ], { duration: dur, easing: PAGE_EASE, fill: 'both' });
-        anims.push(a1, a2);
-        if (prep.dim) anims.push(prep.dim.animate([{ opacity: dimFrom }, { opacity: dimTo }], { duration: dur, easing: PAGE_EASE, fill: 'both' }));
-        var left = anims.length;
-        var tick = function () { left -= 1; if (left <= 0) finishOnce(); };
-        anims.forEach(function (a) { a.onfinish = tick; });
-        timer = window.setTimeout(finishOnce, dur + 120);
-      };
-
-      if (shouldComplete) {
-        var endC = function () {
-          try { if (prep.topWrap) prep.topWrap.dim.style.opacity = '0'; } catch (err) {}
-          document.body.classList.remove('m-page-swiping', 'm-page-animating');
-          /* 先恢复上级页真身并清理临时装饰，再撤快照舞台；此刻当前页卡片已在屏幕外，零闪跳 */
-          if (prep.liveEl) { try { prep.liveEl.style.transform = 'translate3d(0px,0,0)'; prep.liveEl.style.opacity = '1'; } catch (err) {} }
-          if (prep.finalize) { try { prep.finalize(); } catch (err) {} }
-          if (prep.cleanupLiveDecor) { try { prep.cleanupLiveDecor(); } catch (err) {} }
-          try { prep.snap.layer.remove(); } catch (err) {}
-          updateFloating();
-        };
-        var durC = Math.max(200, Math.min(340, Math.round(360 - 200 * prog)));
-        runPair(curMoveX, w - prep.snap.rect.left + 16, -0.28 * w * (1 - prog), 0, 0.24 * (1 - prog), 0, durC, endC);
-      } else {
-        var endB = function () {
-          document.body.classList.remove('m-page-swiping');
-          /* cardA 在 translateX(0) 完全不透明盖住视口时先恢复真身与清理装饰，最后再撤舞台，避免任何露底 */
-          if (prep.cleanupLiveDecor) { try { prep.cleanupLiveDecor(); } catch (err) {} }
-          if (prep.restore) { try { prep.restore(); } catch (err) {} }
-          try { prep.snap.layer.remove(); } catch (err) {}
-          updateFloating();
-        };
-        runPair(curMoveX, 0, -0.28 * w * (1 - prog), -0.28 * w, 0.24 * (1 - prog), 0.24, 240, endB);
+      edge.dx = Math.max(0, dx);
+      var el = slideTargetLibrary();
+      if (el && edge.active) el.style.transform = 'translate3d(' + edge.dx.toFixed(1) + 'px,0,0)';
+    }, { passive: true, capture: true });
+    function endEdge() {
+      if (!edge) return;
+      var el = slideTargetLibrary();
+      var startX = edge.active ? edge.dx : 0;
+      if (el) el.style.transform = '';
+      var dt = Math.max(16, performance.now() - edge.t0);
+      var vx = edge.dx / dt;
+      var go = edge.active && (edge.dx > vwWidth() * 0.26 || (edge.dx > 48 && vx > 0.5));
+      edge = null;
+      if (go) {
+        goBackInLibraryAnimated();
+        if (el) runLiveSlide156(el, 0, startX);
+      } else if (startX > 0 && el) {
+        runLiveSlide156(el, 0, startX);
       }
     }
-    document.addEventListener('touchend', function (e) { finishSwipe(e, false); }, { capture: true, passive: true });
-    document.addEventListener('touchcancel', function (e) { finishSwipe(e, true); }, { capture: true, passive: true });
-  }
-
-  function beginInteractiveBack() {
-    var h = window.__yb142;
-    if (!h || pageAnimating || !inLibraryView() || !canGoBackInLibrary()) return null;
-    var editingNow = document.body.classList.contains('m-focus-editor');
-    var curEl = editingNow ? editorPanel : libraryPanel;
-    var childKey = libKeyForState();
-    var childScroll = currentScrollY();
-    libScrollMem[childKey] = childScroll;
-    var snap = makePanelSnapshot(curEl);
-    if (!snap) return null;
-    var restore = null;
-    var finalize = null;
-    var parentKey = null;
-    if (editingNow) {
-      h.commitCurrentUnit();
-      var parentFolder = activeFolderId();
-      parentKey = parentFolder ? 'folder:' + parentFolder : 'root';
-      suppressEditor = true;
-      sync();
-      h.renderSidebar();
-      h.updateHeader();
-      setScrollInstant(libScrollMem[parentKey] || 0);
-      restore = function () {
-        suppressEditor = false;
-        sync();
-        h.renderSidebar();
-        setScrollInstant(childScroll);
-        updateFloating();
-      };
-      finalize = function () {
-        try { h.purgeDraft(null); } catch (e) {}
-        h.renderSidebar();
-        sync();
-        updateFloating();
-      };
-    } else {
-      var childFolderId = activeFolderId();
-      var f = h.getFolder ? h.getFolder(childFolderId) : null;
-      var parentId = f && f.parentId ? f.parentId : null;
-      parentKey = parentId ? 'folder:' + parentId : 'root';
-      h.navigateFolder(parentId || null);
-      suppressEditor = true;
-      sync();
-      setScrollInstant(libScrollMem[parentKey] || 0);
-      restore = function () {
-        h.navigateFolder(childFolderId);
-        suppressEditor = true;
-        sync();
-        setScrollInstant(childScroll);
-        updateFloating();
-      };
-      finalize = function () {
-        sync();
-        updateFloating();
-      };
-    }
-    var liveTarget = libraryPanel || curEl;
-    if (!liveTarget) {
-      try { snap.layer.remove(); } catch (e) {}
-      if (restore) restore();
-      return null;
-    }
-    document.body.classList.add('m-page-swiping', 'm-page-animating');
-    var w = vwWidth();
-    var underColor = pageUnderColor();
-    prepareStageLayer(snap);
-    /* 上层当前页卡片（可跟手右移） */
-    var topWrap = wrapStageCard(snap.layer, snap.clone, snap.rect, 2, underColor, true, null);
-    /* 下层上级页真身：加 z-index:-1 实色底衬（liveTarget 带 transform 形成 stacking context）和顶部压暗遮罩 */
-    var underlay = document.createElement('div');
-    underlay.className = 'yb155-gesture-underlay';
-    underlay.style.cssText = 'position:absolute;left:-40px;right:-40px;top:-60px;bottom:-80px;z-index:-1;pointer-events:none;background:' + underColor + ';';
-    liveTarget.appendChild(underlay);
-    var dim = document.createElement('div');
-    dim.className = 'yb155-gesture-dim';
-    dim.style.cssText = 'position:absolute;left:-40px;right:-40px;top:-60px;bottom:-80px;z-index:9999;pointer-events:none;background:#0b1512;opacity:0.24;';
-    liveTarget.appendChild(dim);
-
-    liveTarget.style.transition = 'none';
-    liveTarget.style.willChange = 'transform';
-    liveTarget.style.opacity = '1';
-    liveTarget.style.transform = 'translate3d(' + Math.round(-0.28 * w) + 'px,0,0)';
-    topWrap.card.style.transform = 'translate3d(0px,0,0)';
-    topWrap.dim.style.opacity = '0';
-
-    var cleanupLiveDecor = function () {
-      try { underlay.remove(); } catch (e) {}
-      try { dim.remove(); } catch (e) {}
-      try {
-        liveTarget.style.transform = '';
-        liveTarget.style.opacity = '';
-        liveTarget.style.willChange = '';
-        liveTarget.style.transition = '';
-      } catch (e) {}
-    };
-
-    return {
-      snap: snap,
-      topWrap: topWrap,
-      dim: dim,
-      underlay: underlay,
-      cleanupLiveDecor: cleanupLiveDecor,
-      liveEl: liveTarget,
-      w: w,
-      editingNow: editingNow,
-      childKey: childKey,
-      childScroll: childScroll,
-      restore: restore,
-      finalize: function () {
-        document.body.classList.remove('m-page-animating');
-        if (finalize) finalize();
-      }
-    };
+    docEl.addEventListener('touchend', endEdge, { passive: true, capture: true });
+    docEl.addEventListener('touchcancel', endEdge, { passive: true, capture: true });
   }
 
   /* ---------- 1.38 备份合并导入：接管 #importFile，保留现有内容只追加新内容 ---------- */
@@ -33478,12 +33773,15 @@ renderSettings = function () {
         var t = e.target;
         var chip = t && t.closest ? t.closest('[data-cloze],[data-flip]') : null;
         if (!chip || !editor.contains(chip)) return;
-        if (e.cancelable) e.preventDefault();
+        /* 1.56：touchstart 绝不 preventDefault（否则浏览器直接取消原生滚动手势），点按/滑动分离 */
         tStart = { x: e.touches[0].clientX, y: e.touches[0].clientY, chip: chip, moved: false };
-      }, { capture: true, passive: false });
+      }, { capture: true, passive: true });
       editor.addEventListener('touchmove', function (e) {
         if (!tStart || !e.touches || !e.touches.length) return;
-        if (Math.abs(e.touches[0].clientX - tStart.x) > 12 || Math.abs(e.touches[0].clientY - tStart.y) > 12) tStart.moved = true;
+        if (Math.hypot(e.touches[0].clientX - tStart.x, e.touches[0].clientY - tStart.y) > 8) {
+          tStart.moved = true;
+          if (chipBubbleState.open) closeChipBubble();
+        }
       }, { capture: true, passive: true });
       editor.addEventListener('touchend', function (e) {
         if (!tStart) return;
@@ -34147,7 +34445,10 @@ renderSettings = function () {
   /* ---------- 抽背卡高度：让正文滚动、按钮常驻 ---------- */
   function fitReviewCard() {
     rafId = 0;
-    if (!mq.matches) { docEl.style.removeProperty('--m-card-max'); return; }
+    if (!mq.matches || document.body.classList.contains('v154-review-session')) {
+      docEl.style.removeProperty('--m-card-max');
+      return;
+    }
     var card = reviewStage && reviewStage.querySelector('.recall-card');
     if (!card) { docEl.style.removeProperty('--m-card-max'); return; }
 
