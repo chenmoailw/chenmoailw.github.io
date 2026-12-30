@@ -1,0 +1,232 @@
+diff --git a/mobile-src/build/transform.js b/mobile-src/build/transform.js
+index 2d43f8c..e4291dd 100644
+--- a/mobile-src/build/transform.js
++++ b/mobile-src/build/transform.js
+@@ -31,107 +31,135 @@ function get(url, depth = 0) {
+ 
+ const BRIEF_SECTION = `
+-医背 · AI 工作必读（1.54 · 当前版本）
+-最后更新：2026-12-26 ｜ 形态：单文件 PWA + 可离线重建源码 + iOS WebView 壳
+-读取方式：搜索 AI_WORK_BRIEF，或读取 #ai-work-brief 的 textContent。完整交接说明见包内 AI_HANDOFF.md / README.md。
+-
+-一、硬规则（先理解 → 提可选方案 → 用户选定 → 自主执行）
+-- 收到优化/修改清单，先理解真实需求、可行性与冲突；如存在会改变做法或视觉方向的关键选择，必须先用「选择题 + 推荐方案」向用户提问（1–4 题，每题 2–4 个具体选项，标明推荐项与后果），等用户选定后再动手。
+-- 用户选定后自主执行到底，不再逐项重复确认，也不再套用旧的预审推进机制；减少用户盯进度的频率，只在关键里程碑、异常或完成时汇报。
+-- 做不到或无法在本机验证的，必须直说原因与边界，不伪造可行性；涉及删除数据、扩大范围、增加费用、不可逆改动、对外发布/账号权限等高风险操作，仍须停下确认。
+-- 新增主题/大改版：先理解用户要的是完整 UI 重设计（背景、卡片、按钮、导航、弹窗、图标质感都要有区分度），不是只换配色；按用户选定方向实现后，出真实截图/动图供验收。
+-- 改动前先读本段与实际代码，不凭记忆猜锚点；改完必须真实运行验证、无报错、不破坏既有功能；同步更新本段与版本号。
+-- 版本规则：每次优化迭代版本号默认 +0.01（如 1.53 → 1.54 → 1.55），除非用户明确注明“不需要改变版本号/原地优化”；改版本号时标题、V 版本、sw.js 缓存名、manifest 版本需同步。
+-- 保留用户数据：不清 localStorage、不重置回收站/备份；不要建议用户清除网站数据（会丢知识点）。
+-- IPA 本地数据备份轮换（2026-12-25 起）：每次优化或调整应用前，必须先备份 iPhone 上医背 IPA 的本地数据（App 数据容器，至少含 WebKit LocalStorage 中的 yibei_v1_state、备忘录及设置等）；只保留最新一份：下一次优化或更新开始时，先删除上一份备份，再备份当前最新数据，如此循环。清理的只能是旧备份文件，严禁删除手机里的应用数据或清空 localStorage。
+-
+-二、1.54 改了什么（当前版本）
+-- 知识点图标：删除 24 枚随机徽章与知识点编码显示；知识库列表默认留空，只有手动选过图标才显示。编辑页归纳夹选择栏新增「图标」按钮，可选 5 种轮廓图标（药物胶囊 / 翻开的书 / 大脑线条 / 清单 / 电脑）或「不显示图标」；图标基色跟随父归纳夹颜色；unit.icon 由 normalizeUnit 保留并随知识库数据保存；切换归纳夹后图标与颜色实时同步。
+-- 未设题红字：知识库列表里未设题（无挖空且无翻面）知识点的标题显示为主题安全红色（夜间为亮红），编辑时随内容实时更新。
+-- 版本：1.53 → 1.54，iOS build 207 → 208。
+-- 1.54 方案总览：解决 IPA 越用越卡与本地存储不足、抽背普通/快速双模式与上一题、待办双筛选、灵动岛 T-5 规则与防重叠、原生相机与备忘录语音、图标必选与图片悬浮组。
+-- 流畅度与存储（重中之重）：结构化数据（state 拆成 meta/units/folders/history/trash + 备忘录）写入 IndexedDB（yibei_main_154，结构化克隆增量保存，防抖 220ms，切后台立即 flush）；若 iOS 自定义 scheme 不支持 IndexedDB，自动使用原生文件存储桥 yibeiStorage（WKScriptMessageHandlerWithReply，存 Application Support/YibeiStore，无 5MB 配额）。图片与画板统一 Blob 入 media 库，正文 HTML 只存 yibei-media:<id> + data-media-id 令牌，sanitizeHtml 已放行；显示时由 storage154.js 映射为 blob: URL 回填。一次性迁移：写库→回读校验条数→通过后才移除 localStorage 的 yibei_v1_state 与 yibei_v2_memo_v1（迁移前经 yibeiDataBackup 在原生侧写迁移前快照，只留最新一份）；原生侧启动按版本轮换备份 WebKit 网站数据，先删上一份再写新备份（DataBackup154.swift），严禁清空手机数据。
+-- 切换与渲染去重：switchView 只剩 hook154 中唯一一层包装（原 HOOK_139/145/148/149/151/152 的六层包装已移除，改挂 __v154BeforeView/__v154AfterView 钩子）；hook145 滚动恢复改为直接引用元素不再逐个 querySelector；非知识库页不调 renderSidebar()；切 Tab 取消平滑滚动；theme143/theme144 的全局 characterData 监听改为有限次数延时执行；滚动公告去掉 120ms setInterval 双驱动；底栏 backdrop-filter 降模糊、果冻只动 transform 与预渲染高光位移；上下级/切页过渡只做 transform/opacity 合成动画并尊重 prefers-reduced-motion。
+-- 抽背：顶栏新增「模式」按钮弹窗：普通抽背（保留原对错反馈与 2 秒自动跳转）与快速抽背（无对错震动/彩带特效、无 900ms 自动收束、无 2 秒跳转、不打断确认弹窗，只手动点下一题）；两种模式均有「上一题/下一题」条，回到已答题恢复当时填答/翻面状态且只读，不重复累加 reviewCount/history。模式偏好记于 localStorage yibei_v154_review_mode。
+-- 待办与灵动岛：备忘录待办筛选只保留「未完成」「已完成」（默认未完成，取消全部待办）；灵动岛只显示「未完成、设提醒、且 now >= due - 5分钟」的待办，多条取最早到期，离开窗口即关闭；原生 LiveActivityController 按 T-5 过滤并配 Timer 在 T-5 边界刷新；灵动岛展开态 leading 只放小图标、trailing 只放一个 15pt 状态小图标、文字与到期胶囊收进 bottom 单行限宽，底部橙条精简为「共 N 项 · HH:mm」，不再与灵动岛自身交叠。
+-- 原生新能力：相机改走 yibeiCamera 原生桥（UIImagePickerController 系统相机预览，原生压缩 JPEG 回传网页存媒体库；删除 WKUIDelegate 的 runOpenPanelWith 强制 PHPicker 覆写，恢复系统原生文件选择，不再把拍照/JSON导入都强塞进相册）；备忘录新增 yibeiSpeech 原生语音识别（SFSpeechRecognizer 中文，支持实时听写入光标与语音条转文字）与 yibeiAudio 原生录音播放（AVAudioRecorder/AVAudioPlayer 存 .m4a，mediaId 引用），Info.plist 加麦克风与语音识别权限说明，WebView 实现 requestMediaCapturePermission 供网页降级。所有原生新桥接缺失时网页端优雅降级，绝不白屏。
+-- 图标与编辑交互：新建知识点（含新建下级）第一步强制弹图标选择面板（5 个轮廓图标，无「不显示图标」，此步不拉键盘、不建草稿），选定才进编辑页；旧无图标知识点正常查看抽背不阻塞，编辑时可补选；旧图标编辑弹窗同样去掉「不显示图标」。
+-- 悬浮交互：备忘录 textarea 点击任意处，在光标紧邻处弹「选取」胶囊，点击后按句自动选中文本并浮出微调组（往前加/往后加/缩小/整段/完成），不抢焦点不干扰键盘；知识点编辑页点击正文图片（hook151 旧拦截已加 __yb154ImgCapture 开关让位），在点击位置紧邻处弹出「放大图片 / 设为或取消翻面 / 删除图片」悬浮组，删除走轻确认并增量保存，放大用非输入遮罩且打开前 blur 当前焦点，不拉键盘；备份导出会把媒体令牌还原为内嵌 base64 以保证可移植。
+-- 登录弹窗：移动端从贴顶改为垂直居中（兼容安全区、限高可滚动）。
+-- 导航果冻：非经典主题（静笺 / 青岚 / 极光 / 手账）选中 nav-pill 轮廓统一为经典胶囊圆角，保留各主题原颜色、材质、图标层、高光与 WAAPI 果冻动画。
+-- 我的信息：我的页“我的信息”行改为可点击（静笺主题不再被隐藏规则吃掉），进入二级页“我的信息”：可换头像（点击头像选图，canvas 居中裁 256×256 JPEG 压缩后存本机）、改昵称（≤24 字，不改登录账号）、个性签名（≤30 字）、查看账号、等级（1.53 固定 Lv.1 = 1★；星星/月亮/太阳/皇冠 4 进 1，window.__ybV152.levelParts 可测，后续再接学习经验）、会员小图标与会员中心入口；未登录时用本机访客档案 yibei_v152_guest_profile，登录后写入本机账号对象；我的页头像与昵称同步更新。
+-- 到期清单：抽背页到期清单只显示前 3 条，下方新增主题风格「查看更多 · 共 N 项」按钮；点开主题色弹窗滚动查看全部到期知识点，关闭回到原位。
+-- 删除抽背结算卡：错误与全对结算卡都不再显示（#unitResult 清空隐藏），保留顶部鼓励条、全对彩带、2 秒自动进入下一题/总结与 toast。
+-- 数字角标：除“题数”文字胶囊外，所有数字角标（导航、归纳夹、未设题、备忘待办等）统一放右上角（原左上角全部改右上）。
+-- 未来 14 天：柱状图数字放大加粗（约 12.5–13px、900 字重，主题色，夜间高对比金色），不加圆章/底色；知识点安排滚动修复：setInterval + rAF 双驱动、重新挂载前移除旧克隆、切回统计/数据更新强制重启、触屏不暂停（鼠标移入仍暂停）。
+-- 版本：1.52 → 1.53，iOS build 206 → 207；iPhone 本轮未连接，iOS 侧先改代码，真机安装/备份轮换待下次连接（按规则先删旧备份再备份当前数据）。
+-
+-三、1.53 改了什么（上一版要点）
+-- 知识点 5 种轮廓自选图标跟随归纳夹基色；未设题标题主题红字；灵动岛设置卡与 pendingTodoItems152；我的信息二级页（头像/昵称/签名/等级/会员）与 yibei_v152_guest_profile；到期清单只显示 3 条 + 查看更多弹窗；删除抽背结算卡改 2 秒流转；数字角标统一右上角；14 天数字与滚动重启修复；版本 1.52 → 1.53（build 206 → 207）。
+-
+-四、1.52 改了什么（历史）
+-- 待办提醒绑定灵动岛：待办设提醒并到期仍未完成时显示标题与到期时间；多条到期只显示最早一条；完成/删除/清提醒后切换下一条或立即关闭。1.53 起取消“无到期待办显示空闲图标”，改为只显示未完成且设提醒的待办，全部完成即关闭。
+-- iOS 限制：Live Activity 只能由 App 前台发起或更新，App 完全在后台时不能准点拉起；到点由系统本地通知提醒，点通知或回到医背后立即同步到灵动岛。活跃约 8 小时 / 锁屏最多约 12 小时，超时回 App 自动重新同步。
+-- 网页桥接消息 yibeiTodoNotify 携带 items/due 与 liveOnly；前台到点只刷新灵动岛，不重排尚未触发的本地通知。
+-
+-四、1.51 改了什么（更早）
+-- 知识点编码只作内部识别：编辑器编号、复习档案排期编号全部隐藏；知识库卡片前的编码换成 24 枚（6 外形 × 4 配色）精致徽章，按知识点固定映射、不重排；抽背/复习档案不显示徽章。
+-- 三级上下级补全：使用下级后回车新行继续继承同级（1.50 已有）；行首退格一次退回一整级（2 个全角空格），行中退格不误退；最多 3 级不变。
+-- 正文图片点击放大：编辑页、抽背、翻面卡、答案富文本里的图片均可打开全屏放大层，支持双指缩放、双击放大/还原、拖拽、滚轮与关闭；编辑页可一键转「设为翻面卡 / 管理翻面」。
+-- 未设题定位：挖空和翻面都没有才算未设题；知识库导航键左上角显示全库未设题总数（变返回键也显示），每个包含未设题点的祖先归纳夹图标左上角显示递归累计数；当前归纳夹卡片与回收站不显示，0 隐藏，随编辑实时刷新。
+-- 复习通知修复：iOS 原生在 WebView 就绪后重发权限/排期状态，首次授权后可正常排未来 30 天本地通知；已授权时设置页提供「5 秒后测试通知」；前后台自动重排，每日保底提醒（当日无到期也会提醒可提前复习）。
+-- 挖空跳过标点：选中一段文字时只挖中文/英文/数字（含希腊字母、拉丁扩展），标点、空格、换行保留在正文；长选区拆成多处纯文字挖空。
+-- 备忘录增强：有待办未完成时，底部导航「备忘」键左上角显示未完成数量角标；经典/手账主题的备忘录选中果冻图标改为与其他导航一致的一体圆章 blob 造型；备忘录返回/删除按钮固定悬浮在屏幕左上/右上角，不随键盘与弹层移动。
+-- 点击挖空/翻面（未选文字）不改变键盘状态：编辑区保持可编辑、工具栏按钮不再抢焦点，键盘开着继续开、关着仍关；已选文字直接转换也不主动收键盘。
+-- 极光/静笺/青岚主题导航独立重做（非只换色）：静笺=宣纸书签页签+罗盘墨线+朱砂点；青岚=青玉云岛+云朵/水波纹+青玉果冻；极光=星环玻璃 Dock+极光弧/流动光带+环绕星点；三套图标层、选中浮起果冻动画、容器与角标样式均不同。
+-- 字体颜色按钮 A：色板选色、恢复默认、清除格式或移动光标后，按钮上的 A 与下划线颜色实时同步为当前文字颜色。
+-- 抽背导航角标上移到图标右上外侧，不再遮挡图标。
+-- 设置新增「灵动岛显示」：iOS 16.2+ 通过 Live Activity 在灵动岛实时显示应用图标（最大化/最小化均由系统提供）；关闭立即结束。系统限制：仅前台可发起，活跃约 8 小时/锁屏最多约 12 小时，展开收起由用户/系统控制；免费签名带 Widget Extension 有安装兼容风险。
+-
+-五、源码入口
+-- 生成链：build/base-1.33.html → build/transform.js 的 patchMobile() → 注入 CSS mobile + theme143..151 + theme152；JS mobile + theme143..147.js；boot() 前注入 hook137…hook152 + hook154（唯一 switchView 包装）；head 内联 src/storage154.js，CSS 追加 theme154.css。禁止直接改生成后的 index.html。
+-- 1.51 新增：src/theme151.css（三主题导航艺术层/徽章/图片放大层/备忘录悬浮按钮/灵动岛卡片）、src/hook151.js（14 项行为）、src/mobile.js（挖空/翻面保持键盘焦点与可编辑）；同时改 hook149.js（30 天通知与测试通知按钮、排期表去编号）与 iOS YibeiLiveWidget 扩展。
+-- 1.52 新增：src/hook149.js 增加 dueTodoItems / liveOnly；src/hook151.js 更新灵动岛设置卡文案与状态；iOS LiveActivityController / WebViewController / YibeiLiveAttributes / YibeiLiveWidget 支持待办到期内容，版本 1.52 build 206。
+-- 1.53 新增：src/theme152.css（知识点图标/未设题红字/登录居中/胶囊导航/角标右上/我的信息/到期弹窗/14 天数字/结算卡隐藏）、src/hook152.js（图标选择、未设题红字、灵动岛设置卡、我的信息、到期清单 3 条与弹窗、结算卡清除、ticker 修复）；iOS 侧同步改 LiveActivityController / WebViewController / YibeiLiveAttributes / YibeiLiveWidget（pending 待办卡片、无待办关闭、WKUIDelegate 文件选择）并把版本升到 1.53 build 207。
+-- 我的信息与访客档案：本机账号键 yibei_v131_users 的用户对象新增 nickname / signature / avatar（不改 username/password）；未登录访客用 yibei_v152_guest_profile；等级 1.53 固定 Lv.1，4 星→1 月→1 日→1 冠。
+-- 数据键：state=yibei_v1_state（schema 3，新增 settings.liveActivityEnabled）、unit.icon（1.53 新增，normalizeUnit 保留）、外观=yibei_v147_style（theme 可为 folio/qinglan/classic/aurora/paper）、备忘录=yibei_v2_memo_v1、待办提醒=yibei_v149_todo_reminders_v1、键盘锁、开机图等保留。
+-- 发布：网页源码在 chenmoailw/chenmoailw.github.io（根目录成品 + mobile-src/ 源码），推 main 触发 Actions 重建并发布 GitHub Pages（https://chenmoailw.github.io/）。iOS 源码在 chenmoailw/yibei-ios，改 Swift/Info.plist 后推 main 触发 build-ipa（未签名，约 6.5 分钟），Release 产出 yibei-<版本>-ios-unsigned.ipa。
+-
+-六、已知验收与注意
+-- 五套主题 × 日夜 = 10 种外观都需检查对比度与功能；主题是完整 UI 设计差异，不是只换配色。
+-- 上下级只针对正文行，标题行不参与缩进；列表项（ul/ol）保留原列表逻辑；第 3 级禁用「下级」、第 1 级禁用「上级」。
+-- 实时观测台运行在原 Windows 本地，云电脑无法访问其回环端口；在云端开发时以真实运行截图、录屏/动图、自动化回归结果交付，不伪造 Live 更新。
+-- Windows 无法签名或真机验证 iPhone：相机拉起、iOS 本地通知、灵动岛显示、实时活动权限与签名安装等原生行为，必须在 iPhone 上授权后复核；本机只能回归网页端流程与静态检查。
+-- 网页端不关闭页面时可触发浏览器通知/应用内提示；关闭页面后只有 iOS IPA 的原生本地通知能提醒。
+-- 新增组件需复检五主题 × 日夜对比度，不破坏 1.48/1.49/1.50 的 FSRS、评分、主题、上下级、图片、提醒与备忘录功能；无 console/page error。iOS 16.2+ 灵动岛依赖系统 Live Activity；免费 Apple ID 签名含扩展的 IPA 若安装失败请保留旧版回退。
++医背 · AI 工作必读（基线 1.55 · PWA + iOS WebView）
++读取：#ai-work-brief 的 textContent（无 __YIBEI_AI_BRIEF__）；源：build/transform.js 的 BRIEF_SECTION。
++约定：搜「【编号】」只命中标题行一次，只读该段；交叉引用写 →编号。base=build/base-1.33.html；transform/verify 在 build/；未标目录的 js/css 均在 src/。函数锚点省略数字后缀，按子串搜即中。
++
++【目录】速查（R 规则｜M CRUD｜C 版本｜D 数据｜B 原生｜P 构建验收）
++R1–R6 协作/备份轮换/版本/改码/性能验证/迁移 ｜ C 版本索引 ｜ D1–D4 键名/字段白名单/保存链/导出
++M01 编辑器｜M02 图标未设题｜M03 抽背FSRS｜M04 存储媒体库｜M05 备忘语音｜M06 灵动岛通知｜M07 果冻切页｜M08 图片拍照｜M09 主题角标｜M10 我的信息
++B1–B3 原生文件/桥表/禁回退 ｜ P1–P4 构建/自检/发布/边界
++高频直达：卡顿满存 →M04 →M07｜灵动岛异常 →M06｜拍照变相册/丢图 →M08｜字段丢失 →D2｜语音闪退/报错 →M05｜图片键盘锁/转场 →M01/M07。
++
++【R】硬规则
++【R1】先理解需求；关键分歧先出选择题+可选方案(1–4题标推荐与后果)，用户选定后自主执行到底，里程碑汇报、少打扰；做不到直说边界；大改版出完整 UI 真实截图。
++【R2】删数据/清 localStorage/发布先确认；严禁删除手机里的应用数据。IPA 本地数据备份轮换：改前备份 iPhone 数据，下次先删除上一份备份再备份当前，只留一份。
++【R3】版本默认 +0.01(注明不改除外)：同步 transform 版本、sw.js 缓存 yibei-<版本>-v1、manifest 与 iOS project/build.yml。
++【R4】只改 mobile-src/ 源码禁改产物 index.html；saveState/switchView/normalizeUnit/sanitizeHtml 在 base(不在 mobile.js)，新全局键用 __yb*。
++【R5】改完跑 verify+E2E(0报错)并更新本必读；动画只动 transform/opacity 尊重 reduced-motion；禁二次包 switchView(→M07)与全量写 localStorage(→M04)。
++【R6】兼容 schema 3；迁移写新库→回读校验→原生快照→通过才删旧键(→M04)。
++
++【M】功能 CRUD 卡
++【M01】编辑器（挖空/翻面/上下级/字色）
++- 查：base(sanitizeHtml)；hook145(__m145Wrap)；hook149(__yb149Indent)；图片键盘锁/禁键盘删图在 hook155.js。
++- 增：按钮在 base 加；新标签进 sanitizeHtml 白名单。
++- 改：缩进改 MAX_INDENT_LEVEL/INDENT_UNIT(≤3级全角空格×2)；退格在 hook151；跳标点/保键盘在 mobile.js(标题列表不缩进)。
++- 删：删格式须在 sanitizeHtml 转纯文本，勿清空旧正文。
++- 联：→M03(无挖空无翻面=未设题)；→M08(翻面图)。
++【M02】知识点图标与未设题红字
++- 查：hook152.js(ICON_DEFS 5键、unitIsEmpty、editorFolderColor)。
++- 增：ICON_DEFS 加键即入新建门(名改 hook154 labels)。
++- 改：新建门在 hook154(openIconGate/#v154IconGate，5选1无不显示)，编辑用 openIconSheet；色随父归纳夹；未设题=无挖空无翻面。
++- 删：删图标键会被 normalizeIconKey 归 ''。
++- 联：→D2(icon 靠包装 normalizeUnit 留)；→M09(角标)。
++【M03】抽背（普通/快速/上一题）与统计
++- 查：base(startReview)；hook154(reviewMode)；FSRS 在 hook148(__m148FSRS)。
++- 增：挂 #v154ReviewBar 或 __v154AfterView。
++- 改：ensureModeDialog(#v154ModeModal) 快速=仅手动下一题(无特效/自动跳)；goPrevReview 只读不计次；到期清单/隐结算卡/ticker 在 hook152(applyDueLimit)。
++- 删：删模式须清 body 的 v154-fast-mode / v154-review-session 类与 theme154 对应隐藏规则。
++- 联：→M04(history 增量存)；→M06(完卷重排通知)。
++【M04】存储与 Blob 媒体库（治卡顿核心）
++- 查：storage154.js(__ybStorage154/__ybMedia154)；saveState 见 transform 补丁。
++- 增：新集合同改 buildSnapshotSig/doFlush 与原生读写。
++- 改：IndexedDB→yibeiStorage→localStorage；220ms 防抖增量、隐藏 flushNow；令牌 yibei-media:<id> 转 blob:；按 →R6 才删旧键。
++- 删：禁全量 JSON 写 localStorage；全清走 clearAllData。
++- 联：→B2(文件布局)；→D4(导出内联)；→M05 →M08(Blob)。
++【M05】备忘录（筛选/选取/语音）
++- 查：主体 hook148(memoUi/#v2TodoFilters)；语音选取在 hook154。
++- 增：新 memo 字段进 lastSavedMemoStr 比对才保存。
++- 改：todoFilter 仅 'todo'/'done'(勿混 memoUi.tab)；选取 #v154MemoSelBar；语音在 hook154(桥门禁 isIosAppShell/showBridgeGate155/防连点 audioStarting/speechStarting)。
++- 删：删功能须去 __v154VoiceOnOpenNote 包装与监听。
++- 联：→M06(关岛不受 todoFilter 筛选影响)；→B2(权限桥)。
++【M06】通知与灵动岛
++- 查：hook152(pendingTodoItems152)；hook149(buildNotifySchedule)；原生 Controller/Widget。
++- 增：ContentState 字段同改 Attributes/构造/Widget 3 处。
++- 改：未完成且 now>=due-5分钟显(T-5 过滤、离开窗口即关闭)见 visibleWindowTodos；展开两侧只小图标、文字收 bottom(锁屏 YibeiLockCardView 勿混)；30天/5秒测试通知走 yibeiNotify / yibeiNotifyTest。
++- 删：删发 yibeiLiveActivity 会留旧岛；勿改通知 id 前缀。
++- 联：→M05(岛只取未完成)；→P4(无 APNs/8h 上限)。
++【M07】果冻与切页包装
++- 查：唯一 switchView 在 hook154；钩子 __v154BeforeView/AfterView(storage154 定义)。
++- 增：切页逻辑挂上述钩子，禁再包 switchView。
++- 改：切页过渡挂钩子禁另包 switchView；上下级视差转场在 mobile.js(animateParallaxPair 400ms)，禁在 hook154 叠 animateEnter；果冻在 hook150(v150-orb-morph)。
++- 删：删动画须置终态(防卡透明)。
++- 联：→M04(切页保存防抖合并)；→P2(包装深度=1)。
++【M08】图片与原生拍照
++- 查：插入 hook149(__v154InsertImageBlob/insertImageBlockNoFocus155)；悬浮组 hook154(showImgBar)；点图防键盘/禁删图 hook155.js。
++- 增：新插图统一走 __v154InsertImageBlob 禁拼 base64。
++- 改：插图走 insertImageBlockNoFocus155 产 <p><img></p><p><br></p> 不 focus；openImagePicker 先 blur 收键盘；App 内拍照无 yibeiCamera 桥弹 showBridgeGate155(禁静默开相册冒充相机)，浏览器才点 #v149CameraInput。
++- 删：删组须复位 __yb154ImgCapture 留放大回落。
++- 联：→M04(Blob 水合)；→B3(相册强转已删)。
++【M09】主题、角标与开机图
++- 查：主题属性 [data-yb-theme]（键 yibei_v147_style，值 classic/folio/qinglan/aurora/paper）；配色属性 [data-yb-palette]。
++- 增：新主题改 48ThemeNames(hook148) 及各 css 中 [data-yb-theme=...] 规则；新 css 在 transform 登记。
++- 改：胶囊圆角/角标右上(题数除外)/登录居中/14天数字在 theme152.css；开机图 splash-night.b64.txt 替换 __YB_SPLASH_SRC__(先压缩)。
++- 删：删 theme152 覆盖会放出旧样式；改配色注意两属性组合。
++- 联：→M07(胶囊与果冻共存)。
++【M10】我的信息与账号
++- 查：hook152.js(openMyInfo/saveMyProfile/levelParts152)。
++- 增：新字段同改 getMyProfile 与 readGuestProfile 两路。
++- 改：账号 yibei_v131_users(不动密码)、访客 yibei_v152_guest_profile；头像裁 256²JPEG(handleAvatarFile)；昵称≤24签名≤30；等级现固定 Lv.1 起、4 进 1 只改 levelParts152。
++- 删：字段读取给默认值防 undefined.trim。
++- 联：→M04(头像只准小图，大图入 Blob 库)；→M09(入口显隐)。
++
++【C】版本索引（细节见上方卡）
++1.55 改了什么：目录版必读替换(基线 1.55)、旧壳热更新缺原生桥门禁与 __ybNativeShell 标识、原生语音防重入防任务裂变、拍照顶层 present 与权限引导、插图下一行回车/点图不弹键盘/禁键盘删图、归纳夹视差转场 →M01/M05/M07/M08/B2；1.54 方案 / 1.54 改了什么 →M03–M06、M08–M10；1.53 改了什么：知识点图标(24随机徽章已删勿恢复)/未设题红字/我的信息/到期清单/14 天 →M02/M09/M10；1.52 改了什么(待办绑岛旧空闲卡已废)与 1.51 改了什么(挖空/三级/放大/通知) →M01/M06。FSRS 在 M03。
++
++【D】数据契约
++【D1】键：yibei_v1_state 与 yibei_v2_memo_v1 仅迁移前或 localStorage 兜底用；提醒 yibei_v149_todo_reminders_v1；外观 yibei_v147_style；抽背 yibei_v154_review_mode。
++【D2】白名单：base 的 normalizeUnit 只留固定字段！unit 新字段(如 icon)须在 hook152 包装层保留否则重载丢。schema=3。
++【D3】链路：saveState→__ybStorage154.save；loadState 读 __ybRawStateOverride154；memo 经 setMemoProvider；boot 在 storage154 bootstrap 后跑(异常兜底)。
++【D4】导出：offloadHtmlMedia 跳过带 data-media-id 占位 gif；导出前必调 __v154InlineForBackup(tag 154-export-inline-media)把令牌还原 base64，新导出入口须复用。
++
++【B】iOS 原生壳与桥（仓 chenmoailw/yibei-ios）
++【B1】iOS 文件(Yibei/ 下除注明)：WebViewController.swift、StorageBridge154.swift(含 BackupBridge154，无 DataBackup154)、MediaVoiceBridge154.swift(Camera/Audio/SpeechBridge154)、LiveActivityController.swift；YibeiLiveWidget/YibeiLiveWidget.swift 与 Yibei/Shared/YibeiLiveAttributes.swift；Info.plist、project.yml。
++【B2】桥表（消息→原生回调 JS）：
++- yibeiStorage(WithReply，Swift 名 addScriptMessageHandler)：loadAll/commit/putMedia/getMedia/clearAll → Application Support/YibeiStore。
++- yibeiDataBackup(preMigration)：写 yibei-latest-backup.json(只留一份)，另按版本轮换备份 WebKit 目录。
++- yibeiCamera → __ybNativeCameraEvent；yibeiAudio → __ybNativeAudioEvent(recordStop 带 mp4 dataUrl/duration)。
++- yibeiSpeech → __ybNativeSpeechEvent(partial 带 isFinal / transcribe 带 mediaId / error)。
++- yibeiLiveActivity / yibeiTodoNotify / yibeiNotify / yibeiOpenSettings 在 WebViewController 分发；壳 atDocumentStart 注 window.__ybNativeShell{ver,build,bridges}；热更受 <meta name="yb-web-build"> 比较与 min-shell-build 门禁保护(→B3)。
++【B3】禁回退：①已删 runOpenPanelWith 强转 PHPicker(.json 走文件选择器)；②热更只缓存不立即 loadLocal 且写前比 yb-web-build/min-shell-build、读缓存前比 bundle build；③requestMediaCapturePermissionFor 只放 yibei://app；④回前台跑 __v154SyncLive154 与 flushNow；⑤LocalSchemeHandler 优先加载 build 更高者。
++
++【P】构建、自检与发布验收
++【P1】构建：mobile-src 下 npm run build(patchMobile)：base→注 CSS(末位 theme155)/storage154→boot 前按序注 hook137…152、hook154 再注 hook155→bootstrap 后 boot 回调 __ybAfterBoot154。
++【P2】自检：verify 查本必读 2000–10000 字与短语(删短语须同步改 verify)及 vm.Script 门禁；E2E 因 CSP 禁 eval 用 page.evaluate。探针 __ybMeasurePerf154() 查 __ybSwitchViewWrapDepth154(恒=1)。
++【P3】发布：仓 chenmoailw.github.io 与 yibei-ios 均 push main 触发 Actions：Web 发 https://chenmoailw.github.io/(换 SW 重开)，iOS 用 macos-15-intel 出未签名 IPA 发 Release(失败回写 ios-build-error.log)。查状态用 git ls-remote。
++【P4】边界：五主题×日夜查对比度；无真机不虚报 60fps 或原生已验(iPhone 权限/灵动岛/自签覆盖须真机验，覆盖前先导出 JSON 备份)。个人签名无 APNs：App 被杀后 T-5 岛不自醒，靠前台 Timer/通知/回前台兜底；灵动岛活跃约 8h、锁屏约 12h 上限。
+ `;
+ 
+ function injectBrief(html) {
+-  html = html.replace(/<title>医背 1\.\d+ · 医学生的抽背备忘录(?:（移动端）)?<\/title>/, '<title>医背 1.54 · 医学生的抽背备忘录（移动端）</title>');
+-  html = html.replace(/医背 1\.\d+ (?:移动端 )?— 面向医学生的知识点备忘录/, '医背 1.54 移动端 — 面向医学生的知识点备忘录');
+-  html = html.replace(/医背 1\.\d+ · 为医学生而作/, '医背 1.54 · 为医学生而作');
+-  html = html.replace(/SETTINGS · V 1\.\d+/g, 'SETTINGS · V 1.54');
+-  html = html.replace(/<span class="version-pill">V [\d.]+</span>/, '<span class="version-pill">V 1.54</span>');
+-  html = html.replace(/<span>VERSION [\d.]+</span>/, '<span>VERSION 1.54</span>');
+-  html = html.replace(/const APP_VERSION = '[^']*';/, "const APP_VERSION = '1.54';");
+-  html = html.replace(/V 1\.\d+<\/span>/g, 'V 1.54</span>');
++  /* 壳网页构建门禁：供 LocalSchemeHandler 与 WebContent 比较版本 */
++  if (!/name="yb-web-build"/.test(html)) {
++    html = html.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n<meta name="yb-web-build" content="209">\n<meta name="yb-min-shell-build" content="1">');
++  }
++  html = html.replace(/<title>医背 1\.\d+ · 医学生的抽背备忘录(?:（移动端）)?<\/title>/, '<title>医背 1.55 · 医学生的抽背备忘录（移动端）</title>');
++  html = html.replace(/医背 1\.\d+ (?:移动端 )?— 面向医学生的知识点备忘录/, '医背 1.55 移动端 — 面向医学生的知识点备忘录');
++  html = html.replace(/医背 1\.\d+ · 为医学生而作/, '医背 1.55 · 为医学生而作');
++  html = html.replace(/SETTINGS · V 1\.\d+/g, 'SETTINGS · V 1.55');
++  html = html.replace(/<span class="version-pill">V [\d.]+</span>/, '<span class="version-pill">V 1.55</span>');
++  html = html.replace(/<span>VERSION [\d.]+</span>/, '<span>VERSION 1.55</span>');
++  html = html.replace(/const APP_VERSION = '[^']*';/, "const APP_VERSION = '1.55';");
++  html = html.replace(/V 1\.\d+<\/span>/g, 'V 1.55</span>');
+   const open = /<script type="text\/plain" id="ai-work-brief"[^>]*>/;
+   const m = html.match(open);
+   must(!!m, '找不到 AI 必读块');
+   const head = m[0]
+-    .replace(/data-version="[^"]*"/, 'data-version="1.54"')
+-    .replace(/data-updated="[^"]*"/, 'data-updated="2026-12-26"');
++    .replace(/data-version="[^"]*"/, 'data-version="1.55"')
++    .replace(/data-updated="[^"]*"/, 'data-updated="2026-12-30"');
+   html = html.replace(m[0], head);
+   const start = html.indexOf(head) + head.length;
+   const end = html.indexOf('</script>', start);
+   must(end > start, 'AI 必读块结构异常');
+-  const WORK_RULE = `
+-【工作方式 · 先理解需求 → 提可选方案 → 用户选定 → 自主执行（2026-12-24 起，优先级高于速度）】
+-- 收到优化/修改清单，先理解真实需求与冲突；只要存在会改变做法、视觉方向或交互的关键选择，必须先用选择题 + 推荐方案向用户提问（1–4 题，每题 2–4 个选项），等用户选定后再执行。
+-- 取消上一版的预审自动推进规则；用户选定后不逐项重复确认，减少用户盯工作状态的频率，只在关键里程碑、异常、完成时汇报。
+-- 做不到或本机无法验证的，必须直说原因和边界；新主题/大改版必须先理解用户要的是完整 UI 重设计而不是只换配色，按选定方向实现后给真实截图/动图验收。
+-- 删除数据、扩大范围、增加费用、不可逆改动、对外发布/账号权限必须停下确认。
+-- 每次优化迭代版本号默认 +0.01（当前 1.54），除非用户注明不改版本号；改完必须真实运行验证并同步 AI 必读。
+-`;
+-  return html.slice(0, start) + '\n' + WORK_RULE.trim() + '\n\n' + BRIEF_SECTION.trim() + '\n' + html.slice(end);
++  /* 1.55：BRIEF_SECTION 已内置完整 R1 协作规则，不再额外拼接 WORK_RULE 造成重复 */
++  return html.slice(0, start) + '\n' + BRIEF_SECTION.trim() + '\n' + html.slice(end);
+ }
+ function must(cond, msg) {
