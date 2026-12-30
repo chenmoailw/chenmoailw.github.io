@@ -430,9 +430,9 @@
 
   function serializeHtml(liveEl, fallbackHtml) {
     var tpl = document.createElement('template');
-    tpl.innerHTML = String(fallbackHtml || '');
-    var srcRoot = liveEl && liveEl.cloneNode ? liveEl.cloneNode(true) : null;
-    var root = srcRoot || tpl;
+    var liveStr = (liveEl && typeof liveEl.innerHTML === 'string') ? liveEl.innerHTML : '';
+    tpl.innerHTML = liveStr || String(fallbackHtml || '');
+    var root = tpl;
     var imgs = root.querySelectorAll ? root.querySelectorAll('img') : [];
     Array.from(imgs).forEach(function (im) {
       var id = im.getAttribute('data-media-id') || parseMediaToken(im.getAttribute('src'));

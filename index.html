@@ -2,96 +2,122 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta name="yb-web-build" content="209">
+<meta name="yb-min-shell-build" content="1">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="医背 1.54 移动端 — 面向医学生的知识点备忘录、归纳夹、挖空、翻面、涂鸦板与抽背工具">
+<meta name="description" content="医背 1.55 移动端 — 面向医学生的知识点备忘录、归纳夹、挖空、翻面、涂鸦板与抽背工具">
 <!-- ============================================================
      AI_WORK_BRIEF ·  AI 修改前必读（用户不可见，勿删）
      每次改版先读本段，再读实际代码；改完同步更新版本与记录。
      ============================================================ -->
-<script type="text/plain" id="ai-work-brief" data-version="1.54" data-updated="2026-12-26" data-ai-only="true">
-【工作方式 · 先理解需求 → 提可选方案 → 用户选定 → 自主执行（2026-12-24 起，优先级高于速度）】
-- 收到优化/修改清单，先理解真实需求与冲突；只要存在会改变做法、视觉方向或交互的关键选择，必须先用选择题 + 推荐方案向用户提问（1–4 题，每题 2–4 个选项），等用户选定后再执行。
-- 取消上一版的预审自动推进规则；用户选定后不逐项重复确认，减少用户盯工作状态的频率，只在关键里程碑、异常、完成时汇报。
-- 做不到或本机无法验证的，必须直说原因和边界；新主题/大改版必须先理解用户要的是完整 UI 重设计而不是只换配色，按选定方向实现后给真实截图/动图验收。
-- 删除数据、扩大范围、增加费用、不可逆改动、对外发布/账号权限必须停下确认。
-- 每次优化迭代版本号默认 +0.01（当前 1.54），除非用户注明不改版本号；改完必须真实运行验证并同步 AI 必读。
+<script type="text/plain" id="ai-work-brief" data-version="1.55" data-updated="2026-12-30" data-ai-only="true">
+医背 · AI 工作必读（基线 1.55 · PWA + iOS WebView）
+读取：#ai-work-brief 的 textContent（无 __YIBEI_AI_BRIEF__）；源：build/transform.js 的 BRIEF_SECTION。
+约定：搜「【编号】」只命中标题行一次，只读该段；交叉引用写 →编号。base=build/base-1.33.html；transform/verify 在 build/；未标目录的 js/css 均在 src/。函数锚点省略数字后缀，按子串搜即中。
 
-医背 · AI 工作必读（1.54 · 当前版本）
-最后更新：2026-12-26 ｜ 形态：单文件 PWA + 可离线重建源码 + iOS WebView 壳
-读取方式：搜索 AI_WORK_BRIEF，或读取 #ai-work-brief 的 textContent。完整交接说明见包内 AI_HANDOFF.md / README.md。
+【目录】速查（R 规则｜M CRUD｜C 版本｜D 数据｜B 原生｜P 构建验收）
+R1–R6 协作/备份轮换/版本/改码/性能验证/迁移 ｜ C 版本索引 ｜ D1–D4 键名/字段白名单/保存链/导出
+M01 编辑器｜M02 图标未设题｜M03 抽背FSRS｜M04 存储媒体库｜M05 备忘语音｜M06 灵动岛通知｜M07 果冻切页｜M08 图片拍照｜M09 主题角标｜M10 我的信息
+B1–B3 原生文件/桥表/禁回退 ｜ P1–P4 构建/自检/发布/边界
+高频直达：卡顿满存 →M04 →M07｜灵动岛异常 →M06｜拍照变相册/丢图 →M08｜字段丢失 →D2｜语音闪退/报错 →M05｜图片键盘锁/转场 →M01/M07。
 
-一、硬规则（先理解 → 提可选方案 → 用户选定 → 自主执行）
-- 收到优化/修改清单，先理解真实需求、可行性与冲突；如存在会改变做法或视觉方向的关键选择，必须先用「选择题 + 推荐方案」向用户提问（1–4 题，每题 2–4 个具体选项，标明推荐项与后果），等用户选定后再动手。
-- 用户选定后自主执行到底，不再逐项重复确认，也不再套用旧的预审推进机制；减少用户盯进度的频率，只在关键里程碑、异常或完成时汇报。
-- 做不到或无法在本机验证的，必须直说原因与边界，不伪造可行性；涉及删除数据、扩大范围、增加费用、不可逆改动、对外发布/账号权限等高风险操作，仍须停下确认。
-- 新增主题/大改版：先理解用户要的是完整 UI 重设计（背景、卡片、按钮、导航、弹窗、图标质感都要有区分度），不是只换配色；按用户选定方向实现后，出真实截图/动图供验收。
-- 改动前先读本段与实际代码，不凭记忆猜锚点；改完必须真实运行验证、无报错、不破坏既有功能；同步更新本段与版本号。
-- 版本规则：每次优化迭代版本号默认 +0.01（如 1.53 → 1.54 → 1.55），除非用户明确注明“不需要改变版本号/原地优化”；改版本号时标题、V 版本、sw.js 缓存名、manifest 版本需同步。
-- 保留用户数据：不清 localStorage、不重置回收站/备份；不要建议用户清除网站数据（会丢知识点）。
-- IPA 本地数据备份轮换（2026-12-25 起）：每次优化或调整应用前，必须先备份 iPhone 上医背 IPA 的本地数据（App 数据容器，至少含 WebKit LocalStorage 中的 yibei_v1_state、备忘录及设置等）；只保留最新一份：下一次优化或更新开始时，先删除上一份备份，再备份当前最新数据，如此循环。清理的只能是旧备份文件，严禁删除手机里的应用数据或清空 localStorage。
+【R】硬规则
+【R1】先理解需求；关键分歧先出选择题+可选方案(1–4题标推荐与后果)，用户选定后自主执行到底，里程碑汇报、少打扰；做不到直说边界；大改版出完整 UI 真实截图。
+【R2】删数据/清 localStorage/发布先确认；严禁删除手机里的应用数据。IPA 本地数据备份轮换：改前备份 iPhone 数据，下次先删除上一份备份再备份当前，只留一份。
+【R3】版本默认 +0.01(注明不改除外)：同步 transform 版本、sw.js 缓存 yibei-<版本>-v1、manifest 与 iOS project/build.yml。
+【R4】只改 mobile-src/ 源码禁改产物 index.html；saveState/switchView/normalizeUnit/sanitizeHtml 在 base(不在 mobile.js)，新全局键用 __yb*。
+【R5】改完跑 verify+E2E(0报错)并更新本必读；动画只动 transform/opacity 尊重 reduced-motion；禁二次包 switchView(→M07)与全量写 localStorage(→M04)。
+【R6】兼容 schema 3；迁移写新库→回读校验→原生快照→通过才删旧键(→M04)。
 
-二、1.54 改了什么（当前版本）
-- 知识点图标：删除 24 枚随机徽章与知识点编码显示；知识库列表默认留空，只有手动选过图标才显示。编辑页归纳夹选择栏新增「图标」按钮，可选 5 种轮廓图标（药物胶囊 / 翻开的书 / 大脑线条 / 清单 / 电脑）或「不显示图标」；图标基色跟随父归纳夹颜色；unit.icon 由 normalizeUnit 保留并随知识库数据保存；切换归纳夹后图标与颜色实时同步。
-- 未设题红字：知识库列表里未设题（无挖空且无翻面）知识点的标题显示为主题安全红色（夜间为亮红），编辑时随内容实时更新。
-- 版本：1.53 → 1.54，iOS build 207 → 208。
-- 1.54 方案总览：解决 IPA 越用越卡与本地存储不足、抽背普通/快速双模式与上一题、待办双筛选、灵动岛 T-5 规则与防重叠、原生相机与备忘录语音、图标必选与图片悬浮组。
-- 流畅度与存储（重中之重）：结构化数据（state 拆成 meta/units/folders/history/trash + 备忘录）写入 IndexedDB（yibei_main_154，结构化克隆增量保存，防抖 220ms，切后台立即 flush）；若 iOS 自定义 scheme 不支持 IndexedDB，自动使用原生文件存储桥 yibeiStorage（WKScriptMessageHandlerWithReply，存 Application Support/YibeiStore，无 5MB 配额）。图片与画板统一 Blob 入 media 库，正文 HTML 只存 yibei-media:<id> + data-media-id 令牌，sanitizeHtml 已放行；显示时由 storage154.js 映射为 blob: URL 回填。一次性迁移：写库→回读校验条数→通过后才移除 localStorage 的 yibei_v1_state 与 yibei_v2_memo_v1（迁移前经 yibeiDataBackup 在原生侧写迁移前快照，只留最新一份）；原生侧启动按版本轮换备份 WebKit 网站数据，先删上一份再写新备份（DataBackup154.swift），严禁清空手机数据。
-- 切换与渲染去重：switchView 只剩 hook154 中唯一一层包装（原 HOOK_139/145/148/149/151/152 的六层包装已移除，改挂 __v154BeforeView/__v154AfterView 钩子）；hook145 滚动恢复改为直接引用元素不再逐个 querySelector；非知识库页不调 renderSidebar()；切 Tab 取消平滑滚动；theme143/theme144 的全局 characterData 监听改为有限次数延时执行；滚动公告去掉 120ms setInterval 双驱动；底栏 backdrop-filter 降模糊、果冻只动 transform 与预渲染高光位移；上下级/切页过渡只做 transform/opacity 合成动画并尊重 prefers-reduced-motion。
-- 抽背：顶栏新增「模式」按钮弹窗：普通抽背（保留原对错反馈与 2 秒自动跳转）与快速抽背（无对错震动/彩带特效、无 900ms 自动收束、无 2 秒跳转、不打断确认弹窗，只手动点下一题）；两种模式均有「上一题/下一题」条，回到已答题恢复当时填答/翻面状态且只读，不重复累加 reviewCount/history。模式偏好记于 localStorage yibei_v154_review_mode。
-- 待办与灵动岛：备忘录待办筛选只保留「未完成」「已完成」（默认未完成，取消全部待办）；灵动岛只显示「未完成、设提醒、且 now >= due - 5分钟」的待办，多条取最早到期，离开窗口即关闭；原生 LiveActivityController 按 T-5 过滤并配 Timer 在 T-5 边界刷新；灵动岛展开态 leading 只放小图标、trailing 只放一个 15pt 状态小图标、文字与到期胶囊收进 bottom 单行限宽，底部橙条精简为「共 N 项 · HH:mm」，不再与灵动岛自身交叠。
-- 原生新能力：相机改走 yibeiCamera 原生桥（UIImagePickerController 系统相机预览，原生压缩 JPEG 回传网页存媒体库；删除 WKUIDelegate 的 runOpenPanelWith 强制 PHPicker 覆写，恢复系统原生文件选择，不再把拍照/JSON导入都强塞进相册）；备忘录新增 yibeiSpeech 原生语音识别（SFSpeechRecognizer 中文，支持实时听写入光标与语音条转文字）与 yibeiAudio 原生录音播放（AVAudioRecorder/AVAudioPlayer 存 .m4a，mediaId 引用），Info.plist 加麦克风与语音识别权限说明，WebView 实现 requestMediaCapturePermission 供网页降级。所有原生新桥接缺失时网页端优雅降级，绝不白屏。
-- 图标与编辑交互：新建知识点（含新建下级）第一步强制弹图标选择面板（5 个轮廓图标，无「不显示图标」，此步不拉键盘、不建草稿），选定才进编辑页；旧无图标知识点正常查看抽背不阻塞，编辑时可补选；旧图标编辑弹窗同样去掉「不显示图标」。
-- 悬浮交互：备忘录 textarea 点击任意处，在光标紧邻处弹「选取」胶囊，点击后按句自动选中文本并浮出微调组（往前加/往后加/缩小/整段/完成），不抢焦点不干扰键盘；知识点编辑页点击正文图片（hook151 旧拦截已加 __yb154ImgCapture 开关让位），在点击位置紧邻处弹出「放大图片 / 设为或取消翻面 / 删除图片」悬浮组，删除走轻确认并增量保存，放大用非输入遮罩且打开前 blur 当前焦点，不拉键盘；备份导出会把媒体令牌还原为内嵌 base64 以保证可移植。
-- 登录弹窗：移动端从贴顶改为垂直居中（兼容安全区、限高可滚动）。
-- 导航果冻：非经典主题（静笺 / 青岚 / 极光 / 手账）选中 nav-pill 轮廓统一为经典胶囊圆角，保留各主题原颜色、材质、图标层、高光与 WAAPI 果冻动画。
-- 我的信息：我的页“我的信息”行改为可点击（静笺主题不再被隐藏规则吃掉），进入二级页“我的信息”：可换头像（点击头像选图，canvas 居中裁 256×256 JPEG 压缩后存本机）、改昵称（≤24 字，不改登录账号）、个性签名（≤30 字）、查看账号、等级（1.53 固定 Lv.1 = 1★；星星/月亮/太阳/皇冠 4 进 1，window.__ybV152.levelParts 可测，后续再接学习经验）、会员小图标与会员中心入口；未登录时用本机访客档案 yibei_v152_guest_profile，登录后写入本机账号对象；我的页头像与昵称同步更新。
-- 到期清单：抽背页到期清单只显示前 3 条，下方新增主题风格「查看更多 · 共 N 项」按钮；点开主题色弹窗滚动查看全部到期知识点，关闭回到原位。
-- 删除抽背结算卡：错误与全对结算卡都不再显示（#unitResult 清空隐藏），保留顶部鼓励条、全对彩带、2 秒自动进入下一题/总结与 toast。
-- 数字角标：除“题数”文字胶囊外，所有数字角标（导航、归纳夹、未设题、备忘待办等）统一放右上角（原左上角全部改右上）。
-- 未来 14 天：柱状图数字放大加粗（约 12.5–13px、900 字重，主题色，夜间高对比金色），不加圆章/底色；知识点安排滚动修复：setInterval + rAF 双驱动、重新挂载前移除旧克隆、切回统计/数据更新强制重启、触屏不暂停（鼠标移入仍暂停）。
-- 版本：1.52 → 1.53，iOS build 206 → 207；iPhone 本轮未连接，iOS 侧先改代码，真机安装/备份轮换待下次连接（按规则先删旧备份再备份当前数据）。
+【M】功能 CRUD 卡
+【M01】编辑器（挖空/翻面/上下级/字色）
+- 查：base(sanitizeHtml)；hook145(__m145Wrap)；hook149(__yb149Indent)；图片键盘锁/禁键盘删图在 hook155.js。
+- 增：按钮在 base 加；新标签进 sanitizeHtml 白名单。
+- 改：缩进改 MAX_INDENT_LEVEL/INDENT_UNIT(≤3级全角空格×2)；退格在 hook151；跳标点/保键盘在 mobile.js(标题列表不缩进)。
+- 删：删格式须在 sanitizeHtml 转纯文本，勿清空旧正文。
+- 联：→M03(无挖空无翻面=未设题)；→M08(翻面图)。
+【M02】知识点图标与未设题红字
+- 查：hook152.js(ICON_DEFS 5键、unitIsEmpty、editorFolderColor)。
+- 增：ICON_DEFS 加键即入新建门(名改 hook154 labels)。
+- 改：新建门在 hook154(openIconGate/#v154IconGate，5选1无不显示)，编辑用 openIconSheet；色随父归纳夹；未设题=无挖空无翻面。
+- 删：删图标键会被 normalizeIconKey 归 ''。
+- 联：→D2(icon 靠包装 normalizeUnit 留)；→M09(角标)。
+【M03】抽背（普通/快速/上一题）与统计
+- 查：base(startReview)；hook154(reviewMode)；FSRS 在 hook148(__m148FSRS)。
+- 增：挂 #v154ReviewBar 或 __v154AfterView。
+- 改：ensureModeDialog(#v154ModeModal) 快速=仅手动下一题(无特效/自动跳)；goPrevReview 只读不计次；到期清单/隐结算卡/ticker 在 hook152(applyDueLimit)。
+- 删：删模式须清 body 的 v154-fast-mode / v154-review-session 类与 theme154 对应隐藏规则。
+- 联：→M04(history 增量存)；→M06(完卷重排通知)。
+【M04】存储与 Blob 媒体库（治卡顿核心）
+- 查：storage154.js(__ybStorage154/__ybMedia154)；saveState 见 transform 补丁。
+- 增：新集合同改 buildSnapshotSig/doFlush 与原生读写。
+- 改：IndexedDB→yibeiStorage→localStorage；220ms 防抖增量、隐藏 flushNow；令牌 yibei-media:<id> 转 blob:；按 →R6 才删旧键。
+- 删：禁全量 JSON 写 localStorage；全清走 clearAllData。
+- 联：→B2(文件布局)；→D4(导出内联)；→M05 →M08(Blob)。
+【M05】备忘录（筛选/选取/语音）
+- 查：主体 hook148(memoUi/#v2TodoFilters)；语音选取在 hook154。
+- 增：新 memo 字段进 lastSavedMemoStr 比对才保存。
+- 改：todoFilter 仅 'todo'/'done'(勿混 memoUi.tab)；选取 #v154MemoSelBar；语音在 hook154(桥门禁 isIosAppShell/showBridgeGate155/防连点 audioStarting/speechStarting)。
+- 删：删功能须去 __v154VoiceOnOpenNote 包装与监听。
+- 联：→M06(关岛不受 todoFilter 筛选影响)；→B2(权限桥)。
+【M06】通知与灵动岛
+- 查：hook152(pendingTodoItems152)；hook149(buildNotifySchedule)；原生 Controller/Widget。
+- 增：ContentState 字段同改 Attributes/构造/Widget 3 处。
+- 改：未完成且 now>=due-5分钟显(T-5 过滤、离开窗口即关闭)见 visibleWindowTodos；展开两侧只小图标、文字收 bottom(锁屏 YibeiLockCardView 勿混)；30天/5秒测试通知走 yibeiNotify / yibeiNotifyTest。
+- 删：删发 yibeiLiveActivity 会留旧岛；勿改通知 id 前缀。
+- 联：→M05(岛只取未完成)；→P4(无 APNs/8h 上限)。
+【M07】果冻与切页包装
+- 查：唯一 switchView 在 hook154；钩子 __v154BeforeView/AfterView(storage154 定义)。
+- 增：切页逻辑挂上述钩子，禁再包 switchView。
+- 改：切页过渡挂钩子禁另包 switchView；上下级视差转场在 mobile.js(animateParallaxPair 400ms)，禁在 hook154 叠 animateEnter；果冻在 hook150(v150-orb-morph)。
+- 删：删动画须置终态(防卡透明)。
+- 联：→M04(切页保存防抖合并)；→P2(包装深度=1)。
+【M08】图片与原生拍照
+- 查：插入 hook149(__v154InsertImageBlob/insertImageBlockNoFocus155)；悬浮组 hook154(showImgBar)；点图防键盘/禁删图 hook155.js。
+- 增：新插图统一走 __v154InsertImageBlob 禁拼 base64。
+- 改：插图走 insertImageBlockNoFocus155 产 <p><img></p><p><br></p> 不 focus；openImagePicker 先 blur 收键盘；App 内拍照无 yibeiCamera 桥弹 showBridgeGate155(禁静默开相册冒充相机)，浏览器才点 #v149CameraInput。
+- 删：删组须复位 __yb154ImgCapture 留放大回落。
+- 联：→M04(Blob 水合)；→B3(相册强转已删)。
+【M09】主题、角标与开机图
+- 查：主题属性 [data-yb-theme]（键 yibei_v147_style，值 classic/folio/qinglan/aurora/paper）；配色属性 [data-yb-palette]。
+- 增：新主题改 48ThemeNames(hook148) 及各 css 中 [data-yb-theme=...] 规则；新 css 在 transform 登记。
+- 改：胶囊圆角/角标右上(题数除外)/登录居中/14天数字在 theme152.css；开机图 splash-night.b64.txt 替换 __YB_SPLASH_SRC__(先压缩)。
+- 删：删 theme152 覆盖会放出旧样式；改配色注意两属性组合。
+- 联：→M07(胶囊与果冻共存)。
+【M10】我的信息与账号
+- 查：hook152.js(openMyInfo/saveMyProfile/levelParts152)。
+- 增：新字段同改 getMyProfile 与 readGuestProfile 两路。
+- 改：账号 yibei_v131_users(不动密码)、访客 yibei_v152_guest_profile；头像裁 256²JPEG(handleAvatarFile)；昵称≤24签名≤30；等级现固定 Lv.1 起、4 进 1 只改 levelParts152。
+- 删：字段读取给默认值防 undefined.trim。
+- 联：→M04(头像只准小图，大图入 Blob 库)；→M09(入口显隐)。
 
-三、1.53 改了什么（上一版要点）
-- 知识点 5 种轮廓自选图标跟随归纳夹基色；未设题标题主题红字；灵动岛设置卡与 pendingTodoItems152；我的信息二级页（头像/昵称/签名/等级/会员）与 yibei_v152_guest_profile；到期清单只显示 3 条 + 查看更多弹窗；删除抽背结算卡改 2 秒流转；数字角标统一右上角；14 天数字与滚动重启修复；版本 1.52 → 1.53（build 206 → 207）。
+【C】版本索引（细节见上方卡）
+1.55 改了什么：目录版必读替换(基线 1.55)、旧壳热更新缺原生桥门禁与 __ybNativeShell 标识、原生语音防重入防任务裂变、拍照顶层 present 与权限引导、插图下一行回车/点图不弹键盘/禁键盘删图、归纳夹视差转场 →M01/M05/M07/M08/B2；1.54 方案 / 1.54 改了什么 →M03–M06、M08–M10；1.53 改了什么：知识点图标(24随机徽章已删勿恢复)/未设题红字/我的信息/到期清单/14 天 →M02/M09/M10；1.52 改了什么(待办绑岛旧空闲卡已废)与 1.51 改了什么(挖空/三级/放大/通知) →M01/M06。FSRS 在 M03。
 
-四、1.52 改了什么（历史）
-- 待办提醒绑定灵动岛：待办设提醒并到期仍未完成时显示标题与到期时间；多条到期只显示最早一条；完成/删除/清提醒后切换下一条或立即关闭。1.53 起取消“无到期待办显示空闲图标”，改为只显示未完成且设提醒的待办，全部完成即关闭。
-- iOS 限制：Live Activity 只能由 App 前台发起或更新，App 完全在后台时不能准点拉起；到点由系统本地通知提醒，点通知或回到医背后立即同步到灵动岛。活跃约 8 小时 / 锁屏最多约 12 小时，超时回 App 自动重新同步。
-- 网页桥接消息 yibeiTodoNotify 携带 items/due 与 liveOnly；前台到点只刷新灵动岛，不重排尚未触发的本地通知。
+【D】数据契约
+【D1】键：yibei_v1_state 与 yibei_v2_memo_v1 仅迁移前或 localStorage 兜底用；提醒 yibei_v149_todo_reminders_v1；外观 yibei_v147_style；抽背 yibei_v154_review_mode。
+【D2】白名单：base 的 normalizeUnit 只留固定字段！unit 新字段(如 icon)须在 hook152 包装层保留否则重载丢。schema=3。
+【D3】链路：saveState→__ybStorage154.save；loadState 读 __ybRawStateOverride154；memo 经 setMemoProvider；boot 在 storage154 bootstrap 后跑(异常兜底)。
+【D4】导出：offloadHtmlMedia 跳过带 data-media-id 占位 gif；导出前必调 __v154InlineForBackup(tag 154-export-inline-media)把令牌还原 base64，新导出入口须复用。
 
-四、1.51 改了什么（更早）
-- 知识点编码只作内部识别：编辑器编号、复习档案排期编号全部隐藏；知识库卡片前的编码换成 24 枚（6 外形 × 4 配色）精致徽章，按知识点固定映射、不重排；抽背/复习档案不显示徽章。
-- 三级上下级补全：使用下级后回车新行继续继承同级（1.50 已有）；行首退格一次退回一整级（2 个全角空格），行中退格不误退；最多 3 级不变。
-- 正文图片点击放大：编辑页、抽背、翻面卡、答案富文本里的图片均可打开全屏放大层，支持双指缩放、双击放大/还原、拖拽、滚轮与关闭；编辑页可一键转「设为翻面卡 / 管理翻面」。
-- 未设题定位：挖空和翻面都没有才算未设题；知识库导航键左上角显示全库未设题总数（变返回键也显示），每个包含未设题点的祖先归纳夹图标左上角显示递归累计数；当前归纳夹卡片与回收站不显示，0 隐藏，随编辑实时刷新。
-- 复习通知修复：iOS 原生在 WebView 就绪后重发权限/排期状态，首次授权后可正常排未来 30 天本地通知；已授权时设置页提供「5 秒后测试通知」；前后台自动重排，每日保底提醒（当日无到期也会提醒可提前复习）。
-- 挖空跳过标点：选中一段文字时只挖中文/英文/数字（含希腊字母、拉丁扩展），标点、空格、换行保留在正文；长选区拆成多处纯文字挖空。
-- 备忘录增强：有待办未完成时，底部导航「备忘」键左上角显示未完成数量角标；经典/手账主题的备忘录选中果冻图标改为与其他导航一致的一体圆章 blob 造型；备忘录返回/删除按钮固定悬浮在屏幕左上/右上角，不随键盘与弹层移动。
-- 点击挖空/翻面（未选文字）不改变键盘状态：编辑区保持可编辑、工具栏按钮不再抢焦点，键盘开着继续开、关着仍关；已选文字直接转换也不主动收键盘。
-- 极光/静笺/青岚主题导航独立重做（非只换色）：静笺=宣纸书签页签+罗盘墨线+朱砂点；青岚=青玉云岛+云朵/水波纹+青玉果冻；极光=星环玻璃 Dock+极光弧/流动光带+环绕星点；三套图标层、选中浮起果冻动画、容器与角标样式均不同。
-- 字体颜色按钮 A：色板选色、恢复默认、清除格式或移动光标后，按钮上的 A 与下划线颜色实时同步为当前文字颜色。
-- 抽背导航角标上移到图标右上外侧，不再遮挡图标。
-- 设置新增「灵动岛显示」：iOS 16.2+ 通过 Live Activity 在灵动岛实时显示应用图标（最大化/最小化均由系统提供）；关闭立即结束。系统限制：仅前台可发起，活跃约 8 小时/锁屏最多约 12 小时，展开收起由用户/系统控制；免费签名带 Widget Extension 有安装兼容风险。
+【B】iOS 原生壳与桥（仓 chenmoailw/yibei-ios）
+【B1】iOS 文件(Yibei/ 下除注明)：WebViewController.swift、StorageBridge154.swift(含 BackupBridge154，无 DataBackup154)、MediaVoiceBridge154.swift(Camera/Audio/SpeechBridge154)、LiveActivityController.swift；YibeiLiveWidget/YibeiLiveWidget.swift 与 Yibei/Shared/YibeiLiveAttributes.swift；Info.plist、project.yml。
+【B2】桥表（消息→原生回调 JS）：
+- yibeiStorage(WithReply，Swift 名 addScriptMessageHandler)：loadAll/commit/putMedia/getMedia/clearAll → Application Support/YibeiStore。
+- yibeiDataBackup(preMigration)：写 yibei-latest-backup.json(只留一份)，另按版本轮换备份 WebKit 目录。
+- yibeiCamera → __ybNativeCameraEvent；yibeiAudio → __ybNativeAudioEvent(recordStop 带 mp4 dataUrl/duration)。
+- yibeiSpeech → __ybNativeSpeechEvent(partial 带 isFinal / transcribe 带 mediaId / error)。
+- yibeiLiveActivity / yibeiTodoNotify / yibeiNotify / yibeiOpenSettings 在 WebViewController 分发；壳 atDocumentStart 注 window.__ybNativeShell{ver,build,bridges}；热更受 <meta name="yb-web-build"> 比较与 min-shell-build 门禁保护(→B3)。
+【B3】禁回退：①已删 runOpenPanelWith 强转 PHPicker(.json 走文件选择器)；②热更只缓存不立即 loadLocal 且写前比 yb-web-build/min-shell-build、读缓存前比 bundle build；③requestMediaCapturePermissionFor 只放 yibei://app；④回前台跑 __v154SyncLive154 与 flushNow；⑤LocalSchemeHandler 优先加载 build 更高者。
 
-五、源码入口
-- 生成链：build/base-1.33.html → build/transform.js 的 patchMobile() → 注入 CSS mobile + theme143..151 + theme152；JS mobile + theme143..147.js；boot() 前注入 hook137…hook152 + hook154（唯一 switchView 包装）；head 内联 src/storage154.js，CSS 追加 theme154.css。禁止直接改生成后的 index.html。
-- 1.51 新增：src/theme151.css（三主题导航艺术层/徽章/图片放大层/备忘录悬浮按钮/灵动岛卡片）、src/hook151.js（14 项行为）、src/mobile.js（挖空/翻面保持键盘焦点与可编辑）；同时改 hook149.js（30 天通知与测试通知按钮、排期表去编号）与 iOS YibeiLiveWidget 扩展。
-- 1.52 新增：src/hook149.js 增加 dueTodoItems / liveOnly；src/hook151.js 更新灵动岛设置卡文案与状态；iOS LiveActivityController / WebViewController / YibeiLiveAttributes / YibeiLiveWidget 支持待办到期内容，版本 1.52 build 206。
-- 1.53 新增：src/theme152.css（知识点图标/未设题红字/登录居中/胶囊导航/角标右上/我的信息/到期弹窗/14 天数字/结算卡隐藏）、src/hook152.js（图标选择、未设题红字、灵动岛设置卡、我的信息、到期清单 3 条与弹窗、结算卡清除、ticker 修复）；iOS 侧同步改 LiveActivityController / WebViewController / YibeiLiveAttributes / YibeiLiveWidget（pending 待办卡片、无待办关闭、WKUIDelegate 文件选择）并把版本升到 1.53 build 207。
-- 我的信息与访客档案：本机账号键 yibei_v131_users 的用户对象新增 nickname / signature / avatar（不改 username/password）；未登录访客用 yibei_v152_guest_profile；等级 1.53 固定 Lv.1，4 星→1 月→1 日→1 冠。
-- 数据键：state=yibei_v1_state（schema 3，新增 settings.liveActivityEnabled）、unit.icon（1.53 新增，normalizeUnit 保留）、外观=yibei_v147_style（theme 可为 folio/qinglan/classic/aurora/paper）、备忘录=yibei_v2_memo_v1、待办提醒=yibei_v149_todo_reminders_v1、键盘锁、开机图等保留。
-- 发布：网页源码在 chenmoailw/chenmoailw.github.io（根目录成品 + mobile-src/ 源码），推 main 触发 Actions 重建并发布 GitHub Pages（https://chenmoailw.github.io/）。iOS 源码在 chenmoailw/yibei-ios，改 Swift/Info.plist 后推 main 触发 build-ipa（未签名，约 6.5 分钟），Release 产出 yibei-<版本>-ios-unsigned.ipa。
-
-六、已知验收与注意
-- 五套主题 × 日夜 = 10 种外观都需检查对比度与功能；主题是完整 UI 设计差异，不是只换配色。
-- 上下级只针对正文行，标题行不参与缩进；列表项（ul/ol）保留原列表逻辑；第 3 级禁用「下级」、第 1 级禁用「上级」。
-- 实时观测台运行在原 Windows 本地，云电脑无法访问其回环端口；在云端开发时以真实运行截图、录屏/动图、自动化回归结果交付，不伪造 Live 更新。
-- Windows 无法签名或真机验证 iPhone：相机拉起、iOS 本地通知、灵动岛显示、实时活动权限与签名安装等原生行为，必须在 iPhone 上授权后复核；本机只能回归网页端流程与静态检查。
-- 网页端不关闭页面时可触发浏览器通知/应用内提示；关闭页面后只有 iOS IPA 的原生本地通知能提醒。
-- 新增组件需复检五主题 × 日夜对比度，不破坏 1.48/1.49/1.50 的 FSRS、评分、主题、上下级、图片、提醒与备忘录功能；无 console/page error。iOS 16.2+ 灵动岛依赖系统 Live Activity；免费 Apple ID 签名含扩展的 IPA 若安装失败请保留旧版回退。
+【P】构建、自检与发布验收
+【P1】构建：mobile-src 下 npm run build(patchMobile)：base→注 CSS(末位 theme155)/storage154→boot 前按序注 hook137…152、hook154 再注 hook155→bootstrap 后 boot 回调 __ybAfterBoot154。
+【P2】自检：verify 查本必读 2000–10000 字与短语(删短语须同步改 verify)及 vm.Script 门禁；E2E 因 CSP 禁 eval 用 page.evaluate。探针 __ybMeasurePerf154() 查 __ybSwitchViewWrapDepth154(恒=1)。
+【P3】发布：仓 chenmoailw.github.io 与 yibei-ios 均 push main 触发 Actions：Web 发 https://chenmoailw.github.io/(换 SW 重开)，iOS 用 macos-15-intel 出未签名 IPA 发 Release(失败回写 ios-build-error.log)。查状态用 git ls-remote。
+【P4】边界：五主题×日夜查对比度；无真机不虚报 60fps 或原生已验(iPhone 权限/灵动岛/自签覆盖须真机验，覆盖前先导出 JSON 备份)。个人签名无 APNs：App 被杀后 T-5 岛不自醒，靠前台 Timer/通知/回前台兜底；灵动岛活跃约 8h、锁屏约 12h 上限。
 </script>
 <!-- ===================== AI_WORK_BRIEF 结束 ===================== -->
-<title>医背 1.54 · 医学生的抽背备忘录（移动端）</title>
+<title>医背 1.55 · 医学生的抽背备忘录（移动端）</title>
 <!-- 1.33 纯图案应用图标（无文字）：记忆卡 + 金色标记 -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%2317423c'/%3E%3Cpath d='M20 13h13.5l9.5 9.5V49a3 3 0 0 1-3 3H20a3 3 0 0 1-3-3V16a3 3 0 0 1 3-3Z' fill='%23fbf6e9'/%3E%3Cpath d='M33.5 13v6.5a2 2 0 0 0 2 2H42' fill='%23dcc9a0'/%3E%3Crect x='24' y='29' width='14' height='3.6' rx='1.8' fill='%232b6a5f'/%3E%3Crect x='24' y='36.5' width='9.5' height='3.6' rx='1.8' fill='%23a8c0b6'/%3E%3Crect x='24' y='44' width='14' height='3.6' rx='1.8' fill='%23cbb891'/%3E%3Cpath d='M50 36.5l2.1 5.9 5.9 2.1-5.9 2.1-2.1 5.9-2.1-5.9-5.9-2.1 5.9-2.1Z' fill='%23d8b25f'/%3E%3C/svg%3E">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&amp;family=Noto+Serif+SC:wght@500;600;700;900&amp;display=swap">
@@ -3193,9 +3219,9 @@ body[data-theme="rainbow"] .nav-pill{animation:rbFlow 11s ease-in-out infinite}
 
   function serializeHtml(liveEl, fallbackHtml) {
     var tpl = document.createElement('template');
-    tpl.innerHTML = String(fallbackHtml || '');
-    var srcRoot = liveEl && liveEl.cloneNode ? liveEl.cloneNode(true) : null;
-    var root = srcRoot || tpl;
+    var liveStr = (liveEl && typeof liveEl.innerHTML === 'string') ? liveEl.innerHTML : '';
+    tpl.innerHTML = liveStr || String(fallbackHtml || '');
+    var root = tpl;
     var imgs = root.querySelectorAll ? root.querySelectorAll('img') : [];
     Array.from(imgs).forEach(function (im) {
       var id = im.getAttribute('data-media-id') || parseMediaToken(im.getAttribute('src'));
@@ -12043,6 +12069,61 @@ body.v154-fast-mode #celebrateLayer { display: none !important; }
   .v154-review-bar, .v154-modal-backdrop, .v154-img-bar { animation: none !important; }
 }
 
+/* 医背 1.55 · 图片段落、回车续写行与悬浮交互样式（位于 theme154 之后注入） */
+#editorContent img {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#editorContent p > img,
+#editorContent div > img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 6px auto;
+  border-radius: 10px;
+}
+/* 结构选择器不依赖 class（sanitizeHtml 会清洗自定义 class），图片专属行紧凑且不画多余 ↵ */
+#editorContent > p:has(> img:only-child),
+#editorContent > div:has(> img:only-child) {
+  min-height: 0 !important;
+  line-height: 0 !important;
+  margin: 10px 0 4px 0 !important;
+  text-align: center;
+  font-size: 0;
+}
+#editorContent > p:has(> img:only-child)::after,
+#editorContent > div:has(> img:only-child)::after {
+  content: none !important;
+}
+/* 图片下方紧跟的回车续写行：保留单个 ↵ 提示与可点击行高（即使 br 被 display:none 也稳定撑出一行） */
+#editorContent > p:has(> img:only-child) + p:has(> br:only-child),
+#editorContent > div:has(> img:only-child) + p:has(> br:only-child),
+#editorContent > div:has(> img:only-child) + div:has(> br:only-child) {
+  min-height: 1.85em !important;
+  line-height: 1.85 !important;
+  font-size: 16px !important;
+}
+#editorContent p > img.v154-img-active-outline,
+#editorContent img:hover {
+  cursor: pointer;
+}
+
+/* 语音按钮启动中状态（防连点视觉反馈） */
+.v154-vt-btn.is-starting,
+.v154-vr-btn.is-starting,
+[data-v154-voice].is-starting {
+  opacity: 0.72;
+}
+
+/* 转场舞台卡片兜底（mobile.js 行内样式为主，这里提供 GPU 合成基础） */
+.yb155-page-card {
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
 </style>
 </head>
 <body>
@@ -12114,7 +12195,7 @@ body.v154-fast-mode #celebrateLayer { display: none !important; }
       </button>
       <div class="top-meta">
         <span class="top-date"><i class="date-dot"></i><span id="todayLabel"></span></span>
-        <span class="version-pill">V 1.54</span>
+        <span class="version-pill">V 1.55</span>
       </div>
     </div>
   </header>
@@ -12409,7 +12490,7 @@ body.v154-fast-mode #celebrateLayer { display: none !important; }
   </main>
 
   <footer class="app-foot">
-    <span class="foot-brand"><i class="dot"></i>医背 1.54 · 为医学生而作</span>
+    <span class="foot-brand"><i class="dot"></i>医背 1.55 · 为医学生而作</span>
     <span class="foot-note">数据仅保存在本机浏览器 · 可在设置中导出备份</span>
   </footer>
 
@@ -12711,7 +12792,7 @@ body.v154-fast-mode #celebrateLayer { display: none !important; }
 (() => {
   'use strict';
 
-  const APP_VERSION = '1.54';
+  const APP_VERSION = '1.55';
   const ACCOUNT_STORAGE_KEY = 'yibei_v131_users';
   const SESSION_STORAGE_KEY = 'yibei_v131_session';
   const MEMBERSHIP_STORAGE_KEY = 'yibei_v132_memberships';
@@ -17752,7 +17833,7 @@ body.v154-fast-mode #celebrateLayer { display: none !important; }
       </div>
       <div class="stats-head">
         <div class="stats-head-copy">
-          <p class="eyebrow">SETTINGS · V 1.54</p>
+          <p class="eyebrow">SETTINGS · V 1.55</p>
           <h1 class="page-title">设置</h1>
           <p class="page-lead">复习规则都在这里。数据只保存在当前浏览器，不会上传服务器。</p>
         </div>
@@ -17873,7 +17954,7 @@ body.v154-fast-mode #celebrateLayer { display: none !important; }
             <p class="eyebrow">ABOUT · 医背</p>
             <h2>把该记的，<br>慢慢记牢。</h2>
             <p>给医学生用的备忘录和抽背本。先写下知识点，再按错误安排下一次复习。</p>
-            <div class="about-meta"><span>VERSION 1.54</span><span>LOCAL-FIRST</span><span>${state.units.length} UNITS</span></div>
+            <div class="about-meta"><span>VERSION 1.55</span><span>LOCAL-FIRST</span><span>${state.units.length} UNITS</span></div>
           </section>
         </div>
       </div>`;
@@ -18915,12 +18996,12 @@ body.v154-fast-mode #celebrateLayer { display: none !important; }
     });
     window.addEventListener('beforeunload', () => {
       if (activeUnitId && currentView === 'library') {
-        try { commitCurrentUnit({ silent: true }); } catch (e) { /* ignore */ }
+        try { if (!(window.__ybCommitLight155 && window.__ybCommitLight155())) commitCurrentUnit({ silent: true }); } catch (e) { /* ignore */ }
       }
     });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && activeUnitId && currentView === 'library') {
-        try { commitCurrentUnit({ silent: true }); } catch (e) { /* ignore */ }
+        try { if (!(window.__ybCommitLight155 && window.__ybCommitLight155())) commitCurrentUnit({ silent: true }); } catch (e) { /* ignore */ }
       }
     });
     window.setInterval(updateHeader, 60000);
@@ -25343,10 +25424,114 @@ renderSettings = function () {
     insertImagePlain(file);
   }
   window.__v154InsertImageBlob = function (b) { return insertImagePlain(b); };
+  /* 1.55：不 focus 编辑器的块级图片插入——图片独占 <p>，下一行生成回车空行 <p><br></p> 供点击续写 */
+  function blurEditorNoKeyboard155() {
+    try {
+      var ae = document.activeElement;
+      if (ae && (ae.isContentEditable || /^(INPUT|TEXTAREA)$/.test(ae.tagName))) {
+        if (typeof ae.blur === 'function') ae.blur();
+      }
+      var ed0 = editorEl();
+      if (ed0 && document.activeElement === ed0) ed0.blur();
+    } catch (e) {}
+  }
+
+  function setSavedEditorRange155(range) {
+    try {
+      if (range) savedRange = range.cloneRange();
+    } catch (e) {}
+  }
+
+  function insertImageBlockNoFocus155(imgHtml) {
+    var ed = editorEl();
+    if (!ed) return false;
+    var range = null;
+    try {
+      if (typeof savedRange !== 'undefined' && savedRange && savedRange.startContainer && ed.contains(savedRange.startContainer)) {
+        range = savedRange.cloneRange();
+      }
+    } catch (e) {}
+    if (!range) {
+      try {
+        var sel = window.getSelection();
+        if (sel && sel.rangeCount) {
+          var cr = sel.getRangeAt(0);
+          if (ed.contains(cr.startContainer)) range = cr.cloneRange();
+        }
+      } catch (e2) {}
+    }
+
+    /* 用 <template> 解析保证 <p> 标签完整保留（避免 createContextualFragment 在 p 上下文里剥掉 p） */
+    var tpl = document.createElement('template');
+    tpl.innerHTML = '<p>' + imgHtml + '</p><p><br></p>';
+    var nodes = Array.prototype.slice.call(tpl.content.childNodes).filter(function (n) { return n.nodeType === 1; });
+    if (nodes.length < 2) {
+      var pImgFallback = document.createElement('p');
+      pImgFallback.innerHTML = imgHtml;
+      var pNextFallback = document.createElement('p');
+      pNextFallback.appendChild(document.createElement('br'));
+      nodes = [pImgFallback, pNextFallback];
+    }
+    var pImg = nodes[0], pNext = nodes[nodes.length - 1];
+
+    /* 定位当前光标所在的顶层块（editor 的直接子节点），把图片块放在该段落之后，绝不产生 p 套 p */
+    var anchorBlock = null;
+    var rootInsertBefore = null;
+    if (range) {
+      try {
+        var sc = range.startContainer;
+        if (sc === ed) {
+          rootInsertBefore = ed.childNodes[range.startOffset] || null;
+        } else {
+          var cur = sc.nodeType === 1 ? sc : sc.parentNode;
+          while (cur && cur.parentNode !== ed) cur = cur.parentNode;
+          anchorBlock = cur || null;
+        }
+      } catch (e3) {}
+    }
+
+    if (anchorBlock && anchorBlock.parentNode === ed) {
+      /* 若当前所在段本身是空白段（无图片无文字），直接用图片段替换它，避免多余空行越攒越多 */
+      var isBlankP = !anchorBlock.textContent.trim() && !anchorBlock.querySelector('img,.flip-chip,table');
+      if (isBlankP && /^(P|DIV)$/.test(anchorBlock.tagName)) {
+        anchorBlock.parentNode.insertBefore(pImg, anchorBlock);
+        anchorBlock.parentNode.insertBefore(pNext, anchorBlock.nextSibling);
+        anchorBlock.remove();
+      } else {
+        /* 若紧跟的下一个兄弟也是空白回车段，复用它（或插在它前面），保持图片紧凑 */
+        var nextSib = anchorBlock.nextSibling;
+        anchorBlock.parentNode.insertBefore(pImg, nextSib);
+        if (nextSib && /^(P|DIV)$/.test(nextSib.tagName) && !nextSib.textContent.trim() && !nextSib.querySelector('img,.flip-chip')) {
+          anchorBlock.parentNode.insertBefore(pNext, nextSib.nextSibling);
+          try { nextSib.remove(); } catch (e4) {}
+        } else {
+          anchorBlock.parentNode.insertBefore(pNext, pImg.nextSibling);
+        }
+      }
+    } else {
+      ed.insertBefore(pImg, rootInsertBefore);
+      ed.insertBefore(pNext, pImg.nextSibling);
+    }
+
+    /* 光标记录到图片下方「回车符行」，但不聚焦编辑器，保持键盘收起 */
+    try {
+      var rNext = document.createRange();
+      rNext.setStart(pNext, 0);
+      rNext.collapse(true);
+      setSavedEditorRange155(rNext);
+      var selNow = window.getSelection();
+      if (selNow) { try { selNow.removeAllRanges(); selNow.addRange(rNext); } catch (e5) {} }
+    } catch (e6) {}
+    blurEditorNoKeyboard155();
+    return true;
+  }
+
   async function insertImagePlain(file) {
     try {
       var unit = getUnit(activeUnitId);
       if (!unit) { toast('请先新建或选择一条知识点', 'info'); return; }
+      /* 若用户还没点图片按钮就先拍了照，也兜底收起键盘 */
+      blurEditorNoKeyboard155();
       toast('正在处理图片…', 'info', 1200);
       var imgHtml;
       if (window.__ybMedia154 && window.__ybStorage154 && window.__ybStorageMode154 !== 'localStorage-fallback') {
@@ -25357,16 +25542,14 @@ renderSettings = function () {
         var data = await prepareImageDataUrl(file);
         imgHtml = '<img src="' + escapeAttr(data) + '" alt="知识点图片">';
       }
-      var inserted = insertHtmlAtCaret(imgHtml);
-      if (!inserted) {
-        var ed = editorEl();
-        if (ed) { ed.insertAdjacentHTML('beforeend', imgHtml); inserted = true; }
-      }
+      /* await 之后再次确认键盘未弹起（原生 present 返回时不抢焦点） */
+      blurEditorNoKeyboard155();
+      var inserted = insertImageBlockNoFocus155(imgHtml);
       if (!inserted) throw new Error('无法插入图片');
       if (window.__ybMedia154) window.__ybMedia154.hydrate(document.getElementById('editorContent'));
       try { updateEditorStats(); } catch (e) {}
       notifyEditorChange();
-      toast('图片已插入，未翻面；点图片可放大、翻面或删除', 'success', 2400);
+      toast('图片已插入；点下方空行可续写，点图片可放大或删除', 'success', 2400);
     } catch (err) {
       toast((err && err.message) || '图片插入失败', 'error', 3000);
     }
@@ -25402,14 +25585,25 @@ renderSettings = function () {
       mask.classList.remove('is-open');
       setTimeout(function () { if (!mask.classList.contains('is-open')) mask.hidden = true; }, 230);
     }
+    /* 悬浮选项面板内所有按钮：按下不抢焦点不弹键盘 */
+    mask.addEventListener('pointerdown', function (e) {
+      if (e.target && e.target.closest && e.target.closest('.v149-sheet')) e.preventDefault();
+    }, true);
     $('#v149ImgCancel').addEventListener('click', close);
     mask.addEventListener('click', function (e) { if (e.target === mask) close(); });
     $('#v149PickCamera').addEventListener('click', function () {
+      blurEditorNoKeyboard155();
       close();
-      if (window.__v154TakePhoto) { window.__v154TakePhoto(); return; }
-      var inp = $('#v149CameraInput'); if (inp) { inp.value = ''; inp.click(); }
+      /* 等待键盘收起与面板关闭落定后再拉起相机，避免 UIKit present 冲突 */
+      setTimeout(function () {
+        blurEditorNoKeyboard155();
+        if (window.__v154TakePhoto) { window.__v154TakePhoto(); return; }
+        var inp = $('#v149CameraInput'); if (inp) { inp.value = ''; inp.click(); }
+      }, 200);
     });
     $('#v149PickAlbum').addEventListener('click', function () {
+      /* file input click 必须在用户手势同步栈内触发，先同步 blur 收键盘再立即 click */
+      blurEditorNoKeyboard155();
       close();
       var inp = $('#v149AlbumInput'); if (inp) { inp.value = ''; inp.click(); }
     });
@@ -25417,6 +25611,9 @@ renderSettings = function () {
   }
   openImagePicker = function () {
     if (!getUnit(activeUnitId)) { toast('请先新建或选择一条知识点', 'info'); return; }
+    /* N4：先保存当前光标位置，再收起键盘，最后弹出图片选项面板（避免键盘遮挡选项） */
+    try { if (typeof saveEditorSelection === 'function') saveEditorSelection(); } catch (e) {}
+    blurEditorNoKeyboard155();
     ensureImageInputs();
     buildImageSheet();
     var mask = $('#v149ImgMask');
@@ -27838,7 +28035,7 @@ renderSettings = function () {
   window.__ybV152Booted = true;
   try { document.body.classList.add('yb152'); } catch (e) {}
 
-  var V152 = '1.54';
+  var V152 = '1.55';
   var MY_GUEST_KEY = 'yibei_v152_guest_profile';
   var MY_LEVEL = 1; /* 1.53 固定初始等级 Lv.1 = 1★；后续再接学习经验 */
   var REMIND_KEY = 'yibei_v149_todo_reminders_v1';
@@ -28865,8 +29062,19 @@ renderSettings = function () {
 
   var LS_MODE = 'yibei_v154_review_mode';
   function hasNative(name) {
-    try { return !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers[name]); }
-    catch (e) { return false; }
+    try {
+      var present = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers[name]);
+      if (!present) return false;
+      if (window.__ybNativeShell && Array.isArray(window.__ybNativeShell.bridges)) {
+        return window.__ybNativeShell.bridges.indexOf(name) !== -1;
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+  function isIosAppShell() {
+    try {
+      return !!(window.__ybNativeShell || hasNative('yibeiSave') || hasNative('yibeiStorage') || hasNative('yibeiNotify') || hasNative('yibeiDataBackup'));
+    } catch (e) { return false; }
   }
   function postNative(name, payload) {
     try {
@@ -29291,6 +29499,7 @@ renderSettings = function () {
   }
 
   function showImgBar154(imgEl, clientX, clientY) {
+    window.__ybLastImgBarTs = Date.now();
     if (!imgEl || !document.getElementById('editorContent')?.contains(imgEl)) return;
     try { window.__v149ImgTools154 && window.__v149ImgTools154.closeBar(); window.__v149ImgTools154 && window.__v149ImgTools154.closeChipPop(); } catch (e) {}
     hideImgBar154();
@@ -29371,7 +29580,13 @@ renderSettings = function () {
         var txt = target.classList && target.classList.contains('flip-chip') ? '删除这张图片翻面卡？' : '删除这张图片？';
         confirmDialog({ title: txt, message: '只移除当前知识点里的这一张图，其他知识点不受影响。', confirmText: '删除', danger: true }).then(function (ok) {
           if (!ok || !target.isConnected) return;
-          target.remove();
+          var toRemove = target;
+          window.__ybAllowImgDeleteUntil = Date.now() + 1500;
+          try {
+            var pel = (!chip && target.tagName === 'IMG') ? target.parentElement : null;
+            if (pel && /^(P|DIV)$/.test(pel.tagName) && pel.children.length === 1 && !(pel.textContent || '').trim()) toRemove = pel;
+          } catch (e0) {}
+          toRemove.remove();
           commitCurrentUnit({ silent: true });
           notifyEditorChange();
           toast('图片已删除', 'success', 1400);
@@ -29399,7 +29614,12 @@ renderSettings = function () {
     if (t && t.closest && (t.closest('#v154ImgBar') || t.closest('#editorContent img'))) return;
     hideImgBar154();
   }, true);
-  window.addEventListener('scroll', function () { hideImgBar154(); }, { passive: true, capture: true });
+  window.addEventListener('scroll', function () {
+    if (Date.now() - (window.__ybImgTapAt155 || 0) < 650) return;
+    hideImgBar154();
+  }, { passive: true, capture: true });
+  window.__ybShowImgBar155 = showImgBar154;
+  window.__ybHideImgBar155 = hideImgBar154;
 
   /* ======================================================================
      4. 备忘录语音：语音转文字（听写/语音条转写）+ 录音与播放（原生桥优先，网页降级）
@@ -29415,7 +29635,12 @@ renderSettings = function () {
     webChunks: [],
     webStream: null,
     playingAudio: null,
-    playingChipId: null
+    playingChipId: null,
+    audioStarting: false,
+    speechStarting: false,
+    audioStartTimer: 0,
+    speechStartTimer: 0,
+    transcribeTimer: 0
   };
 
   function activeNoteForVoice154(createIfMissing) {
@@ -29446,15 +29671,17 @@ renderSettings = function () {
     var rBtn = document.querySelector('[data-v154-voice="record"]');
     if (dBtn) {
       dBtn.classList.toggle('is-recording', voiceState154.dictating);
-      var dl = dBtn.querySelector('.v154-vt-label'); if (dl) dl.textContent = voiceState154.dictating ? '停止输入' : '语音转文字';
+      dBtn.classList.toggle('is-starting', voiceState154.speechStarting);
+      var dl = dBtn.querySelector('.v154-vt-label'); if (dl) dl.textContent = voiceState154.dictating ? '停止输入' : (voiceState154.speechStarting ? '开启中…' : '语音转文字');
     }
     if (rBtn) {
       rBtn.classList.toggle('is-recording', voiceState154.recording);
-      var rl = rBtn.querySelector('.v154-vr-label'); if (rl) rl.textContent = voiceState154.recording ? '停止录音' : '录音';
+      rBtn.classList.toggle('is-starting', voiceState154.audioStarting);
+      var rl = rBtn.querySelector('.v154-vr-label'); if (rl) rl.textContent = voiceState154.recording ? '停止录音' : (voiceState154.audioStarting ? '开启中…' : '录音');
     }
   }
 
-  function insertTextAtNoteCursor154(text, replaceRange) {
+  function insertTextAtNoteCursor154(text, replaceRange, noFocus) {
     var api = window.__v148MemoApi154;
     var ta = api && api.noteEl ? api.noteEl() : document.getElementById('v2NoteBody');
     if (!ta || !text) return false;
@@ -29473,7 +29700,7 @@ renderSettings = function () {
       voiceState154.partialFrom = s;
       voiceState154.partialTo = newEnd;
     }
-    ta.focus({ preventScroll: true });
+    if (!noFocus) ta.focus({ preventScroll: true });
     try { ta.dispatchEvent(new Event('input', { bubbles: true })); } catch (err) {
       var m = activeNoteForVoice154(false); if (m) { m.body = ta.value; m.updated = Date.now(); api.save(true); }
     }
@@ -29502,8 +29729,8 @@ renderSettings = function () {
   }
 
   window.__v154VoiceOnOpenNote = function (n) {
-    if (voiceState154.dictating) stopDictation154();
-    if (voiceState154.recording) stopRecording154(true);
+    if (voiceState154.dictating || voiceState154.speechStarting) stopDictation154();
+    if (voiceState154.recording || voiceState154.audioStarting) stopRecording154(true);
     stopPlayingAudio154();
     voiceState154.partialFrom = -1; voiceState154.partialTo = -1;
     setVoiceStatus154('');
@@ -29512,8 +29739,8 @@ renderSettings = function () {
     if (window.__v154MemoBarRefresh) window.__v154MemoBarRefresh();
   };
   window.__v154VoiceOnCloseNote = function () {
-    if (voiceState154.dictating) stopDictation154();
-    if (voiceState154.recording) stopRecording154(true);
+    if (voiceState154.dictating || voiceState154.speechStarting) stopDictation154();
+    if (voiceState154.recording || voiceState154.audioStarting) stopRecording154(true);
     stopPlayingAudio154();
     if (window.__v154MemoBarHide) window.__v154MemoBarHide();
   };
@@ -29529,13 +29756,142 @@ renderSettings = function () {
     if (prev) { var n = activeNoteForVoice154(false); renderVoiceList154(n); }
   }
 
+  /* ---------------- 1.55 交互弹窗（权限引导 / 旧壳错配保护） ---------------- */
+  function copyText155(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).catch(function () {}); return true; }
+    } catch (e) {}
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand('copy'); ta.remove();
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function ask155(opts) {
+    opts = opts || {};
+    return new Promise(function (resolve) {
+      try {
+        var prev = document.getElementById('yb155AskMask');
+        if (prev) prev.remove();
+        var mask = document.createElement('div');
+        mask.id = 'yb155AskMask';
+        mask.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(10,18,16,0.42);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);';
+        var card = document.createElement('div');
+        card.style.cssText = 'width:100%;max-width:340px;border-radius:20px;padding:22px 20px 16px;background:var(--surface,#fff);color:var(--ink,#18221f);border:1px solid var(--line,rgba(0,0,0,0.08));box-shadow:0 24px 64px rgba(0,0,0,0.24);font-family:inherit;';
+        var diag = opts.diag ? ('<div style="margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--surface-soft,rgba(0,0,0,0.04));font-size:11.5px;line-height:1.55;opacity:.78;word-break:break-all;">' + esc(opts.diag) + '</div>') : '';
+        card.innerHTML =
+          '<div style="font-size:17px;font-weight:700;line-height:1.4;margin-bottom:10px;">' + esc(opts.title || '提示') + '</div>' +
+          '<div style="font-size:13.5px;line-height:1.68;opacity:.86;white-space:pre-line;">' + esc(opts.message || '') + '</div>' + diag +
+          '<div class="yb155-ask-btns" style="display:flex;flex-direction:column;gap:8px;margin-top:18px;"></div>';
+        var box = card.querySelector('.yb155-ask-btns');
+        (opts.buttons || [{ text: '我知道了', value: 'ok', primary: true }]).forEach(function (b) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = b.text;
+          var bg = b.primary ? 'var(--teal,#1f5a4c)' : (b.danger ? '#c0392b' : 'var(--surface-soft,rgba(0,0,0,0.05))');
+          var fg = (b.primary || b.danger) ? '#ffffff' : 'var(--ink,#18221f)';
+          btn.style.cssText = 'appearance:none;border:none;width:100%;min-height:44px;border-radius:12px;font-size:14.5px;font-weight:600;padding:10px 12px;cursor:pointer;background:' + bg + ';color:' + fg + ';';
+          btn.addEventListener('pointerdown', function (e) { e.preventDefault(); }, true);
+          btn.addEventListener('click', function (e) {
+            e.preventDefault(); e.stopPropagation();
+            try { mask.remove(); } catch (e2) {}
+            resolve(b.value);
+          });
+          box.appendChild(btn);
+        });
+        mask.addEventListener('click', function (e) { if (e.target === mask) { try { mask.remove(); } catch (e2) {} resolve(null); } });
+        mask.appendChild(card);
+        document.body.appendChild(mask);
+      } catch (e) { resolve(null); }
+    });
+  }
+  window.__ybAsk155 = ask155;
+
+  function shellDiagText155() {
+    var sh = '';
+    try {
+      if (window.__ybNativeShell) sh = '壳 V' + (window.__ybNativeShell.ver || '?') + ' (build ' + (window.__ybNativeShell.build || '?') + ')';
+      else if (isIosAppShell()) sh = '旧版原生壳（无壳版本标识）';
+      else sh = '浏览器网页环境';
+    } catch (e) { sh = '未知'; }
+    return '当前运行：' + sh + ' ｜ 网页版本：V 1.55';
+  }
+
+  function showBridgeGate155(featureName, allowAlbumFallback) {
+    setVoiceStatus154('当前 App 外壳缺少「' + featureName + '」原生模块，请安装 1.55 版 IPA', true);
+    var buttons = [
+      { text: '复制最新 IPA 下载链接', value: 'copy', primary: true },
+      { text: '打开 App 系统设置', value: 'settings' }
+    ];
+    if (allowAlbumFallback) buttons.push({ text: '本次改用相册选图', value: 'album' });
+    buttons.push({ text: '我知道了', value: 'ok' });
+    return ask155({
+      title: featureName + '需安装 1.55 版安装包',
+      message: '您当前的 App 原生外壳版本较旧，但网页已被在线热更新到了新版。旧外壳里没有内置原生「' + featureName + '」模块，强行调用会导致闪退或报错。\n\n请下载安装医背 1.55 版 IPA（使用同一 Apple ID 覆盖安装不会丢失数据，安装前可先在「我的 → 备份」导出 JSON 备份）。',
+      diag: shellDiagText155(),
+      buttons: buttons
+    }).then(function (v) {
+      if (v === 'copy') {
+        copyText155('https://github.com/chenmoailw/yibei-ios/releases');
+        toast('下载页链接已复制，请用 Safari 打开下载最新 IPA', 'success', 3400);
+      } else if (v === 'settings') {
+        postNative('yibeiOpenSettings', {});
+      } else if (v === 'album' && allowAlbumFallback) {
+        var inp = document.getElementById('v149AlbumInput') || document.getElementById('v149CameraInput');
+        if (inp) { inp.value = ''; inp.click(); }
+      }
+    });
+  }
+
+  function promptPermissionSettings155(kindLabel) {
+    ask155({
+      title: '开启' + kindLabel + '权限',
+      message: kindLabel + '权限当前未开启。请在 iPhone 系统「设置 → 医背」中打开对应开关（相机 / 麦克风 / 语音识别），开启后回到医背即可使用。',
+      diag: shellDiagText155(),
+      buttons: [
+        { text: '前往系统设置开启', value: 'go', primary: true },
+        { text: '稍后再说', value: 'later' }
+      ]
+    }).then(function (v) {
+      if (v === 'go') postNative('yibeiOpenSettings', {});
+    });
+  }
+
+  function noteEditorVisible155() {
+    try {
+      var m = document.getElementById('v2NoteMask');
+      if (!m || m.hidden) return false;
+      return m.offsetParent !== null || getComputedStyle(m).display !== 'none';
+    } catch (e) { return true; }
+  }
+
+  function clearVoiceTimers154() {
+    if (voiceState154.audioStartTimer) { clearTimeout(voiceState154.audioStartTimer); voiceState154.audioStartTimer = 0; }
+    if (voiceState154.speechStartTimer) { clearTimeout(voiceState154.speechStartTimer); voiceState154.speechStartTimer = 0; }
+    if (voiceState154.transcribeTimer) { clearTimeout(voiceState154.transcribeTimer); voiceState154.transcribeTimer = 0; }
+  }
+
   /* ---------------- 原生回调（全局唯一入口） ---------------- */
   window.__ybNativeAudioEvent = function (ev) {
     if (!ev || typeof ev !== 'object') return;
     if (ev.event === 'recordStart') {
+      if (voiceState154.audioStartTimer) { clearTimeout(voiceState154.audioStartTimer); voiceState154.audioStartTimer = 0; }
+      voiceState154.audioStarting = false;
       if (!ev.ok) {
         voiceState154.recording = false; syncVoiceButtons154();
-        setVoiceStatus154(ev.message || '无法启动麦克风，请检查权限', true);
+        var msg = ev.message || '无法启动麦克风，请检查权限';
+        setVoiceStatus154(msg, true);
+        toast(msg, 'error', 3000);
+        if (ev.denied || /权限未开启|权限被拒绝/.test(msg)) promptPermissionSettings155('麦克风');
+        return;
+      }
+      /* 若启动期间用户已关闭备忘录弹窗，立即停止录音避免后台偷录 */
+      if (!noteEditorVisible155()) {
+        postNative('yibeiAudio', { action: 'cancel' });
+        voiceState154.recording = false; syncVoiceButtons154();
         return;
       }
       voiceState154.recording = true;
@@ -29545,6 +29901,7 @@ renderSettings = function () {
       return;
     }
     if (ev.event === 'recordStop') {
+      voiceState154.audioStarting = false;
       voiceState154.recording = false;
       syncVoiceButtons154();
       if (voiceState154.recTimer) { clearInterval(voiceState154.recTimer); voiceState154.recTimer = 0; }
@@ -29556,7 +29913,8 @@ renderSettings = function () {
       return;
     }
     if (ev.event === 'speechAuth') {
-      setVoiceStatus154(ev.ok ? '麦克风已授权，可以开始语音转文字' : (ev.message || '麦克风/语音识别权限未授予'), !ev.ok);
+      setVoiceStatus154(ev.ok ? '语音识别权限已就绪' : (ev.message || '麦克风/语音识别权限未授予'), !ev.ok);
+      if (!ev.ok && (ev.denied || /权限/.test(ev.message || ''))) promptPermissionSettings155('麦克风与语音识别');
       return;
     }
   };
@@ -29564,10 +29922,20 @@ renderSettings = function () {
   window.__ybNativeSpeechEvent = function (ev) {
     if (!ev || typeof ev !== 'object') return;
     if (ev.event === 'dictationStart') {
+      if (voiceState154.speechStartTimer) { clearTimeout(voiceState154.speechStartTimer); voiceState154.speechStartTimer = 0; }
+      voiceState154.speechStarting = false;
       if (!ev.ok) {
         voiceState154.dictating = false; syncVoiceButtons154();
         voiceState154.partialFrom = -1; voiceState154.partialTo = -1;
-        setVoiceStatus154(ev.message || '语音识别启动失败，请检查麦克风/语音识别权限', true);
+        var dmsg = ev.message || '语音识别启动失败，请检查麦克风/语音识别权限';
+        setVoiceStatus154(dmsg, true);
+        toast(dmsg, 'error', 3200);
+        if (ev.denied || /权限/.test(dmsg)) promptPermissionSettings155('麦克风与语音识别');
+        return;
+      }
+      if (!noteEditorVisible155()) {
+        postNative('yibeiSpeech', { action: 'stopLive' });
+        voiceState154.dictating = false; syncVoiceButtons154();
         return;
       }
       voiceState154.dictating = true;
@@ -29577,18 +29945,21 @@ renderSettings = function () {
       return;
     }
     if (ev.event === 'partial') {
+      if (!noteEditorVisible155()) return;
       if (ev.isFinal || ev.final) {
         var finText = String(ev.text || '');
-        if (finText) insertTextAtNoteCursor154(finText, true);
+        if (finText) insertTextAtNoteCursor154(finText, true, false);
         voiceState154.partialFrom = -1; voiceState154.partialTo = -1;
         setVoiceStatus154(voiceState154.dictating ? '继续说话，或点「停止输入」' : '已识别文字');
       } else {
-        if (ev.text) insertTextAtNoteCursor154(String(ev.text), true);
+        if (ev.text) insertTextAtNoteCursor154(String(ev.text), true, false);
         setVoiceStatus154('识别中：' + String(ev.text || '').slice(-20));
       }
       return;
     }
     if (ev.event === 'dictationStop') {
+      if (voiceState154.speechStartTimer) { clearTimeout(voiceState154.speechStartTimer); voiceState154.speechStartTimer = 0; }
+      voiceState154.speechStarting = false;
       voiceState154.dictating = false;
       voiceState154.partialFrom = -1; voiceState154.partialTo = -1;
       syncVoiceButtons154();
@@ -29596,12 +29967,15 @@ renderSettings = function () {
       return;
     }
     if (ev.event === 'transcribe') {
-      setVoiceStatus154('正在识别…');
+      if (voiceState154.transcribeTimer) { clearTimeout(voiceState154.transcribeTimer); voiceState154.transcribeTimer = 0; }
       if (ev.ok && ev.text) {
         var ta = document.getElementById('v2NoteBody');
         var addText = (ta && ta.value && !/\n$/.test(ta.value) ? '\n' : '') + ev.text;
-        if (ta) { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); }
-        insertTextAtNoteCursor154(addText, false);
+        /* 1.55：插入语音转写文字时不强行 focus 拉起键盘，保持浏览状态 */
+        if (ta) {
+          try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e0) {}
+        }
+        insertTextAtNoteCursor154(addText, false, true);
         voiceState154.partialFrom = -1; voiceState154.partialTo = -1;
         var api = window.__v148MemoApi154;
         if (api && ev.mediaId) {
@@ -29614,7 +29988,10 @@ renderSettings = function () {
         setVoiceStatus154('已把语音转成文字插入备忘录');
         toast('语音识别完成，已插入正文', 'success', 1800);
       } else {
-        setVoiceStatus154(ev.message || '这条语音没有识别出清晰文字', true);
+        var tmsg = ev.message || '这条语音没有识别出清晰文字';
+        setVoiceStatus154(tmsg, true);
+        toast(tmsg, 'info', 2800);
+        if (ev.denied) promptPermissionSettings155('语音识别');
       }
       return;
     }
@@ -29649,21 +30026,40 @@ renderSettings = function () {
     fetch(dataUrl).then(function (r) { return r.blob(); }).then(function (b) { fallbackSave(b); }).catch(function () { setVoiceStatus154('读取录音数据失败', true); });
   }
 
-  /* ---------------- 原生与网页降级录音 ---------------- */
+  /* ---------------- 录音（防连点重入 + 旧壳保护 + 浏览器降级隔离） ---------------- */
   function startRecording154() {
-    stopDictation154();
+    if (voiceState154.recording || voiceState154.audioStarting) return;
+    if (voiceState154.dictating || voiceState154.speechStarting) stopDictation154();
     stopPlayingAudio154();
-    if (hasNative('yibeiAudio')) {
-      setVoiceStatus154('正在打开麦克风…');
-      postNative('yibeiAudio', { action: 'start', noteId: (activeNoteForVoice154(false) || {}).id || '' });
+    if (isIosAppShell() && !hasNative('yibeiAudio')) {
+      showBridgeGate155('语音录制', false);
       return;
     }
-    /* 网页端降级 MediaRecorder */
+    if (hasNative('yibeiAudio')) {
+      voiceState154.audioStarting = true;
+      syncVoiceButtons154();
+      setVoiceStatus154('正在请求麦克风权限并打开麦克风…（如弹权限窗请点允许）');
+      postNative('yibeiAudio', { action: 'start', noteId: (activeNoteForVoice154(false) || {}).id || '' });
+      if (voiceState154.audioStartTimer) clearTimeout(voiceState154.audioStartTimer);
+      voiceState154.audioStartTimer = setTimeout(function () {
+        voiceState154.audioStartTimer = 0;
+        if (voiceState154.audioStarting && !voiceState154.recording) {
+          voiceState154.audioStarting = false;
+          syncVoiceButtons154();
+          setVoiceStatus154('麦克风启动未完成，请重试（若刚授权权限，可再次点击「录音」）', true);
+        }
+      }, 12000);
+      return;
+    }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
       setVoiceStatus154('当前浏览器不支持录音；在医背 IPA 版中可使用完整语音功能', true);
       return;
     }
+    voiceState154.audioStarting = true;
+    syncVoiceButtons154();
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      voiceState154.audioStarting = false;
+      if (!noteEditorVisible155()) { try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} syncVoiceButtons154(); return; }
       var mime = MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
       var mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
       voiceState154.webChunks = [];
@@ -29686,10 +30082,18 @@ renderSettings = function () {
       mr.start(200);
       syncVoiceButtons154();
       startRecClock154();
-    }).catch(function () { setVoiceStatus154('麦克风权限被拒绝，请在浏览器设置中允许麦克风', true); });
+    }).catch(function () { voiceState154.audioStarting = false; syncVoiceButtons154(); setVoiceStatus154('麦克风权限被拒绝，请在浏览器设置中允许麦克风', true); });
   }
 
   function stopRecording154(cancelOnly) {
+    if (voiceState154.audioStarting && !voiceState154.recording) {
+      voiceState154.audioStarting = false;
+      if (voiceState154.audioStartTimer) { clearTimeout(voiceState154.audioStartTimer); voiceState154.audioStartTimer = 0; }
+      syncVoiceButtons154();
+      if (hasNative('yibeiAudio')) postNative('yibeiAudio', { action: 'cancel' });
+      setVoiceStatus154('已取消录音启动');
+      return;
+    }
     if (!voiceState154.recording) return;
     if (hasNative('yibeiAudio')) {
       postNative('yibeiAudio', { action: cancelOnly ? 'cancel' : 'stop' });
@@ -29703,16 +30107,32 @@ renderSettings = function () {
   /* ---------------- 实时听写转文字 ---------------- */
   var webRec154 = null;
   function startDictation154() {
-    if (voiceState154.recording) stopRecording154(true);
+    if (voiceState154.dictating || voiceState154.speechStarting) return;
+    if (voiceState154.recording || voiceState154.audioStarting) stopRecording154(true);
     voiceState154.partialFrom = -1; voiceState154.partialTo = -1;
+    if (isIosAppShell() && !hasNative('yibeiSpeech')) {
+      showBridgeGate155('语音转文字', false);
+      return;
+    }
     if (hasNative('yibeiSpeech')) {
-      setVoiceStatus154('正在启动中文语音识别…');
+      voiceState154.speechStarting = true;
+      syncVoiceButtons154();
+      setVoiceStatus154('正在启动中文语音识别…（如弹权限窗请点允许）');
       postNative('yibeiSpeech', { action: 'startLive', lang: 'zh-CN' });
+      if (voiceState154.speechStartTimer) clearTimeout(voiceState154.speechStartTimer);
+      voiceState154.speechStartTimer = setTimeout(function () {
+        voiceState154.speechStartTimer = 0;
+        if (voiceState154.speechStarting && !voiceState154.dictating) {
+          voiceState154.speechStarting = false;
+          syncVoiceButtons154();
+          setVoiceStatus154('语音识别启动超时，请再点一次重试', true);
+        }
+      }, 12000);
       return;
     }
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
-      setVoiceStatus154('当前环境不支持语音识别；医背 IPA 1.54 版内置原生中文识别', true);
+      setVoiceStatus154('当前浏览器不支持语音识别；医背 IPA 版内置原生中文识别', true);
       return;
     }
     try {
@@ -29737,15 +30157,39 @@ renderSettings = function () {
           insertTextAtNoteCursor154(interim, true);
         }
       };
-      rec.onerror = function () { setVoiceStatus154('浏览器语音识别出错', true); };
-      rec.onend = function () { voiceState154.dictating = false; voiceState154.partialFrom = -1; voiceState154.partialTo = -1; syncVoiceButtons154(); };
+      rec.onerror = function (ev) {
+        var code = (ev && ev.error) ? ev.error : 'unknown';
+        var human = ({ 'not-allowed': '麦克风权限被拒绝', 'service-not-allowed': '浏览器语音识别服务不可用', 'no-speech': '未检测到语音，请靠近麦克风说话', 'network': '浏览器语音识别网络异常', 'audio-capture': '未找到可用麦克风', 'aborted': '已停止语音识别' })[code] || ('浏览器语音识别异常：' + code);
+        if (webRec154 === rec) {
+          webRec154 = null;
+          voiceState154.dictating = false; voiceState154.speechStarting = false;
+          voiceState154.partialFrom = -1; voiceState154.partialTo = -1;
+          syncVoiceButtons154();
+        }
+        try { rec.stop(); } catch (eStop) {}
+        setVoiceStatus154(human, true);
+      };
+      rec.onend = function () {
+        if (webRec154 && webRec154 !== rec) return;
+        if (webRec154 === rec) webRec154 = null;
+        voiceState154.dictating = false; voiceState154.speechStarting = false; voiceState154.partialFrom = -1; voiceState154.partialTo = -1; syncVoiceButtons154();
+      };
       rec.start();
-    } catch (e) { voiceState154.dictating = false; syncVoiceButtons154(); setVoiceStatus154('语音识别启动失败', true); }
+    } catch (e) { voiceState154.dictating = false; syncVoiceButtons154(); setVoiceStatus154('语音识别启动失败：' + (e && e.message || ''), true); }
   }
 
   function stopDictation154() {
+    if (voiceState154.speechStarting && !voiceState154.dictating) {
+      voiceState154.speechStarting = false;
+      if (voiceState154.speechStartTimer) { clearTimeout(voiceState154.speechStartTimer); voiceState154.speechStartTimer = 0; }
+      syncVoiceButtons154();
+      if (hasNative('yibeiSpeech')) postNative('yibeiSpeech', { action: 'stopLive' });
+      setVoiceStatus154('已取消语音输入');
+      return;
+    }
     if (!voiceState154.dictating) return;
     voiceState154.dictating = false;
+    voiceState154.speechStarting = false;
     voiceState154.partialFrom = -1; voiceState154.partialTo = -1;
     syncVoiceButtons154();
     if (hasNative('yibeiSpeech')) postNative('yibeiSpeech', { action: 'stopLive' });
@@ -29761,9 +30205,11 @@ renderSettings = function () {
       e.preventDefault();
       var kind = vb.getAttribute('data-v154-voice');
       if (kind === 'dictate') {
-        if (voiceState154.dictating) stopDictation154(); else startDictation154();
+        if (voiceState154.dictating || voiceState154.speechStarting) stopDictation154(); else startDictation154();
       } else if (kind === 'record') {
-        if (voiceState154.recording) stopRecording154(false); else startRecording154();
+        if (voiceState154.recording) stopRecording154(false);
+        else if (voiceState154.audioStarting) stopRecording154(true);
+        else startRecording154();
       }
       return;
     }
@@ -29797,14 +30243,26 @@ renderSettings = function () {
           au.play().catch(function () { stopPlayingAudio154(); setVoiceStatus154('播放被系统中断，请重试', true); });
         });
       } else if (act === 'transcribe') {
-        if (!hasNative('yibeiSpeech')) { toast('语音转文字在 iPhone 医背 IPA 版中由原生识别引擎提供', 'info', 2600); return; }
+        if (!hasNative('yibeiSpeech')) {
+          if (isIosAppShell()) showBridgeGate155('语音转文字', false);
+          else toast('语音条转文字功能请在医背 iPhone IPA 版中使用', 'info', 2800);
+          return;
+        }
         setVoiceStatus154('正在识别这条语音…');
+        if (voiceState154.transcribeTimer) clearTimeout(voiceState154.transcribeTimer);
+        voiceState154.transcribeTimer = setTimeout(function () {
+          voiceState154.transcribeTimer = 0;
+          setVoiceStatus154('这条语音识别超时，请重试', true);
+        }, 30000);
         window.__ybMedia154.getBlob(audioItem.mediaId).then(function (blob) {
           var fr = new FileReader();
           fr.onload = function () {
             postNative('yibeiSpeech', { action: 'transcribeAudio', mediaId: audioItem.mediaId, dataUrl: String(fr.result || '') });
           };
           if (blob) fr.readAsDataURL(blob);
+        }).catch(function () {
+          if (voiceState154.transcribeTimer) { clearTimeout(voiceState154.transcribeTimer); voiceState154.transcribeTimer = 0; }
+          setVoiceStatus154('读取语音文件失败', true);
         });
       } else if (act === 'del') {
         if (voiceState154.playingChipId === audioItem.id) stopPlayingAudio154();
@@ -30203,10 +30661,14 @@ renderSettings = function () {
     var key = prevFolder || '__root__';
     folderScroll154[key] = window.scrollY || window.pageYOffset || 0;
     var r = __origNavigateFolder154.apply(this, arguments);
+    var isMobileTrans = false;
+    try { isMobileTrans = window.matchMedia('(max-width: 820px)').matches; } catch (e) {}
+    /* 1.55：移动端转场与滚动位置由 mobile.js 的视差推入舞台统一管理，此处不再叠加 190ms 晃动与二次 scrollTo */
+    if (isMobileTrans) return r;
     var doAfter = function () {
       if (currentView === 'library') {
-        var box = document.getElementById('view-library');
-        animateEnter154(box, dir === 'forward' ? 1 : -1, 18);
+        var box = document.getElementById('unitList') || document.getElementById('view-library');
+        animateEnter154(box, dir === 'forward' ? 1 : -1, 10);
         var targetTop = dir === 'back' ? (folderScroll154[nextFolderId || '__root__'] || 0) : 0;
         try { window.scrollTo({ top: targetTop, behavior: 'instant' }); } catch (e) { window.scrollTo(0, targetTop); }
       }
@@ -30326,7 +30788,7 @@ renderSettings = function () {
         window.__ybMedia154.hydrateAll();
         setTimeout(function () { window.__ybMedia154.hydrateAll(); }, 800);
       }
-      try { APP_VER = '1.54'; bumpVersionText(); } catch (e) {}
+      try { APP_VER = '1.55'; bumpVersionText(); } catch (e) {}
       /* 清理 theme144 可能写过的旧版本文案 */
       try {
         document.querySelectorAll('.profile-menu-value').forEach(function (el) {
@@ -30342,16 +30804,22 @@ renderSettings = function () {
     } catch (e) { console.error('[hook154] afterBoot error', e); }
   };
   /* 原生相机桥回调与导出入口（媒体令牌 → 完整 base64，保证备份可跨设备恢复） */
+  var lastCamReqAt155 = 0;
   window.__v154TakePhoto = function () {
-    try {
-      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.yibeiCamera) {
-        var reqId = 'cam' + Date.now() + Math.random().toString(36).slice(2, 6);
-        window.__v154LastCamReqId = reqId;
-        try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
-        window.webkit.messageHandlers.yibeiCamera.postMessage({ action: 'capture', reqId: reqId });
-        return;
-      }
-    } catch (e) {}
+    var now = Date.now();
+    if (now - lastCamReqAt155 < 800) return;
+    lastCamReqAt155 = now;
+    try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
+    if (hasNative('yibeiCamera')) {
+      var reqId = 'cam' + now + Math.random().toString(36).slice(2, 6);
+      window.__v154LastCamReqId = reqId;
+      postNative('yibeiCamera', { action: 'capture', reqId: reqId });
+      return;
+    }
+    if (isIosAppShell()) {
+      showBridgeGate155('拍照', true);
+      return;
+    }
     var inp = document.getElementById('v149CameraInput');
     if (inp) { inp.value = ''; inp.click(); }
   };
@@ -30362,12 +30830,13 @@ renderSettings = function () {
         fetch(ev.dataUrl).then(function (r) { return r.blob(); }).then(function (blob) {
           if (window.__v154InsertImageBlob) return window.__v154InsertImageBlob(blob);
         }).then(function () {
-          toast('拍照已插入并自动挖空/可编辑', 'success', 2200);
+          toast('拍照已插入', 'success', 2000);
         }).catch(function () {
           toast('拍照图片导入失败，请重试', 'error', 2800);
         });
-      } else if (ev && !ev.cancelled && ev.message) {
-        toast(ev.message, 'error', 3400);
+      } else if (ev && !ev.cancelled) {
+        if (ev.denied) { promptPermissionSettings155('相机'); return; }
+        if (ev.message) toast(ev.message, 'error', 3400);
       }
     } catch (e) {}
   };
@@ -30430,13 +30899,372 @@ renderSettings = function () {
   };
 })();
 
+/* ==========================================================================
+ * 医背 1.55 · 编辑器图片交互精修层（hook155.js）
+ * 注入位置：hook154 之后、boot() 之前（主 IIFE 内，不包装 switchView、不新增轮询定时器）
+ * 职责（对应 M01 知识点编辑器 CRUD 卡）：
+ *   1. 单击图片任意部位不聚焦编辑器、不弹软键盘，弹紧邻悬浮组（放大/翻面/删除）；
+ *   2. 图片禁止通过键盘 Backspace / Delete 删除，只能通过悬浮组「删除图片」按钮删除；
+ *   3. 图片下一行回车符行（<p><br></p>）保持原生可点击续写（点该行拉起光标与键盘）；
+ *   4. 长按图片不弹 iOS 系统默认复制/分享菜单，避免抢焦点弹键盘。
+ * ========================================================================== */
+(function () {
+  'use strict';
+
+  var lastToastAt = 0;
+  function tipLockedImage() {
+    var now = Date.now();
+    if (now - lastToastAt < 2600) return;
+    lastToastAt = now;
+    try {
+      if (typeof toast === 'function') toast('图片已防误删保护：请单击图片，在悬浮按钮中点「删除图片」', 'info', 2600);
+    } catch (e) {}
+  }
+
+  function editorRoot() {
+    return document.getElementById('editorContent');
+  }
+
+  function isEditorImg(node) {
+    if (!node || node.nodeType !== 1) return null;
+    var img = node.closest ? node.closest('#editorContent img') : null;
+    if (!img) return null;
+    if (img.closest('.modal-root, .v151-iv-backdrop, #v154IconGate')) return null;
+    return img;
+  }
+
+  function blurActiveInput() {
+    try {
+      var ae = document.activeElement;
+      if (ae && (ae.isContentEditable || /^(INPUT|TEXTAREA)$/.test(ae.tagName))) {
+        if (ae.blur) ae.blur();
+      }
+    } catch (e) {}
+  }
+
+  function triggerImgBar(img, x, y) {
+    var now = Date.now();
+    if (now - (window.__ybLastImgBarTs || 0) < 140) return; /* 去重：hook154 click 或本层已弹 */
+    window.__ybImgTapAt155 = now;
+    window.__ybLastImgBarTs = now;
+    blurActiveInput();
+    if (typeof window.__ybShowImgBar155 === 'function') {
+      try { window.__ybShowImgBar155(img, x, y); } catch (e) {}
+    }
+  }
+
+  /* ------------------------------------------------------------------
+   * 1. 阻止点图片时 contenteditable 获取焦点 / 移动光标（iOS 键盘弹起的源头）
+   *    pointerdown 与 mousedown 都 preventDefault；再通过 pointerup 位移判断单击兜底弹悬浮组
+   * ------------------------------------------------------------------ */
+  var pressInfo = null;
+  document.addEventListener('pointerdown', function (e) {
+    if (e.button != null && e.button !== 0) return;
+    if (e.target && e.target.closest && e.target.closest('#v154ImgBar')) return; /* 悬浮组内部自带防冒泡 */
+    var img = e.target ? isEditorImg(e.target) : null;
+    if (!img) return;
+    pressInfo = { img: img, x: e.clientX || 0, y: e.clientY || 0, t: Date.now(), id: e.pointerId };
+    window.__ybImgTapAt155 = Date.now();
+    if (e.cancelable) e.preventDefault();
+    e.stopPropagation();
+    blurActiveInput();
+  }, true);
+
+  document.addEventListener('mousedown', function (e) {
+    if (e.button != null && e.button !== 0) return;
+    var img = e.target ? isEditorImg(e.target) : null;
+    if (!img) return;
+    if (e.cancelable) e.preventDefault();
+    e.stopPropagation();
+    blurActiveInput();
+  }, true);
+
+  document.addEventListener('touchstart', function (e) {
+    var img = e.target ? isEditorImg(e.target) : null;
+    if (!img || !e.touches || !e.touches.length) return;
+    window.__ybImgTapAt155 = Date.now();
+    if (e.cancelable && document.activeElement && (document.activeElement.isContentEditable || /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))) {
+      e.preventDefault();
+    }
+    blurActiveInput();
+  }, { capture: true, passive: false });
+
+  document.addEventListener('pointerup', function (e) {
+    var info = pressInfo;
+    pressInfo = null;
+    var img = e.target ? isEditorImg(e.target) : null;
+    if (!img && info && info.img && info.img.isConnected) {
+      /* 有些 WebKit 在 preventDefault 后 pointerup target 变成 document，回退用命中点判断 */
+      try { img = isEditorImg(document.elementFromPoint(e.clientX, e.clientY)); } catch (err) {}
+    }
+    if (!img) return;
+    var x = e.clientX || 0, y = e.clientY || 0;
+    if (info) {
+      var moved = Math.hypot(x - info.x, y - info.y);
+      var dt = Date.now() - info.t;
+      if (moved > 12 || dt > 650) return; /* 滑动列表或长按，不当单击处理 */
+    }
+    window.__ybImgTapAt155 = Date.now();
+    triggerImgBar(img, x, y);
+  }, true);
+
+  document.addEventListener('contextmenu', function (e) {
+    var img = e.target ? isEditorImg(e.target) : null;
+    if (!img) return;
+    e.preventDefault();
+    e.stopPropagation();
+    triggerImgBar(img, e.clientX || window.innerWidth / 2, e.clientY || 120);
+  }, true);
+
+  /* ------------------------------------------------------------------
+   * 2. 键盘删除保护：线性占位符模型精确判断本次删除区间是否包含 <img>
+   *    同步监听 keydown（物理键盘）与 beforeinput（iOS 软键盘 deleteContentBackward / Forward）
+   * ------------------------------------------------------------------ */
+  function isProtectedAtom(el) {
+    if (!el || el.nodeType !== 1) return false;
+    if (el.tagName === 'IMG') return true;
+    if (el.classList && el.classList.contains('flip-chip') && el.getAttribute('data-flip-kind') === 'image') return true;
+    if (el.classList && el.classList.contains('flip-chip') && el.querySelector('img')) return true;
+    return false;
+  }
+
+  /* 折叠光标向左/右查找紧邻的可编辑位置内容（跳过空容器与文本空白边界） */
+  function adjacentElementAtCaret(root, container, offset, dir) {
+    /* 同元素内部直接看相邻 child */
+    if (container.nodeType === 1) {
+      var kids = container.childNodes;
+      var idx = dir < 0 ? offset - 1 : offset;
+      /* 若紧挨的是文本节点，看它是否已耗尽 */
+      while (idx >= 0 && idx < kids.length) {
+        var c = kids[idx];
+        if (c.nodeType === 3) {
+          var txt = c.nodeValue || '';
+          if (txt.length > 0) return null; /* 挨着文字，删除的是文字 */
+          idx += dir;
+          continue;
+        }
+        if (c.nodeType === 1) {
+          if (c.tagName === 'BR') return null; /* 挨着换行符，删除的是换行 */
+          return c;
+        }
+        idx += dir;
+      }
+    }
+    if (container.nodeType === 3) {
+      var t = container.nodeValue || '';
+      if (dir < 0 && offset > 0) return null; /* 文本中间向前删字 */
+      if (dir > 0 && offset < t.length) return null; /* 文本中间向后删字 */
+    }
+
+    /* 从 container 的边界位置向上找上一个/下一个兄弟节点，并取其最靠内的叶子元素 */
+    var node = container;
+    while (node && node !== root) {
+      var sib = dir < 0 ? node.previousSibling : node.nextSibling;
+      if (sib) {
+        var n = sib;
+        while (n) {
+          if (n.nodeType === 3) {
+            var s = (n.nodeValue || '').trim();
+            if (s.length > 0) return null; /* 相邻是文字内容 */
+            n = dir < 0 ? n.previousSibling : n.nextSibling;
+            continue;
+          }
+          if (n.nodeType === 1) {
+            if (isProtectedAtom(n)) return n;
+            if (n.tagName === 'BR') return null;
+            /* 进入块级段落内部：段落合并不会立即删图（若段落内部全是 img 则由快照兜底保护） */
+            if (isBlockElement(n)) return null;
+            n = dir < 0 ? (n.lastChild || n.previousSibling) : (n.firstChild || n.nextSibling);
+            continue;
+          }
+          break;
+        }
+      }
+      node = node.parentNode;
+    }
+    return null;
+  }
+
+  function isBlockElement(el) {
+    return el && el.nodeType === 1 && /^(P|DIV|H1|H2|H3|H4|BLOCKQUOTE|LI|TR|UL|OL|TABLE)$/i.test(el.tagName);
+  }
+
+  function selectionInEditor(root) {
+    var sel = window.getSelection();
+    if (!sel || !sel.rangeCount) return null;
+    var r = sel.getRangeAt(0);
+    if (!root.contains(r.commonAncestorContainer)) return null;
+    return { sel: sel, range: r };
+  }
+
+  function wouldDeleteImageByWalk(root, dir) {
+    var info = selectionInEditor(root);
+    if (!info) return false;
+    var r = info.range;
+    if (!r.collapsed) {
+      /* 非折叠选区：严格相交覆盖图片才拦截（只贴着边缘不算） */
+      var imgs = root.querySelectorAll('img, .flip-chip');
+      for (var i = 0; i < imgs.length; i++) {
+        var el = imgs[i];
+        if (!isProtectedAtom(el) && el.tagName !== 'IMG') continue;
+        var nr = document.createRange();
+        try {
+          nr.selectNodeContents(el);
+          /* el 完全位于选区内（或核心部分被选）即视为包含 */
+          var startCmp = r.compareBoundaryPoints(Range.START_TO_START, nr);
+          var endCmp = r.compareBoundaryPoints(Range.END_TO_END, nr);
+          if (startCmp <= 0 && endCmp >= 0) return true;
+        } catch (err) {}
+      }
+      return false;
+    }
+    var adj = adjacentElementAtCaret(root, r.startContainer, r.startOffset, dir === 'backward' ? -1 : 1);
+    if (adj && isProtectedAtom(adj)) return true;
+    /* 光标直接在图片的专属父段里（如 <p><img></p> 内 offset 1），紧邻即 img，上面已拦截 */
+    return false;
+  }
+
+  var lastDeleteBiAt = 0;
+  var snapshotBeforeDelete = '';
+  var restoreGuardBusy = false;
+
+  function imgTokenList(root) {
+    var list = [];
+    var imgs = root.querySelectorAll('img');
+    for (var i = 0; i < imgs.length; i++) {
+      list.push(imgs[i].getAttribute('data-media-id') || imgs[i].getAttribute('src') || '');
+    }
+    return list.sort();
+  }
+
+  function blockAutoRestoreNow() {
+    if (restoreGuardBusy || !snapshotBeforeDelete) return;
+    if (Date.now() < (window.__ybAllowImgDeleteUntil || 0)) return;
+    if (Date.now() - lastDeleteBiAt > 350) return;
+    var root = editorRoot();
+    if (!root) return;
+    var beforeImgs = (snapshotBeforeDelete.match(/<img\b/gi) || []).length;
+    var nowImgs = root.querySelectorAll('img').length;
+    if (nowImgs < beforeImgs) {
+      restoreGuardBusy = true;
+      var prevFocus = document.activeElement;
+      try {
+        root.innerHTML = snapshotBeforeDelete;
+        if (window.__ybMedia154) window.__ybMedia154.hydrate(root);
+        if (typeof notifyEditorChange === 'function') notifyEditorChange();
+        tipLockedImage();
+      } catch (e) {}
+      restoreGuardBusy = false;
+      /* 恢复后把光标放回原图片之后的安全位置且不弹键盘 */
+      try {
+        var allImgs = root.querySelectorAll('img');
+        if (allImgs.length) {
+          var lastImg = allImgs[allImgs.length - 1];
+          var pImg = lastImg.parentNode;
+          var nextP = pImg && pImg.nextElementSibling;
+          var rg = document.createRange();
+          if (nextP) { rg.setStart(nextP, 0); } else if (pImg && pImg.parentNode) { rg.setStart(pImg.parentNode, Array.prototype.indexOf.call(pImg.parentNode.childNodes, pImg) + 1); }
+          rg.collapse(true);
+          var sel = window.getSelection();
+          if (sel) { sel.removeAllRanges(); sel.addRange(rg); }
+        }
+      } catch (e2) {}
+    }
+  }
+
+  document.addEventListener('keydown', function (e) {
+    var key = e.key;
+    var isBk = key === 'Backspace' || key === 'Delete' || (!key && (e.keyCode === 8 || e.keyCode === 46));
+    if (!isBk) return;
+    if (e.keyCode === 229) return;
+    var root = editorRoot();
+    if (!root) return;
+    var ae = document.activeElement;
+    var inEd = (ae === root) || (ae && root.contains(ae)) || !!selectionInEditor(root);
+    if (!inEd) return;
+    if (Date.now() < (window.__ybAllowImgDeleteUntil || 0)) return;
+    /* 每次删除键按下都记录快照，作为软键盘/IME 绕过 keydown 或 beforeinput 时的最终兜底 */
+    snapshotBeforeDelete = root.innerHTML;
+    lastDeleteBiAt = Date.now();
+    var backward = key !== 'Delete' && e.keyCode !== 46;
+    if (wouldDeleteImageByWalk(root, backward ? 'backward' : 'forward')) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      tipLockedImage();
+      setTimeout(function () { blockAutoRestoreNow(); }, 60);
+      setTimeout(function () { blockAutoRestoreNow(); }, 220);
+      return;
+    }
+    setTimeout(function () { blockAutoRestoreNow(); }, 60);
+    setTimeout(function () { blockAutoRestoreNow(); }, 220);
+  }, true);
+
+  document.addEventListener('beforeinput', function (e) {
+    var type = e.inputType || '';
+    if (type.indexOf('delete') !== 0) return;
+    var root = editorRoot();
+    if (!root) return;
+    if (Date.now() < (window.__ybAllowImgDeleteUntil || 0)) return;
+    snapshotBeforeDelete = root.innerHTML;
+    lastDeleteBiAt = Date.now();
+    var backward = type.indexOf('Forward') === -1;
+    if (type === 'deleteByDrag' || type === 'deleteByCut') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      tipLockedImage();
+      return;
+    }
+    if (wouldDeleteImageByWalk(root, backward ? 'backward' : 'forward')) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      tipLockedImage();
+      setTimeout(function () { blockAutoRestoreNow(); }, 60);
+      setTimeout(function () { blockAutoRestoreNow(); }, 220);
+      return;
+    }
+    setTimeout(function () { blockAutoRestoreNow(); }, 60);
+    setTimeout(function () { blockAutoRestoreNow(); }, 220);
+  }, true);
+
+  /* 1.55 卸载/切后台轻量落盘：不 cloneNode、不修复 DOM、不重绘侧边栏，只序列化字符串并立即写 IndexedDB */
+  window.__ybCommitLight155 = function () {
+    try {
+      if (typeof activeUnitId === 'undefined' || !activeUnitId) return false;
+      if (typeof currentView !== 'undefined' && currentView !== 'library') return false;
+      var ed = document.getElementById('editorContent');
+      var u = (typeof getUnit === 'function') ? getUnit(activeUnitId) : null;
+      if (u && ed) {
+        var title = u.title || '';
+        try { if (typeof __m144TitleText === 'function') title = __m144TitleText(); } catch (eT) {}
+        var raw = '';
+        try { raw = ed.innerHTML || ''; } catch (eH) {}
+        var ser = window.__ybMedia154 ? window.__ybMedia154.serializeHtml(null, raw) : raw;
+        if (ser !== u.html || title !== u.title) {
+          u.html = ser;
+          u.title = title;
+          u.updatedAt = new Date().toISOString();
+          try { if (typeof saveTimer !== 'undefined' && saveTimer) { window.clearTimeout(saveTimer); saveTimer = null; } } catch (eT2) {}
+          try { currentEditorDirty = false; } catch (eD) {}
+        }
+      }
+      if (window.__ybStorage154 && typeof window.__ybStorage154.flushNow === 'function') {
+        window.__ybStorage154.flushNow();
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  };
+
+  window.__ybHook155 = { version: '1.55', imgKeyboardGuard: true };
+})();
+
 
   /* 1.54 异步存储就绪后再 boot()，避免先渲染空壳再重绘 */
   var __boot154Done = false;
   var __runBoot154 = function () {
     if (__boot154Done) return;
     __boot154Done = true;
-    try { APP_VER = "1.54"; if (typeof bumpVersionText === "function") bumpVersionText(); } catch (e) {}
+    try { APP_VER = "1.55"; if (typeof bumpVersionText === "function") bumpVersionText(); } catch (e) {}
     boot();
     window.__ybCurrentStateRef154 = state;
     window.__ybBootDone154 = true;
@@ -30723,8 +31551,8 @@ renderSettings = function () {
   /* ---------- 1.42 下级页平移转场 + 边缘跟手返回 ---------- */
   var pageAnimating = false;
   var libScrollMem = Object.create(null);
-  var PAGE_DUR = 340;
-  var PAGE_EASE = 'cubic-bezier(.22,.78,.22,1)';
+  var PAGE_DUR = 400;
+  var PAGE_EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
   var PAGE_DIM = 0.08; /* 1.46 遗留常量（1.47 起转场不再压暗整页）；保留定义防止旧引用报错 */
 
   function vwWidth() { return window.innerWidth || docEl.clientWidth || 390; }
@@ -30885,68 +31713,156 @@ renderSettings = function () {
      push：旧页快照向左轻移 28px 并淡出（300ms）；新页原位从右侧 46px 滑入并淡入（340ms）；
      pop ：旧页快照向右 42px 滑出并淡出；上级页从左侧 -24px 归位并淡入（340ms）；
      不再抓取新页整页封面、不再整页压暗，透明容器直接可见自身底色。 */
-  function animateParallaxPair(mode, snap, liveEl, duration, done) {
-    if (!snap || !snap.clone || !liveEl) { if (done) done(); return; }
-    pageAnimating = true;
-    document.body.classList.add('m-page-animating');
-    var dur = duration || PAGE_DUR;
-    var clone = snap.clone;
+  /* 1.55：对标参考视频的整屏视差推入/返回（双快照同舞台 + 真身暂隐 + 不透明底衬，纯 GPU transform/opacity） */
+  var activePageCleanup = null;
+
+  function pageUnderColor() {
+    try {
+      var c = window.getComputedStyle(document.body).backgroundColor;
+      if (c && c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return c;
+      var sc = window.getComputedStyle(document.documentElement).getPropertyValue('--surface').trim();
+      if (sc) return sc;
+    } catch (e) {}
+    return '#f6f4ef';
+  }
+
+  function prepareStageLayer(snap) {
     var layer = snap.layer;
-    var isPush = mode === 'push';
-    var cleaned = false;
-    var cleanup = function () {
-      if (cleaned) return;
-      cleaned = true;
-      try { snap.layer.remove(); } catch (e) {}
-      try { liveEl.style.transform = ''; liveEl.style.opacity = ''; liveEl.style.willChange = ''; liveEl.style.transition = ''; } catch (e) {}
-      try { liveEl.classList.remove('m147-in'); } catch (e) {}
-      try { clone.style.transform = ''; clone.style.opacity = ''; } catch (e) {}
-      pageAnimating = false;
-      document.body.classList.remove('m-page-animating');
-      if (done) { try { done(); } catch (e) {} }
-    };
-    if (typeof liveEl.animate !== 'function') { window.setTimeout(cleanup, 0); return; }
+    layer.style.cssText = 'position:fixed!important;left:0!important;top:0!important;right:0!important;bottom:0!important;' +
+      'width:auto!important;height:auto!important;margin:0!important;padding:0!important;background:transparent!important;' +
+      'background-image:none!important;z-index:66!important;overflow:hidden!important;pointer-events:none!important;' +
+      'contain:layout style!important;border-radius:0!important;transform:none!important;';
     layer.classList.remove('m146-cover-bg');
-    layer.style.zIndex = '66';
-    layer.style.pointerEvents = 'none';
-    clone.style.transform = 'translate3d(0,0,0)';
-    clone.style.opacity = '1';
-    liveEl.style.transition = 'none';
-    liveEl.style.willChange = 'transform, opacity';
-    liveEl.style.transform = isPush ? 'translate3d(46px,0,0)' : 'translate3d(-24px,0,0)';
-    liveEl.style.opacity = '0';
-    if (isPush) liveEl.classList.add('m147-in');
-    void liveEl.offsetWidth;
-    var aLive = liveEl.animate(isPush ? [
-      { transform: 'translate3d(46px,0,0)', opacity: 0 },
-      { transform: 'translate3d(0,0,0)', opacity: 1 }
-    ] : [
-      { transform: 'translate3d(-24px,0,0)', opacity: 0 },
-      { transform: 'translate3d(0,0,0)', opacity: 1 }
-    ], { duration: dur, easing: PAGE_EASE, fill: 'both' });
-    var aSnap = clone.animate(isPush ? [
-      { transform: 'translate3d(0,0,0)', opacity: 1 },
-      { transform: 'translate3d(-28px,0,0)', opacity: 0 }
-    ] : [
-      { transform: 'translate3d(0,0,0)', opacity: 1 },
-      { transform: 'translate3d(42px,0,0)', opacity: 0 }
-    ], { duration: Math.max(200, dur - 30), easing: PAGE_EASE, fill: 'both' });
-    var finished = false;
-    var pending = 2;
+    if (layer.parentNode !== document.body) document.body.appendChild(layer);
+    return layer;
+  }
+
+  function wrapStageCard(layer, innerEl, rect, zIndex, underColor, withShadow, placeholderClone) {
+    var target = innerEl;
+    if (placeholderClone) {
+      target = placeholderClone.cloneNode(true);
+      syncCloneState(placeholderClone, target);
+    }
+    var card = document.createElement('div');
+    card.className = 'yb155-page-card';
+    card.style.cssText = 'position:fixed;left:' + Math.round(rect.left) + 'px;top:' + Math.round(rect.top) +
+      'px;width:' + Math.round(rect.width) + 'px;height:' + Math.round(rect.height) +
+      'px;margin:0;padding:0;overflow:hidden;box-sizing:border-box;pointer-events:none;z-index:' + zIndex +
+      ';background:' + underColor + ';will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden;' +
+      (withShadow ? 'box-shadow:-18px 0 40px rgba(10,20,18,0.14);' : '');
+    target.style.position = 'absolute';
+    target.style.left = '0';
+    target.style.top = '0';
+    target.style.width = '100%';
+    target.style.height = '100%';
+    target.style.maxHeight = 'none';
+    target.style.margin = '0';
+    target.style.transform = 'none';
+    target.style.opacity = '1';
+    target.style.boxShadow = 'none';
+    target.style.pointerEvents = 'none';
+    card.appendChild(target);
+    var dim = document.createElement('div');
+    dim.className = 'yb155-dim';
+    dim.style.cssText = 'position:absolute;left:0;top:0;right:0;bottom:0;background:#0b1512;opacity:0;pointer-events:none;';
+    card.appendChild(dim);
+    layer.appendChild(card);
+    return { card: card, dim: dim, rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height } };
+  }
+
+  function animateParallaxPair(mode, snap, liveEl, dur, done) {
+    if (activePageCleanup) { try { activePageCleanup(); } catch (e) {} activePageCleanup = null; }
+    if (!snap || !snap.layer) { if (done) done(); return; }
+    try { pageAnimating = true; } catch (e) {}
+    setPageAnimatingClass();
+    var D = dur || PAGE_DUR || 400;
+    var isPush = mode !== 'pop';
+    var W = vwWidth();
+    var under = pageUnderColor();
+    var layer = prepareStageLayer(snap);
+    layer.querySelectorAll(':scope > .yb155-page-card').forEach(function (n) { try { n.remove(); } catch (e) {} });
+    layer.querySelectorAll(':scope > .m-page-snap, :scope > .m145-page-dim').forEach(function (n) { try { n.remove(); } catch (e) {} });
+
+    var rectA = snap.rect || snap.clone.getBoundingClientRect();
+    /* 新页若已渲染（pushIntoFolder / popToFolder 等传入的是新路由后的 liveEl）直接克隆；手势等场景传什么克隆什么 */
+    var newClone = liveEl ? liveEl.cloneNode(true) : document.createElement('div');
+    if (liveEl) syncCloneState(liveEl, newClone);
+    var rectB = liveEl ? liveEl.getBoundingClientRect() : rectA;
+    if (!rectB || rectB.width < 20) rectB = rectA;
+
+    var oldCardWrap, newCardWrap;
+    if (isPush) {
+      /* push：旧页在下层左移 28% 视差并压暗；新页在上层从屏幕右缘整页推入 */
+      oldCardWrap = wrapStageCard(layer, snap.clone, rectA, 1, under, false, null);
+      newCardWrap = wrapStageCard(layer, null, rectB, 2, under, true, liveEl || snap.clone);
+    } else {
+      /* pop：当前页（要离开）在上层向右滑出；上级页（新克隆）在下层从 -28% 回位并由暗转亮 */
+      newCardWrap = wrapStageCard(layer, null, rectB, 1, under, false, liveEl || snap.clone);
+      oldCardWrap = wrapStageCard(layer, snap.clone, rectA, 2, under, true, null);
+    }
+
+    var prevVis = liveEl ? liveEl.style.visibility : '';
+    if (liveEl) liveEl.style.visibility = 'hidden';
+
+    var cleanFinished = false;
+    var anims = [];
     var timer = 0;
-    var end = function () {
-      if (finished) return;
-      finished = true;
+    var cleanup = function (immediate) {
+      if (cleanFinished) return;
+      cleanFinished = true;
       window.clearTimeout(timer);
-      try { aLive.cancel(); } catch (e) {}
-      try { aSnap.cancel(); } catch (e) {}
-      cleanup();
+      for (var i = 0; i < anims.length; i++) { try { anims[i].cancel(); } catch (e) {} }
+      if (liveEl) liveEl.style.visibility = prevVis;
+      try { layer.remove(); } catch (e) {}
+      pageAnimating = false;
+      try { document.body.classList.remove('m-page-animating'); } catch (e) {}
+      activePageCleanup = null;
+      if (!immediate && done) { try { done(); } catch (e) {} }
     };
-    aLive.onfinish = function () { if (--pending <= 0) end(); };
-    aSnap.onfinish = function () { if (--pending <= 0) end(); };
-    aLive.oncancel = function () {};
-    aSnap.oncancel = function () {};
-    timer = window.setTimeout(end, dur + 160);
+    activePageCleanup = function () { cleanup(true); if (done) { try { done(); } catch (e) {} } };
+
+    var reduced = false;
+    try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (reduced || typeof oldCardWrap.card.animate !== 'function') {
+      cleanup(false);
+      return;
+    }
+
+    var enterFromX = Math.max(1, W - rectB.left);
+    var exitToX = Math.max(1, W - rectA.left + 16);
+    /* 注：1.47 旧 m147-in 内部阶梯淡入已停用，改由本层整页视差推入接管，避免多层动画叠加卡顿 */
+    if (isPush) {
+      anims.push(oldCardWrap.card.animate([
+        { transform: 'translate3d(0px,0,0)' },
+        { transform: 'translate3d(' + Math.round(-0.28 * W) + 'px,0,0)' }
+      ], { duration: D, easing: PAGE_EASE, fill: 'both' }));
+      anims.push(newCardWrap.card.animate([
+        { transform: 'translate3d(' + Math.round(enterFromX) + 'px,0,0)' },
+        { transform: 'translate3d(0px,0,0)' }
+      ], { duration: D, easing: PAGE_EASE, fill: 'both' }));
+      anims.push(oldCardWrap.dim.animate([
+        { opacity: 0 }, { opacity: 0.24 }
+      ], { duration: D, easing: PAGE_EASE, fill: 'both' }));
+    } else {
+      anims.push(oldCardWrap.card.animate([
+        { transform: 'translate3d(0px,0,0)' },
+        { transform: 'translate3d(' + Math.round(exitToX) + 'px,0,0)' }
+      ], { duration: D, easing: PAGE_EASE, fill: 'both' }));
+      anims.push(newCardWrap.card.animate([
+        { transform: 'translate3d(' + Math.round(-0.28 * W) + 'px,0,0)' },
+        { transform: 'translate3d(0px,0,0)' }
+      ], { duration: D, easing: PAGE_EASE, fill: 'both' }));
+      anims.push(newCardWrap.dim.animate([
+        { opacity: 0.24 }, { opacity: 0 }
+      ], { duration: D, easing: PAGE_EASE, fill: 'both' }));
+    }
+
+    var left = anims.length;
+    var onOneDone = function () { left -= 1; if (left <= 0) cleanup(false); };
+    anims.forEach(function (a) {
+      a.onfinish = function () { onOneDone(); };
+    });
+    timer = window.setTimeout(function () { cleanup(false); }, D + 140);
   }
 
   function setPageAnimatingClass() {
@@ -31189,20 +32105,27 @@ renderSettings = function () {
       var w = sw.prep.w || vwWidth();
       var boundary = Math.max(0, Math.min(w, t.clientX));
       sw.boundary = boundary;
-      /* 1.47：子层快照跟手右移；上级层 -24px→0 归位、由 0.35→1 浮现（不再压暗） */
-      var progMove = Math.max(0, Math.min(1, boundary / Math.max(1, w)));
-      sw.prep.snap.clone.style.transform = 'translate3d(' + boundary + 'px,0,0)';
-      if (sw.prep.liveEl) {
-        sw.prep.liveEl.style.transform = 'translate3d(' + (-24 + 24 * progMove) + 'px,0,0)';
-        sw.prep.liveEl.style.opacity = String(0.35 + 0.65 * progMove);
+      /* 1.55：当前页快照跟手右移，上级页恒不透明从 -28% 视差归位，压暗层同步减淡 */
+      var moveX = Math.max(0, boundary - 18);
+      var w2 = sw.prep.w || vwWidth();
+      var progMove = Math.max(0, Math.min(1, moveX / Math.max(1, w2)));
+      sw.prep.lastMoveX = moveX;
+      if (sw.prep.topWrap) {
+        sw.prep.topWrap.card.style.transform = 'translate3d(' + moveX + 'px,0,0)';
+      } else {
+        sw.prep.snap.clone.style.transform = 'translate3d(' + moveX + 'px,0,0)';
       }
+      if (sw.prep.liveEl) {
+        sw.prep.liveEl.style.transform = 'translate3d(' + Math.round(-0.28 * w2 * (1 - progMove)) + 'px,0,0)';
+        sw.prep.liveEl.style.opacity = '1';
+      }
+      if (sw.prep.dim) sw.prep.dim.style.opacity = String((0.24 * (1 - progMove)).toFixed(3));
     }, { capture: true, passive: false });
 
     function finishSwipe(e, cancelled) {
       var sw = edgeSwipe;
       edgeSwipe = null;
-      if (!sw) return;
-      if (!sw.started || !sw.prep) return;
+      if (!sw || !sw.started || !sw.prep) return;
       var prep = sw.prep;
       var w = prep.w || vwWidth();
       var t = (e && e.changedTouches && e.changedTouches[0]) || null;
@@ -31210,85 +32133,65 @@ renderSettings = function () {
       var dt = Math.max(1, now - sw.lastT);
       var vx = cancelled ? 0 : (t ? (t.clientX - sw.lastX) / dt : 0);
       var velocity = Math.max(sw.vx || 0, vx || 0);
-      var boundary = sw.boundary || 0;
-      var prog = Math.max(0, Math.min(1, boundary / Math.max(1, w)));
-      /* 1.47：位移 > 96px 或速度 > 0.45px/ms 视为完成；完成 250ms 收尾 / 回弹 260ms */
-      var shouldComplete = !cancelled && (boundary > 96 || (velocity > 0.45 && boundary > 28));
-      var clearLive = function () {
-        if (!prep.liveEl) return;
-        try {
-          prep.liveEl.style.transform = '';
-          prep.liveEl.style.opacity = '';
-          prep.liveEl.style.willChange = '';
-          prep.liveEl.style.transition = '';
-        } catch (err) {}
+      var topCard = prep.topWrap ? prep.topWrap.card : prep.snap.clone;
+      var curMoveX = typeof prep.lastMoveX === 'number' ? prep.lastMoveX : Math.max(0, (sw.boundary || 0) - 18);
+      var boundary = curMoveX + 18;
+      var prog = Math.max(0, Math.min(1, curMoveX / Math.max(1, w)));
+      /* 1.55：位移超 96px 或速度超 0.45px/ms 完成；收尾时长按剩余距离 200–340ms 自适应，无半透明闪烁 */
+      var shouldComplete = !cancelled && (curMoveX > 96 || (velocity > 0.45 && curMoveX > 28));
+      var canAnimate = typeof topCard.animate === 'function';
+
+      var runPair = function (topFrom, topTo, liveFrom, liveTo, dimFrom, dimTo, dur, onDone) {
+        var anims = [];
+        var finished = false;
+        var timer = 0;
+        var finishOnce = function () {
+          if (finished) return;
+          finished = true;
+          window.clearTimeout(timer);
+          anims.forEach(function (a) { try { a.cancel(); } catch (err) {} });
+          onDone();
+        };
+        if (!canAnimate || typeof prep.liveEl.animate !== 'function') { finishOnce(); return; }
+        var a1 = topCard.animate([
+          { transform: 'translate3d(' + Math.round(topFrom) + 'px,0,0)' },
+          { transform: 'translate3d(' + Math.round(topTo) + 'px,0,0)' }
+        ], { duration: dur, easing: PAGE_EASE, fill: 'both' });
+        var a2 = prep.liveEl.animate([
+          { transform: 'translate3d(' + Math.round(liveFrom) + 'px,0,0)' },
+          { transform: 'translate3d(' + Math.round(liveTo) + 'px,0,0)' }
+        ], { duration: dur, easing: PAGE_EASE, fill: 'both' });
+        anims.push(a1, a2);
+        if (prep.dim) anims.push(prep.dim.animate([{ opacity: dimFrom }, { opacity: dimTo }], { duration: dur, easing: PAGE_EASE, fill: 'both' }));
+        var left = anims.length;
+        var tick = function () { left -= 1; if (left <= 0) finishOnce(); };
+        anims.forEach(function (a) { a.onfinish = tick; });
+        timer = window.setTimeout(finishOnce, dur + 120);
       };
-      var canAnimate = typeof prep.snap.clone.animate === 'function';
-      if (!canAnimate) {
-        if (shouldComplete) {
-          try { prep.snap.layer.remove(); } catch (err) {}
-          document.body.classList.remove('m-page-swiping', 'm-page-animating');
-          if (prep.finalize) { try { prep.finalize(); } catch (err) {} }
-        } else {
-          if (prep.restore) { try { prep.restore(); } catch (err) {} }
-          try { prep.snap.layer.remove(); } catch (err) {}
-          document.body.classList.remove('m-page-swiping', 'm-page-animating');
-        }
-        clearLive();
-        updateFloating();
-        return;
-      }
+
       if (shouldComplete) {
-        var a1 = prep.snap.clone.animate([
-          { transform: 'translate3d(' + boundary + 'px,0,0)', opacity: 1 },
-          { transform: 'translate3d(' + w + 'px,0,0)', opacity: 0 }
-        ], { duration: 250, easing: PAGE_EASE, fill: 'both' });
-        var a2 = prep.liveEl ? prep.liveEl.animate([
-          { transform: 'translate3d(' + (-24 + 24 * prog) + 'px,0,0)', opacity: 0.35 + 0.65 * prog },
-          { transform: 'translate3d(0,0,0)', opacity: 1 }
-        ], { duration: 280, easing: PAGE_EASE, fill: 'both' }) : null;
-        var doneC = false;
         var endC = function () {
-          if (doneC) return;
-          doneC = true;
-          try { a1.cancel(); } catch (err) {}
-          if (a2) { try { a2.cancel(); } catch (err) {} }
-          try { prep.snap.layer.remove(); } catch (err) {}
+          try { if (prep.topWrap) prep.topWrap.dim.style.opacity = '0'; } catch (err) {}
           document.body.classList.remove('m-page-swiping', 'm-page-animating');
+          /* 先恢复上级页真身并清理临时装饰，再撤快照舞台；此刻当前页卡片已在屏幕外，零闪跳 */
+          if (prep.liveEl) { try { prep.liveEl.style.transform = 'translate3d(0px,0,0)'; prep.liveEl.style.opacity = '1'; } catch (err) {} }
           if (prep.finalize) { try { prep.finalize(); } catch (err) {} }
-          clearLive();
+          if (prep.cleanupLiveDecor) { try { prep.cleanupLiveDecor(); } catch (err) {} }
+          try { prep.snap.layer.remove(); } catch (err) {}
           updateFloating();
         };
-        var pC = a2 ? 2 : 1;
-        a1.onfinish = function () { if (--pC <= 0) endC(); };
-        if (a2) a2.onfinish = function () { if (--pC <= 0) endC(); };
-        window.setTimeout(endC, 420);
+        var durC = Math.max(200, Math.min(340, Math.round(360 - 200 * prog)));
+        runPair(curMoveX, w - prep.snap.rect.left + 16, -0.28 * w * (1 - prog), 0, 0.24 * (1 - prog), 0, durC, endC);
       } else {
-        var b1 = prep.snap.clone.animate([
-          { transform: 'translate3d(' + boundary + 'px,0,0)', opacity: 1 },
-          { transform: 'translate3d(0,0,0)', opacity: 1 }
-        ], { duration: 260, easing: PAGE_EASE, fill: 'both' });
-        var b2 = prep.liveEl ? prep.liveEl.animate([
-          { transform: 'translate3d(' + (-24 + 24 * prog) + 'px,0,0)', opacity: 0.35 + 0.65 * prog },
-          { transform: 'translate3d(-24px,0,0)', opacity: 0.35 }
-        ], { duration: 220, easing: PAGE_EASE, fill: 'both' }) : null;
-        var doneB = false;
         var endB = function () {
-          if (doneB) return;
-          doneB = true;
-          try { b1.cancel(); } catch (err) {}
-          if (b2) { try { b2.cancel(); } catch (err) {} }
-          /* 先把原页面状态恢复完整，再移除快照，避免闪跳 */
+          document.body.classList.remove('m-page-swiping');
+          /* cardA 在 translateX(0) 完全不透明盖住视口时先恢复真身与清理装饰，最后再撤舞台，避免任何露底 */
+          if (prep.cleanupLiveDecor) { try { prep.cleanupLiveDecor(); } catch (err) {} }
           if (prep.restore) { try { prep.restore(); } catch (err) {} }
           try { prep.snap.layer.remove(); } catch (err) {}
-          document.body.classList.remove('m-page-swiping', 'm-page-animating');
-          clearLive();
           updateFloating();
         };
-        var pB = b2 ? 2 : 1;
-        b1.onfinish = function () { if (--pB <= 0) endB(); };
-        if (b2) b2.onfinish = function () { if (--pB <= 0) endB(); };
-        window.setTimeout(endB, 420);
+        runPair(curMoveX, 0, -0.28 * w * (1 - prog), -0.28 * w, 0.24 * (1 - prog), 0.24, 240, endB);
       }
     }
     document.addEventListener('touchend', function (e) { finishSwipe(e, false); }, { capture: true, passive: true });
@@ -31351,26 +32254,53 @@ renderSettings = function () {
         updateFloating();
       };
     }
-    if (!libraryPanel) {
+    var liveTarget = libraryPanel || curEl;
+    if (!liveTarget) {
       try { snap.layer.remove(); } catch (e) {}
       if (restore) restore();
       return null;
     }
-    document.body.classList.add('m-page-swiping');
-    document.body.classList.add('m-page-animating');
+    document.body.classList.add('m-page-swiping', 'm-page-animating');
     var w = vwWidth();
-    snap.layer.style.pointerEvents = 'none';
-    snap.layer.style.zIndex = '66';
-    /* 1.47：上级页在快照下方 -24px / 0.35 起步，随手指进度归位浮现；不再建压暗层 */
-    snap.clone.style.transform = 'translate3d(0px,0,0)';
-    libraryPanel.style.transition = 'none';
-    libraryPanel.style.willChange = 'transform, opacity';
-    libraryPanel.style.transform = 'translate3d(-24px,0,0)';
-    libraryPanel.style.opacity = '0.35';
+    var underColor = pageUnderColor();
+    prepareStageLayer(snap);
+    /* 上层当前页卡片（可跟手右移） */
+    var topWrap = wrapStageCard(snap.layer, snap.clone, snap.rect, 2, underColor, true, null);
+    /* 下层上级页真身：加 z-index:-1 实色底衬（liveTarget 带 transform 形成 stacking context）和顶部压暗遮罩 */
+    var underlay = document.createElement('div');
+    underlay.className = 'yb155-gesture-underlay';
+    underlay.style.cssText = 'position:absolute;left:-40px;right:-40px;top:-60px;bottom:-80px;z-index:-1;pointer-events:none;background:' + underColor + ';';
+    liveTarget.appendChild(underlay);
+    var dim = document.createElement('div');
+    dim.className = 'yb155-gesture-dim';
+    dim.style.cssText = 'position:absolute;left:-40px;right:-40px;top:-60px;bottom:-80px;z-index:9999;pointer-events:none;background:#0b1512;opacity:0.24;';
+    liveTarget.appendChild(dim);
+
+    liveTarget.style.transition = 'none';
+    liveTarget.style.willChange = 'transform';
+    liveTarget.style.opacity = '1';
+    liveTarget.style.transform = 'translate3d(' + Math.round(-0.28 * w) + 'px,0,0)';
+    topWrap.card.style.transform = 'translate3d(0px,0,0)';
+    topWrap.dim.style.opacity = '0';
+
+    var cleanupLiveDecor = function () {
+      try { underlay.remove(); } catch (e) {}
+      try { dim.remove(); } catch (e) {}
+      try {
+        liveTarget.style.transform = '';
+        liveTarget.style.opacity = '';
+        liveTarget.style.willChange = '';
+        liveTarget.style.transition = '';
+      } catch (e) {}
+    };
+
     return {
       snap: snap,
-      dim: null,
-      liveEl: libraryPanel,
+      topWrap: topWrap,
+      dim: dim,
+      underlay: underlay,
+      cleanupLiveDecor: cleanupLiveDecor,
+      liveEl: liveTarget,
       w: w,
       editingNow: editingNow,
       childKey: childKey,

@@ -15,7 +15,7 @@
   window.__ybV152Booted = true;
   try { document.body.classList.add('yb152'); } catch (e) {}
 
-  var V152 = '1.54';
+  var V152 = '1.55';
   var MY_GUEST_KEY = 'yibei_v152_guest_profile';
   var MY_LEVEL = 1; /* 1.53 固定初始等级 Lv.1 = 1★；后续再接学习经验 */
   var REMIND_KEY = 'yibei_v149_todo_reminders_v1';

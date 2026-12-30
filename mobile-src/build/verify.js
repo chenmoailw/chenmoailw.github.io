@@ -22,10 +22,11 @@ ok(!brief.includes('最小决策单') && !brief.includes('默认执行'), 'AI �
 ok(brief.includes('+0.01'), 'AI 必读含版本号每次 +0.01 规则');
 ok(brief.includes('IPA 本地数据备份轮换') && brief.includes('先删除上一份备份') && brief.includes('严禁删除手机里的应用数据'), 'AI 必读含 IPA 本地数据备份轮换规则');
 
-console.log('== 医背 1.54 自检 ==');
-ok(index.includes('<title>医背 1.54 · 医学生的抽背备忘录（移动端）</title>'), '页面标题为医背 1.54 移动端');
-ok(index.includes('data-version="1.54"'), 'AI 必读声明 data-version=1.54');
-ok(/id="ai-work-brief"[^>]*data-updated="2026-12-26"/.test(index), 'AI 必读日期 2026-12-26');
+console.log('== 医背 1.55 自检 ==');
+ok(index.includes('<title>医背 1.55 · 医学生的抽背备忘录（移动端）</title>'), '页面标题为医背 1.55 移动端');
+ok(index.includes('content="209"') && index.includes('name="yb-web-build"'), '壳网页构建 meta yb-web-build=209 已注入');
+ok(index.includes('data-version="1.55"'), 'AI 必读声明 data-version=1.55');
+ok(/id="ai-work-brief"[^>]*data-updated="2026-12-30"/.test(index), 'AI 必读日期 2026-12-30');
 ok(!!briefMatch && brief.length >= 2000 && brief.length <= 10000, 'AI 必读为精简交接版（' + brief.length + ' 字符，范围 2000–10000）');
 ok(brief.includes('1.54 改了什么') && brief.includes('知识点图标') && brief.includes('未设题红字') && brief.includes('我的信息') && brief.includes('到期清单') && brief.includes('14 天'), 'AI 必读记录 1.54 优化要点');
 ok(brief.includes('1.54 方案') && brief.includes('T-5 过滤') && brief.includes('离开窗口即关闭'), 'AI 必读记录 1.54 灵动岛 T-5 规则');
@@ -33,7 +34,7 @@ ok(brief.includes('1.53 改了什么') && brief.includes('1.52 改了什么') &&
 ok(brief.includes('FSRS') && brief.includes('yibei_v2_memo_v1') && brief.includes('yibei_v149_todo_reminders_v1') && brief.includes('yibei_v152_guest_profile'), 'AI 必读保留 FSRS、备忘录、待办提醒与访客档案键');
 
 // 1.53 十项优化
-ok(index.includes('__ybV152') && index.includes('__ybV152Booted') && index.includes("var V152 = '1.54'"), 'hook152 图标层已注入（版本号已升至 1.54）');
+ok(index.includes('__ybV152') && index.includes('__ybV152Booted') && index.includes("var V152 = '1.55'"), 'hook152 图标层已注入（版本号已升至 1.55）');
 ok(index.includes('v152-unit-icon') && index.includes('v152IconBtn') && index.includes('v152IconSheet') && index.includes("ICON_KEYS = ['capsule', 'book', 'brain', 'list', 'computer']"), '知识点 5 种自选图标 + 编辑页图标选择已注入');
 ok(index.includes('v152-unset-title') && index.includes('#c23a2b') && index.includes('#ff8f7d'), '未设题标题红色（昼夜两套主题安全红）已注入');
 ok(index.includes('pendingTodoItems152') && index.includes('临近到期待办显示到灵动岛') && index.includes('到点前 5 分钟'), '1.53 灵动岛设置卡与 pending 待办计算已注入');
@@ -71,16 +72,23 @@ ok(index.includes('v154IconGate') && index.includes('v154MemoSelBar') && index.i
 ok(index.includes('__v154InlineForBackup') && index.includes('__inlined154'), '1.54 备份导出媒体令牌还原 base64 已注入');
 ok(index.includes('到点前 5 分钟') && index.includes('__ybSwitchViewWrapDepth154'), '1.54 灵动岛 T-5 规则与单层 switchView 已注入');
 
+
+// 1.55 核心升级断言
+ok(brief.includes('1.55 改了什么') && brief.includes('hook155') && brief.includes('【目录】'), 'AI 必读已切换为目录定稿并记录 1.55 要点');
+ok(index.includes('insertImageBlockNoFocus155') && index.includes('__ybHook155') && index.includes('wouldDeleteImage'), '1.55 图片块级插入、点图不弹键盘与禁键盘删图已注入');
+ok(index.includes('isIosAppShell') && index.includes('showBridgeGate155') && index.includes('__ybNativeShell'), '1.55 旧壳桥门禁与壳版本标识已注入');
+ok(index.includes('yb155-page-card') && index.includes('cubic-bezier(0.32, 0.72, 0, 1)'), '1.55 归纳夹视差转场舞台已注入');
+
 // 发布外壳
-ok(sw.includes("CACHE = 'yibei-1.54-v1'"), 'Service Worker 缓存名 yibei-1.54-v1');
-ok(manifest.name.includes('医背 1.54') && manifest.short_name === '医背', 'manifest 版本与短名正确');
+ok(sw.includes("CACHE = 'yibei-1.55-v1'"), 'Service Worker 缓存名 yibei-1.55-v1');
+ok(manifest.name.includes('医背 1.55') && manifest.short_name === '医背', 'manifest 版本与短名正确');
 ok(manifest.description.includes('到点前 5 分钟') && manifest.description.includes('快速抽背') && manifest.description.includes('语音'), 'manifest 描述同步 1.54 特性');
-ok(JSON.parse(read('package.json')).version === '1.54.0', 'package.json 版本 1.54.0');
+ok(JSON.parse(read('package.json')).version === '1.55.0', 'package.json 版本 1.55.0');
 
 for (const f of ['icon-192.png', 'icon-512.png', 'build/base-1.33.html', 'src/splash-night.b64.txt', 'build/sim-scheduler.js', 'build/sim-report-1.47.txt']) {
   ok(fs.existsSync(path.join(ROOT, f)) && fs.statSync(path.join(ROOT, f)).size > 500, '静态资源存在：' + f);
 }
-for (const f of ['src/mobile.css', 'src/theme143.css', 'src/theme144.css', 'src/theme145.css', 'src/theme147.css', 'src/theme148.css', 'src/theme149.css', 'src/theme150.css', 'src/theme151.css', 'src/theme152.css', 'src/mobile.js', 'src/hook144.js', 'src/hook145.js', 'src/hook147.js', 'src/hook148.js', 'src/hook149.js', 'src/hook150.js', 'src/hook151.js', 'src/hook152.js', 'src/theme147.js', 'src/hook154.js', 'src/theme154.css', 'src/storage154.js']) {
+for (const f of ['src/mobile.css', 'src/theme143.css', 'src/theme144.css', 'src/theme145.css', 'src/theme147.css', 'src/theme148.css', 'src/theme149.css', 'src/theme150.css', 'src/theme151.css', 'src/theme152.css', 'src/mobile.js', 'src/hook144.js', 'src/hook145.js', 'src/hook147.js', 'src/hook148.js', 'src/hook149.js', 'src/hook150.js', 'src/hook151.js', 'src/hook152.js', 'src/theme147.js', 'src/hook154.js', 'src/theme154.css', 'src/storage154.js', 'src/hook155.js', 'src/theme155.css']) {
   ok(fs.existsSync(path.join(ROOT, f)) && fs.statSync(path.join(ROOT, f)).size > 200, '源模块存在：' + f);
 }
 

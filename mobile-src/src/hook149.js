@@ -898,10 +898,114 @@
     insertImagePlain(file);
   }
   window.__v154InsertImageBlob = function (b) { return insertImagePlain(b); };
+  /* 1.55：不 focus 编辑器的块级图片插入——图片独占 <p>，下一行生成回车空行 <p><br></p> 供点击续写 */
+  function blurEditorNoKeyboard155() {
+    try {
+      var ae = document.activeElement;
+      if (ae && (ae.isContentEditable || /^(INPUT|TEXTAREA)$/.test(ae.tagName))) {
+        if (typeof ae.blur === 'function') ae.blur();
+      }
+      var ed0 = editorEl();
+      if (ed0 && document.activeElement === ed0) ed0.blur();
+    } catch (e) {}
+  }
+
+  function setSavedEditorRange155(range) {
+    try {
+      if (range) savedRange = range.cloneRange();
+    } catch (e) {}
+  }
+
+  function insertImageBlockNoFocus155(imgHtml) {
+    var ed = editorEl();
+    if (!ed) return false;
+    var range = null;
+    try {
+      if (typeof savedRange !== 'undefined' && savedRange && savedRange.startContainer && ed.contains(savedRange.startContainer)) {
+        range = savedRange.cloneRange();
+      }
+    } catch (e) {}
+    if (!range) {
+      try {
+        var sel = window.getSelection();
+        if (sel && sel.rangeCount) {
+          var cr = sel.getRangeAt(0);
+          if (ed.contains(cr.startContainer)) range = cr.cloneRange();
+        }
+      } catch (e2) {}
+    }
+
+    /* 用 <template> 解析保证 <p> 标签完整保留（避免 createContextualFragment 在 p 上下文里剥掉 p） */
+    var tpl = document.createElement('template');
+    tpl.innerHTML = '<p>' + imgHtml + '</p><p><br></p>';
+    var nodes = Array.prototype.slice.call(tpl.content.childNodes).filter(function (n) { return n.nodeType === 1; });
+    if (nodes.length < 2) {
+      var pImgFallback = document.createElement('p');
+      pImgFallback.innerHTML = imgHtml;
+      var pNextFallback = document.createElement('p');
+      pNextFallback.appendChild(document.createElement('br'));
+      nodes = [pImgFallback, pNextFallback];
+    }
+    var pImg = nodes[0], pNext = nodes[nodes.length - 1];
+
+    /* 定位当前光标所在的顶层块（editor 的直接子节点），把图片块放在该段落之后，绝不产生 p 套 p */
+    var anchorBlock = null;
+    var rootInsertBefore = null;
+    if (range) {
+      try {
+        var sc = range.startContainer;
+        if (sc === ed) {
+          rootInsertBefore = ed.childNodes[range.startOffset] || null;
+        } else {
+          var cur = sc.nodeType === 1 ? sc : sc.parentNode;
+          while (cur && cur.parentNode !== ed) cur = cur.parentNode;
+          anchorBlock = cur || null;
+        }
+      } catch (e3) {}
+    }
+
+    if (anchorBlock && anchorBlock.parentNode === ed) {
+      /* 若当前所在段本身是空白段（无图片无文字），直接用图片段替换它，避免多余空行越攒越多 */
+      var isBlankP = !anchorBlock.textContent.trim() && !anchorBlock.querySelector('img,.flip-chip,table');
+      if (isBlankP && /^(P|DIV)$/.test(anchorBlock.tagName)) {
+        anchorBlock.parentNode.insertBefore(pImg, anchorBlock);
+        anchorBlock.parentNode.insertBefore(pNext, anchorBlock.nextSibling);
+        anchorBlock.remove();
+      } else {
+        /* 若紧跟的下一个兄弟也是空白回车段，复用它（或插在它前面），保持图片紧凑 */
+        var nextSib = anchorBlock.nextSibling;
+        anchorBlock.parentNode.insertBefore(pImg, nextSib);
+        if (nextSib && /^(P|DIV)$/.test(nextSib.tagName) && !nextSib.textContent.trim() && !nextSib.querySelector('img,.flip-chip')) {
+          anchorBlock.parentNode.insertBefore(pNext, nextSib.nextSibling);
+          try { nextSib.remove(); } catch (e4) {}
+        } else {
+          anchorBlock.parentNode.insertBefore(pNext, pImg.nextSibling);
+        }
+      }
+    } else {
+      ed.insertBefore(pImg, rootInsertBefore);
+      ed.insertBefore(pNext, pImg.nextSibling);
+    }
+
+    /* 光标记录到图片下方「回车符行」，但不聚焦编辑器，保持键盘收起 */
+    try {
+      var rNext = document.createRange();
+      rNext.setStart(pNext, 0);
+      rNext.collapse(true);
+      setSavedEditorRange155(rNext);
+      var selNow = window.getSelection();
+      if (selNow) { try { selNow.removeAllRanges(); selNow.addRange(rNext); } catch (e5) {} }
+    } catch (e6) {}
+    blurEditorNoKeyboard155();
+    return true;
+  }
+
   async function insertImagePlain(file) {
     try {
       var unit = getUnit(activeUnitId);
       if (!unit) { toast('请先新建或选择一条知识点', 'info'); return; }
+      /* 若用户还没点图片按钮就先拍了照，也兜底收起键盘 */
+      blurEditorNoKeyboard155();
       toast('正在处理图片…', 'info', 1200);
       var imgHtml;
       if (window.__ybMedia154 && window.__ybStorage154 && window.__ybStorageMode154 !== 'localStorage-fallback') {
@@ -912,16 +1016,14 @@
         var data = await prepareImageDataUrl(file);
         imgHtml = '<img src="' + escapeAttr(data) + '" alt="知识点图片">';
       }
-      var inserted = insertHtmlAtCaret(imgHtml);
-      if (!inserted) {
-        var ed = editorEl();
-        if (ed) { ed.insertAdjacentHTML('beforeend', imgHtml); inserted = true; }
-      }
+      /* await 之后再次确认键盘未弹起（原生 present 返回时不抢焦点） */
+      blurEditorNoKeyboard155();
+      var inserted = insertImageBlockNoFocus155(imgHtml);
       if (!inserted) throw new Error('无法插入图片');
       if (window.__ybMedia154) window.__ybMedia154.hydrate(document.getElementById('editorContent'));
       try { updateEditorStats(); } catch (e) {}
       notifyEditorChange();
-      toast('图片已插入，未翻面；点图片可放大、翻面或删除', 'success', 2400);
+      toast('图片已插入；点下方空行可续写，点图片可放大或删除', 'success', 2400);
     } catch (err) {
       toast((err && err.message) || '图片插入失败', 'error', 3000);
     }
@@ -957,14 +1059,25 @@
       mask.classList.remove('is-open');
       setTimeout(function () { if (!mask.classList.contains('is-open')) mask.hidden = true; }, 230);
     }
+    /* 悬浮选项面板内所有按钮：按下不抢焦点不弹键盘 */
+    mask.addEventListener('pointerdown', function (e) {
+      if (e.target && e.target.closest && e.target.closest('.v149-sheet')) e.preventDefault();
+    }, true);
     $('#v149ImgCancel').addEventListener('click', close);
     mask.addEventListener('click', function (e) { if (e.target === mask) close(); });
     $('#v149PickCamera').addEventListener('click', function () {
+      blurEditorNoKeyboard155();
       close();
-      if (window.__v154TakePhoto) { window.__v154TakePhoto(); return; }
-      var inp = $('#v149CameraInput'); if (inp) { inp.value = ''; inp.click(); }
+      /* 等待键盘收起与面板关闭落定后再拉起相机，避免 UIKit present 冲突 */
+      setTimeout(function () {
+        blurEditorNoKeyboard155();
+        if (window.__v154TakePhoto) { window.__v154TakePhoto(); return; }
+        var inp = $('#v149CameraInput'); if (inp) { inp.value = ''; inp.click(); }
+      }, 200);
     });
     $('#v149PickAlbum').addEventListener('click', function () {
+      /* file input click 必须在用户手势同步栈内触发，先同步 blur 收键盘再立即 click */
+      blurEditorNoKeyboard155();
       close();
       var inp = $('#v149AlbumInput'); if (inp) { inp.value = ''; inp.click(); }
     });
@@ -972,6 +1085,9 @@
   }
   openImagePicker = function () {
     if (!getUnit(activeUnitId)) { toast('请先新建或选择一条知识点', 'info'); return; }
+    /* N4：先保存当前光标位置，再收起键盘，最后弹出图片选项面板（避免键盘遮挡选项） */
+    try { if (typeof saveEditorSelection === 'function') saveEditorSelection(); } catch (e) {}
+    blurEditorNoKeyboard155();
     ensureImageInputs();
     buildImageSheet();
     var mask = $('#v149ImgMask');
