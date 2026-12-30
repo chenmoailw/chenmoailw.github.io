@@ -604,17 +604,14 @@ function __m145CaptureViewScroll(view) {
   if (!root) return;
   const items = [];
   try {
-    const list = [root].concat(Array.from(root.querySelectorAll('*')));
-    list.forEach(function (el, idx) {
-      if (!(el instanceof HTMLElement)) return;
-      if (el.scrollTop > 1 || el.scrollLeft > 1) {
-        let path = '';
-        if (el.id) path = '#' + el.id;
-        else if (el.classList && el.classList.length) path = '.' + Array.from(el.classList).join('.');
-        else path = el.tagName;
-        items.push({ idx: idx, path: path, top: el.scrollTop, left: el.scrollLeft });
+    if (root.scrollTop > 1 || root.scrollLeft > 1) items.push({ el: root, top: root.scrollTop, left: root.scrollLeft });
+    const all = root.querySelectorAll('*');
+    for (let i = 0; i < all.length; i++) {
+      const el = all[i];
+      if (el instanceof HTMLElement && (el.scrollTop > 1 || el.scrollLeft > 1)) {
+        items.push({ el: el, top: el.scrollTop, left: el.scrollLeft });
       }
-    });
+    }
   } catch (e) {}
   __m145ViewScrollMem[view] = items;
 }
@@ -623,90 +620,22 @@ function __m145RestoreViewScroll(view) {
   if (!root) return;
   const items = __m145ViewScrollMem[view];
   if (!items || !items.length) return;
-  const list = [root].concat(Array.from(root.querySelectorAll('*')));
   items.forEach(function (it) {
-    let el = list[it.idx];
+    const el = it.el;
+    if (!el || !(el instanceof HTMLElement) || !el.isConnected || !root.contains(el)) return;
     try {
-      if (el && it.path) {
-        const found = root.querySelector(it.path);
-        if (found && (found.scrollHeight > found.clientHeight || found.scrollWidth > found.clientWidth)) el = found;
-      }
+      if (it.top) el.scrollTop = it.top;
+      if (it.left) el.scrollLeft = it.left;
     } catch (e) {}
-    if (!el || !(el instanceof HTMLElement)) return;
-    if (it.top) el.scrollTop = it.top;
-    if (it.left) el.scrollLeft = it.left;
   });
-  const ch = root.querySelector('.bar-chart');
-  if (ch && items.some(function (x) { return x.path && x.path.indexOf('bar-chart') >= 0; })) {
-    const saved = items.filter(function (x) { return x.path && x.path.indexOf('bar-chart') >= 0; })[0];
-    if (saved) ch.scrollLeft = saved.left;
-  }
 }
-function __m145StatsSig() {
-  try {
-    const us = Array.isArray(state.units) ? state.units : [];
-    let sig = 'n' + us.length + 'h' + (state.history ? state.history.length : 0);
-    for (let i = 0; i < us.length; i++) {
-      const u = us[i];
-      sig += '|' + (u.id || '') + ':' + (u.nextReview || '') + ':' + (u.reviewCount || 0) + ':' + (u.lastResult || '') + ':' + (u.updatedAt || '');
-      if (sig.length > 60000) { sig = sig.slice(0, 60000); break; }
-    }
-    return sig;
-  } catch (e) { return String(Date.now()); }
-}
-const __m145OrigRenderStats = renderStats;
-renderStats = function () {
-  const stage = $('#statsStage');
-  const sig = __m145StatsSig();
-  /* 数据没变且已有内容：不重绘，柱状图位置、选中日期、展开状态原样保留 */
-  if (stage && stage.children.length && __m145StatsMeta.sig === sig) {
-    try { __m145RestoreViewScroll('stats'); } catch (e) {}
-    return;
-  }
-  let chartLeft = 0, selectedDate = '', openDetail = '';
-  try {
-    const ch = stage && stage.querySelector('.bar-chart');
-    if (ch) chartLeft = ch.scrollLeft || 0;
-    const sel = stage && stage.querySelector('[data-chart-date].is-active,[data-chart-date].active,[data-chart-date][aria-pressed="true"],[data-date].is-active');
-    if (sel) selectedDate = sel.getAttribute('data-chart-date') || sel.getAttribute('data-date') || '';
-    const det = stage && stage.querySelector('.schedule-detail,.chart-detail,[data-chart-detail]');
-    if (det && !det.hidden) openDetail = det.getAttribute('data-chart-detail') || 'open';
-  } catch (e) {}
-  const ret = __m145OrigRenderStats.apply(this, arguments);
-  __m145StatsMeta.sig = sig;
-  try {
-    const root = $('#statsStage');
-    if (root) {
-      const ch = root.querySelector('.bar-chart');
-      if (ch) { ch.scrollLeft = chartLeft; requestAnimationFrame(function () { try { ch.scrollLeft = chartLeft; } catch (e) {} }); }
-      if (selectedDate) {
-        const sel = root.querySelector('[data-chart-date="' + selectedDate + '"],[data-date="' + selectedDate + '"]');
-        if (sel) { sel.classList.add('is-active'); sel.setAttribute('aria-pressed', 'true'); }
-      }
-      if (openDetail) {
-        const det = root.querySelector('.schedule-detail,.chart-detail,[data-chart-detail]');
-        if (det) { det.hidden = false; det.setAttribute('data-chart-detail', openDetail === 'open' ? 'open' : openDetail); }
-      }
-    }
-    __m145RestoreViewScroll('stats');
-  } catch (e) {}
-  return ret;
-};
-/* 包一层 switchView：离页保存每个视图的所有滚动容器，回页后恢复 */
-(function () {
-  const origSwitch = switchView;
-  switchView = function (view, options) {
-    try { if (currentView && currentView !== view) __m145CaptureViewScroll(currentView); } catch (e) {}
-    const p = origSwitch.apply(this, arguments);
-    const finish = function () {
-      try { __m145RestoreViewScroll(view || currentView); } catch (e) {}
-    };
-    if (p && typeof p.then === 'function') return p.then(function (r) { finish(); return r; });
-    window.setTimeout(finish, 0);
-    return p;
-  };
-  try { if (window.__yb142) window.__yb142.switchView = function (v, o) { return switchView(v, o); }; } catch (e) {}
-})();
+/* 1.54：不再逐层包装 switchView，改挂入统一视图钩子 */
+__v154BeforeView(function (prevView) {
+  try { if (prevView && prevView !== currentView) __m145CaptureViewScroll(prevView); } catch (e) {}
+});
+__v154AfterView(function (prevView, view) {
+  try { __m145RestoreViewScroll(view || currentView); } catch (e) {}
+});
 try {
   window.__yb145 = {
     viewScrollMem: __m145ViewScrollMem,

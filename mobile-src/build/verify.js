@@ -3,6 +3,7 @@
 /* 轻量交接自检（1.53）：不依赖浏览器；行为验收走 ../qa/qa153.cjs 的无头浏览器回归 */
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 const ROOT = path.resolve(__dirname, '..');
 let failed = 0;
 function ok(cond, msg) {
@@ -21,21 +22,21 @@ ok(!brief.includes('最小决策单') && !brief.includes('默认执行'), 'AI �
 ok(brief.includes('+0.01'), 'AI 必读含版本号每次 +0.01 规则');
 ok(brief.includes('IPA 本地数据备份轮换') && brief.includes('先删除上一份备份') && brief.includes('严禁删除手机里的应用数据'), 'AI 必读含 IPA 本地数据备份轮换规则');
 
-console.log('== 医背 1.53 自检 ==');
-ok(index.includes('<title>医背 1.53 · 医学生的抽背备忘录（移动端）</title>'), '页面标题为医背 1.53 移动端');
-ok(index.includes('data-version="1.53"'), 'AI 必读声明 data-version=1.53');
+console.log('== 医背 1.54 自检 ==');
+ok(index.includes('<title>医背 1.54 · 医学生的抽背备忘录（移动端）</title>'), '页面标题为医背 1.54 移动端');
+ok(index.includes('data-version="1.54"'), 'AI 必读声明 data-version=1.54');
 ok(/id="ai-work-brief"[^>]*data-updated="2026-12-26"/.test(index), 'AI 必读日期 2026-12-26');
 ok(!!briefMatch && brief.length >= 2000 && brief.length <= 10000, 'AI 必读为精简交接版（' + brief.length + ' 字符，范围 2000–10000）');
-ok(brief.includes('1.53 改了什么') && brief.includes('知识点图标') && brief.includes('未设题红字') && brief.includes('我的信息') && brief.includes('到期清单') && brief.includes('14 天'), 'AI 必读记录 1.53 十项优化要点');
-ok(brief.includes('1.53 方案') && brief.includes('待办卡片') && brief.includes('没有这类待办时不启动') && brief.includes('不显示空闲图标'), 'AI 必读记录 1.53 灵动岛只显示未完成待办（方案 A）');
-ok(brief.includes('1.52 改了什么') && brief.includes('1.51 改了什么'), 'AI 必读保留 1.52 / 1.51 历史章节');
+ok(brief.includes('1.54 改了什么') && brief.includes('知识点图标') && brief.includes('未设题红字') && brief.includes('我的信息') && brief.includes('到期清单') && brief.includes('14 天'), 'AI 必读记录 1.54 优化要点');
+ok(brief.includes('1.54 方案') && brief.includes('T-5 过滤') && brief.includes('离开窗口即关闭'), 'AI 必读记录 1.54 灵动岛 T-5 规则');
+ok(brief.includes('1.53 改了什么') && brief.includes('1.52 改了什么') && brief.includes('1.51 改了什么'), 'AI 必读保留 1.53 / 1.52 / 1.51 历史章节');
 ok(brief.includes('FSRS') && brief.includes('yibei_v2_memo_v1') && brief.includes('yibei_v149_todo_reminders_v1') && brief.includes('yibei_v152_guest_profile'), 'AI 必读保留 FSRS、备忘录、待办提醒与访客档案键');
 
 // 1.53 十项优化
-ok(index.includes('__ybV152') && index.includes('__ybV152Booted') && index.includes("var V152 = '1.53'"), '1.53 补丁层 hook152 已注入');
+ok(index.includes('__ybV152') && index.includes('__ybV152Booted') && index.includes("var V152 = '1.54'"), 'hook152 图标层已注入（版本号已升至 1.54）');
 ok(index.includes('v152-unit-icon') && index.includes('v152IconBtn') && index.includes('v152IconSheet') && index.includes("ICON_KEYS = ['capsule', 'book', 'brain', 'list', 'computer']"), '知识点 5 种自选图标 + 编辑页图标选择已注入');
 ok(index.includes('v152-unset-title') && index.includes('#c23a2b') && index.includes('#ff8f7d'), '未设题标题红色（昼夜两套主题安全红）已注入');
-ok(index.includes('pendingTodoItems152') && index.includes('当前没有未完成且设了提醒的待办，灵动岛不会弹出') && index.includes('未完成待办显示到灵动岛'), '1.53 灵动岛设置卡与 pending 待办计算已注入');
+ok(index.includes('pendingTodoItems152') && index.includes('临近到期待办显示到灵动岛') && index.includes('到点前 5 分钟'), '1.53 灵动岛设置卡与 pending 待办计算已注入');
 ok(index.includes('v152-mi-avatar') && index.includes('yibei_v152_guest_profile') && index.includes('levelParts152') && index.includes('v152-mi-save'), '我的信息二级页（头像/昵称/签名/账号/等级/会员）已注入');
 ok(index.includes('v152DueMore') && index.includes('v152DueModalRoot') && index.includes('全部到期知识点'), '到期清单仅显示 3 条 + 查看更多弹窗已注入');
 ok(index.includes('body.yb152 #unitResult') || index.includes('#unitResult{display:none'), '删除抽背错误/全对结算卡样式已注入');
@@ -62,17 +63,40 @@ ok(index.includes('yibei_v149_todo_reminders_v1') && index.includes('v149-global
 ok(index.includes('data-answer-html') && index.includes('yibei_splash_seen_v1'), '既有功能标记保留（多行翻面答案 / 夜航开机图）');
 ok(!index.includes('legacy-1.47'), '未引入旧版 legacy-1.47 回退副本');
 
+
+// 1.54 核心功能断言
+ok(index.includes('__ybStorage154') && index.includes('yibei_main_154') && index.includes('yibei-media:'), '1.54 IndexedDB 增量存储与媒体令牌库已注入');
+ok(index.includes('__v154GetReviewMode') && index.includes('快速抽背') && index.includes('普通抽背') && index.includes('v154-fast-mode'), '1.54 抽背普通/快速模式与底部条已注入');
+ok(index.includes('v154IconGate') && index.includes('v154MemoSelBar') && index.includes('yibeiSpeech') && index.includes('yibeiAudio') && index.includes('yibeiCamera'), '1.54 图标必选门、文本选取胶囊与原生相机/语音桥已注入');
+ok(index.includes('__v154InlineForBackup') && index.includes('__inlined154'), '1.54 备份导出媒体令牌还原 base64 已注入');
+ok(index.includes('到点前 5 分钟') && index.includes('__ybSwitchViewWrapDepth154'), '1.54 灵动岛 T-5 规则与单层 switchView 已注入');
+
 // 发布外壳
-ok(sw.includes("CACHE = 'yibei-1.53-v1'"), 'Service Worker 缓存名 yibei-1.53-v1');
-ok(manifest.name.includes('医背 1.53') && manifest.short_name === '医背', 'manifest 版本与短名正确');
-ok(manifest.description.includes('灵动岛只显示未完成且有提醒的待办') && manifest.description.includes('我的信息') && manifest.description.includes('到期清单'), 'manifest 描述同步 1.53 特性');
-ok(JSON.parse(read('package.json')).version === '1.53.0', 'package.json 版本 1.53.0');
+ok(sw.includes("CACHE = 'yibei-1.54-v1'"), 'Service Worker 缓存名 yibei-1.54-v1');
+ok(manifest.name.includes('医背 1.54') && manifest.short_name === '医背', 'manifest 版本与短名正确');
+ok(manifest.description.includes('到点前 5 分钟') && manifest.description.includes('快速抽背') && manifest.description.includes('语音'), 'manifest 描述同步 1.54 特性');
+ok(JSON.parse(read('package.json')).version === '1.54.0', 'package.json 版本 1.54.0');
 
 for (const f of ['icon-192.png', 'icon-512.png', 'build/base-1.33.html', 'src/splash-night.b64.txt', 'build/sim-scheduler.js', 'build/sim-report-1.47.txt']) {
   ok(fs.existsSync(path.join(ROOT, f)) && fs.statSync(path.join(ROOT, f)).size > 500, '静态资源存在：' + f);
 }
-for (const f of ['src/mobile.css', 'src/theme143.css', 'src/theme144.css', 'src/theme145.css', 'src/theme147.css', 'src/theme148.css', 'src/theme149.css', 'src/theme150.css', 'src/theme151.css', 'src/theme152.css', 'src/mobile.js', 'src/hook144.js', 'src/hook145.js', 'src/hook147.js', 'src/hook148.js', 'src/hook149.js', 'src/hook150.js', 'src/hook151.js', 'src/hook152.js', 'src/theme147.js']) {
+for (const f of ['src/mobile.css', 'src/theme143.css', 'src/theme144.css', 'src/theme145.css', 'src/theme147.css', 'src/theme148.css', 'src/theme149.css', 'src/theme150.css', 'src/theme151.css', 'src/theme152.css', 'src/mobile.js', 'src/hook144.js', 'src/hook145.js', 'src/hook147.js', 'src/hook148.js', 'src/hook149.js', 'src/hook150.js', 'src/hook151.js', 'src/hook152.js', 'src/theme147.js', 'src/hook154.js', 'src/theme154.css', 'src/storage154.js']) {
   ok(fs.existsSync(path.join(ROOT, f)) && fs.statSync(path.join(ROOT, f)).size > 200, '源模块存在：' + f);
 }
+
+// 所有非 text/plain / application-json 内联 <script> 的语法编译检查（防注入补丁破坏 IIFE 闭包）
+const scriptRe = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+let mScript, scriptCount = 0, syntaxErr = 0;
+while ((mScript = scriptRe.exec(index))) {
+  const attrs = mScript[1] || '';
+  if (/type=["']text\/plain["']/i.test(attrs) || /application\/json/i.test(attrs)) continue;
+  const body = mScript[2] || '';
+  if (!body.trim()) continue;
+  scriptCount++;
+  try { new vm.Script(body, { filename: 'inline-' + scriptCount + '.js' }); }
+  catch (e) { syntaxErr++; console.log('  FAIL  内联脚本 #' + scriptCount + ' 语法错误: ' + e.message); }
+}
+ok(scriptCount >= 2 && syntaxErr === 0, '全部 ' + scriptCount + ' 个内联 <script> 均通过 vm.Script 语法编译检查');
+
 if (failed) { console.error('\n自检失败：' + failed + ' 项'); process.exit(1); }
 console.log('\n自检通过。下一步：浏览器行为验收（qa/qa153.cjs 91 项）→ node build/prepare-web.js ../app-web。');

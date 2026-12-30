@@ -350,6 +350,7 @@
       if (iv.img) iv.img.removeAttribute('src');
     }
     function open(originImg, opts) {
+      try { if (document.activeElement && document.activeElement !== document.body && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
       opts = opts || {};
       ensureImageViewer();
       iv.origin = originImg;
@@ -459,6 +460,7 @@
     if (iv.open) iv.open(img, opts);
   }
   window.addEventListener('click', function (e) {
+    if (window.__yb154ImgCapture) return;
     if (iv.suppressClick) { return; }
     var t = e.target;
     if (!t || !t.closest) return;
@@ -721,6 +723,10 @@
   }
   function memoPendingCount() {
     try {
+      if (window.__v148MemoApi154) {
+        var mm = window.__v148MemoApi154.get();
+        return ((mm && mm.todos) || []).filter(function (t) { return t && !t.done; }).length;
+      }
       var raw = localStorage.getItem('yibei_v2_memo_v1');
       if (!raw) return 0;
       var m = JSON.parse(raw);
@@ -768,8 +774,9 @@
       memoViewMo._t = window.setTimeout(function () { memoViewMo._t = 0; syncMemoNavBadge(); }, 60);
     });
     var mv = $('#view-memo');
-    if (mv) memoViewMo.observe(mv, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
+    if (mv) memoViewMo.observe(mv, { childList: true, subtree: true });
   } catch (e) {}
+  window.addEventListener('yb-memo-changed-154', function () { try { syncMemoNavBadge(); } catch (e) {} });
   window.addEventListener('storage', function (e) {
     if (e && e.key === 'yibei_v2_memo_v1') syncMemoNavBadge();
   });
@@ -841,12 +848,11 @@
     window.addEventListener('resize', syncVisualViewportTop);
   } catch (e) {}
   document.addEventListener('DOMContentLoaded', ensureNoteFloat);
-  var __origSwitchView151 = switchView;
-  switchView = async function (view, options) {
-    var r = await __origSwitchView151.apply(this, arguments);
-    try { ensureNavExtras(); ensureNoteFloat(); syncVisualViewportTop(); } catch (e) {}
-    return r;
-  };
+  __v154AfterView(function () {
+    window.requestAnimationFrame(function () {
+      try { ensureNavExtras(); ensureNoteFloat(); } catch (e) {}
+    });
+  });
 
   /* ======================================================================
      12. 字体颜色按钮 A 随文字颜色同步
@@ -1072,11 +1078,11 @@
   /* ====================== 调试接口 ====================== */
   try {
     window.__ybV151 = {
-      version: '1.53',
+      version: '1.54',
       badges: { indexFor: badgeIndexFor, svgFor: badgeSvgFor },
       unsetMap: computeUnsetMap,
       refresh: function () { ensureNavExtras(); scheduleBadges(); try { ensureLiveCard(); } catch (e) {} },
-      openImage: function () { var img = $('#editorContent img'); if (img) openImageViewer(img, { editor: true }); },
+      openImage: function (imgArg, optsArg) { var img = imgArg || $('#editorContent img'); if (img) openImageViewer(img, optsArg || { editor: true }); },
       markCloze: markSelectionAsChip,
       live: liveState,
       testNotify: function () { window.__yb151TestNotifyResult({ ok: true }); }

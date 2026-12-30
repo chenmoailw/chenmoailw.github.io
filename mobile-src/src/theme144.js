@@ -10,7 +10,7 @@
     };
     fixVer();
     if (window.MutationObserver) {
-      new MutationObserver(fixVer).observe(document.documentElement, {childList:true, subtree:true, characterData:true});
+      setTimeout(fixVer, 400); setTimeout(fixVer, 1600);
     }
   }catch(e){}
 })();

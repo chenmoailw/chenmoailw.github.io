@@ -30,7 +30,7 @@ function get(url, depth = 0) {
 }
 
 const BRIEF_SECTION = `
-医背 · AI 工作必读（1.53 · 当前版本）
+医背 · AI 工作必读（1.54 · 当前版本）
 最后更新：2026-12-26 ｜ 形态：单文件 PWA + 可离线重建源码 + iOS WebView 壳
 读取方式：搜索 AI_WORK_BRIEF，或读取 #ai-work-brief 的 textContent。完整交接说明见包内 AI_HANDOFF.md / README.md。
 
@@ -40,14 +40,22 @@ const BRIEF_SECTION = `
 - 做不到或无法在本机验证的，必须直说原因与边界，不伪造可行性；涉及删除数据、扩大范围、增加费用、不可逆改动、对外发布/账号权限等高风险操作，仍须停下确认。
 - 新增主题/大改版：先理解用户要的是完整 UI 重设计（背景、卡片、按钮、导航、弹窗、图标质感都要有区分度），不是只换配色；按用户选定方向实现后，出真实截图/动图供验收。
 - 改动前先读本段与实际代码，不凭记忆猜锚点；改完必须真实运行验证、无报错、不破坏既有功能；同步更新本段与版本号。
-- 版本规则：每次优化迭代版本号默认 +0.01（如 1.51 → 1.52 → 1.53），除非用户明确注明“不需要改变版本号/原地优化”；改版本号时标题、V 版本、sw.js 缓存名、manifest 版本需同步。
+- 版本规则：每次优化迭代版本号默认 +0.01（如 1.53 → 1.54 → 1.55），除非用户明确注明“不需要改变版本号/原地优化”；改版本号时标题、V 版本、sw.js 缓存名、manifest 版本需同步。
 - 保留用户数据：不清 localStorage、不重置回收站/备份；不要建议用户清除网站数据（会丢知识点）。
 - IPA 本地数据备份轮换（2026-12-25 起）：每次优化或调整应用前，必须先备份 iPhone 上医背 IPA 的本地数据（App 数据容器，至少含 WebKit LocalStorage 中的 yibei_v1_state、备忘录及设置等）；只保留最新一份：下一次优化或更新开始时，先删除上一份备份，再备份当前最新数据，如此循环。清理的只能是旧备份文件，严禁删除手机里的应用数据或清空 localStorage。
 
-二、1.53 改了什么（当前版本）
+二、1.54 改了什么（当前版本）
 - 知识点图标：删除 24 枚随机徽章与知识点编码显示；知识库列表默认留空，只有手动选过图标才显示。编辑页归纳夹选择栏新增「图标」按钮，可选 5 种轮廓图标（药物胶囊 / 翻开的书 / 大脑线条 / 清单 / 电脑）或「不显示图标」；图标基色跟随父归纳夹颜色；unit.icon 由 normalizeUnit 保留并随知识库数据保存；切换归纳夹后图标与颜色实时同步。
 - 未设题红字：知识库列表里未设题（无挖空且无翻面）知识点的标题显示为主题安全红色（夜间为亮红），编辑时随内容实时更新。
-- 灵动岛（1.53 方案）：只显示「未完成且设了提醒」的待办（按到期时间升序，已到期优先）；全部完成 / 删除 / 清除提醒后自动关闭；没有这类待办时不启动、不显示空闲图标、不发系统通知。最大化灵动岛用「待办卡片」：顶部左图标+“待办提醒”、右到期/剩余时间，中间待办正文最多 2 行，底部橙条“还有 N 项未完成 · 最早 xx:xx 到期”，点整卡进医背；紧凑态“图标+感叹号/数量”，最小态仅图标。网页端 hook152 更新设置卡文案与状态；原生侧 WebVC 从 items+due 合并 pending 交给控制器（1.52 旧版空闲图标逻辑在 1.53 移除）。
+- 版本：1.53 → 1.54，iOS build 207 → 208。
+- 1.54 方案总览：解决 IPA 越用越卡与本地存储不足、抽背普通/快速双模式与上一题、待办双筛选、灵动岛 T-5 规则与防重叠、原生相机与备忘录语音、图标必选与图片悬浮组。
+- 流畅度与存储（重中之重）：结构化数据（state 拆成 meta/units/folders/history/trash + 备忘录）写入 IndexedDB（yibei_main_154，结构化克隆增量保存，防抖 220ms，切后台立即 flush）；若 iOS 自定义 scheme 不支持 IndexedDB，自动使用原生文件存储桥 yibeiStorage（WKScriptMessageHandlerWithReply，存 Application Support/YibeiStore，无 5MB 配额）。图片与画板统一 Blob 入 media 库，正文 HTML 只存 yibei-media:<id> + data-media-id 令牌，sanitizeHtml 已放行；显示时由 storage154.js 映射为 blob: URL 回填。一次性迁移：写库→回读校验条数→通过后才移除 localStorage 的 yibei_v1_state 与 yibei_v2_memo_v1（迁移前经 yibeiDataBackup 在原生侧写迁移前快照，只留最新一份）；原生侧启动按版本轮换备份 WebKit 网站数据，先删上一份再写新备份（DataBackup154.swift），严禁清空手机数据。
+- 切换与渲染去重：switchView 只剩 hook154 中唯一一层包装（原 HOOK_139/145/148/149/151/152 的六层包装已移除，改挂 __v154BeforeView/__v154AfterView 钩子）；hook145 滚动恢复改为直接引用元素不再逐个 querySelector；非知识库页不调 renderSidebar()；切 Tab 取消平滑滚动；theme143/theme144 的全局 characterData 监听改为有限次数延时执行；滚动公告去掉 120ms setInterval 双驱动；底栏 backdrop-filter 降模糊、果冻只动 transform 与预渲染高光位移；上下级/切页过渡只做 transform/opacity 合成动画并尊重 prefers-reduced-motion。
+- 抽背：顶栏新增「模式」按钮弹窗：普通抽背（保留原对错反馈与 2 秒自动跳转）与快速抽背（无对错震动/彩带特效、无 900ms 自动收束、无 2 秒跳转、不打断确认弹窗，只手动点下一题）；两种模式均有「上一题/下一题」条，回到已答题恢复当时填答/翻面状态且只读，不重复累加 reviewCount/history。模式偏好记于 localStorage yibei_v154_review_mode。
+- 待办与灵动岛：备忘录待办筛选只保留「未完成」「已完成」（默认未完成，取消全部待办）；灵动岛只显示「未完成、设提醒、且 now >= due - 5分钟」的待办，多条取最早到期，离开窗口即关闭；原生 LiveActivityController 按 T-5 过滤并配 Timer 在 T-5 边界刷新；灵动岛展开态 leading 只放小图标、trailing 只放一个 15pt 状态小图标、文字与到期胶囊收进 bottom 单行限宽，底部橙条精简为「共 N 项 · HH:mm」，不再与灵动岛自身交叠。
+- 原生新能力：相机改走 yibeiCamera 原生桥（UIImagePickerController 系统相机预览，原生压缩 JPEG 回传网页存媒体库；删除 WKUIDelegate 的 runOpenPanelWith 强制 PHPicker 覆写，恢复系统原生文件选择，不再把拍照/JSON导入都强塞进相册）；备忘录新增 yibeiSpeech 原生语音识别（SFSpeechRecognizer 中文，支持实时听写入光标与语音条转文字）与 yibeiAudio 原生录音播放（AVAudioRecorder/AVAudioPlayer 存 .m4a，mediaId 引用），Info.plist 加麦克风与语音识别权限说明，WebView 实现 requestMediaCapturePermission 供网页降级。所有原生新桥接缺失时网页端优雅降级，绝不白屏。
+- 图标与编辑交互：新建知识点（含新建下级）第一步强制弹图标选择面板（5 个轮廓图标，无「不显示图标」，此步不拉键盘、不建草稿），选定才进编辑页；旧无图标知识点正常查看抽背不阻塞，编辑时可补选；旧图标编辑弹窗同样去掉「不显示图标」。
+- 悬浮交互：备忘录 textarea 点击任意处，在光标紧邻处弹「选取」胶囊，点击后按句自动选中文本并浮出微调组（往前加/往后加/缩小/整段/完成），不抢焦点不干扰键盘；知识点编辑页点击正文图片（hook151 旧拦截已加 __yb154ImgCapture 开关让位），在点击位置紧邻处弹出「放大图片 / 设为或取消翻面 / 删除图片」悬浮组，删除走轻确认并增量保存，放大用非输入遮罩且打开前 blur 当前焦点，不拉键盘；备份导出会把媒体令牌还原为内嵌 base64 以保证可移植。
 - 登录弹窗：移动端从贴顶改为垂直居中（兼容安全区、限高可滚动）。
 - 导航果冻：非经典主题（静笺 / 青岚 / 极光 / 手账）选中 nav-pill 轮廓统一为经典胶囊圆角，保留各主题原颜色、材质、图标层、高光与 WAAPI 果冻动画。
 - 我的信息：我的页“我的信息”行改为可点击（静笺主题不再被隐藏规则吃掉），进入二级页“我的信息”：可换头像（点击头像选图，canvas 居中裁 256×256 JPEG 压缩后存本机）、改昵称（≤24 字，不改登录账号）、个性签名（≤30 字）、查看账号、等级（1.53 固定 Lv.1 = 1★；星星/月亮/太阳/皇冠 4 进 1，window.__ybV152.levelParts 可测，后续再接学习经验）、会员小图标与会员中心入口；未登录时用本机访客档案 yibei_v152_guest_profile，登录后写入本机账号对象；我的页头像与昵称同步更新。
@@ -57,7 +65,10 @@ const BRIEF_SECTION = `
 - 未来 14 天：柱状图数字放大加粗（约 12.5–13px、900 字重，主题色，夜间高对比金色），不加圆章/底色；知识点安排滚动修复：setInterval + rAF 双驱动、重新挂载前移除旧克隆、切回统计/数据更新强制重启、触屏不暂停（鼠标移入仍暂停）。
 - 版本：1.52 → 1.53，iOS build 206 → 207；iPhone 本轮未连接，iOS 侧先改代码，真机安装/备份轮换待下次连接（按规则先删旧备份再备份当前数据）。
 
-三、1.52 改了什么（上一版）
+三、1.53 改了什么（上一版要点）
+- 知识点 5 种轮廓自选图标跟随归纳夹基色；未设题标题主题红字；灵动岛设置卡与 pendingTodoItems152；我的信息二级页（头像/昵称/签名/等级/会员）与 yibei_v152_guest_profile；到期清单只显示 3 条 + 查看更多弹窗；删除抽背结算卡改 2 秒流转；数字角标统一右上角；14 天数字与滚动重启修复；版本 1.52 → 1.53（build 206 → 207）。
+
+四、1.52 改了什么（历史）
 - 待办提醒绑定灵动岛：待办设提醒并到期仍未完成时显示标题与到期时间；多条到期只显示最早一条；完成/删除/清提醒后切换下一条或立即关闭。1.53 起取消“无到期待办显示空闲图标”，改为只显示未完成且设提醒的待办，全部完成即关闭。
 - iOS 限制：Live Activity 只能由 App 前台发起或更新，App 完全在后台时不能准点拉起；到点由系统本地通知提醒，点通知或回到医背后立即同步到灵动岛。活跃约 8 小时 / 锁屏最多约 12 小时，超时回 App 自动重新同步。
 - 网页桥接消息 yibeiTodoNotify 携带 items/due 与 liveOnly；前台到点只刷新灵动岛，不重排尚未触发的本地通知。
@@ -77,7 +88,7 @@ const BRIEF_SECTION = `
 - 设置新增「灵动岛显示」：iOS 16.2+ 通过 Live Activity 在灵动岛实时显示应用图标（最大化/最小化均由系统提供）；关闭立即结束。系统限制：仅前台可发起，活跃约 8 小时/锁屏最多约 12 小时，展开收起由用户/系统控制；免费签名带 Widget Extension 有安装兼容风险。
 
 五、源码入口
-- 生成链：build/base-1.33.html → build/transform.js 的 patchMobile() → 注入 CSS mobile + theme143..151 + theme152；JS mobile + theme143..147.js；boot() 前注入 hook137…hook145 + hook147 + hook148 + hook149 + hook150 + hook151 + hook152。禁止直接改生成后的 index.html。
+- 生成链：build/base-1.33.html → build/transform.js 的 patchMobile() → 注入 CSS mobile + theme143..151 + theme152；JS mobile + theme143..147.js；boot() 前注入 hook137…hook152 + hook154（唯一 switchView 包装）；head 内联 src/storage154.js，CSS 追加 theme154.css。禁止直接改生成后的 index.html。
 - 1.51 新增：src/theme151.css（三主题导航艺术层/徽章/图片放大层/备忘录悬浮按钮/灵动岛卡片）、src/hook151.js（14 项行为）、src/mobile.js（挖空/翻面保持键盘焦点与可编辑）；同时改 hook149.js（30 天通知与测试通知按钮、排期表去编号）与 iOS YibeiLiveWidget 扩展。
 - 1.52 新增：src/hook149.js 增加 dueTodoItems / liveOnly；src/hook151.js 更新灵动岛设置卡文案与状态；iOS LiveActivityController / WebViewController / YibeiLiveAttributes / YibeiLiveWidget 支持待办到期内容，版本 1.52 build 206。
 - 1.53 新增：src/theme152.css（知识点图标/未设题红字/登录居中/胶囊导航/角标右上/我的信息/到期弹窗/14 天数字/结算卡隐藏）、src/hook152.js（图标选择、未设题红字、灵动岛设置卡、我的信息、到期清单 3 条与弹窗、结算卡清除、ticker 修复）；iOS 侧同步改 LiveActivityController / WebViewController / YibeiLiveAttributes / YibeiLiveWidget（pending 待办卡片、无待办关闭、WKUIDelegate 文件选择）并把版本升到 1.53 build 207。
@@ -95,19 +106,19 @@ const BRIEF_SECTION = `
 `;
 
 function injectBrief(html) {
-  html = html.replace(/<title>医背 1\.\d+ · 医学生的抽背备忘录(?:（移动端）)?<\/title>/, '<title>医背 1.53 · 医学生的抽背备忘录（移动端）</title>');
-  html = html.replace(/医背 1\.\d+ (?:移动端 )?— 面向医学生的知识点备忘录/, '医背 1.53 移动端 — 面向医学生的知识点备忘录');
-  html = html.replace(/医背 1\.\d+ · 为医学生而作/, '医背 1.53 · 为医学生而作');
-  html = html.replace(/SETTINGS · V 1\.\d+/g, 'SETTINGS · V 1.53');
-  html = html.replace(/<span class="version-pill">V [\d.]+<\/span>/, '<span class="version-pill">V 1.53</span>');
-  html = html.replace(/<span>VERSION [\d.]+<\/span>/, '<span>VERSION 1.53</span>');
-  html = html.replace(/const APP_VERSION = '[^']*';/, "const APP_VERSION = '1.53';");
-  html = html.replace(/V 1\.\d+<\/span>/g, 'V 1.53</span>');
+  html = html.replace(/<title>医背 1\.\d+ · 医学生的抽背备忘录(?:（移动端）)?<\/title>/, '<title>医背 1.54 · 医学生的抽背备忘录（移动端）</title>');
+  html = html.replace(/医背 1\.\d+ (?:移动端 )?— 面向医学生的知识点备忘录/, '医背 1.54 移动端 — 面向医学生的知识点备忘录');
+  html = html.replace(/医背 1\.\d+ · 为医学生而作/, '医背 1.54 · 为医学生而作');
+  html = html.replace(/SETTINGS · V 1\.\d+/g, 'SETTINGS · V 1.54');
+  html = html.replace(/<span class="version-pill">V [\d.]+<\/span>/, '<span class="version-pill">V 1.54</span>');
+  html = html.replace(/<span>VERSION [\d.]+<\/span>/, '<span>VERSION 1.54</span>');
+  html = html.replace(/const APP_VERSION = '[^']*';/, "const APP_VERSION = '1.54';");
+  html = html.replace(/V 1\.\d+<\/span>/g, 'V 1.54</span>');
   const open = /<script type="text\/plain" id="ai-work-brief"[^>]*>/;
   const m = html.match(open);
   must(!!m, '找不到 AI 必读块');
   const head = m[0]
-    .replace(/data-version="[^"]*"/, 'data-version="1.53"')
+    .replace(/data-version="[^"]*"/, 'data-version="1.54"')
     .replace(/data-updated="[^"]*"/, 'data-updated="2026-12-26"');
   html = html.replace(m[0], head);
   const start = html.indexOf(head) + head.length;
@@ -119,7 +130,7 @@ function injectBrief(html) {
 - 取消上一版的预审自动推进规则；用户选定后不逐项重复确认，减少用户盯工作状态的频率，只在关键里程碑、异常、完成时汇报。
 - 做不到或本机无法验证的，必须直说原因和边界；新主题/大改版必须先理解用户要的是完整 UI 重设计而不是只换配色，按选定方向实现后给真实截图/动图验收。
 - 删除数据、扩大范围、增加费用、不可逆改动、对外发布/账号权限必须停下确认。
-- 每次优化迭代版本号默认 +0.01（当前 1.53），除非用户注明不改版本号；改完必须真实运行验证并同步 AI 必读。
+- 每次优化迭代版本号默认 +0.01（当前 1.54），除非用户注明不改版本号；改完必须真实运行验证并同步 AI 必读。
 `;
   return html.slice(0, start) + '\n' + WORK_RULE.trim() + '\n\n' + BRIEF_SECTION.trim() + '\n' + html.slice(end);
 }
@@ -958,36 +969,8 @@ const HOOK_139 = String.raw`
   }
   deriveTitle = __m139DeriveTitle;
 
-  /* 1.40 瞬时回切：切页时拦截原函数里的 scrollTo({top:0,behavior:'smooth'})，返回后同一轮 JS 同步设回记忆位置 */
-  const __m139OrigSwitchView = switchView;
-  switchView = async function (view, options = {}) {
-    const prevView = currentView;
-    if (view !== prevView) {
-      const prevKey = __m139ScrollKey(prevView);
-      if (prevKey) __m139ScrollMem[prevKey] = window.scrollY || window.pageYOffset || 0;
-    }
-    const realScrollTo = window.scrollTo;
-    window.scrollTo = function (a, b) {
-      /* 只吞掉原 switchView 末尾的“回到顶部（平滑/自动）”，其它滚动照常 */
-      if (a && typeof a === 'object' && a.top === 0 && (a.left === undefined || a.left === 0)) return;
-      if (arguments.length === 2 && a === 0 && b === 0) return;
-      return realScrollTo.apply(window, arguments);
-    };
-    let ret;
-    try {
-      ret = await __m139OrigSwitchView.call(this, view, options);
-    } finally {
-      window.scrollTo = realScrollTo;
-    }
-    if (currentView === view && (prevView !== view || options.force)) {
-      const key = __m139ScrollKey(view);
-      const target = (key && __m139ScrollMem[key]) ? __m139ScrollMem[key] : 0;
-      /* 同步、瞬时恢复：无平滑滚动、无延时二次设置，避免肉眼可见的慢滑/卡壳 */
-      try { realScrollTo.call(window, { top: target, left: 0, behavior: 'instant' }); }
-      catch (e) { realScrollTo.call(window, 0, target); }
-    }
-    return ret;
-  };
+  /* 1.54：窗口滚动记忆并入统一单一 switchView，不再包装 switchView */
+  try { window.__m139ScrollMemRef = __m139ScrollMem; window.__m139ScrollKeyRef = __m139ScrollKey; } catch (e) {}
 
   /* 1.39 状态栏提醒数据：今日还有多少条知识点待复习 */
   function __m139DueCount() {
@@ -1678,7 +1661,7 @@ function patchMobile(html) {
       'hook-151');
   }
 
-  // 14f) 1.53 行为钩子（知识点自选图标/未设题红字/灵动岛设置卡/我的信息/到期清单 3 条/结算卡清除/ticker 修复），在 hook151 之后、boot() 之前
+  // 14f) 1.53 行为钩子 + 1.54 总装钩子（最后一个 hook154 内含唯一 switchView 包装与异步 boot 启动门）
   const hook152Path = path.join(ROOT, 'src', 'hook152.js');
   if (fs.existsSync(hook152Path)) {
     const hook152 = fs.readFileSync(hook152Path, 'utf8');
@@ -1687,6 +1670,39 @@ function patchMobile(html) {
       '\n' + hook152 + '\n  boot();\n})();\n</script>',
       'hook-152');
   }
+
+  // 14g) 1.54 总装行为钩子（普通/快速抽背、上一题、强制图标、图片悬浮组、备忘录选取、单一 switchView）
+  const hook154Path = path.join(ROOT, 'src', 'hook154.js');
+  must(fs.existsSync(hook154Path), '找不到 src/hook154.js');
+  const hook154 = fs.readFileSync(hook154Path, 'utf8');
+  const bootGate154 = [
+    '',
+    '  /* 1.54 异步存储就绪后再 boot()，避免先渲染空壳再重绘 */',
+    '  var __boot154Done = false;',
+    '  var __runBoot154 = function () {',
+    '    if (__boot154Done) return;',
+    '    __boot154Done = true;',
+    '    try { APP_VER = "1.54"; if (typeof bumpVersionText === "function") bumpVersionText(); } catch (e) {}',
+    '    boot();',
+    '    window.__ybCurrentStateRef154 = state;',
+    '    window.__ybBootDone154 = true;',
+    '    try { if (typeof bumpVersionText === "function") bumpVersionText(); } catch (e) {}',
+    '    try { window.__ybAfterBoot154 && window.__ybAfterBoot154(); } catch (e) { console.error(e); }',
+    '  };',
+    '  if (window.__ybStorage154 && typeof window.__ybStorage154.bootstrap === "function") {',
+    '    window.__ybStorage154.bootstrap().then(__runBoot154, function (err) {',
+    '      console.error("[医背] 新存储初始化异常，回退兼容启动", err);',
+    '      window.__ybMemoReady154 = true;',
+    '      __runBoot154();',
+    '    });',
+    '  } else { __runBoot154(); }',
+    '})();',
+    '</script>'
+  ].join('\n');
+  html = replaceOnce(html,
+    '\n  boot();\n})();\n</script>',
+    '\n' + hook154 + '\n' + bootGate154,
+    'hook-154-and-boot-gate');
 
   // 15) 1.47 记忆分排期：替换 finalizeCurrentUnit 旧公式，并把记忆分写入 sched / lastResult / history / 结果卡
   html = replaceOnce(html,
@@ -1794,6 +1810,186 @@ function patchMobile(html) {
   }`,
     'normalizeHistory-score');
 
+  /* ==================== 1.54 基础层定点补丁 ==================== */
+  // (1) 存储写入：同步 localStorage 全量 stringify -> 异步增量 IndexedDB/原生文件桥
+  html = replaceOnce(html,
+`  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      return true;
+    } catch (err) {
+      console.warn('[医背] 保存失败', err);
+      setSaveStatus('error', '保存失败');
+      showToast('本地存储空间不足或被浏览器限制，建议导出备份。', 'error', 5000);
+      return false;
+    }
+  }`,
+`  function saveState() {
+    window.__ybCurrentStateRef154 = state;
+    if (window.__ybStorage154 && window.__ybStorageMode154 !== 'localStorage-fallback') {
+      window.__ybStorage154.save(state);
+      return true;
+    }
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      return true;
+    } catch (err) {
+      console.warn('[医背] 保存失败', err);
+      setSaveStatus('error', '保存失败');
+      showToast('本地存储空间不足或被浏览器限制，建议导出备份。', 'error', 5000);
+      return false;
+    }
+  }`,
+  '154-saveState-async');
+
+  // (2) loadState：优先从已加载的新存储快照读取；boards 允许媒体令牌
+  html = replaceOnce(html,
+`      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);`,
+`      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw && !window.__ybRawStateOverride154) return defaultState();
+      const parsed = window.__ybRawStateOverride154 || JSON.parse(raw);`,
+  '154-loadState-preloaded');
+
+  html = html.split("if (/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(data) && data.length < 1800000)")
+    .join("if ((/^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(data) && data.length < 1800000) || /^yibei-media:[A-Za-z0-9_-]{4,80}$/.test(data))");
+
+  // (3) sanitizeHtml：允许 yibei-media: 图片令牌和 data-media-id 属性
+  html = replaceOnce(html,
+String.raw`          if (tag === 'img' && name === 'src') {
+            if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-z0-9+/=]+$/i.test(attr.value)) return;
+            el.removeAttribute(attr.name);
+            return;
+          }`,
+String.raw`          if (tag === 'img' && name === 'src') {
+            const __mTok = /^yibei-media:([A-Za-z0-9_-]{4,80})$/.exec(attr.value);
+            if (__mTok) {
+              el.setAttribute('data-media-id', __mTok[1]);
+              attr.value = 'data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=';
+              el.setAttribute('src', attr.value);
+              return;
+            }
+            if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[a-z0-9+/=]+$/i.test(attr.value)) return;
+            el.removeAttribute(attr.name);
+            return;
+          }
+          if (tag === 'img' && name === 'data-media-id' && /^[A-Za-z0-9_-]{4,90}$/.test(attr.value)) return;`,
+  '154-sanitizeHtml-media');
+
+  // (3b) exportBackup：导出前把媒体令牌还原为内嵌 base64，备份文件可跨设备/跨容器完整恢复
+  html = replaceOnce(html,
+`    const payload = {
+      ...state,
+      app: '医背',`,
+`    const __inlined154 = (window.__v154InlineForBackup ? await window.__v154InlineForBackup(state) : state);
+    const payload = {
+      ...__inlined154,
+      app: '医背',`,
+  '154-export-inline-media');
+  html = html.split('医背1.33备份-').join('医背1.54备份-').split('医背1.53备份-').join('医背1.54备份-');
+
+  // (4) commitCurrentUnit：正文图片序列化回媒体令牌；不在知识库页时不重建归纳夹树
+  html = replaceOnce(html,
+`    unit.title = title;
+    unit.html = html;`,
+`    unit.title = title;
+    unit.html = window.__ybMedia154 ? window.__ybMedia154.serializeHtml(content, html) : html;`,
+  '154-commit-html-serialize');
+
+  html = replaceOnce(html,
+`    updatePlaceholder();
+    renderSidebar();
+    updateHeader();`,
+`    updatePlaceholder();
+    if (currentView === 'library') renderSidebar();
+    updateHeader();`,
+  '154-commit-skip-sidebar-off-library');
+
+  // (5) 快速抽背：不自动弹确认框、不自动 900ms 收束、不做震动动画与 reflow、完成时不放特效与 2 秒计时
+  html = replaceOnce(html,
+`    const unratedFlips = $$('.flip-wrap:not(.rated)', $('#reviewContent')).length;
+    if (empty > 0 || unratedFlips > 0) {`,
+`    const unratedFlips = $$('.flip-wrap:not(.rated)', $('#reviewContent')).length;
+    if ((empty > 0 || unratedFlips > 0) && (!window.__v154GetReviewMode || window.__v154GetReviewMode() !== 'fast')) {`,
+  '154-fast-skip-confirm');
+
+  html = replaceOnce(html,
+`    if (allAssessed && !reviewSession.current.finalized) {`,
+`    if (allAssessed && !reviewSession.current.finalized && (!window.__v154GetReviewMode || window.__v154GetReviewMode() !== 'fast')) {`,
+  '154-fast-skip-autofinalize');
+
+  html = replaceOnce(html,
+`    wrap.classList.remove('shake');
+    void wrap.offsetWidth;
+    wrap.classList.add('shake');
+    window.setTimeout(() => wrap.classList.remove('shake'), 380);`,
+`    if (!window.__v154GetReviewMode || window.__v154GetReviewMode() !== 'fast') {
+      wrap.classList.remove('shake');
+      void wrap.offsetWidth;
+      wrap.classList.add('shake');
+      window.setTimeout(() => wrap.classList.remove('shake'), 380);
+    }`,
+  '154-fast-skip-shake');
+
+  html = replaceOnce(html,
+`    const isLast = reviewSession.index + 1 >= reviewSession.queue.length;
+    const result = $('#unitResult');`,
+`    const isLast = reviewSession.index + 1 >= reviewSession.queue.length;
+    if (window.__v154GetReviewMode && window.__v154GetReviewMode() === 'fast') {
+      const resultFast = $('#unitResult');
+      if (resultFast) { resultFast.innerHTML = ''; resultFast.classList.add('hidden'); resultFast.setAttribute('hidden', ''); }
+      $('#reviewActions')?.setAttribute('hidden', '');
+      if (window.__v154AfterFinalize) window.__v154AfterFinalize(errors);
+      return;
+    }
+    const result = $('#unitResult');`,
+  '154-fast-finalize-branch');
+
+  html = replaceOnce(html,
+`    clearReviewTimers();
+    saveState();
+    updateHeader();
+    renderSidebar();
+    updateReviewProgress();`,
+`    clearReviewTimers();
+    saveState();
+    updateHeader();
+    if (currentView === 'library') renderSidebar();
+    updateReviewProgress();`,
+  '154-finalize-skip-sidebar-off-library');
+
+  // (6) 非知识库页切页不做平滑滚动（统一 switchView 负责恢复记忆位置）
+  html = replaceOnce(html,
+`    hideStartModeMenu();
+    window.scrollTo({ top: 0, behavior: 'smooth' });`,
+`    hideStartModeMenu();
+    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });`,
+  '154-switchView-instant-scroll');
+
+  // (7) 清空全部数据同时清空新存储与备忘录，避免重载后从 IDB 复活旧数据
+  html = replaceOnce(html,
+`    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+    state = defaultState();`,
+`    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+    window.__ybRawStateOverride154 = null;
+    if (window.__ybStorage154 && typeof window.__ybStorage154.clearAll === 'function') { try { window.__ybStorage154.clearAll(); } catch (e) {} }
+    if (window.__v148MemoApi154) { try { window.__v148MemoApi154.set(null); } catch (e) {} }
+    state = defaultState();`,
+  '154-clearAllData-idb');
+
+  // (8) 翻面无图片 base64：插入图片翻面卡也直接走媒体库 Blob
+  html = replaceOnce(html,
+    '      const data = await prepareImageDataUrl(file);',
+`      let data;
+      if (window.__ybMedia154 && window.__ybStorage154 && window.__ybStorageMode154 !== 'localStorage-fallback') {
+        const mRec = await window.__ybMedia154.putImageBlob(file, { prefix: 'img', maxSide: 1600, quality: 0.80 });
+        data = 'yibei-media:' + mRec.id;
+      } else {
+        data = await prepareImageDataUrl(file);
+      }`,
+    '154-insertImageFlip-blob');
+
   return html;
 }
 
@@ -1817,6 +2013,8 @@ async function main() {
   if (fs.existsSync(theme151Path)) css += '\n' + fs.readFileSync(theme151Path, 'utf8');
   const theme152Path = path.join(ROOT, 'src', 'theme152.css');
   if (fs.existsSync(theme152Path)) css += '\n' + fs.readFileSync(theme152Path, 'utf8');
+  const theme154Path = path.join(ROOT, 'src', 'theme154.css');
+  if (fs.existsSync(theme154Path)) css += '\n' + fs.readFileSync(theme154Path, 'utf8');
   let js = fs.readFileSync(path.join(ROOT, 'src', 'mobile.js'), 'utf8');
   const jsThemePath = path.join(ROOT, 'src', 'theme143.js');
   if (fs.existsSync(jsThemePath)) js += '\n' + fs.readFileSync(jsThemePath, 'utf8');
@@ -1868,7 +2066,10 @@ async function main() {
 <link rel="apple-touch-icon" href="icon-192.png">
 `;
   must(html.includes('</head>'), '找不到 </head>');
-  html = html.replace('</head>', head + '<style id="yibei-mobile-adapt">\n' + css + '\n</style>\n</head>');
+  const storage154Path = path.join(ROOT, 'src', 'storage154.js');
+  must(fs.existsSync(storage154Path), '找不到 src/storage154.js');
+  const storage154Js = fs.readFileSync(storage154Path, 'utf8');
+  html = html.replace('</head>', '<script id="yb-storage-154">\n' + storage154Js + '\n</script>\n' + head + '<style id="yibei-mobile-adapt">\n' + css + '\n</style>\n</head>');
 
   // 3.5 版本号 / 标题 / AI 必读声明（1.37 移动端）
   html = injectBrief(html);

@@ -10,7 +10,7 @@
   window.__ybV149Booted = true;
   document.body.classList.add('yb149');
 
-  var APP_VER = '1.53';
+  var APP_VER = '1.54';
   var INDENT_UNIT = '\u3000\u3000';           /* 每级 2 个全角空格 */
   var REMIND_KEY = 'yibei_v149_todo_reminders_v1';
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -897,23 +897,31 @@
     if (!file) return;
     insertImagePlain(file);
   }
+  window.__v154InsertImageBlob = function (b) { return insertImagePlain(b); };
   async function insertImagePlain(file) {
     try {
       var unit = getUnit(activeUnitId);
       if (!unit) { toast('请先新建或选择一条知识点', 'info'); return; }
       toast('正在处理图片…', 'info', 1200);
-      var data = await prepareImageDataUrl(file);
-      var imgHtml = '<img src="' + escapeAttr(data) + '" alt="知识点图片">';
+      var imgHtml;
+      if (window.__ybMedia154 && window.__ybStorage154 && window.__ybStorageMode154 !== 'localStorage-fallback') {
+        var rec = await window.__ybMedia154.putImageBlob(file, { prefix: 'img', maxSide: 1600, quality: 0.80 });
+        var tok = 'yibei-media:' + rec.id;
+        imgHtml = '<img src="' + window.__ybMedia154.resolveUrl(tok, 'full') + '" data-media-id="' + rec.id + '" alt="知识点图片">';
+      } else {
+        var data = await prepareImageDataUrl(file);
+        imgHtml = '<img src="' + escapeAttr(data) + '" alt="知识点图片">';
+      }
       var inserted = insertHtmlAtCaret(imgHtml);
       if (!inserted) {
-        /* 光标不在编辑器时插到末尾 */
         var ed = editorEl();
         if (ed) { ed.insertAdjacentHTML('beforeend', imgHtml); inserted = true; }
       }
       if (!inserted) throw new Error('无法插入图片');
+      if (window.__ybMedia154) window.__ybMedia154.hydrate(document.getElementById('editorContent'));
       try { updateEditorStats(); } catch (e) {}
       notifyEditorChange();
-      toast('图片已插入，未翻面；点图片可自行设为翻面卡', 'success', 2800);
+      toast('图片已插入，未翻面；点图片可放大、翻面或删除', 'success', 2400);
     } catch (err) {
       toast((err && err.message) || '图片插入失败', 'error', 3000);
     }
@@ -953,11 +961,12 @@
     mask.addEventListener('click', function (e) { if (e.target === mask) close(); });
     $('#v149PickCamera').addEventListener('click', function () {
       close();
-      setTimeout(function () { var inp = $('#v149CameraInput'); if (inp) { inp.value = ''; inp.click(); } }, 60);
+      if (window.__v154TakePhoto) { window.__v154TakePhoto(); return; }
+      var inp = $('#v149CameraInput'); if (inp) { inp.value = ''; inp.click(); }
     });
     $('#v149PickAlbum').addEventListener('click', function () {
       close();
-      setTimeout(function () { var inp = $('#v149AlbumInput'); if (inp) { inp.value = ''; inp.click(); } }, 60);
+      var inp = $('#v149AlbumInput'); if (inp) { inp.value = ''; inp.click(); }
     });
     window.__v149CloseImgSheet = close;
   }
@@ -1013,7 +1022,8 @@
     bar.hidden = false;
   }
   function makeImageFlip(img) {
-    var src = img.getAttribute('src') || '';
+    var mid = img.getAttribute('data-media-id') || '';
+    var src = mid ? ('yibei-media:' + mid) : (img.getAttribute('src') || '');
     if (!src) return;
     var chip = document.createElement('span');
     chip.className = 'flip-chip flip-media';
@@ -1022,7 +1032,7 @@
     chip.setAttribute('data-flip-kind', 'image');
     chip.setAttribute('data-id', genId('f'));
     chip.setAttribute('data-answer', '图片');
-    chip.innerHTML = '<span class="flip-chip-icon"><svg class="icon"><use href="#i-image"></use></svg></span><span class="flip-visible">图片</span><span class="flip-hidden"><img src="' + escapeAttr(src) + '" alt="' + escapeAttr(img.getAttribute('alt') || '知识点图片') + '"></span>';
+    chip.innerHTML = '<span class="flip-chip-icon"><svg class="icon"><use href="#i-image"></use></svg></span><span class="flip-visible">图片</span><span class="flip-hidden"><img src="' + escapeAttr(src) + '" ' + (mid ? ('data-media-id="' + escapeAttr(mid) + '" ') : '') + 'alt="' + escapeAttr(img.getAttribute('alt') || '知识点图片') + '"></span>';
     img.replaceWith(chip);
     if (typeof repairChipsIn === 'function' && editorEl()) { try { repairChipsIn(editorEl()); } catch (e) {} }
     try { updateEditorStats(); } catch (e) {}
@@ -1033,7 +1043,9 @@
     var img = chip.querySelector('img');
     if (!img) { chip.remove(); return; }
     var plain = document.createElement('img');
-    plain.setAttribute('src', img.getAttribute('src') || '');
+    var mid = img.getAttribute('data-media-id') || chip.getAttribute('data-media-id') || '';
+    if (mid) { plain.setAttribute('data-media-id', mid); plain.setAttribute('src', window.__ybMedia154.resolveUrl('yibei-media:' + mid, 'full')); if (window.__ybMedia154) window.__ybMedia154.hydrate(plain); }
+    else plain.setAttribute('src', img.getAttribute('src') || '');
     plain.setAttribute('alt', img.getAttribute('alt') || '知识点图片');
     chip.replaceWith(plain);
     try { updateEditorStats(); } catch (e) {}
@@ -1077,6 +1089,7 @@
     pop.style.top = top + 'px';
   }
   document.addEventListener('click', function (e) {
+    if (window.__yb154ImgCapture) return;
     var ed = editorEl();
     if (!ed || !e.target || !ed.contains(e.target)) return;
     var target = e.target;
@@ -1098,6 +1111,7 @@
   /* 兼容旧的图片翻面卡点开弹层（若其他路径触发） */
   var __origOpenClozePopover = openClozePopover;
   openClozePopover = function (chip) {
+    if (window.__yb154ImgCapture) return;
     if (chip && chip.getAttribute && chip.getAttribute('data-flip-kind') === 'image') {
       openImgChipPop(chip);
       return;
@@ -1365,6 +1379,10 @@
   }
   function readMemoSafe() {
     try {
+      if (window.__v148MemoApi154) {
+        var mm = window.__v148MemoApi154.get();
+        if (mm && typeof mm === 'object') return mm;
+      }
       var raw = localStorage.getItem('yibei_v2_memo_v1');
       var obj = raw ? JSON.parse(raw) : null;
       return obj && typeof obj === 'object' ? obj : { todos: [] };
@@ -1649,6 +1667,30 @@
     });
   }
   window.__v149RescheduleTodo = rescheduleTodoNotifications;
+  window.__v154SyncLive154 = function () { try { sendNativeTodoNotify(activeTodoReminders(), dueTodoItems(), true); } catch (e) {} };
+  window.__v149ImgTools154 = { makeFlip: makeImageFlip, unflip: restoreImageFromFlip, closeBar: closeImgBar, closeChipPop: closeImgChipPop };
+  /* 1.54：为「到点前 5 分钟」边界也设置前台唤醒计时器（原生端同样按 at-5min 过滤） */
+  try {
+    window.__v154LiveTimers = [];
+    var __baseResched154 = rescheduleTodoNotifications;
+    rescheduleTodoNotifications = function () {
+      __baseResched154.apply(this, arguments);
+      try {
+        (window.__v154LiveTimers || []).forEach(function (t) { clearTimeout(t); });
+        window.__v154LiveTimers = [];
+        var itemsNow = activeTodoReminders();
+        var nowTs = Date.now();
+        itemsNow.forEach(function (it) {
+          var fireAt = it.at - 5 * 60 * 1000;
+          if (fireAt <= nowTs || fireAt - nowTs > 2147480000) return;
+          var tid = setTimeout(function () {
+            try { sendNativeTodoNotify(activeTodoReminders(), dueTodoItems(), true); } catch (e) {}
+          }, Math.max(50, fireAt - nowTs + 300));
+          window.__v154LiveTimers.push(tid);
+        });
+      } catch (e) {}
+    };
+  } catch (e) {}
 
   /* ======================================================================
      8. 复习提醒通知：未来 14 天一次性排期 + 权限状态回传 / 去系统设置
@@ -1952,12 +1994,9 @@
     document.addEventListener('visibilitychange', function () { syncOrbVisibility(); syncOrbSkin(); });
     window.addEventListener('resize', function () { syncOrbVisibility(); });
   }
-  var __origSwitchView = switchView;
-  switchView = function () {
-    var ret = __origSwitchView.apply(this, arguments);
-    try { syncOrbVisibility(); setTimeout(syncOrbVisibility, 0); setTimeout(syncOrbVisibility, 80); } catch (e) {}
-    return ret;
-  };
+  __v154AfterView(function () {
+    try { syncOrbVisibility(); } catch (e) {}
+  });
   var __origRenderProfile = renderProfile;
   renderProfile = function () {
     var ret = __origRenderProfile.apply(this, arguments);

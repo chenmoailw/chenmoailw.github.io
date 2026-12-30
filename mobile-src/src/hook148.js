@@ -464,7 +464,7 @@
      ============================================================ */
   var MEMO_KEY = 'yibei_v2_memo_v1';
   var memo = null;
-  var memoUi = { tab: 'todo', todoFilter: 'all', noteQuery: '', allNotes: false, lastAddedTodo: '' };
+  var memoUi = { tab: 'todo', todoFilter: 'todo', noteQuery: '', allNotes: false, lastAddedTodo: '' };
   var memoQuotaWarned = false;
 
   function seedMemo() {
@@ -488,7 +488,15 @@
     if (!raw || typeof raw !== 'object') return seedMemo();
     if (Array.isArray(raw.notes)) raw.notes.forEach(function (n) {
       if (!n || typeof n !== 'object') return;
-      out.notes.push({ id: typeof n.id === 'string' && n.id ? n.id : uid('n'), title: String(n.title || '').slice(0, 200), body: String(n.body || '').slice(0, 50000), updated: +n.updated || Date.now() });
+      var auds = [];
+      if (Array.isArray(n.audios)) n.audios.forEach(function (a) {
+        if (!a || typeof a !== 'object') return;
+        var mid = String(a.mediaId || '');
+        if (!mid && typeof a.data === 'string' && a.data.indexOf('yibei-media:') === 0) mid = a.data.slice(12);
+        if (!mid) return;
+        auds.push({ id: typeof a.id === 'string' && a.id ? a.id : uid('a'), mediaId: mid, duration: Math.max(1, Math.round(+a.duration || 1)), text: String(a.text || '').slice(0, 500), createdAt: +a.createdAt || Date.now() });
+      });
+      out.notes.push({ id: typeof n.id === 'string' && n.id ? n.id : uid('n'), title: String(n.title || '').slice(0, 200), body: String(n.body || '').slice(0, 50000), audios: auds, updated: +n.updated || Date.now() });
     });
     if (Array.isArray(raw.todos)) raw.todos.forEach(function (t) {
       if (!t || typeof t !== 'object') return;
@@ -497,32 +505,45 @@
     });
     if (Array.isArray(raw.drawings)) raw.drawings.forEach(function (d) {
       if (!d || typeof d !== 'object') return;
-      out.drawings.push({ id: typeof d.id === 'string' && d.id ? d.id : uid('d'), title: String(d.title || '').slice(0, 80), data: (typeof d.data === 'string' && d.data.indexOf('data:image/') === 0) ? d.data : '', updated: +d.updated || Date.now() });
+      var dTok = '';
+      var dMid = typeof d.mediaId === 'string' ? d.mediaId : '';
+      if (typeof d.data === 'string' && (d.data.indexOf('data:image/') === 0 || d.data.indexOf('yibei-media:') === 0 || d.data.indexOf('blob:') === 0)) dTok = d.data;
+      if (!dMid && dTok.indexOf('yibei-media:') === 0) dMid = dTok.slice(12);
+      out.drawings.push({ id: typeof d.id === 'string' && d.id ? d.id : uid('d'), title: String(d.title || '').slice(0, 80), data: dMid ? ('yibei-media:' + dMid) : dTok, mediaId: dMid, updated: +d.updated || Date.now() });
     });
     return out;
   }
   function readMemo() {
     if (memo) return memo;
-    var raw = null;
-    try { raw = JSON.parse(localStorage.getItem(MEMO_KEY) || 'null'); } catch (e) {}
-    if (!raw) { memo = seedMemo(); try { localStorage.setItem(MEMO_KEY, JSON.stringify(memo)); } catch (e) {} }
+    if (!window.__ybMemoReady154) {
+      /* IDB/原生文件库尚未就绪：仅提供内存壳，绝不把种子写回存储覆盖真数据 */
+      return window.__ybMemoShell154 || (window.__ybMemoShell154 = { _v: 1, notes: [], todos: [], drawings: [] });
+    }
+    var raw = window.__ybPreloadedMemo154 || null;
+    window.__ybPreloadedMemo154 = null;
+    if (!raw) { try { raw = JSON.parse(localStorage.getItem(MEMO_KEY) || 'null'); } catch (e) {} }
+    if (!raw) { memo = seedMemo(); saveMemo(true); }
     else memo = normalizeMemo(raw);
     return memo;
   }
   function saveMemo(immediate) {
-    if (!memo) return;
+    if (!memo || !window.__ybMemoReady154) return;
     if (!immediate) {
       if (memoSaveTimer) clearTimeout(memoSaveTimer);
-      memoSaveTimer = setTimeout(function () { memoSaveTimer = 0; saveMemo(true); }, 240);
+      memoSaveTimer = setTimeout(function () { memoSaveTimer = 0; saveMemo(true); }, 200);
+      return;
+    }
+    if (window.__ybStorage154 && window.__ybStorageMode154 !== 'localStorage-fallback') {
+      window.__ybStorage154.saveMemo(memo);
+      try { window.dispatchEvent(new CustomEvent('yb-memo-changed-154')); } catch (e) {}
       return;
     }
     try {
       localStorage.setItem(MEMO_KEY, JSON.stringify(memo));
       memoQuotaWarned = false;
     } catch (e) {
-      if (!memoQuotaWarned && typeof showToast === 'function') {
-        memoQuotaWarned = true;
-        showToast('本机存储空间不足，请先删除一些画板或导出备份', 'error', 3200);
+      if (typeof showToast === 'function') {
+        showToast('本机存储写入异常，建议导出备份', 'error', 3200);
       }
     }
   }
@@ -586,9 +607,8 @@
             '<div class="v2-progress-track"><i id="v2TodoBar"></i></div>' +
             '<p class="v2-progress-note" id="v2TodoNote"></p>' +
           '</div>' +
-          '<div class="v2-chips" id="v2TodoFilters" role="tablist" aria-label="筛选待办">' +
-            '<button type="button" class="v2-chip is-on" data-v2-filter="all">全部 <i data-count="all">0</i></button>' +
-            '<button type="button" class="v2-chip" data-v2-filter="todo">待完成 <i data-count="todo">0</i></button>' +
+          '<div class="v2-chips v154-todo-chips" id="v2TodoFilters" role="tablist" aria-label="筛选待办">' +
+            '<button type="button" class="v2-chip is-on" data-v2-filter="todo">未完成 <i data-count="todo">0</i></button>' +
             '<button type="button" class="v2-chip" data-v2-filter="done">已完成 <i data-count="done">0</i></button>' +
           '</div>' +
           '<ul class="v2-todo-list" id="v2TodoList" aria-live="polite"></ul>' +
@@ -658,11 +678,12 @@
     var prog = $('#v2TodoProgress'); if (prog) { prog.classList.toggle('is-complete', total > 0 && pending === 0); prog.hidden = total === 0; }
     var note = $('#v2TodoNote');
     if (note) note.textContent = !total ? '' : (pending === 0 ? '全部完成，今天很稳。' : (done === 0 ? '从一件小事开始。' : '还剩 ' + pending + ' 件，慢慢来。'));
+    if (memoUi.todoFilter !== 'todo' && memoUi.todoFilter !== 'done') memoUi.todoFilter = 'todo';
     $$('#v2TodoFilters .v2-chip').forEach(function (ch) {
       var f = ch.getAttribute('data-v2-filter');
       ch.classList.toggle('is-on', f === memoUi.todoFilter);
       var cnt = ch.querySelector('i');
-      if (cnt) cnt.textContent = f === 'all' ? total : (f === 'todo' ? pending : done);
+      if (cnt) cnt.textContent = f === 'todo' ? pending : done;
     });
     renderMemoBadges();
   }
@@ -676,8 +697,9 @@
   function renderTodo() {
     var m = readMemo();
     var list = $('#v2TodoList'); if (!list) return;
-    var f = memoUi.todoFilter;
-    var items = m.todos.filter(function (t) { return f === 'all' ? true : (f === 'todo' ? !t.done : t.done); });
+    var f = memoUi.todoFilter === 'done' ? 'done' : 'todo';
+    memoUi.todoFilter = f;
+    var items = m.todos.filter(function (t) { return f === 'todo' ? !t.done : t.done; });
     /* 未完成在前（新写的在上），已完成在后（最近完成的在上） */
     items = items.slice().sort(function (a, b) {
       if (a.done !== b.done) return a.done ? 1 : -1;
@@ -705,7 +727,7 @@
     var m = readMemo();
     var t = { id: uid('t'), text: text.slice(0, 160), done: false, createdAt: Date.now(), doneAt: 0 };
     m.todos.unshift(t); memoUi.lastAddedTodo = t.id;
-    if (memoUi.todoFilter === 'done') memoUi.todoFilter = 'all';
+    if (memoUi.todoFilter === 'done') memoUi.todoFilter = 'todo';
     inp.value = ''; inp.classList.remove('v2-invalid');
     saveMemo(true); renderTodo();
   }
@@ -719,8 +741,7 @@
     }
     renderTodoMeta();
     /* 让划线动画先走完，再按筛选条件重排 */
-    var f = memoUi.todoFilter;
-    if (f !== 'all' && li) {
+    if (li) {
       setTimeout(function () { renderTodo(); }, 320);
     }
   }
@@ -780,6 +801,12 @@
           '<button type="button" class="v2-round-btn v2-round-danger" data-v2-note-delete aria-label="删除这条备忘">' + ICON.trash + '</button>' +
         '</div>' +
         '<input id="v2NoteTitle" class="v2-note-title-input" type="text" maxlength="80" placeholder="标题" autocomplete="off" aria-label="备忘标题">' +
+        '<div class="v154-voice-bar" id="v154VoiceBar">' +
+          '<button type="button" class="v154-voice-btn" data-v154-voice="dictate" aria-label="语音输入转文字"><span class="v154-voice-dot"></span><span class="v154-vt-label">语音转文字</span></button>' +
+          '<button type="button" class="v154-voice-btn" data-v154-voice="record" aria-label="录制语音备忘"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span class="v154-vr-label">录音</span></button>' +
+          '<span class="v154-voice-status" id="v154VoiceStatus" aria-live="polite"></span>' +
+        '</div>' +
+        '<div class="v154-voice-list" id="v154VoiceList" hidden></div>' +
         '<textarea id="v2NoteBody" class="v2-note-body-input" maxlength="20000" placeholder="写点什么…" aria-label="备忘正文"></textarea>' +
         '<div class="v2-note-foot"><span id="v2NoteCount">0 字</span><span class="v2-note-saved" id="v2NoteSaved">已自动保存</span></div>' +
       '</div>';
@@ -815,6 +842,7 @@
     noteUi.id = n.id;
     var titleEl = $('#v2NoteTitle'), bodyEl = $('#v2NoteBody');
     titleEl.value = n.title || ''; bodyEl.value = n.body || '';
+    if (window.__v154VoiceOnOpenNote) { try { window.__v154VoiceOnOpenNote(n); } catch (e) {} }
     $('#v2NoteCount').textContent = (n.body || '').length + ' 字';
     $('#v2NoteSaved').textContent = noteUi.isNew ? '开始书写…' : '已自动保存';
     $('#v2NoteDate').textContent = fmtDay(n.updated) + ' · ' + fmtStamp(n.updated);
@@ -824,9 +852,10 @@
   }
   function closeNoteEditor() {
     var mask = $('#v2NoteMask'); if (!mask || mask.hidden) return;
+    try { if (window.__v154VoiceOnCloseNote) window.__v154VoiceOnCloseNote(); } catch (e) {}
     if (noteUi.timer) { clearTimeout(noteUi.timer); noteUi.timer = 0; }
     var m = readMemo(); var n = m.notes.find(function (x) { return x.id === noteUi.id; });
-    if (n && noteUi.isNew && !String(n.title || '').trim() && !String(n.body || '').trim()) {
+    if (n && noteUi.isNew && !String(n.title || '').trim() && !String(n.body || '').trim() && !(n.audios && n.audios.length)) {
       m.notes = m.notes.filter(function (x) { return x.id !== n.id; });
     }
     noteUi.id = null; noteUi.isNew = false;
@@ -976,17 +1005,35 @@
   }
   function persistDrawing() {
     if (!bctx) return false;
-    var data;
-    try { data = boardEl.toDataURL('image/jpeg', 0.86); } catch (e) { return false; }
     var m = readMemo(), now = Date.now();
     var title = String(drawUi.title || '').trim().slice(0, 40) || '未命名画板';
     var d = drawUi.id ? m.drawings.find(function (x) { return x.id === drawUi.id; }) : null;
-    if (d) { d.data = data; d.title = title; d.updated = now; }
-    else {
-      d = { id: uid('d'), title: title, data: data, updated: now };
+    if (!d) {
+      d = { id: uid('d'), title: title, data: '', mediaId: '', updated: now };
       m.drawings.unshift(d); drawUi.id = d.id;
     }
+    d.title = title; d.updated = now;
     drawUi.dirty = false;
+    if (window.__ybMedia154 && window.__ybStorage154 && window.__ybStorageMode154 !== 'localStorage-fallback') {
+      var drawingRef = d;
+      boardEl.toBlob(function (blob) {
+        if (!blob) return;
+        window.__ybMedia154.putImageBlob(blob, { prefix: 'drw', maxSide: 1600, quality: 0.84 }).then(function (rec) {
+          drawingRef.data = 'yibei-media:' + rec.id;
+          drawingRef.mediaId = rec.id;
+          drawingRef.updated = Date.now();
+          saveMemo(true);
+          try { renderDrawGrid(); } catch (e) {}
+        }).catch(function () {
+          try { drawingRef.data = boardEl.toDataURL('image/jpeg', 0.82); saveMemo(true); } catch (e) {}
+        });
+      }, 'image/jpeg', 0.84);
+      saveMemo(true);
+      return true;
+    }
+    var data;
+    try { data = boardEl.toDataURL('image/jpeg', 0.86); } catch (e) { return false; }
+    d.data = data;
     saveMemo(true);
     return true;
   }
@@ -1007,13 +1054,19 @@
     drawUi.dirty = false; drawUi.drawing = false; drawUi.drawingPtr = null; drawUi.history = []; drawUi.last = null;
     drawUi.eraser = false; drawUi.size = 8; drawUi.ink = INK_COLORS[0].c;
     var titleEl = $('#v2DrawTitle'); titleEl.value = drawUi.title;
-    loadBoardIntoCanvas(d ? d.data : null);
-    if (d && d.data) { drawUi.loaded = false; }
-    else { paintPaper(); drawUi.loaded = true; }
+    var hasImg = !!(d && d.data);
+    paintPaper(); drawUi.loaded = true;
+    if (hasImg) {
+      drawUi.loaded = false;
+      var srcToken = d.data;
+      var applyLoaded = function (u) { if (u) loadBoardIntoCanvas(u); else drawUi.loaded = true; };
+      if (window.__ybMedia154) window.__ybMedia154.urlForToken(srcToken, 'full').then(applyLoaded).catch(function () { applyLoaded(''); });
+      else applyLoaded(srcToken);
+    }
     syncDrawTools();
     var mask = $('#v2DrawMask'); mask.hidden = false; void mask.offsetWidth; mask.classList.add('is-open'); body.classList.add('v2-lock');
-    var hint = $('#v2BoardHint'); if (hint) hint.textContent = d && d.data ? '继续画，或换支笔' : '在纸上滑动，开始画';
-    if (!d || !d.data) showBoardHint('在纸上滑动，开始画'); else hideBoardHint();
+    var hint = $('#v2BoardHint'); if (hint) hint.textContent = hasImg ? '继续画，或换支笔' : '在纸上滑动，开始画';
+    if (!hasImg) showBoardHint('在纸上滑动，开始画'); else hideBoardHint();
   }
   function closeDrawing() {
     var mask = $('#v2DrawMask'); if (!mask || mask.hidden) return;
@@ -1048,12 +1101,21 @@
       grid.innerHTML = '<div class="v2-empty v2-empty-card v2-draw-empty"><span class="v2-empty-mark">' + ICON.eraser + '</span><strong>画板还是空白的</strong><span>解剖示意图、流程图、随手涂鸦，都可以画在这里。</span><button type="button" class="v2-ghost-btn" data-v2-draw-new>开一张画板</button></div>';
     } else {
       grid.innerHTML = items.map(function (d) {
+        var thumbSrc = d.data ? ((window.__ybMedia154 && d.data.indexOf('yibei-media:') === 0) ? window.__ybMedia154.resolveUrl(d.data, 'thumb') : d.data) : '';
+        if (thumbSrc && thumbSrc !== d.data) thumbSrc = window.__ybMedia154.resolveUrl(d.data, 'thumb');
         return '<article class="v2-draw-card" data-v2-draw-open="' + esc(d.id) + '" role="button" tabindex="0" aria-label="打开画板：' + esc(d.title || '未命名画板') + '">' +
-          '<div class="v2-draw-thumb">' + (d.data ? '<img src="' + d.data + '" alt="画板缩略图" loading="lazy" draggable="false">' : '<span class="v2-blank-thumb">空白</span>') +
+          '<div class="v2-draw-thumb">' + (d.data ? '<img src="' + esc(thumbSrc || window.__ybMedia154.placeholder) + '" data-drw-token="' + esc(d.data) + '" alt="画板缩略图" loading="lazy" draggable="false">' : '<span class="v2-blank-thumb">空白</span>') +
           '<button type="button" class="v2-row-del v2-draw-del" data-v2-draw-del aria-label="删除这张画板">' + ICON.trash + '</button></div>' +
           '<div class="v2-draw-meta"><strong>' + esc(String(d.title || '').trim() || '未命名画板') + '</strong><time>' + esc(fmtStamp(d.updated)) + '</time></div>' +
           '</article>';
       }).join('');
+    }
+    if (window.__ybMedia154) {
+      Array.prototype.forEach.call(grid.querySelectorAll('img[data-drw-token]'), function (im) {
+        var tk = im.getAttribute('data-drw-token');
+        if (!tk) return;
+        window.__ybMedia154.urlForToken(tk, 'thumb').then(function (u) { if (u && im.isConnected) im.src = u; }).catch(function () {});
+      });
     }
     renderMemoBadges();
   }
@@ -1080,7 +1142,7 @@
       var td = t.closest('[data-v2-todo-del]');
       if (td) { var li2 = td.closest('.v2-todo'); deleteTodo(li2 && li2.getAttribute('data-v2-todo-id'), li2); return; }
       var fl = t.closest('[data-v2-filter]');
-      if (fl) { memoUi.todoFilter = fl.getAttribute('data-v2-filter') || 'all'; renderTodo(); return; }
+      if (fl) { memoUi.todoFilter = fl.getAttribute('data-v2-filter') === 'done' ? 'done' : 'todo'; renderTodo(); return; }
       if (t.closest('[data-v2-note-new]')) { openNoteEditor(null); return; }
       var ndel = t.closest('[data-v2-note-del]');
       if (ndel) {
@@ -1189,20 +1251,21 @@
       ['library', 'review', 'stats', 'settings', 'profile'].forEach(function (v) { var sec = document.getElementById('view-' + v); if (sec) sec.hidden = true; });
       var mv = document.getElementById('view-memo'); if (mv) mv.hidden = false;
       activateNav('memo');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'instant' });
       __m148RenderMemo();
     }
     var p = enter();
     return p;
   }
-  var __v148OrigSwitchView = switchView;
-  switchView = async function (view, options) {
-    if (view === 'memo') return await __v148SwitchToMemo(options || {});
-    var result = await __v148OrigSwitchView.call(this, view, options);
-    var mv = document.getElementById('view-memo');
-    if (mv) mv.hidden = (currentView !== 'memo');
-    return result;
-  };
+  /* 1.54：统一由 hook154 的单一 switchView 调度 memo 与视图切换 */
+  window.__v154SwitchMemoImpl = __v148SwitchToMemo;
+  __v154AfterView(function () {
+    try {
+      var mv = document.getElementById('view-memo');
+      if (mv) mv.hidden = (currentView !== 'memo');
+      document.body.classList.toggle('v148-memo-view', currentView === 'memo');
+    } catch (e) {}
+  });
   (function setupMemoNav() {
     var nav = document.querySelector('.main-nav');
     if (!nav) return;
@@ -1219,5 +1282,20 @@
     try { buildMemoDom(); __m148RenderMemo(); var mv = document.getElementById('view-memo'); if (mv) mv.hidden = true; } catch (e) { /* ignore */ }
   })();
   try { __v148ApplyStyle({ render: false }); } catch (e) { /* ignore */ }
+  try {
+    window.__ybStorage154 && window.__ybStorage154.setMemoProvider(function () { return memo; });
+    window.__v148MemoApi154 = {
+      get: readMemo,
+      set: function (m) { memo = m ? normalizeMemo(m) : null; },
+      reloadPreload: function () { memo = null; return readMemo(); },
+      flush: flushMemo,
+      save: saveMemo,
+      openNote: openNoteEditor,
+      closeNote: closeNoteEditor,
+      renderNotes: renderNoteList,
+      noteUi: noteUi,
+      noteEl: function () { return document.getElementById('v2NoteBody'); }
+    };
+  } catch (e) {}
   try { window.__ybV148Debug = { getStyle: __v148LoadStyle, applyStyle: __v148ApplyStyle, score: __m148ScoreAttempt, schedule: __m148FsrsSchedule, fsrsConfig: __m148FSRS_CFG, scoreParts: __m148ScoreParts, toggleMode: __v148ToggleMode, view: function () { return currentView; } }; } catch (e) { /* ignore */ }
 })();

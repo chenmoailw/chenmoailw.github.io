@@ -32,7 +32,7 @@
     };
     fix();
     var v=document.getElementById('view-profile');
-    if(v && window.MutationObserver){ new MutationObserver(fix).observe(v,{childList:true,subtree:true}); }
+    window.addEventListener('yb-theme-refresh-154', fix);
   }catch(e){}
 })();
 
@@ -47,7 +47,7 @@
     };
     fixVer();
     if (window.MutationObserver) {
-      new MutationObserver(fixVer).observe(document.documentElement, {childList:true, subtree:true, characterData:true});
+      setTimeout(fixVer, 400); setTimeout(fixVer, 1600);
     }
   }catch(e){}
 })();

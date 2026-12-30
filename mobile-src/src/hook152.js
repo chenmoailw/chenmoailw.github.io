@@ -15,7 +15,7 @@
   window.__ybV152Booted = true;
   try { document.body.classList.add('yb152'); } catch (e) {}
 
-  var V152 = '1.53';
+  var V152 = '1.54';
   var MY_GUEST_KEY = 'yibei_v152_guest_profile';
   var MY_LEVEL = 1; /* 1.53 固定初始等级 Lv.1 = 1★；后续再接学习经验 */
   var REMIND_KEY = 'yibei_v149_todo_reminders_v1';
@@ -191,8 +191,7 @@
     mask.style.setProperty('--v152-folder-color', color);
     var current = normalizeIconKey152(u.icon);
     var tiles = '';
-    tiles += '<button class="v152-icon-tile' + (!current ? ' is-selected' : '') + '" type="button" data-v152-icon-key="" aria-pressed="' + (!current) + '">'
-      + '<span class="v152-tile-none" aria-hidden="true">∅</span><span>不显示图标</span></button>';
+
     ICON_KEYS.forEach(function (key) {
       var def = ICON_DEFS[key];
       tiles += '<button class="v152-icon-tile' + (current === key ? ' is-selected' : '') + '" type="button" data-v152-icon-key="' + key + '" aria-pressed="' + (current === key) + '">'
@@ -201,7 +200,7 @@
     mask.innerHTML = '<div class="v152-icon-sheet" role="document">'
       + '<div class="v152-sheet-grip" aria-hidden="true"></div>'
       + '<div class="v152-icon-head"><h3>选择知识点图标</h3><button class="v152-icon-done" type="button" data-v152-icon-cancel>取消</button></div>'
-      + '<p class="v152-icon-sub">点选即生效 · 图标基色跟随父归纳夹颜色 · 不选则知识点前留空</p>'
+      + '<p class="v152-icon-sub">图标必选 · 点选即生效 · 基色跟随父归纳夹颜色</p>'
       + '<div class="v152-icon-grid">' + tiles + '</div>'
       + '</div>';
   }
@@ -249,6 +248,10 @@
   }
   function readMemo152() {
     try {
+      if (window.__v148MemoApi154) {
+        var mm = window.__v148MemoApi154.get();
+        if (mm && typeof mm === 'object') return mm;
+      }
       var raw = localStorage.getItem(MEMO_KEY);
       var obj = raw ? JSON.parse(raw) : null;
       return obj && typeof obj === 'object' ? obj : { todos: [] };
@@ -275,11 +278,11 @@
     var card = $('#v151LiveCard');
     if (!card) return;
     var headP = card.querySelector('.settings-card-head p');
-    if (headP) headP.textContent = '在 iPhone 灵动岛显示未完成且设了提醒的待办：到期时间越近越靠前，已到期优先；全部完成或没有这类待办时自动关闭，不显示空闲图标，也不发系统提示。';
+    if (headP) headP.textContent = '在 iPhone 灵动岛显示「到点前 5 分钟内至已到期」且未完成的提醒待办：多条命中取最早到期一条；离开窗口或全部完成时自动关闭，不显示空闲图标，也不发系统提示。';
     var copyStrong = card.querySelector('.m145-notify-copy strong');
-    if (copyStrong) copyStrong.textContent = '未完成待办显示到灵动岛';
+    if (copyStrong) copyStrong.textContent = '临近到期待办显示到灵动岛';
     var copySpan = card.querySelector('.m145-notify-copy span');
-    if (copySpan) copySpan.textContent = '开启后只显示未完成且设了提醒的待办；全部完成或删除后自动关闭，没有待办时不弹出灵动岛';
+    if (copySpan) copySpan.textContent = '仅当待办距到期不足 5 分钟或已到期时显示；平时隐藏不占位，完成/删除/清提醒即关闭';
     var status = $('#v151LiveStatus');
     var actions = $('#v151LiveActions');
     if (!status) return;
@@ -288,6 +291,7 @@
     var supported = native && lv.supported !== false;
     var want = liveCfgEnabled152();
     var pending = pendingTodoItems152();
+    var near = pending.filter(function (t) { return Number(t.at || 0) - Date.now() <= 300000; });
     var text = '';
     var tone = '';
     if (!native) {
@@ -302,12 +306,12 @@
         tone = 'warn';
       } else if (lv.active && lv.mode === 'todo' && lv.todoText) {
         text = '灵动岛正在显示未完成待办：' + lv.todoText + (lv.dueCount > 1 ? '（共 ' + lv.dueCount + ' 项未完成）' : '');
-      } else if (!pending.length) {
-        text = '已开启。当前没有未完成且设了提醒的待办，灵动岛不会弹出；添加待办并设置提醒后自动显示，全部完成后自动关闭。';
+      } else if (!near.length) {
+        text = '已开启。仅当待办距到期不足 5 分钟或已到期时灵动岛才显示；当前无命中窗口的待办，到点前 5 分钟会自动出现。';
       } else if (lv.message) {
         text = lv.message;
       } else {
-        text = '已开启。有 ' + pending.length + ' 项未完成且设了提醒的待办，正在同步到灵动岛…';
+        text = '已开启。当前有 ' + near.length + ' 项待办在到点前 5 分钟窗口内，正在同步到灵动岛…';
       }
     } else {
       text = lv.message || '已关闭灵动岛显示；开启后，未完成待办的到期内容会显示在灵动岛，全部完成后自动关闭。';
@@ -870,7 +874,6 @@
       state.raf = window.requestAnimationFrame(frame);
     }
     state.raf = window.requestAnimationFrame(frame);
-    state.interval = window.setInterval(step, 120);
     el.onmouseenter = function () { if (ticker152 === state) state.paused = true; };
     el.onmouseleave = function () { if (ticker152 === state) state.paused = false; };
     /* 触屏不暂停：手指滑过页面时仍保持自动滚动 */
@@ -905,8 +908,7 @@
   /* ======================================================================
      7. 导航视图切换：重置我的信息、到期清单、滚动重启与导航形状
      ====================================================================== */
-  var __origSwitchView152 = switchView;
-  switchView = async function (view, options) {
+  __v154BeforeView(function (view, options) {
     var opts = options;
     try {
       if (view === 'profile' && currentView === 'profile' && myInfoOpen152) {
@@ -915,18 +917,20 @@
       }
       if (view !== 'profile') myInfoOpen152 = false;
     } catch (e) {}
-    var ret = await __origSwitchView152.call(this, view, opts);
+    return opts;
+  });
+  window.addEventListener('yb-memo-changed-154', function () { try { if (currentView === 'settings') applyLiveStatus152(); } catch (e) {} });
+  __v154AfterView(function (prevView, view) {
     try {
-      if (view === 'stats' && currentView === 'stats') restartTicker152(30);
       if (currentView === 'review') applyDueLimit152();
-      if (view === 'profile') {
+      if (view === 'settings' || currentView === 'settings') applyLiveStatus152();
+      if (window.__v154SyncLive154) window.__v154SyncLive154();
+      if (view === 'profile' || currentView === 'profile') {
         if (myInfoOpen152) renderMyInfo152();
         else patchProfileSummary152();
       }
-      if (window.__ybV151 && window.__ybV151.refresh) { /* 导航胶囊由原动画接管，无需重绘 */ }
     } catch (e) {}
-    return ret;
-  };
+  });
 
   /* ======================================================================
      8. 编辑器 / 侧栏包装

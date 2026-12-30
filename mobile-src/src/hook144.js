@@ -1565,8 +1565,9 @@ function __m144NavRender() {
   const dx = cxCur - cxBase;
   pill.style.transform = 'translate3d(' + dx.toFixed(2) + 'px,0,0) scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')';
   const vC = (S.vL + S.vR) / 2;
-  const glint = Math.round(__m144NavClamp(vC / 2400, -1, 1) * 14 * 10) / 10;
-  const shine = Math.round(__m144NavClamp(Math.abs(vC) / 2100, 0, 1) * 100) / 100;
+  /* 1.54：光斑位移取整像素、亮度按 0.1 档量化，减少果冻减速段伪元素样式重算频次 */
+  const glint = Math.round(__m144NavClamp(vC / 2400, -1, 1) * 14);
+  const shine = Math.round(__m144NavClamp(Math.abs(vC) / 2100, 0, 1) * 10) / 10;
   if (S.lastGlint !== glint) {
     S.lastGlint = glint;
     pill.style.setProperty('--nav-glint', glint + 'px');
