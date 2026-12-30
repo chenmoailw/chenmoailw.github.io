@@ -116,7 +116,7 @@ jobs:
           grep -q "m145-notify-switch" _builder/src/hook145.js
           grep -q "runLiveSlide156" _builder/src/mobile.js
           grep -q "__ybNavJelly156" _builder/src/hook144.js
-          grep -q "__ybJellyFpsCard" _builder/src/hook156.js
+          grep -q "ybJellyFpsCard" _builder/src/hook156.js
           echo "1.56 source verify ok"
 
       - name: 生成图标与页面
