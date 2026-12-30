@@ -233,6 +233,15 @@ index 0000000..a580e62
 +  var snapshotBeforeDelete = '';
 +  var restoreGuardBusy = false;
 +
++  function imgTokenList(root) {
++    var list = [];
++    var imgs = root.querySelectorAll('img');
++    for (var i = 0; i < imgs.length; i++) {
++      list.push(imgs[i].getAttribute('data-media-id') || imgs[i].getAttribute('src') || '');
++    }
++    return list.sort();
++  }
++
 +  function blockAutoRestoreNow() {
 +    if (restoreGuardBusy || !snapshotBeforeDelete) return;
 +    if (Date.now() < (window.__ybAllowImgDeleteUntil || 0)) return;
