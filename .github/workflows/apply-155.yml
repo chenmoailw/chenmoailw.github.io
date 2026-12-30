@@ -1,0 +1,59 @@
+name: 应用 1.55 分支补丁并预构建 Web 产物
+on:
+  push:
+    branches: [release/1.55-web]
+    paths:
+      - '.github/workflows/apply-155.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 应用补丁并严格核对 SHA256
+        run: |
+          set -e
+          for p in mobile-src/.patches-155/*.patch; do
+            echo "Applying $p"
+            git apply --check "$p"
+            git apply "$p"
+          done
+          sha256sum -c mobile-src/.patches-155/expected.sha256
+          rm -rf mobile-src/.patches-155
+          rm -f .github/workflows/apply-155.yml
+
+      - name: 构建 1.55 并整理根目录发布文件
+        run: |
+          set -e
+          rm -rf _builder
+          cp -r mobile-src _builder
+          node _builder/build/make-icons.js
+          node _builder/build/transform.js
+          node _builder/build/verify.js
+          grep -q "医背 1.55" _builder/index.html
+          grep -q "yibei-1.55-v1" _builder/sw.js
+          grep -q 'name="yb-web-build" content="209"' _builder/index.html
+          cp _builder/index.html _builder/sw.js .
+          cp _builder/manifest.webmanifest ./manifest.json
+          cp _builder/icon-192.png _builder/icon-512.png .
+          sed -i 's/manifest\.webmanifest/manifest.json/g' index.html sw.js
+          rm -rf mobile-src
+          mkdir -p mobile-src
+          cp -r _builder/build _builder/src _builder/sw.js _builder/manifest.webmanifest _builder/README.md _builder/package.json mobile-src/
+          cp _builder/icon-192.png _builder/icon-512.png mobile-src/
+          rm -rf _builder
+          touch .nojekyll
+
+      - name: 提交预构建产物到 release/1.55-web
+        run: |
+          set -e
+          git config user.name 'yibei-builder'
+          git config user.email 'builder@users.noreply.github.com'
+          git add -A
+          git diff --cached --quiet || git commit -m "构建 1.55 网页正式版 PWA（分支预构建）[skip ci]"
+          git push origin HEAD:release/1.55-web
