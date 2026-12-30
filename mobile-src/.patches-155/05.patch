@@ -1,0 +1,332 @@
+diff --git a/mobile-src/src/hook154.js b/mobile-src/src/hook154.js
+index 971eb7b..bcb7ada 100644
+--- a/mobile-src/src/hook154.js
++++ b/mobile-src/src/hook154.js
+@@ -741,10 +915,13 @@
+     }
+     if (ev.event === 'transcribe') {
+-      setVoiceStatus154('正在识别…');
++      if (voiceState154.transcribeTimer) { clearTimeout(voiceState154.transcribeTimer); voiceState154.transcribeTimer = 0; }
+       if (ev.ok && ev.text) {
+         var ta = document.getElementById('v2NoteBody');
+         var addText = (ta && ta.value && !/\n$/.test(ta.value) ? '\n' : '') + ev.text;
+-        if (ta) { ta.focus({ preventScroll: true }); ta.setSelectionRange(ta.value.length, ta.value.length); }
+-        insertTextAtNoteCursor154(addText, false);
++        /* 1.55：插入语音转写文字时不强行 focus 拉起键盘，保持浏览状态 */
++        if (ta) {
++          try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e0) {}
++        }
++        insertTextAtNoteCursor154(addText, false, true);
+         voiceState154.partialFrom = -1; voiceState154.partialTo = -1;
+         var api = window.__v148MemoApi154;
+diff --git a/mobile-src/src/hook154.js b/mobile-src/src/hook154.js
+index 971eb7b..bcb7ada 100644
+--- a/mobile-src/src/hook154.js
++++ b/mobile-src/src/hook154.js
+@@ -759,5 +936,8 @@
+         toast('语音识别完成，已插入正文', 'success', 1800);
+       } else {
+-        setVoiceStatus154(ev.message || '这条语音没有识别出清晰文字', true);
++        var tmsg = ev.message || '这条语音没有识别出清晰文字';
++        setVoiceStatus154(tmsg, true);
++        toast(tmsg, 'info', 2800);
++        if (ev.denied) promptPermissionSettings155('语音识别');
+       }
+       return;
+diff --git a/mobile-src/src/hook154.js b/mobile-src/src/hook154.js
+index 971eb7b..bcb7ada 100644
+--- a/mobile-src/src/hook154.js
++++ b/mobile-src/src/hook154.js
+@@ -794,19 +974,38 @@
+   }
+ 
+-  /* ---------------- 原生与网页降级录音 ---------------- */
++  /* ---------------- 录音（防连点重入 + 旧壳保护 + 浏览器降级隔离） ---------------- */
+   function startRecording154() {
+-    stopDictation154();
++    if (voiceState154.recording || voiceState154.audioStarting) return;
++    if (voiceState154.dictating || voiceState154.speechStarting) stopDictation154();
+     stopPlayingAudio154();
++    if (isIosAppShell() && !hasNative('yibeiAudio')) {
++      showBridgeGate155('语音录制', false);
++      return;
++    }
+     if (hasNative('yibeiAudio')) {
+-      setVoiceStatus154('正在打开麦克风…');
++      voiceState154.audioStarting = true;
++      syncVoiceButtons154();
++      setVoiceStatus154('正在请求麦克风权限并打开麦克风…（如弹权限窗请点允许）');
+       postNative('yibeiAudio', { action: 'start', noteId: (activeNoteForVoice154(false) || {}).id || '' });
++      if (voiceState154.audioStartTimer) clearTimeout(voiceState154.audioStartTimer);
++      voiceState154.audioStartTimer = setTimeout(function () {
++        voiceState154.audioStartTimer = 0;
++        if (voiceState154.audioStarting && !voiceState154.recording) {
++          voiceState154.audioStarting = false;
++          syncVoiceButtons154();
++          setVoiceStatus154('麦克风启动未完成，请重试（若刚授权权限，可再次点击「录音」）', true);
++        }
++      }, 12000);
+       return;
+     }
+-    /* 网页端降级 MediaRecorder */
+     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+       setVoiceStatus154('当前浏览器不支持录音；在医背 IPA 版中可使用完整语音功能', true);
+       return;
+     }
++    voiceState154.audioStarting = true;
++    syncVoiceButtons154();
+     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
++      voiceState154.audioStarting = false;
++      if (!noteEditorVisible155()) { try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} syncVoiceButtons154(); return; }
+       var mime = MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '');
+       var mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+diff --git a/mobile-src/src/hook154.js b/mobile-src/src/hook154.js
+index 971eb7b..bcb7ada 100644
+--- a/mobile-src/src/hook154.js
++++ b/mobile-src/src/hook154.js
+@@ -831,8 +1030,16 @@
+       syncVoiceButtons154();
+       startRecClock154();
+-    }).catch(function () { setVoiceStatus154('麦克风权限被拒绝，请在浏览器设置中允许麦克风', true); });
++    }).catch(function () { voiceState154.audioStarting = false; syncVoiceButtons154(); setVoiceStatus154('麦克风权限被拒绝，请在浏览器设置中允许麦克风', true); });
+   }
+ 
+   function stopRecording154(cancelOnly) {
++    if (voiceState154.audioStarting && !voiceState154.recording) {
++      voiceState154.audioStarting = false;
++      if (voiceState154.audioStartTimer) { clearTimeout(voiceState154.audioStartTimer); voiceState154.audioStartTimer = 0; }
++      syncVoiceButtons154();
++      if (hasNative('yibeiAudio')) postNative('yibeiAudio', { action: 'cancel' });
++      setVoiceStatus154('已取消录音启动');
++      return;
++    }
+     if (!voiceState154.recording) return;
+     if (hasNative('yibeiAudio')) {
+diff --git a/mobile-src/src/hook154.js b/mobile-src/src/hook154.js
+index 971eb7b..bcb7ada 100644
+--- a/mobile-src/src/hook154.js
++++ b/mobile-src/src/hook154.js
+@@ -848,14 +1055,30 @@
+   var webRec154 = null;
+   function startDictation154() {
+-    if (voiceState154.recording) stopRecording154(true);
++    if (voiceState154.dictating || voiceState154.speechStarting) return;
++    if (voiceState154.recording || voiceState154.audioStarting) stopRecording154(true);
+     voiceState154.partialFrom = -1; voiceState154.partialTo = -1;
++    if (isIosAppShell() && !hasNative('yibeiSpeech')) {
++      showBridgeGate155('语音转文字', false);
++      return;
++    }
+     if (hasNative('yibeiSpeech')) {
+-      setVoiceStatus154('正在启动中文语音识别…');
++      voiceState154.speechStarting = true;
++      syncVoiceButtons154();
++      setVoiceStatus154('正在启动中文语音识别…（如弹权限窗请点允许）');
+       postNative('yibeiSpeech', { action: 'startLive', lang: 'zh-CN' });
++      if (voiceState154.speechStartTimer) clearTimeout(voiceState154.speechStartTimer);
++      voiceState154.speechStartTimer = setTimeout(function () {
++        voiceState154.speechStartTimer = 0;
++        if (voiceState154.speechStarting && !voiceState154.dictating) {
++          voiceState154.speechStarting = false;
++          syncVoiceButtons154();
++          setVoiceStatus154('语音识别启动超时，请再点一次重试', true);
++        }
++      }, 12000);
+       return;
+     }
+     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+     if (!SR) {
+-      setVoiceStatus154('当前环境不支持语音识别；医背 IPA 1.54 版内置原生中文识别', true);
++      setVoiceStatus154('当前浏览器不支持语音识别；医背 IPA 版内置原生中文识别', true);
+       return;
+     }
+diff --git a/mobile-src/src/hook154.js b/mobile-src/src/hook154.js
+index 971eb7b..bcb7ada 100644
+--- a/mobile-src/src/hook154.js
++++ b/mobile-src/src/hook154.js
+@@ -882,13 +1105,37 @@
+         }
+       };
+-      rec.onerror = function () { setVoiceStatus154('浏览器语音识别出错', true); };
+-      rec.onend = function () { voiceState154.dictating = false; voiceState154.partialFrom = -1; voiceState154.partialTo = -1; syncVoiceButtons154(); };
++      rec.onerror = function (ev) {
++        var code = (ev && ev.error) ? ev.error : 'unknown';
++        var human = ({ 'not-allowed': '麦克风权限被拒绝', 'service-not-allowed': '浏览器语音识别服务不可用', 'no-speech': '未检测到语音，请靠近麦克风说话', 'network': '浏览器语音识别网络异常', 'audio-capture': '未找到可用麦克风', 'aborted': '已停止语音识别' })[code] || ('浏览器语音识别异常：' + code);
++        if (webRec154 === rec) {
++          webRec154 = null;
++          voiceState154.dictating = false; voiceState154.speechStarting = false;
++          voiceState154.partialFrom = -1; voiceState154.partialTo = -1;
++          syncVoiceButtons154();
++        }
++        try { rec.stop(); } catch (eStop) {}
++        setVoiceStatus154(human, true);
++      };
++      rec.onend = function () {
++        if (webRec154 && webRec154 !== rec) return;
++        if (webRec154 === rec) webRec154 = null;
++        voiceState154.dictating = false; voiceState154.speechStarting = false; voiceState154.partialFrom = -1; voiceState154.partialTo = -1; syncVoiceButtons154();
++      };
+       rec.start();
+-    } catch (e) { voiceState154.dictating = false; syncVoiceButtons154(); setVoiceStatus154('语音识别启动失败', true); }
++    } catch (e) { voiceState154.dictating = false; syncVoiceButtons154(); setVoiceStatus154('语音识别启动失败：' + (e && e.message || ''), true); }
+   }
+ 
+   function stopDictation154() {
++    if (voiceState154.speechStarting && !voiceState154.dictating) {
++      voiceState154.speechStarting = false;
++      if (voiceState154.speechStartTimer) { clearTimeout(voiceState154.speechStartTimer); voiceState154.speechStartTimer = 0; }
++      syncVoiceButtons154();
++      if (hasNative('yibeiSpeech')) postNative('yibeiSpeech', { action: 'stopLive' });
++      setVoiceStatus154('已取消语音输入');
++      return;
++    }
+     if (!voiceState154.dictating) return;
+     voiceState154.dictating = false;
++    voiceState154.speechStarting = false;
+     voiceState154.partialFrom = -1; voiceState154.partialTo = -1;
+     syncVoiceButtons154();
+diff --git a/mobile-src/src/hook154.js b/mobile-src/src/hook154.js
+index 971eb7b..bcb7ada 100644
+--- a/mobile-src/src/hook154.js
++++ b/mobile-src/src/hook154.js
+@@ -906,7 +1153,9 @@
+       var kind = vb.getAttribute('data-v154-voice');
+       if (kind === 'dictate') {
+-        if (voiceState154.dictating) stopDictation154(); else startDictation154();
++        if (voiceState154.dictating || voiceState154.speechStarting) stopDictation154(); else startDictation154();
+       } else if (kind === 'record') {
+-        if (voiceState154.recording) stopRecording154(false); else startRecording154();
++        if (voiceState154.recording) stopRecording154(false);
++        else if (voiceState154.audioStarting) stopRecording154(true);
++        else startRecording154();
+       }
+       return;
+diff --git a/mobile-src/src/hook154.js b/mobile-src/src/hook154.js
+index 971eb7b..bcb7ada 100644
+--- a/mobile-src/src/hook154.js
++++ b/mobile-src/src/hook154.js
+@@ -942,6 +1191,15 @@
+         });
+       } else if (act === 'transcribe') {
+-        if (!hasNative('yibeiSpeech')) { toast('语音转文字在 iPhone 医背 IPA 版中由原生识别引擎提供', 'info', 2600); return; }
++        if (!hasNative('yibeiSpeech')) {
++          if (isIosAppShell()) showBridgeGate155('语音转文字', false);
++          else toast('语音条转文字功能请在医背 iPhone IPA 版中使用', 'info', 2800);
++          return;
++        }
+         setVoiceStatus154('正在识别这条语音…');
++        if (voiceState154.transcribeTimer) clearTimeout(voiceState154.transcribeTimer);
++        voiceState154.transcribeTimer = setTimeout(function () {
++          voiceState154.transcribeTimer = 0;
++          setVoiceStatus154('这条语音识别超时，请重试', true);
++        }, 30000);
+         window.__ybMedia154.getBlob(audioItem.mediaId).then(function (blob) {
+           var fr = new FileReader();
+diff --git a/mobile-src/src/hook154.js b/mobile-src/src/hook154.js
+index 971eb7b..bcb7ada 100644
+--- a/mobile-src/src/hook154.js
++++ b/mobile-src/src/hook154.js
+@@ -950,4 +1208,7 @@
+           };
+           if (blob) fr.readAsDataURL(blob);
++        }).catch(function () {
++          if (voiceState154.transcribeTimer) { clearTimeout(voiceState154.transcribeTimer); voiceState154.transcribeTimer = 0; }
++          setVoiceStatus154('读取语音文件失败', true);
+         });
+       } else if (act === 'del') {
+diff --git a/mobile-src/src/hook154.js b/mobile-src/src/hook154.js
+index 971eb7b..bcb7ada 100644
+--- a/mobile-src/src/hook154.js
++++ b/mobile-src/src/hook154.js
+@@ -1348,8 +1609,12 @@
+     folderScroll154[key] = window.scrollY || window.pageYOffset || 0;
+     var r = __origNavigateFolder154.apply(this, arguments);
++    var isMobileTrans = false;
++    try { isMobileTrans = window.matchMedia('(max-width: 820px)').matches; } catch (e) {}
++    /* 1.55：移动端转场与滚动位置由 mobile.js 的视差推入舞台统一管理，此处不再叠加 190ms 晃动与二次 scrollTo */
++    if (isMobileTrans) return r;
+     var doAfter = function () {
+       if (currentView === 'library') {
+-        var box = document.getElementById('view-library');
+-        animateEnter154(box, dir === 'forward' ? 1 : -1, 18);
++        var box = document.getElementById('unitList') || document.getElementById('view-library');
++        animateEnter154(box, dir === 'forward' ? 1 : -1, 10);
+         var targetTop = dir === 'back' ? (folderScroll154[nextFolderId || '__root__'] || 0) : 0;
+         try { window.scrollTo({ top: targetTop, behavior: 'instant' }); } catch (e) { window.scrollTo(0, targetTop); }
+diff --git a/mobile-src/src/hook154.js b/mobile-src/src/hook154.js
+index 971eb7b..bcb7ada 100644
+--- a/mobile-src/src/hook154.js
++++ b/mobile-src/src/hook154.js
+@@ -1471,5 +1736,5 @@
+         setTimeout(function () { window.__ybMedia154.hydrateAll(); }, 800);
+       }
+-      try { APP_VER = '1.54'; bumpVersionText(); } catch (e) {}
++      try { APP_VER = '1.55'; bumpVersionText(); } catch (e) {}
+       /* 清理 theme144 可能写过的旧版本文案 */
+       try {
+diff --git a/mobile-src/src/hook154.js b/mobile-src/src/hook154.js
+index 971eb7b..bcb7ada 100644
+--- a/mobile-src/src/hook154.js
++++ b/mobile-src/src/hook154.js
+@@ -1487,14 +1752,20 @@
+   };
+   /* 原生相机桥回调与导出入口（媒体令牌 → 完整 base64，保证备份可跨设备恢复） */
++  var lastCamReqAt155 = 0;
+   window.__v154TakePhoto = function () {
+-    try {
+-      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.yibeiCamera) {
+-        var reqId = 'cam' + Date.now() + Math.random().toString(36).slice(2, 6);
+-        window.__v154LastCamReqId = reqId;
+-        try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
+-        window.webkit.messageHandlers.yibeiCamera.postMessage({ action: 'capture', reqId: reqId });
+-        return;
+-      }
+-    } catch (e) {}
++    var now = Date.now();
++    if (now - lastCamReqAt155 < 800) return;
++    lastCamReqAt155 = now;
++    try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
++    if (hasNative('yibeiCamera')) {
++      var reqId = 'cam' + now + Math.random().toString(36).slice(2, 6);
++      window.__v154LastCamReqId = reqId;
++      postNative('yibeiCamera', { action: 'capture', reqId: reqId });
++      return;
++    }
++    if (isIosAppShell()) {
++      showBridgeGate155('拍照', true);
++      return;
++    }
+     var inp = document.getElementById('v149CameraInput');
+     if (inp) { inp.value = ''; inp.click(); }
+diff --git a/mobile-src/src/hook154.js b/mobile-src/src/hook154.js
+index 971eb7b..bcb7ada 100644
+--- a/mobile-src/src/hook154.js
++++ b/mobile-src/src/hook154.js
+@@ -1507,10 +1778,11 @@
+           if (window.__v154InsertImageBlob) return window.__v154InsertImageBlob(blob);
+         }).then(function () {
+-          toast('拍照已插入并自动挖空/可编辑', 'success', 2200);
++          toast('拍照已插入', 'success', 2000);
+         }).catch(function () {
+           toast('拍照图片导入失败，请重试', 'error', 2800);
+         });
+-      } else if (ev && !ev.cancelled && ev.message) {
+-        toast(ev.message, 'error', 3400);
++      } else if (ev && !ev.cancelled) {
++        if (ev.denied) { promptPermissionSettings155('相机'); return; }
++        if (ev.message) toast(ev.message, 'error', 3400);
+       }
+     } catch (e) {}
+diff --git a/mobile-src/src/mobile.js b/mobile-src/src/mobile.js
+index ea9c9de..e98c972 100644
+--- a/mobile-src/src/mobile.js
++++ b/mobile-src/src/mobile.js
+@@ -269,6 +269,6 @@
+   var pageAnimating = false;
+   var libScrollMem = Object.create(null);
+-  var PAGE_DUR = 340;
+-  var PAGE_EASE = 'cubic-bezier(.22,.78,.22,1)';
++  var PAGE_DUR = 400;
++  var PAGE_EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
+   var PAGE_DIM = 0.08; /* 1.46 遗留常量（1.47 起转场不再压暗整页）；保留定义防止旧引用报错 */
+ 

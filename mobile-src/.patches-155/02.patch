@@ -189,8 +189,8 @@ index 2d43f8c..e4291dd 100644
 -  html = html.replace(/医背 1\.\d+ (?:移动端 )?— 面向医学生的知识点备忘录/, '医背 1.54 移动端 — 面向医学生的知识点备忘录');
 -  html = html.replace(/医背 1\.\d+ · 为医学生而作/, '医背 1.54 · 为医学生而作');
 -  html = html.replace(/SETTINGS · V 1\.\d+/g, 'SETTINGS · V 1.54');
--  html = html.replace(/<span class="version-pill">V [\d.]+</span>/, '<span class="version-pill">V 1.54</span>');
--  html = html.replace(/<span>VERSION [\d.]+</span>/, '<span>VERSION 1.54</span>');
+-  html = html.replace(/<span class="version-pill">V [\d.]+<\/span>/, '<span class="version-pill">V 1.54</span>');
+-  html = html.replace(/<span>VERSION [\d.]+<\/span>/, '<span>VERSION 1.54</span>');
 -  html = html.replace(/const APP_VERSION = '[^']*';/, "const APP_VERSION = '1.54';");
 -  html = html.replace(/V 1\.\d+<\/span>/g, 'V 1.54</span>');
 +  /* 壳网页构建门禁：供 LocalSchemeHandler 与 WebContent 比较版本 */
@@ -201,8 +201,8 @@ index 2d43f8c..e4291dd 100644
 +  html = html.replace(/医背 1\.\d+ (?:移动端 )?— 面向医学生的知识点备忘录/, '医背 1.55 移动端 — 面向医学生的知识点备忘录');
 +  html = html.replace(/医背 1\.\d+ · 为医学生而作/, '医背 1.55 · 为医学生而作');
 +  html = html.replace(/SETTINGS · V 1\.\d+/g, 'SETTINGS · V 1.55');
-+  html = html.replace(/<span class="version-pill">V [\d.]+</span>/, '<span class="version-pill">V 1.55</span>');
-+  html = html.replace(/<span>VERSION [\d.]+</span>/, '<span>VERSION 1.55</span>');
++  html = html.replace(/<span class="version-pill">V [\d.]+<\/span>/, '<span class="version-pill">V 1.55</span>');
++  html = html.replace(/<span>VERSION [\d.]+<\/span>/, '<span>VERSION 1.55</span>');
 +  html = html.replace(/const APP_VERSION = '[^']*';/, "const APP_VERSION = '1.55';");
 +  html = html.replace(/V 1\.\d+<\/span>/g, 'V 1.55</span>');
    const open = /<script type="text\/plain" id="ai-work-brief"[^>]*>/;

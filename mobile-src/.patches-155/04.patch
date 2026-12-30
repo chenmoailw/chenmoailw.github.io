@@ -1,0 +1,376 @@
+diff --git a/mobile-src/src/hook152.js b/mobile-src/src/hook152.js
+index cdec479..9dd374e 100644
+--- a/mobile-src/src/hook152.js
++++ b/mobile-src/src/hook152.js
+@@ -16,5 +16,5 @@
+   try { document.body.classList.add('yb152'); } catch (e) {}
+ 
+-  var V152 = '1.54';
++  var V152 = '1.55';
+   var MY_GUEST_KEY = 'yibei_v152_guest_profile';
+   var MY_LEVEL = 1; /* 1.53 固定初始等级 Lv.1 = 1★；后续再接学习经验 */
+diff --git a/mobile-src/src/hook154.js b/mobile-src/src/hook154.js
+index 971eb7b..bcb7ada 100644
+--- a/mobile-src/src/hook154.js
++++ b/mobile-src/src/hook154.js
+@@ -10,6 +10,17 @@
+   var LS_MODE = 'yibei_v154_review_mode';
+   function hasNative(name) {
+-    try { return !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers[name]); }
+-    catch (e) { return false; }
++    try {
++      var present = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers[name]);
++      if (!present) return false;
++      if (window.__ybNativeShell && Array.isArray(window.__ybNativeShell.bridges)) {
++        return window.__ybNativeShell.bridges.indexOf(name) !== -1;
++      }
++      return true;
++    } catch (e) { return false; }
++  }
++  function isIosAppShell() {
++    try {
++      return !!(window.__ybNativeShell || hasNative('yibeiSave') || hasNative('yibeiStorage') || hasNative('yibeiNotify') || hasNative('yibeiDataBackup'));
++    } catch (e) { return false; }
+   }
+   function postNative(name, payload) {
+diff --git a/mobile-src/src/hook154.js b/mobile-src/src/hook154.js
+index 971eb7b..bcb7ada 100644
+--- a/mobile-src/src/hook154.js
++++ b/mobile-src/src/hook154.js
+@@ -436,4 +447,5 @@
+ 
+   function showImgBar154(imgEl, clientX, clientY) {
++    window.__ybLastImgBarTs = Date.now();
+     if (!imgEl || !document.getElementById('editorContent')?.contains(imgEl)) return;
+     try { window.__v149ImgTools154 && window.__v149ImgTools154.closeBar(); window.__v149ImgTools154 && window.__v149ImgTools154.closeChipPop(); } catch (e) {}
+diff --git a/mobile-src/src/hook154.js b/mobile-src/src/hook154.js
+index 971eb7b..bcb7ada 100644
+--- a/mobile-src/src/hook154.js
++++ b/mobile-src/src/hook154.js
+@@ -516,5 +528,11 @@
+         confirmDialog({ title: txt, message: '只移除当前知识点里的这一张图，其他知识点不受影响。', confirmText: '删除', danger: true }).then(function (ok) {
+           if (!ok || !target.isConnected) return;
+-          target.remove();
++          var toRemove = target;
++          window.__ybAllowImgDeleteUntil = Date.now() + 1500;
++          try {
++            var pel = (!chip && target.tagName === 'IMG') ? target.parentElement : null;
++            if (pel && /^(P|DIV)$/.test(pel.tagName) && pel.children.length === 1 && !(pel.textContent || '').trim()) toRemove = pel;
++          } catch (e0) {}
++          toRemove.remove();
+           commitCurrentUnit({ silent: true });
+           notifyEditorChange();
+diff --git a/mobile-src/src/hook154.js b/mobile-src/src/hook154.js
+index 971eb7b..bcb7ada 100644
+--- a/mobile-src/src/hook154.js
++++ b/mobile-src/src/hook154.js
+@@ -544,5 +562,10 @@
+     hideImgBar154();
+   }, true);
+-  window.addEventListener('scroll', function () { hideImgBar154(); }, { passive: true, capture: true });
++  window.addEventListener('scroll', function () {
++    if (Date.now() - (window.__ybImgTapAt155 || 0) < 650) return;
++    hideImgBar154();
++  }, { passive: true, capture: true });
++  window.__ybShowImgBar155 = showImgBar154;
++  window.__ybHideImgBar155 = hideImgBar154;
+ 
+   /* ======================================================================
+diff --git a/mobile-src/src/hook154.js b/mobile-src/src/hook154.js
+index 971eb7b..bcb7ada 100644
+--- a/mobile-src/src/hook154.js
++++ b/mobile-src/src/hook154.js
+@@ -560,5 +583,10 @@
+     webStream: null,
+     playingAudio: null,
+-    playingChipId: null
++    playingChipId: null,
++    audioStarting: false,
++    speechStarting: false,
++    audioStartTimer: 0,
++    speechStartTimer: 0,
++    transcribeTimer: 0
+   };
+ 
+diff --git a/mobile-src/src/hook154.js b/mobile-src/src/hook154.js
+index 971eb7b..bcb7ada 100644
+--- a/mobile-src/src/hook154.js
++++ b/mobile-src/src/hook154.js
+@@ -591,13 +619,15 @@
+     if (dBtn) {
+       dBtn.classList.toggle('is-recording', voiceState154.dictating);
+-      var dl = dBtn.querySelector('.v154-vt-label'); if (dl) dl.textContent = voiceState154.dictating ? '停止输入' : '语音转文字';
++      dBtn.classList.toggle('is-starting', voiceState154.speechStarting);
++      var dl = dBtn.querySelector('.v154-vt-label'); if (dl) dl.textContent = voiceState154.dictating ? '停止输入' : (voiceState154.speechStarting ? '开启中…' : '语音转文字');
+     }
+     if (rBtn) {
+       rBtn.classList.toggle('is-recording', voiceState154.recording);
+-      var rl = rBtn.querySelector('.v154-vr-label'); if (rl) rl.textContent = voiceState154.recording ? '停止录音' : '录音';
++      rBtn.classList.toggle('is-starting', voiceState154.audioStarting);
++      var rl = rBtn.querySelector('.v154-vr-label'); if (rl) rl.textContent = voiceState154.recording ? '停止录音' : (voiceState154.audioStarting ? '开启中…' : '录音');
+     }
+   }
+ 
+-  function insertTextAtNoteCursor154(text, replaceRange) {
++  function insertTextAtNoteCursor154(text, replaceRange, noFocus) {
+     var api = window.__v148MemoApi154;
+     var ta = api && api.noteEl ? api.noteEl() : document.getElementById('v2NoteBody');
+diff --git a/mobile-src/src/hook154.js b/mobile-src/src/hook154.js
+index 971eb7b..bcb7ada 100644
+--- a/mobile-src/src/hook154.js
++++ b/mobile-src/src/hook154.js
+@@ -618,5 +648,5 @@
+       voiceState154.partialTo = newEnd;
+     }
+-    ta.focus({ preventScroll: true });
++    if (!noFocus) ta.focus({ preventScroll: true });
+     try { ta.dispatchEvent(new Event('input', { bubbles: true })); } catch (err) {
+       var m = activeNoteForVoice154(false); if (m) { m.body = ta.value; m.updated = Date.now(); api.save(true); }
+diff --git a/mobile-src/src/hook154.js b/mobile-src/src/hook154.js
+index 971eb7b..bcb7ada 100644
+--- a/mobile-src/src/hook154.js
++++ b/mobile-src/src/hook154.js
+@@ -647,6 +677,6 @@
+ 
+   window.__v154VoiceOnOpenNote = function (n) {
+-    if (voiceState154.dictating) stopDictation154();
+-    if (voiceState154.recording) stopRecording154(true);
++    if (voiceState154.dictating || voiceState154.speechStarting) stopDictation154();
++    if (voiceState154.recording || voiceState154.audioStarting) stopRecording154(true);
+     stopPlayingAudio154();
+     voiceState154.partialFrom = -1; voiceState154.partialTo = -1;
+diff --git a/mobile-src/src/hook154.js b/mobile-src/src/hook154.js
+index 971eb7b..bcb7ada 100644
+--- a/mobile-src/src/hook154.js
++++ b/mobile-src/src/hook154.js
+@@ -657,6 +687,6 @@
+   };
+   window.__v154VoiceOnCloseNote = function () {
+-    if (voiceState154.dictating) stopDictation154();
+-    if (voiceState154.recording) stopRecording154(true);
++    if (voiceState154.dictating || voiceState154.speechStarting) stopDictation154();
++    if (voiceState154.recording || voiceState154.audioStarting) stopRecording154(true);
+     stopPlayingAudio154();
+     if (window.__v154MemoBarHide) window.__v154MemoBarHide();
+diff --git a/mobile-src/src/hook154.js b/mobile-src/src/hook154.js
+index 971eb7b..bcb7ada 100644
+--- a/mobile-src/src/hook154.js
++++ b/mobile-src/src/hook154.js
+@@ -674,11 +704,140 @@
+   }
+ 
++  /* ---------------- 1.55 交互弹窗（权限引导 / 旧壳错配保护） ---------------- */
++  function copyText155(text) {
++    try {
++      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).catch(function () {}); return true; }
++    } catch (e) {}
++    try {
++      var ta = document.createElement('textarea');
++      ta.value = text; ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
++      document.body.appendChild(ta); ta.select();
++      var ok = document.execCommand('copy'); ta.remove();
++      return ok;
++    } catch (e) { return false; }
++  }
++
++  function ask155(opts) {
++    opts = opts || {};
++    return new Promise(function (resolve) {
++      try {
++        var prev = document.getElementById('yb155AskMask');
++        if (prev) prev.remove();
++        var mask = document.createElement('div');
++        mask.id = 'yb155AskMask';
++        mask.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(10,18,16,0.42);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);';
++        var card = document.createElement('div');
++        card.style.cssText = 'width:100%;max-width:340px;border-radius:20px;padding:22px 20px 16px;background:var(--surface,#fff);color:var(--ink,#18221f);border:1px solid var(--line,rgba(0,0,0,0.08));box-shadow:0 24px 64px rgba(0,0,0,0.24);font-family:inherit;';
++        var diag = opts.diag ? ('<div style="margin-top:10px;padding:8px 10px;border-radius:10px;background:var(--surface-soft,rgba(0,0,0,0.04));font-size:11.5px;line-height:1.55;opacity:.78;word-break:break-all;">' + esc(opts.diag) + '</div>') : '';
++        card.innerHTML =
++          '<div style="font-size:17px;font-weight:700;line-height:1.4;margin-bottom:10px;">' + esc(opts.title || '提示') + '</div>' +
++          '<div style="font-size:13.5px;line-height:1.68;opacity:.86;white-space:pre-line;">' + esc(opts.message || '') + '</div>' + diag +
++          '<div class="yb155-ask-btns" style="display:flex;flex-direction:column;gap:8px;margin-top:18px;"></div>';
++        var box = card.querySelector('.yb155-ask-btns');
++        (opts.buttons || [{ text: '我知道了', value: 'ok', primary: true }]).forEach(function (b) {
++          var btn = document.createElement('button');
++          btn.type = 'button';
++          btn.textContent = b.text;
++          var bg = b.primary ? 'var(--teal,#1f5a4c)' : (b.danger ? '#c0392b' : 'var(--surface-soft,rgba(0,0,0,0.05))');
++          var fg = (b.primary || b.danger) ? '#ffffff' : 'var(--ink,#18221f)';
++          btn.style.cssText = 'appearance:none;border:none;width:100%;min-height:44px;border-radius:12px;font-size:14.5px;font-weight:600;padding:10px 12px;cursor:pointer;background:' + bg + ';color:' + fg + ';';
++          btn.addEventListener('pointerdown', function (e) { e.preventDefault(); }, true);
++          btn.addEventListener('click', function (e) {
++            e.preventDefault(); e.stopPropagation();
++            try { mask.remove(); } catch (e2) {}
++            resolve(b.value);
++          });
++          box.appendChild(btn);
++        });
++        mask.addEventListener('click', function (e) { if (e.target === mask) { try { mask.remove(); } catch (e2) {} resolve(null); } });
++        mask.appendChild(card);
++        document.body.appendChild(mask);
++      } catch (e) { resolve(null); }
++    });
++  }
++  window.__ybAsk155 = ask155;
++
++  function shellDiagText155() {
++    var sh = '';
++    try {
++      if (window.__ybNativeShell) sh = '壳 V' + (window.__ybNativeShell.ver || '?') + ' (build ' + (window.__ybNativeShell.build || '?') + ')';
++      else if (isIosAppShell()) sh = '旧版原生壳（无壳版本标识）';
++      else sh = '浏览器网页环境';
++    } catch (e) { sh = '未知'; }
++    return '当前运行：' + sh + ' ｜ 网页版本：V 1.55';
++  }
++
++  function showBridgeGate155(featureName, allowAlbumFallback) {
++    setVoiceStatus154('当前 App 外壳缺少「' + featureName + '」原生模块，请安装 1.55 版 IPA', true);
++    var buttons = [
++      { text: '复制最新 IPA 下载链接', value: 'copy', primary: true },
++      { text: '打开 App 系统设置', value: 'settings' }
++    ];
++    if (allowAlbumFallback) buttons.push({ text: '本次改用相册选图', value: 'album' });
++    buttons.push({ text: '我知道了', value: 'ok' });
++    return ask155({
++      title: featureName + '需安装 1.55 版安装包',
++      message: '您当前的 App 原生外壳版本较旧，但网页已被在线热更新到了新版。旧外壳里没有内置原生「' + featureName + '」模块，强行调用会导致闪退或报错。\n\n请下载安装医背 1.55 版 IPA（使用同一 Apple ID 覆盖安装不会丢失数据，安装前可先在「我的 → 备份」导出 JSON 备份）。',
++      diag: shellDiagText155(),
++      buttons: buttons
++    }).then(function (v) {
++      if (v === 'copy') {
++        copyText155('https://github.com/chenmoailw/yibei-ios/releases');
++        toast('下载页链接已复制，请用 Safari 打开下载最新 IPA', 'success', 3400);
++      } else if (v === 'settings') {
++        postNative('yibeiOpenSettings', {});
++      } else if (v === 'album' && allowAlbumFallback) {
++        var inp = document.getElementById('v149AlbumInput') || document.getElementById('v149CameraInput');
++        if (inp) { inp.value = ''; inp.click(); }
++      }
++    });
++  }
++
++  function promptPermissionSettings155(kindLabel) {
++    ask155({
++      title: '开启' + kindLabel + '权限',
++      message: kindLabel + '权限当前未开启。请在 iPhone 系统「设置 → 医背」中打开对应开关（相机 / 麦克风 / 语音识别），开启后回到医背即可使用。',
++      diag: shellDiagText155(),
++      buttons: [
++        { text: '前往系统设置开启', value: 'go', primary: true },
++        { text: '稍后再说', value: 'later' }
++      ]
++    }).then(function (v) {
++      if (v === 'go') postNative('yibeiOpenSettings', {});
++    });
++  }
++
++  function noteEditorVisible155() {
++    try {
++      var m = document.getElementById('v2NoteMask');
++      if (!m || m.hidden) return false;
++      return m.offsetParent !== null || getComputedStyle(m).display !== 'none';
++    } catch (e) { return true; }
++  }
++
++  function clearVoiceTimers154() {
++    if (voiceState154.audioStartTimer) { clearTimeout(voiceState154.audioStartTimer); voiceState154.audioStartTimer = 0; }
++    if (voiceState154.speechStartTimer) { clearTimeout(voiceState154.speechStartTimer); voiceState154.speechStartTimer = 0; }
++    if (voiceState154.transcribeTimer) { clearTimeout(voiceState154.transcribeTimer); voiceState154.transcribeTimer = 0; }
++  }
++
+   /* ---------------- 原生回调（全局唯一入口） ---------------- */
+   window.__ybNativeAudioEvent = function (ev) {
+     if (!ev || typeof ev !== 'object') return;
+     if (ev.event === 'recordStart') {
++      if (voiceState154.audioStartTimer) { clearTimeout(voiceState154.audioStartTimer); voiceState154.audioStartTimer = 0; }
++      voiceState154.audioStarting = false;
+       if (!ev.ok) {
+         voiceState154.recording = false; syncVoiceButtons154();
+-        setVoiceStatus154(ev.message || '无法启动麦克风，请检查权限', true);
++        var msg = ev.message || '无法启动麦克风，请检查权限';
++        setVoiceStatus154(msg, true);
++        toast(msg, 'error', 3000);
++        if (ev.denied || /权限未开启|权限被拒绝/.test(msg)) promptPermissionSettings155('麦克风');
++        return;
++      }
++      /* 若启动期间用户已关闭备忘录弹窗，立即停止录音避免后台偷录 */
++      if (!noteEditorVisible155()) {
++        postNative('yibeiAudio', { action: 'cancel' });
++        voiceState154.recording = false; syncVoiceButtons154();
+         return;
+       }
+diff --git a/mobile-src/src/hook154.js b/mobile-src/src/hook154.js
+index 971eb7b..bcb7ada 100644
+--- a/mobile-src/src/hook154.js
++++ b/mobile-src/src/hook154.js
+@@ -690,4 +849,5 @@
+     }
+     if (ev.event === 'recordStop') {
++      voiceState154.audioStarting = false;
+       voiceState154.recording = false;
+       syncVoiceButtons154();
+diff --git a/mobile-src/src/hook154.js b/mobile-src/src/hook154.js
+index 971eb7b..bcb7ada 100644
+--- a/mobile-src/src/hook154.js
++++ b/mobile-src/src/hook154.js
+@@ -701,5 +861,6 @@
+     }
+     if (ev.event === 'speechAuth') {
+-      setVoiceStatus154(ev.ok ? '麦克风已授权，可以开始语音转文字' : (ev.message || '麦克风/语音识别权限未授予'), !ev.ok);
++      setVoiceStatus154(ev.ok ? '语音识别权限已就绪' : (ev.message || '麦克风/语音识别权限未授予'), !ev.ok);
++      if (!ev.ok && (ev.denied || /权限/.test(ev.message || ''))) promptPermissionSettings155('麦克风与语音识别');
+       return;
+     }
+diff --git a/mobile-src/src/hook154.js b/mobile-src/src/hook154.js
+index 971eb7b..bcb7ada 100644
+--- a/mobile-src/src/hook154.js
++++ b/mobile-src/src/hook154.js
+@@ -709,8 +870,18 @@
+     if (!ev || typeof ev !== 'object') return;
+     if (ev.event === 'dictationStart') {
++      if (voiceState154.speechStartTimer) { clearTimeout(voiceState154.speechStartTimer); voiceState154.speechStartTimer = 0; }
++      voiceState154.speechStarting = false;
+       if (!ev.ok) {
+         voiceState154.dictating = false; syncVoiceButtons154();
+         voiceState154.partialFrom = -1; voiceState154.partialTo = -1;
+-        setVoiceStatus154(ev.message || '语音识别启动失败，请检查麦克风/语音识别权限', true);
++        var dmsg = ev.message || '语音识别启动失败，请检查麦克风/语音识别权限';
++        setVoiceStatus154(dmsg, true);
++        toast(dmsg, 'error', 3200);
++        if (ev.denied || /权限/.test(dmsg)) promptPermissionSettings155('麦克风与语音识别');
++        return;
++      }
++      if (!noteEditorVisible155()) {
++        postNative('yibeiSpeech', { action: 'stopLive' });
++        voiceState154.dictating = false; syncVoiceButtons154();
+         return;
+       }
+diff --git a/mobile-src/src/hook154.js b/mobile-src/src/hook154.js
+index 971eb7b..bcb7ada 100644
+--- a/mobile-src/src/hook154.js
++++ b/mobile-src/src/hook154.js
+@@ -722,11 +893,12 @@
+     }
+     if (ev.event === 'partial') {
++      if (!noteEditorVisible155()) return;
+       if (ev.isFinal || ev.final) {
+         var finText = String(ev.text || '');
+-        if (finText) insertTextAtNoteCursor154(finText, true);
++        if (finText) insertTextAtNoteCursor154(finText, true, false);
+         voiceState154.partialFrom = -1; voiceState154.partialTo = -1;
+         setVoiceStatus154(voiceState154.dictating ? '继续说话，或点「停止输入」' : '已识别文字');
+       } else {
+-        if (ev.text) insertTextAtNoteCursor154(String(ev.text), true);
++        if (ev.text) insertTextAtNoteCursor154(String(ev.text), true, false);
+         setVoiceStatus154('识别中：' + String(ev.text || '').slice(-20));
+       }
+diff --git a/mobile-src/src/hook154.js b/mobile-src/src/hook154.js
+index 971eb7b..bcb7ada 100644
+--- a/mobile-src/src/hook154.js
++++ b/mobile-src/src/hook154.js
+@@ -734,4 +906,6 @@
+     }
+     if (ev.event === 'dictationStop') {
++      if (voiceState154.speechStartTimer) { clearTimeout(voiceState154.speechStartTimer); voiceState154.speechStartTimer = 0; }
++      voiceState154.speechStarting = false;
+       voiceState154.dictating = false;
+       voiceState154.partialFrom = -1; voiceState154.partialTo = -1;
