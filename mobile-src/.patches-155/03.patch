@@ -1,0 +1,337 @@
+diff --git a/mobile-src/build/transform.js b/mobile-src/build/transform.js
+index 2d43f8c..e4291dd 100644
+--- a/mobile-src/build/transform.js
++++ b/mobile-src/build/transform.js
+@@ -1683,5 +1711,5 @@ function patchMobile(html) {
+     '    if (__boot154Done) return;',
+     '    __boot154Done = true;',
+-    '    try { APP_VER = "1.54"; if (typeof bumpVersionText === "function") bumpVersionText(); } catch (e) {}',
++    '    try { APP_VER = "1.55"; if (typeof bumpVersionText === "function") bumpVersionText(); } catch (e) {}',
+     '    boot();',
+     '    window.__ybCurrentStateRef154 = state;',
+diff --git a/mobile-src/build/transform.js b/mobile-src/build/transform.js
+index 2d43f8c..e4291dd 100644
+--- a/mobile-src/build/transform.js
++++ b/mobile-src/build/transform.js
+@@ -1700,7 +1728,10 @@ function patchMobile(html) {
+     '</script>'
+   ].join('\n');
++  const hook155Path = path.join(ROOT, 'src', 'hook155.js');
++  must(fs.existsSync(hook155Path), '找不到 src/hook155.js');
++  const hook155 = fs.readFileSync(hook155Path, 'utf8');
+   html = replaceOnce(html,
+     '\n  boot();\n})();\n</script>',
+-    '\n' + hook154 + '\n' + bootGate154,
++    '\n' + hook154 + '\n' + hook155 + '\n' + bootGate154,
+     'hook-154-and-boot-gate');
+ 
+diff --git a/mobile-src/build/transform.js b/mobile-src/build/transform.js
+index 2d43f8c..e4291dd 100644
+--- a/mobile-src/build/transform.js
++++ b/mobile-src/build/transform.js
+@@ -1892,4 +1923,26 @@ String.raw`          if (tag === 'img' && name === 'src') {
+   // (4) commitCurrentUnit：正文图片序列化回媒体令牌；不在知识库页时不重建归纳夹树
+   html = replaceOnce(html,
++`    window.addEventListener('beforeunload', () => {
++      if (activeUnitId && currentView === 'library') {
++        try { commitCurrentUnit({ silent: true }); } catch (e) { /* ignore */ }
++      }
++    });
++    document.addEventListener('visibilitychange', () => {
++      if (document.hidden && activeUnitId && currentView === 'library') {
++        try { commitCurrentUnit({ silent: true }); } catch (e) { /* ignore */ }
++      }
++    });`,
++`    window.addEventListener('beforeunload', () => {
++      if (activeUnitId && currentView === 'library') {
++        try { if (!(window.__ybCommitLight155 && window.__ybCommitLight155())) commitCurrentUnit({ silent: true }); } catch (e) { /* ignore */ }
++      }
++    });
++    document.addEventListener('visibilitychange', () => {
++      if (document.hidden && activeUnitId && currentView === 'library') {
++        try { if (!(window.__ybCommitLight155 && window.__ybCommitLight155())) commitCurrentUnit({ silent: true }); } catch (e) { /* ignore */ }
++      }
++    });`,
++  '155-beforeunload-light-commit');
++  html = replaceOnce(html,
+ `    unit.title = title;
+     unit.html = html;`,
+diff --git a/mobile-src/build/transform.js b/mobile-src/build/transform.js
+index 2d43f8c..e4291dd 100644
+--- a/mobile-src/build/transform.js
++++ b/mobile-src/build/transform.js
+@@ -2016,4 +2069,6 @@ async function main() {
+   const theme154Path = path.join(ROOT, 'src', 'theme154.css');
+   if (fs.existsSync(theme154Path)) css += '\n' + fs.readFileSync(theme154Path, 'utf8');
++  const theme155Path = path.join(ROOT, 'src', 'theme155.css');
++  if (fs.existsSync(theme155Path)) css += '\n' + fs.readFileSync(theme155Path, 'utf8');
+   let js = fs.readFileSync(path.join(ROOT, 'src', 'mobile.js'), 'utf8');
+   const jsThemePath = path.join(ROOT, 'src', 'theme143.js');
+diff --git a/mobile-src/build/verify.js b/mobile-src/build/verify.js
+index 3816109..61f118b 100644
+--- a/mobile-src/build/verify.js
++++ b/mobile-src/build/verify.js
+@@ -23,8 +23,9 @@ ok(brief.includes('+0.01'), 'AI 必读含版本号每次 +0.01 规则');
+ ok(brief.includes('IPA 本地数据备份轮换') && brief.includes('先删除上一份备份') && brief.includes('严禁删除手机里的应用数据'), 'AI 必读含 IPA 本地数据备份轮换规则');
+ 
+-console.log('== 医背 1.54 自检 ==');
+-ok(index.includes('<title>医背 1.54 · 医学生的抽背备忘录（移动端）</title>'), '页面标题为医背 1.54 移动端');
+-ok(index.includes('data-version="1.54"'), 'AI 必读声明 data-version=1.54');
+-ok(/id="ai-work-brief"[^>]*data-updated="2026-12-26"/.test(index), 'AI 必读日期 2026-12-26');
++console.log('== 医背 1.55 自检 ==');
++ok(index.includes('<title>医背 1.55 · 医学生的抽背备忘录（移动端）</title>'), '页面标题为医背 1.55 移动端');
++ok(index.includes('content="209"') && index.includes('name="yb-web-build"'), '壳网页构建 meta yb-web-build=209 已注入');
++ok(index.includes('data-version="1.55"'), 'AI 必读声明 data-version=1.55');
++ok(/id="ai-work-brief"[^>]*data-updated="2026-12-30"/.test(index), 'AI 必读日期 2026-12-30');
+ ok(!!briefMatch && brief.length >= 2000 && brief.length <= 10000, 'AI 必读为精简交接版（' + brief.length + ' 字符，范围 2000–10000）');
+ ok(brief.includes('1.54 改了什么') && brief.includes('知识点图标') && brief.includes('未设题红字') && brief.includes('我的信息') && brief.includes('到期清单') && brief.includes('14 天'), 'AI 必读记录 1.54 优化要点');
+diff --git a/mobile-src/build/verify.js b/mobile-src/build/verify.js
+index 3816109..61f118b 100644
+--- a/mobile-src/build/verify.js
++++ b/mobile-src/build/verify.js
+@@ -34,5 +35,5 @@ ok(brief.includes('FSRS') && brief.includes('yibei_v2_memo_v1') && brief.include
+ 
+ // 1.53 十项优化
+-ok(index.includes('__ybV152') && index.includes('__ybV152Booted') && index.includes("var V152 = '1.54'"), 'hook152 图标层已注入（版本号已升至 1.54）');
++ok(index.includes('__ybV152') && index.includes('__ybV152Booted') && index.includes("var V152 = '1.55'"), 'hook152 图标层已注入（版本号已升至 1.55）');
+ ok(index.includes('v152-unit-icon') && index.includes('v152IconBtn') && index.includes('v152IconSheet') && index.includes("ICON_KEYS = ['capsule', 'book', 'brain', 'list', 'computer']"), '知识点 5 种自选图标 + 编辑页图标选择已注入');
+ ok(index.includes('v152-unset-title') && index.includes('#c23a2b') && index.includes('#ff8f7d'), '未设题标题红色（昼夜两套主题安全红）已注入');
+diff --git a/mobile-src/build/verify.js b/mobile-src/build/verify.js
+index 3816109..61f118b 100644
+--- a/mobile-src/build/verify.js
++++ b/mobile-src/build/verify.js
+@@ -72,14 +73,21 @@ ok(index.includes('__v154InlineForBackup') && index.includes('__inlined154'), '1
+ ok(index.includes('到点前 5 分钟') && index.includes('__ybSwitchViewWrapDepth154'), '1.54 灵动岛 T-5 规则与单层 switchView 已注入');
+ 
++
++// 1.55 核心升级断言
++ok(brief.includes('1.55 改了什么') && brief.includes('hook155') && brief.includes('【目录】'), 'AI 必读已切换为目录定稿并记录 1.55 要点');
++ok(index.includes('insertImageBlockNoFocus155') && index.includes('__ybHook155') && index.includes('wouldDeleteImage'), '1.55 图片块级插入、点图不弹键盘与禁键盘删图已注入');
++ok(index.includes('isIosAppShell') && index.includes('showBridgeGate155') && index.includes('__ybNativeShell'), '1.55 旧壳桥门禁与壳版本标识已注入');
++ok(index.includes('yb155-page-card') && index.includes('cubic-bezier(0.32, 0.72, 0, 1)'), '1.55 归纳夹视差转场舞台已注入');
++
+ // 发布外壳
+-ok(sw.includes("CACHE = 'yibei-1.54-v1'"), 'Service Worker 缓存名 yibei-1.54-v1');
+-ok(manifest.name.includes('医背 1.54') && manifest.short_name === '医背', 'manifest 版本与短名正确');
++ok(sw.includes("CACHE = 'yibei-1.55-v1'"), 'Service Worker 缓存名 yibei-1.55-v1');
++ok(manifest.name.includes('医背 1.55') && manifest.short_name === '医背', 'manifest 版本与短名正确');
+ ok(manifest.description.includes('到点前 5 分钟') && manifest.description.includes('快速抽背') && manifest.description.includes('语音'), 'manifest 描述同步 1.54 特性');
+-ok(JSON.parse(read('package.json')).version === '1.54.0', 'package.json 版本 1.54.0');
++ok(JSON.parse(read('package.json')).version === '1.55.0', 'package.json 版本 1.55.0');
+ 
+ for (const f of ['icon-192.png', 'icon-512.png', 'build/base-1.33.html', 'src/splash-night.b64.txt', 'build/sim-scheduler.js', 'build/sim-report-1.47.txt']) {
+   ok(fs.existsSync(path.join(ROOT, f)) && fs.statSync(path.join(ROOT, f)).size > 500, '静态资源存在：' + f);
+ }
+-for (const f of ['src/mobile.css', 'src/theme143.css', 'src/theme144.css', 'src/theme145.css', 'src/theme147.css', 'src/theme148.css', 'src/theme149.css', 'src/theme150.css', 'src/theme151.css', 'src/theme152.css', 'src/mobile.js', 'src/hook144.js', 'src/hook145.js', 'src/hook147.js', 'src/hook148.js', 'src/hook149.js', 'src/hook150.js', 'src/hook151.js', 'src/hook152.js', 'src/theme147.js', 'src/hook154.js', 'src/theme154.css', 'src/storage154.js']) {
++for (const f of ['src/mobile.css', 'src/theme143.css', 'src/theme144.css', 'src/theme145.css', 'src/theme147.css', 'src/theme148.css', 'src/theme149.css', 'src/theme150.css', 'src/theme151.css', 'src/theme152.css', 'src/mobile.js', 'src/hook144.js', 'src/hook145.js', 'src/hook147.js', 'src/hook148.js', 'src/hook149.js', 'src/hook150.js', 'src/hook151.js', 'src/hook152.js', 'src/theme147.js', 'src/hook154.js', 'src/theme154.css', 'src/storage154.js', 'src/hook155.js', 'src/theme155.css']) {
+   ok(fs.existsSync(path.join(ROOT, f)) && fs.statSync(path.join(ROOT, f)).size > 200, '源模块存在：' + f);
+ }
+diff --git a/mobile-src/manifest.webmanifest b/mobile-src/manifest.webmanifest
+index 4f1b97e..8921b8f 100644
+--- a/mobile-src/manifest.webmanifest
++++ b/mobile-src/manifest.webmanifest
+@@ -1,6 +1,6 @@
+ {
+-  "name": "医背 1.54 · 医学生的抽背备忘录（移动端）",
++  "name": "医背 1.55 · 医学生的抽背备忘录（移动端）",
+   "short_name": "医背",
+-  "description": "医背 1.54 移动端：IndexedDB/原生文件存储与媒体库分离解决卡顿与存储不足，抽背普通抽背/快速抽背双模式与上一题回顾，知识点图标必选与图片悬浮组，备忘录语音输入/播放/转文字与文本选取，灵动岛到点前 5 分钟内至已到期显示与防重叠。",
++  "description": "医背 1.55 移动端：修复旧壳热更新缺原生桥导致的语音闪退、语音转文字报错与拍照变相册，原生语音防重入与权限引导，图片按钮收键盘、点图不弹键盘、禁键盘误删图片与下一行回车续写，归纳夹上下级 400ms 视差推入返回；保留普通抽背/快速抽背、到点前 5 分钟灵动岛显示。",
+   "lang": "zh-CN",
+   "id": "/yibei-mobile/",
+diff --git a/mobile-src/package.json b/mobile-src/package.json
+index 1f44a83..3a06164 100644
+--- a/mobile-src/package.json
++++ b/mobile-src/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "yibei-mobile",
+-  "version": "1.54.0",
++  "version": "1.55.0",
+   "private": true,
+-  "description": "医背 1.54 移动端：IndexedDB/原生文件存储与媒体库分离解决卡顿与存储不足，抽背普通/快速双模式与上一题回顾，知识点图标必选与图片悬浮组，备忘录语音输入/播放/转文字与文本选取，灵动岛到点前 5 分钟内至已到期显示与防重叠。",
++  "description": "医背 1.55 移动端：语音防闪退与原生桥门禁、原生相机/录音权限引导、图片块级插入与键盘删除保护、400ms 视差推入过渡，及目录式 AI 必读定稿。",
+   "scripts": {
+     "build": "node build/transform.js",
+diff --git a/mobile-src/src/hook149.js b/mobile-src/src/hook149.js
+index 7b7bc45..a786930 100644
+--- a/mobile-src/src/hook149.js
++++ b/mobile-src/src/hook149.js
+@@ -899,8 +899,112 @@
+   }
+   window.__v154InsertImageBlob = function (b) { return insertImagePlain(b); };
++  /* 1.55：不 focus 编辑器的块级图片插入——图片独占 <p>，下一行生成回车空行 <p><br></p> 供点击续写 */
++  function blurEditorNoKeyboard155() {
++    try {
++      var ae = document.activeElement;
++      if (ae && (ae.isContentEditable || /^(INPUT|TEXTAREA)$/.test(ae.tagName))) {
++        if (typeof ae.blur === 'function') ae.blur();
++      }
++      var ed0 = editorEl();
++      if (ed0 && document.activeElement === ed0) ed0.blur();
++    } catch (e) {}
++  }
++
++  function setSavedEditorRange155(range) {
++    try {
++      if (range) savedRange = range.cloneRange();
++    } catch (e) {}
++  }
++
++  function insertImageBlockNoFocus155(imgHtml) {
++    var ed = editorEl();
++    if (!ed) return false;
++    var range = null;
++    try {
++      if (typeof savedRange !== 'undefined' && savedRange && savedRange.startContainer && ed.contains(savedRange.startContainer)) {
++        range = savedRange.cloneRange();
++      }
++    } catch (e) {}
++    if (!range) {
++      try {
++        var sel = window.getSelection();
++        if (sel && sel.rangeCount) {
++          var cr = sel.getRangeAt(0);
++          if (ed.contains(cr.startContainer)) range = cr.cloneRange();
++        }
++      } catch (e2) {}
++    }
++
++    /* 用 <template> 解析保证 <p> 标签完整保留（避免 createContextualFragment 在 p 上下文里剥掉 p） */
++    var tpl = document.createElement('template');
++    tpl.innerHTML = '<p>' + imgHtml + '</p><p><br></p>';
++    var nodes = Array.prototype.slice.call(tpl.content.childNodes).filter(function (n) { return n.nodeType === 1; });
++    if (nodes.length < 2) {
++      var pImgFallback = document.createElement('p');
++      pImgFallback.innerHTML = imgHtml;
++      var pNextFallback = document.createElement('p');
++      pNextFallback.appendChild(document.createElement('br'));
++      nodes = [pImgFallback, pNextFallback];
++    }
++    var pImg = nodes[0], pNext = nodes[nodes.length - 1];
++
++    /* 定位当前光标所在的顶层块（editor 的直接子节点），把图片块放在该段落之后，绝不产生 p 套 p */
++    var anchorBlock = null;
++    var rootInsertBefore = null;
++    if (range) {
++      try {
++        var sc = range.startContainer;
++        if (sc === ed) {
++          rootInsertBefore = ed.childNodes[range.startOffset] || null;
++        } else {
++          var cur = sc.nodeType === 1 ? sc : sc.parentNode;
++          while (cur && cur.parentNode !== ed) cur = cur.parentNode;
++          anchorBlock = cur || null;
++        }
++      } catch (e3) {}
++    }
++
++    if (anchorBlock && anchorBlock.parentNode === ed) {
++      /* 若当前所在段本身是空白段（无图片无文字），直接用图片段替换它，避免多余空行越攒越多 */
++      var isBlankP = !anchorBlock.textContent.trim() && !anchorBlock.querySelector('img,.flip-chip,table');
++      if (isBlankP && /^(P|DIV)$/.test(anchorBlock.tagName)) {
++        anchorBlock.parentNode.insertBefore(pImg, anchorBlock);
++        anchorBlock.parentNode.insertBefore(pNext, anchorBlock.nextSibling);
++        anchorBlock.remove();
++      } else {
++        /* 若紧跟的下一个兄弟也是空白回车段，复用它（或插在它前面），保持图片紧凑 */
++        var nextSib = anchorBlock.nextSibling;
++        anchorBlock.parentNode.insertBefore(pImg, nextSib);
++        if (nextSib && /^(P|DIV)$/.test(nextSib.tagName) && !nextSib.textContent.trim() && !nextSib.querySelector('img,.flip-chip')) {
++          anchorBlock.parentNode.insertBefore(pNext, nextSib.nextSibling);
++          try { nextSib.remove(); } catch (e4) {}
++        } else {
++          anchorBlock.parentNode.insertBefore(pNext, pImg.nextSibling);
++        }
++      }
++    } else {
++      ed.insertBefore(pImg, rootInsertBefore);
++      ed.insertBefore(pNext, pImg.nextSibling);
++    }
++
++    /* 光标记录到图片下方「回车符行」，但不聚焦编辑器，保持键盘收起 */
++    try {
++      var rNext = document.createRange();
++      rNext.setStart(pNext, 0);
++      rNext.collapse(true);
++      setSavedEditorRange155(rNext);
++      var selNow = window.getSelection();
++      if (selNow) { try { selNow.removeAllRanges(); selNow.addRange(rNext); } catch (e5) {} }
++    } catch (e6) {}
++    blurEditorNoKeyboard155();
++    return true;
++  }
++
+   async function insertImagePlain(file) {
+     try {
+       var unit = getUnit(activeUnitId);
+       if (!unit) { toast('请先新建或选择一条知识点', 'info'); return; }
++      /* 若用户还没点图片按钮就先拍了照，也兜底收起键盘 */
++      blurEditorNoKeyboard155();
+       toast('正在处理图片…', 'info', 1200);
+       var imgHtml;
+diff --git a/mobile-src/src/hook149.js b/mobile-src/src/hook149.js
+index 7b7bc45..a786930 100644
+--- a/mobile-src/src/hook149.js
++++ b/mobile-src/src/hook149.js
+@@ -913,14 +1017,12 @@
+         imgHtml = '<img src="' + escapeAttr(data) + '" alt="知识点图片">';
+       }
+-      var inserted = insertHtmlAtCaret(imgHtml);
+-      if (!inserted) {
+-        var ed = editorEl();
+-        if (ed) { ed.insertAdjacentHTML('beforeend', imgHtml); inserted = true; }
+-      }
++      /* await 之后再次确认键盘未弹起（原生 present 返回时不抢焦点） */
++      blurEditorNoKeyboard155();
++      var inserted = insertImageBlockNoFocus155(imgHtml);
+       if (!inserted) throw new Error('无法插入图片');
+       if (window.__ybMedia154) window.__ybMedia154.hydrate(document.getElementById('editorContent'));
+       try { updateEditorStats(); } catch (e) {}
+       notifyEditorChange();
+-      toast('图片已插入，未翻面；点图片可放大、翻面或删除', 'success', 2400);
++      toast('图片已插入；点下方空行可续写，点图片可放大或删除', 'success', 2400);
+     } catch (err) {
+       toast((err && err.message) || '图片插入失败', 'error', 3000);
+diff --git a/mobile-src/src/hook149.js b/mobile-src/src/hook149.js
+index 7b7bc45..a786930 100644
+--- a/mobile-src/src/hook149.js
++++ b/mobile-src/src/hook149.js
+@@ -958,12 +1060,23 @@
+       setTimeout(function () { if (!mask.classList.contains('is-open')) mask.hidden = true; }, 230);
+     }
++    /* 悬浮选项面板内所有按钮：按下不抢焦点不弹键盘 */
++    mask.addEventListener('pointerdown', function (e) {
++      if (e.target && e.target.closest && e.target.closest('.v149-sheet')) e.preventDefault();
++    }, true);
+     $('#v149ImgCancel').addEventListener('click', close);
+     mask.addEventListener('click', function (e) { if (e.target === mask) close(); });
+     $('#v149PickCamera').addEventListener('click', function () {
++      blurEditorNoKeyboard155();
+       close();
+-      if (window.__v154TakePhoto) { window.__v154TakePhoto(); return; }
+-      var inp = $('#v149CameraInput'); if (inp) { inp.value = ''; inp.click(); }
++      /* 等待键盘收起与面板关闭落定后再拉起相机，避免 UIKit present 冲突 */
++      setTimeout(function () {
++        blurEditorNoKeyboard155();
++        if (window.__v154TakePhoto) { window.__v154TakePhoto(); return; }
++        var inp = $('#v149CameraInput'); if (inp) { inp.value = ''; inp.click(); }
++      }, 200);
+     });
+     $('#v149PickAlbum').addEventListener('click', function () {
++      /* file input click 必须在用户手势同步栈内触发，先同步 blur 收键盘再立即 click */
++      blurEditorNoKeyboard155();
+       close();
+       var inp = $('#v149AlbumInput'); if (inp) { inp.value = ''; inp.click(); }
+diff --git a/mobile-src/src/hook149.js b/mobile-src/src/hook149.js
+index 7b7bc45..a786930 100644
+--- a/mobile-src/src/hook149.js
++++ b/mobile-src/src/hook149.js
+@@ -973,4 +1086,7 @@
+   openImagePicker = function () {
+     if (!getUnit(activeUnitId)) { toast('请先新建或选择一条知识点', 'info'); return; }
++    /* N4：先保存当前光标位置，再收起键盘，最后弹出图片选项面板（避免键盘遮挡选项） */
++    try { if (typeof saveEditorSelection === 'function') saveEditorSelection(); } catch (e) {}
++    blurEditorNoKeyboard155();
+     ensureImageInputs();
+     buildImageSheet();
