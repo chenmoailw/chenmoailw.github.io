@@ -12124,6 +12124,294 @@ body.v154-fast-mode #celebrateLayer { display: none !important; }
   -webkit-backface-visibility: hidden;
 }
 
+
+/* ==========================================================================
+   1.55 细节优化（不升级版本号）：
+   ① 日间/夜间快捷球：按键底色与太阳/月亮图标颜色对调；
+   ② 知识点编辑：工具栏、归纳夹栏、统计脚栏、底部导航全部锁定，仅 #editorContent 上下滚动；
+   ③ 抽背会话：顶部进度/模式栏与底部上下题切换键固定，仅 #reviewContent 知识点内容上下滚动。
+   ========================================================================== */
+
+/* ---------- ① 日夜切换球颜色对调 ---------- */
+body.yb150 #v2SkinOrb.v149-global-orb {
+  background: var(--v150-orb-moon, #0d0e12) !important;
+  color: var(--v150-orb-day, #f6efdf) !important;
+  border-color: rgba(13, 14, 18, .24) !important;
+  box-shadow: 0 10px 26px -10px rgba(13, 14, 18, .48), inset 0 1px 0 rgba(255, 255, 255, .16) !important;
+}
+body.yb150 #v2SkinOrb .v150-orb-core {
+  fill: var(--v150-orb-day, #f6efdf) !important;
+}
+body.yb150 #v2SkinOrb .v150-orb-bite {
+  fill: var(--v150-orb-moon, #0d0e12) !important;
+}
+body.yb150 #v2SkinOrb .v150-orb-spark {
+  fill: var(--v150-orb-day, #f6efdf) !important;
+}
+body.yb150 #v2SkinOrb .v150-orb-rays {
+  stroke: var(--v150-orb-day, #f6efdf) !important;
+}
+body.yb150[data-yb-mode="night"] #v2SkinOrb.v149-global-orb {
+  background: var(--v150-orb-sun, #ffffff) !important;
+  color: var(--v150-orb-night, #24322f) !important;
+  border-color: rgba(36, 50, 47, .16) !important;
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .8) !important;
+}
+body.yb150[data-yb-mode="night"] #v2SkinOrb .v150-orb-core {
+  fill: var(--v150-orb-night, #24322f) !important;
+}
+body.yb150[data-yb-mode="night"] #v2SkinOrb .v150-orb-rays {
+  stroke: var(--v150-orb-night, #24322f) !important;
+}
+
+/* ---------- ② 知识点编辑：仅正文编辑区可上下滑动，其余全部锁定 ---------- */
+body.m-editor-open {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  height: var(--yb155-vvh, 100dvh) !important;
+  max-height: var(--yb155-vvh, 100dvh) !important;
+}body.m-editor-open .app-shell:not([hidden]) {
+  display: flex !important;
+  flex-direction: column !important;
+  box-sizing: border-box !important;
+  height: var(--yb155-vvh, 100dvh) !important;
+  max-height: var(--yb155-vvh, 100dvh) !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  padding-bottom: calc(84px + var(--m-safe-b, env(safe-area-inset-bottom, 0px))) !important;
+}
+body.m-editor-open.m-kb-open .app-shell {
+  height: var(--m-vvh, var(--yb155-vvh, 100dvh)) !important;
+  max-height: var(--m-vvh, var(--yb155-vvh, 100dvh)) !important;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+}body.m-editor-open main:not([hidden]),
+body.m-editor-open #view-library:not([hidden]),
+body.m-editor-open .library-layout:not([hidden]),
+body.m-editor-open .editor-panel:not([hidden]),
+body.m-editor-open #editorWorkspace:not([hidden]) {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  overscroll-behavior: contain !important;
+}
+body.m-editor-open #view-library {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+}
+body.m-editor-open .library-layout {
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+  gap: 0 !important;
+}
+body.m-editor-open .library-panel {
+  display: none !important;
+}
+body.m-editor-open .editor-panel {
+  margin: 0 !important;
+  min-height: 0 !important;
+}
+body.m-editor-open #editorToolbar {
+  flex: 0 0 auto !important;
+  position: relative !important;
+  top: auto !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: hidden !important;
+  overscroll-behavior: none !important;
+}
+body.m-editor-open #mFolderBar {
+  flex: 0 0 auto !important;
+}
+body.m-editor-open .editor-masthead,
+body.m-editor-open .title-row {
+  flex: 0 0 auto !important;
+}body.m-editor-open .editor-paper:not([hidden]) {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  padding-bottom: 0 !important;
+}
+body.m-editor-open .editor-placeholder {
+  flex: 0 0 auto;
+}
+body.m-editor-open #editorContent.editor-content {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y !important;
+}
+body.m-editor-open .editor-foot {
+  flex: 0 0 auto !important;
+}
+
+/* ---------- ③ 抽背会话：仅知识点内容区可上下滑动，底部原位上下题切换键 ---------- */
+body.v154-review-session {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  height: var(--yb155-vvh, 100dvh) !important;
+  max-height: var(--yb155-vvh, 100dvh) !important;
+}body.v154-review-session .app-shell:not([hidden]) {
+  display: flex !important;
+  flex-direction: column !important;
+  box-sizing: border-box !important;
+  height: var(--yb155-vvh, 100dvh) !important;
+  max-height: var(--yb155-vvh, 100dvh) !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  padding-bottom: calc(80px + var(--m-safe-b, env(safe-area-inset-bottom, 0px))) !important;
+}
+body.v154-review-session.m-kb-open .app-shell {
+  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+}body.v154-review-session main:not([hidden]),
+body.v154-review-session #view-review:not([hidden]) {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  overscroll-behavior: contain !important;
+}
+body.v154-review-session #view-review,
+body.v154-review-session #view-review {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+}body.v154-review-session #reviewStage:not([hidden]),
+body.v154-review-session .session-shell:not([hidden]) {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+body.v154-review-session .session-top {
+  flex: 0 0 auto !important;
+}body.v154-review-session .recall-card:not([hidden]) {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+body.v154-review-session .recall-card-top,
+body.v154-review-session .question-title-block,
+body.v154-review-session #allCorrectRibbon {
+  flex: 0 0 auto !important;
+}
+body.v154-review-session #reviewContent.review-content {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y !important;
+}
+body.v154-review-session #unitResult {
+  display: none !important;
+}body.v154-review-session #reviewActions:not([hidden]) {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  position: relative !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  z-index: 2 !important;
+  padding: 9px 12px !important;
+  margin: 0 !important;
+  gap: 0 !important;
+  background: transparent !important;
+  box-shadow: 0 -1px 0 var(--line, rgba(31, 66, 56, .1)) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.v154-review-session #reviewActions .review-hint-line,
+body.v154-review-session #reviewActions .action-buttons {
+  display: none !important;
+}body.v154-review-session #reviewActions #v154ReviewBar.v154-review-bar:not([hidden]) {
+  position: static !important;
+  left: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation: none !important;
+}
+body.v154-review-session #reviewActions #v154ReviewBar[hidden] {
+  display: none !important;
+}
+body.v154-review-session #v154ReviewBar .v154-rb-btn {
+  height: 46px !important;
+  min-height: 46px !important;
+  padding: 0 14px !important;
+  font-size: 14.5px !important;
+  border-radius: 14px !important;
+  flex: 1 1 0 !important;
+  max-width: 41% !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+}
+body.v154-fast-mode #v154ReviewBar .v154-rb-btn.v154-rb-next,
+body.v154-review-session #v154ReviewBar .v154-rb-btn.v154-rb-next {
+  min-width: 0 !important;
+  max-width: 41% !important;
+}
+body.v154-review-session #v154ReviewBar .v154-rb-meta {
+  flex: 1 1 auto !important;
+  text-align: center !important;
+  font-size: 13.5px !important;
+  min-width: 0 !important;
+}
+
+body.v154-review-session #v154ReviewBar .v154-rb-btn.v154-rb-prev {
+  background: rgba(31, 66, 56, .08) !important;
+  color: var(--ink, #1d302b) !important;
+}
+body.v154-review-session #v154ReviewBar .v154-rb-btn.v154-rb-next,
+body.v154-fast-mode #v154ReviewBar .v154-rb-btn.v154-rb-next {
+  background: var(--accent, #1f6f61) !important;
+  color: #fffdf7 !important;
+}
+body.v154-fast-mode #v154ReviewBar .v154-rb-btn.v154-rb-next {
+  background: var(--accent-deep, #164f45) !important;
+}
+
 </style>
 </head>
 <body>
@@ -29270,11 +29558,22 @@ renderSettings = function () {
       mb.innerHTML = '<span class="v154-mode-dot"></span><span>' + (reviewMode154 === 'fast' ? '快速' : '普通') + '</span>';
       mb.setAttribute('aria-label', '切换抽背模式，当前为' + (reviewMode154 === 'fast' ? '快速抽背' : '普通抽背'));
     }
+    /* 1.55 细节精修（版本号保持 1.55）：上下题切换键原位替换「检查全部 / 结束本知识点」，
+       放进卡片底部固定操作区 #reviewActions 内（配合 theme155.css 静态布局），不再 fixed 悬浮压按钮。 */
+    var acts = document.getElementById('reviewActions');
     if (!bar) {
       bar = document.createElement('div');
       bar.id = 'v154ReviewBar';
       bar.className = 'v154-review-bar';
-      document.body.appendChild(bar);
+    }
+    if (acts && bar.parentElement !== acts) {
+      try { acts.appendChild(bar); } catch (e) {}
+    } else if (!acts && bar.parentElement !== document.body) {
+      try { document.body.appendChild(bar); } catch (e) {}
+    }
+    if (acts) {
+      acts.hidden = false;
+      try { acts.removeAttribute('hidden'); } catch (e) {}
     }
     var idx = reviewSession.index || 0;
     bar.hidden = false;
@@ -29285,17 +29584,8 @@ renderSettings = function () {
       '<button type="button" class="v154-rb-btn v154-rb-next" data-v154-action="next-unit-154" aria-label="下一题">下一题' +
         '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
 
-    /* 让条紧贴底部导航上方，不遮挡题卡内容 */
-    var navEl = document.querySelector('.main-nav');
-    var offset = 18;
-    try {
-      if (navEl && getComputedStyle(navEl).display !== 'none' && !navEl.hidden) {
-        var r = navEl.getBoundingClientRect();
-        offset = Math.max(10, (window.innerHeight - r.top) + 10);
-      }
-    } catch (e) {}
-    bar.style.bottom = 'calc(' + Math.round(offset) + 'px + env(safe-area-inset-bottom, 0px))';
-    document.documentElement.style.setProperty('--v154-rb-space', Math.round(offset + 52) + 'px');
+    bar.style.bottom = 'auto';
+    document.documentElement.style.setProperty('--v154-rb-space', '0px');
   }
 
   function goPrevReview154() {
@@ -31255,6 +31545,52 @@ renderSettings = function () {
     return false;
   };
 
+
+  /* ======================================================================
+     1.55 细节优化（不升版本号）：编辑/抽背态视口高度同步 + 禁止窗口级上下滚动
+     只锁 window 外层滚动，内部 #editorContent / #reviewContent 正常独立滚动。
+     ====================================================================== */
+  (function initLayoutLock155() {
+    var ticking = false;
+    function isLockedScope() {
+      var cls = document.body && document.body.classList;
+      return !!(cls && (cls.contains('m-editor-open') || cls.contains('v154-review-session')));
+    }
+    function syncVvh() {
+      ticking = false;
+      try {
+        /* 非键盘态用 innerHeight（不含橡皮筋抖动）；键盘态 mobile.js 会写 --m-vvh */
+        var isKb = document.body && document.body.classList.contains('m-kb-open');
+        if (!isKb) {
+          var vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0;
+          if (vh > 0) document.documentElement.style.setProperty('--yb155-vvh', Math.round(vh) + 'px');
+        }
+        if (isLockedScope() && (window.scrollY || window.pageYOffset || document.documentElement.scrollTop)) {
+          window.scrollTo(0, 0);
+          if (document.body && document.body.scrollTop) document.body.scrollTop = 0;
+          if (document.documentElement && document.documentElement.scrollTop) document.documentElement.scrollTop = 0;
+        }
+      } catch (e) {}
+    }
+    function scheduleSync() {
+      if (ticking) return;
+      ticking = true;
+      try { window.requestAnimationFrame(syncVvh); } catch (e) { window.setTimeout(syncVvh, 16); }
+    }
+    window.addEventListener('scroll', scheduleSync, { passive: true, capture: true });
+    window.addEventListener('resize', scheduleSync, { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', scheduleSync, { passive: true });
+      window.visualViewport.addEventListener('scroll', scheduleSync, { passive: true });
+    }
+    /* 类切换或节点重绘后校准一次（MutationObserver 仅监听 body class，开销极小） */
+    try {
+      new MutationObserver(scheduleSync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    } catch (e) {}
+    window.__ybLayoutLock155 = { sync: scheduleSync, isLocked: isLockedScope };
+    scheduleSync();
+  })();
+
   window.__ybHook155 = { version: '1.55', imgKeyboardGuard: true };
 })();
 
@@ -31384,7 +31720,7 @@ renderSettings = function () {
   }
 
   function isEditorOpen() {
-    return !!(workspace && !workspace.hidden);
+    return !!(workspace && !workspace.hidden && viewLibrary && !viewLibrary.hidden);
   }
 
   function isMultiSelect() {

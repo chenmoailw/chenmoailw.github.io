@@ -52,3 +52,291 @@
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
+
+
+/* ==========================================================================
+   1.55 细节优化（不升级版本号）：
+   ① 日间/夜间快捷球：按键底色与太阳/月亮图标颜色对调；
+   ② 知识点编辑：工具栏、归纳夹栏、统计脚栏、底部导航全部锁定，仅 #editorContent 上下滚动；
+   ③ 抽背会话：顶部进度/模式栏与底部上下题切换键固定，仅 #reviewContent 知识点内容上下滚动。
+   ========================================================================== */
+
+/* ---------- ① 日夜切换球颜色对调 ---------- */
+body.yb150 #v2SkinOrb.v149-global-orb {
+  background: var(--v150-orb-moon, #0d0e12) !important;
+  color: var(--v150-orb-day, #f6efdf) !important;
+  border-color: rgba(13, 14, 18, .24) !important;
+  box-shadow: 0 10px 26px -10px rgba(13, 14, 18, .48), inset 0 1px 0 rgba(255, 255, 255, .16) !important;
+}
+body.yb150 #v2SkinOrb .v150-orb-core {
+  fill: var(--v150-orb-day, #f6efdf) !important;
+}
+body.yb150 #v2SkinOrb .v150-orb-bite {
+  fill: var(--v150-orb-moon, #0d0e12) !important;
+}
+body.yb150 #v2SkinOrb .v150-orb-spark {
+  fill: var(--v150-orb-day, #f6efdf) !important;
+}
+body.yb150 #v2SkinOrb .v150-orb-rays {
+  stroke: var(--v150-orb-day, #f6efdf) !important;
+}
+body.yb150[data-yb-mode="night"] #v2SkinOrb.v149-global-orb {
+  background: var(--v150-orb-sun, #ffffff) !important;
+  color: var(--v150-orb-night, #24322f) !important;
+  border-color: rgba(36, 50, 47, .16) !important;
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .8) !important;
+}
+body.yb150[data-yb-mode="night"] #v2SkinOrb .v150-orb-core {
+  fill: var(--v150-orb-night, #24322f) !important;
+}
+body.yb150[data-yb-mode="night"] #v2SkinOrb .v150-orb-rays {
+  stroke: var(--v150-orb-night, #24322f) !important;
+}
+
+/* ---------- ② 知识点编辑：仅正文编辑区可上下滑动，其余全部锁定 ---------- */
+body.m-editor-open {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  height: var(--yb155-vvh, 100dvh) !important;
+  max-height: var(--yb155-vvh, 100dvh) !important;
+}body.m-editor-open .app-shell:not([hidden]) {
+  display: flex !important;
+  flex-direction: column !important;
+  box-sizing: border-box !important;
+  height: var(--yb155-vvh, 100dvh) !important;
+  max-height: var(--yb155-vvh, 100dvh) !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  padding-bottom: calc(84px + var(--m-safe-b, env(safe-area-inset-bottom, 0px))) !important;
+}
+body.m-editor-open.m-kb-open .app-shell {
+  height: var(--m-vvh, var(--yb155-vvh, 100dvh)) !important;
+  max-height: var(--m-vvh, var(--yb155-vvh, 100dvh)) !important;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+}body.m-editor-open main:not([hidden]),
+body.m-editor-open #view-library:not([hidden]),
+body.m-editor-open .library-layout:not([hidden]),
+body.m-editor-open .editor-panel:not([hidden]),
+body.m-editor-open #editorWorkspace:not([hidden]) {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  overscroll-behavior: contain !important;
+}
+body.m-editor-open #view-library {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+}
+body.m-editor-open .library-layout {
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+  gap: 0 !important;
+}
+body.m-editor-open .library-panel {
+  display: none !important;
+}
+body.m-editor-open .editor-panel {
+  margin: 0 !important;
+  min-height: 0 !important;
+}
+body.m-editor-open #editorToolbar {
+  flex: 0 0 auto !important;
+  position: relative !important;
+  top: auto !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: hidden !important;
+  overscroll-behavior: none !important;
+}
+body.m-editor-open #mFolderBar {
+  flex: 0 0 auto !important;
+}
+body.m-editor-open .editor-masthead,
+body.m-editor-open .title-row {
+  flex: 0 0 auto !important;
+}body.m-editor-open .editor-paper:not([hidden]) {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  padding-bottom: 0 !important;
+}
+body.m-editor-open .editor-placeholder {
+  flex: 0 0 auto;
+}
+body.m-editor-open #editorContent.editor-content {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y !important;
+}
+body.m-editor-open .editor-foot {
+  flex: 0 0 auto !important;
+}
+
+/* ---------- ③ 抽背会话：仅知识点内容区可上下滑动，底部原位上下题切换键 ---------- */
+body.v154-review-session {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  height: var(--yb155-vvh, 100dvh) !important;
+  max-height: var(--yb155-vvh, 100dvh) !important;
+}body.v154-review-session .app-shell:not([hidden]) {
+  display: flex !important;
+  flex-direction: column !important;
+  box-sizing: border-box !important;
+  height: var(--yb155-vvh, 100dvh) !important;
+  max-height: var(--yb155-vvh, 100dvh) !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  padding-bottom: calc(80px + var(--m-safe-b, env(safe-area-inset-bottom, 0px))) !important;
+}
+body.v154-review-session.m-kb-open .app-shell {
+  padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+}body.v154-review-session main:not([hidden]),
+body.v154-review-session #view-review:not([hidden]) {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  overscroll-behavior: contain !important;
+}
+body.v154-review-session #view-review,
+body.v154-review-session #view-review {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+}body.v154-review-session #reviewStage:not([hidden]),
+body.v154-review-session .session-shell:not([hidden]) {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+body.v154-review-session .session-top {
+  flex: 0 0 auto !important;
+}body.v154-review-session .recall-card:not([hidden]) {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
+body.v154-review-session .recall-card-top,
+body.v154-review-session .question-title-block,
+body.v154-review-session #allCorrectRibbon {
+  flex: 0 0 auto !important;
+}
+body.v154-review-session #reviewContent.review-content {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y !important;
+}
+body.v154-review-session #unitResult {
+  display: none !important;
+}body.v154-review-session #reviewActions:not([hidden]) {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  position: relative !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  z-index: 2 !important;
+  padding: 9px 12px !important;
+  margin: 0 !important;
+  gap: 0 !important;
+  background: transparent !important;
+  box-shadow: 0 -1px 0 var(--line, rgba(31, 66, 56, .1)) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.v154-review-session #reviewActions .review-hint-line,
+body.v154-review-session #reviewActions .action-buttons {
+  display: none !important;
+}body.v154-review-session #reviewActions #v154ReviewBar.v154-review-bar:not([hidden]) {
+  position: static !important;
+  left: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation: none !important;
+}
+body.v154-review-session #reviewActions #v154ReviewBar[hidden] {
+  display: none !important;
+}
+body.v154-review-session #v154ReviewBar .v154-rb-btn {
+  height: 46px !important;
+  min-height: 46px !important;
+  padding: 0 14px !important;
+  font-size: 14.5px !important;
+  border-radius: 14px !important;
+  flex: 1 1 0 !important;
+  max-width: 41% !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+}
+body.v154-fast-mode #v154ReviewBar .v154-rb-btn.v154-rb-next,
+body.v154-review-session #v154ReviewBar .v154-rb-btn.v154-rb-next {
+  min-width: 0 !important;
+  max-width: 41% !important;
+}
+body.v154-review-session #v154ReviewBar .v154-rb-meta {
+  flex: 1 1 auto !important;
+  text-align: center !important;
+  font-size: 13.5px !important;
+  min-width: 0 !important;
+}
+
+body.v154-review-session #v154ReviewBar .v154-rb-btn.v154-rb-prev {
+  background: rgba(31, 66, 56, .08) !important;
+  color: var(--ink, #1d302b) !important;
+}
+body.v154-review-session #v154ReviewBar .v154-rb-btn.v154-rb-next,
+body.v154-fast-mode #v154ReviewBar .v154-rb-btn.v154-rb-next {
+  background: var(--accent, #1f6f61) !important;
+  color: #fffdf7 !important;
+}
+body.v154-fast-mode #v154ReviewBar .v154-rb-btn.v154-rb-next {
+  background: var(--accent-deep, #164f45) !important;
+}

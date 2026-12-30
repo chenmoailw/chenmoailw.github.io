@@ -101,7 +101,7 @@
   }
 
   function isEditorOpen() {
-    return !!(workspace && !workspace.hidden);
+    return !!(workspace && !workspace.hidden && viewLibrary && !viewLibrary.hidden);
   }
 
   function isMultiSelect() {

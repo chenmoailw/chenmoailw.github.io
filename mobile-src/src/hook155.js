@@ -354,5 +354,51 @@
     return false;
   };
 
+
+  /* ======================================================================
+     1.55 细节优化（不升版本号）：编辑/抽背态视口高度同步 + 禁止窗口级上下滚动
+     只锁 window 外层滚动，内部 #editorContent / #reviewContent 正常独立滚动。
+     ====================================================================== */
+  (function initLayoutLock155() {
+    var ticking = false;
+    function isLockedScope() {
+      var cls = document.body && document.body.classList;
+      return !!(cls && (cls.contains('m-editor-open') || cls.contains('v154-review-session')));
+    }
+    function syncVvh() {
+      ticking = false;
+      try {
+        /* 非键盘态用 innerHeight（不含橡皮筋抖动）；键盘态 mobile.js 会写 --m-vvh */
+        var isKb = document.body && document.body.classList.contains('m-kb-open');
+        if (!isKb) {
+          var vh = window.innerHeight || (document.documentElement && document.documentElement.clientHeight) || 0;
+          if (vh > 0) document.documentElement.style.setProperty('--yb155-vvh', Math.round(vh) + 'px');
+        }
+        if (isLockedScope() && (window.scrollY || window.pageYOffset || document.documentElement.scrollTop)) {
+          window.scrollTo(0, 0);
+          if (document.body && document.body.scrollTop) document.body.scrollTop = 0;
+          if (document.documentElement && document.documentElement.scrollTop) document.documentElement.scrollTop = 0;
+        }
+      } catch (e) {}
+    }
+    function scheduleSync() {
+      if (ticking) return;
+      ticking = true;
+      try { window.requestAnimationFrame(syncVvh); } catch (e) { window.setTimeout(syncVvh, 16); }
+    }
+    window.addEventListener('scroll', scheduleSync, { passive: true, capture: true });
+    window.addEventListener('resize', scheduleSync, { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', scheduleSync, { passive: true });
+      window.visualViewport.addEventListener('scroll', scheduleSync, { passive: true });
+    }
+    /* 类切换或节点重绘后校准一次（MutationObserver 仅监听 body class，开销极小） */
+    try {
+      new MutationObserver(scheduleSync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    } catch (e) {}
+    window.__ybLayoutLock155 = { sync: scheduleSync, isLocked: isLockedScope };
+    scheduleSync();
+  })();
+
   window.__ybHook155 = { version: '1.55', imgKeyboardGuard: true };
 })();

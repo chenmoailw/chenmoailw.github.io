@@ -217,11 +217,22 @@
       mb.innerHTML = '<span class="v154-mode-dot"></span><span>' + (reviewMode154 === 'fast' ? '快速' : '普通') + '</span>';
       mb.setAttribute('aria-label', '切换抽背模式，当前为' + (reviewMode154 === 'fast' ? '快速抽背' : '普通抽背'));
     }
+    /* 1.55 细节精修（版本号保持 1.55）：上下题切换键原位替换「检查全部 / 结束本知识点」，
+       放进卡片底部固定操作区 #reviewActions 内（配合 theme155.css 静态布局），不再 fixed 悬浮压按钮。 */
+    var acts = document.getElementById('reviewActions');
     if (!bar) {
       bar = document.createElement('div');
       bar.id = 'v154ReviewBar';
       bar.className = 'v154-review-bar';
-      document.body.appendChild(bar);
+    }
+    if (acts && bar.parentElement !== acts) {
+      try { acts.appendChild(bar); } catch (e) {}
+    } else if (!acts && bar.parentElement !== document.body) {
+      try { document.body.appendChild(bar); } catch (e) {}
+    }
+    if (acts) {
+      acts.hidden = false;
+      try { acts.removeAttribute('hidden'); } catch (e) {}
     }
     var idx = reviewSession.index || 0;
     bar.hidden = false;
@@ -232,17 +243,8 @@
       '<button type="button" class="v154-rb-btn v154-rb-next" data-v154-action="next-unit-154" aria-label="下一题">下一题' +
         '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>';
 
-    /* 让条紧贴底部导航上方，不遮挡题卡内容 */
-    var navEl = document.querySelector('.main-nav');
-    var offset = 18;
-    try {
-      if (navEl && getComputedStyle(navEl).display !== 'none' && !navEl.hidden) {
-        var r = navEl.getBoundingClientRect();
-        offset = Math.max(10, (window.innerHeight - r.top) + 10);
-      }
-    } catch (e) {}
-    bar.style.bottom = 'calc(' + Math.round(offset) + 'px + env(safe-area-inset-bottom, 0px))';
-    document.documentElement.style.setProperty('--v154-rb-space', Math.round(offset + 52) + 'px');
+    bar.style.bottom = 'auto';
+    document.documentElement.style.setProperty('--v154-rb-space', '0px');
   }
 
   function goPrevReview154() {
