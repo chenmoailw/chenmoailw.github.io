@@ -1,0 +1,257 @@
+diff --git a/mobile-src/src/mobile.js b/mobile-src/src/mobile.js
+index ea9c9de..e98c972 100644
+--- a/mobile-src/src/mobile.js
++++ b/mobile-src/src/mobile.js
+@@ -431,66 +431,154 @@
+      pop ：旧页快照向右 42px 滑出并淡出；上级页从左侧 -24px 归位并淡入（340ms）；
+      不再抓取新页整页封面、不再整页压暗，透明容器直接可见自身底色。 */
+-  function animateParallaxPair(mode, snap, liveEl, duration, done) {
+-    if (!snap || !snap.clone || !liveEl) { if (done) done(); return; }
+-    pageAnimating = true;
+-    document.body.classList.add('m-page-animating');
+-    var dur = duration || PAGE_DUR;
+-    var clone = snap.clone;
++  /* 1.55：对标参考视频的整屏视差推入/返回（双快照同舞台 + 真身暂隐 + 不透明底衬，纯 GPU transform/opacity） */
++  var activePageCleanup = null;
++
++  function pageUnderColor() {
++    try {
++      var c = window.getComputedStyle(document.body).backgroundColor;
++      if (c && c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return c;
++      var sc = window.getComputedStyle(document.documentElement).getPropertyValue('--surface').trim();
++      if (sc) return sc;
++    } catch (e) {}
++    return '#f6f4ef';
++  }
++
++  function prepareStageLayer(snap) {
+     var layer = snap.layer;
+-    var isPush = mode === 'push';
+-    var cleaned = false;
+-    var cleanup = function () {
+-      if (cleaned) return;
+-      cleaned = true;
+-      try { snap.layer.remove(); } catch (e) {}
+-      try { liveEl.style.transform = ''; liveEl.style.opacity = ''; liveEl.style.willChange = ''; liveEl.style.transition = ''; } catch (e) {}
+-      try { liveEl.classList.remove('m147-in'); } catch (e) {}
+-      try { clone.style.transform = ''; clone.style.opacity = ''; } catch (e) {}
+-      pageAnimating = false;
+-      document.body.classList.remove('m-page-animating');
+-      if (done) { try { done(); } catch (e) {} }
+-    };
+-    if (typeof liveEl.animate !== 'function') { window.setTimeout(cleanup, 0); return; }
++    layer.style.cssText = 'position:fixed!important;left:0!important;top:0!important;right:0!important;bottom:0!important;' +
++      'width:auto!important;height:auto!important;margin:0!important;padding:0!important;background:transparent!important;' +
++      'background-image:none!important;z-index:66!important;overflow:hidden!important;pointer-events:none!important;' +
++      'contain:layout style!important;border-radius:0!important;transform:none!important;';
+     layer.classList.remove('m146-cover-bg');
+-    layer.style.zIndex = '66';
+-    layer.style.pointerEvents = 'none';
+-    clone.style.transform = 'translate3d(0,0,0)';
+-    clone.style.opacity = '1';
+-    liveEl.style.transition = 'none';
+-    liveEl.style.willChange = 'transform, opacity';
+-    liveEl.style.transform = isPush ? 'translate3d(46px,0,0)' : 'translate3d(-24px,0,0)';
+-    liveEl.style.opacity = '0';
+-    if (isPush) liveEl.classList.add('m147-in');
+-    void liveEl.offsetWidth;
+-    var aLive = liveEl.animate(isPush ? [
+-      { transform: 'translate3d(46px,0,0)', opacity: 0 },
+-      { transform: 'translate3d(0,0,0)', opacity: 1 }
+-    ] : [
+-      { transform: 'translate3d(-24px,0,0)', opacity: 0 },
+-      { transform: 'translate3d(0,0,0)', opacity: 1 }
+-    ], { duration: dur, easing: PAGE_EASE, fill: 'both' });
+-    var aSnap = clone.animate(isPush ? [
+-      { transform: 'translate3d(0,0,0)', opacity: 1 },
+-      { transform: 'translate3d(-28px,0,0)', opacity: 0 }
+-    ] : [
+-      { transform: 'translate3d(0,0,0)', opacity: 1 },
+-      { transform: 'translate3d(42px,0,0)', opacity: 0 }
+-    ], { duration: Math.max(200, dur - 30), easing: PAGE_EASE, fill: 'both' });
+-    var finished = false;
+-    var pending = 2;
++    if (layer.parentNode !== document.body) document.body.appendChild(layer);
++    return layer;
++  }
++
++  function wrapStageCard(layer, innerEl, rect, zIndex, underColor, withShadow, placeholderClone) {
++    var target = innerEl;
++    if (placeholderClone) {
++      target = placeholderClone.cloneNode(true);
++      syncCloneState(placeholderClone, target);
++    }
++    var card = document.createElement('div');
++    card.className = 'yb155-page-card';
++    card.style.cssText = 'position:fixed;left:' + Math.round(rect.left) + 'px;top:' + Math.round(rect.top) +
++      'px;width:' + Math.round(rect.width) + 'px;height:' + Math.round(rect.height) +
++      'px;margin:0;padding:0;overflow:hidden;box-sizing:border-box;pointer-events:none;z-index:' + zIndex +
++      ';background:' + underColor + ';will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden;' +
++      (withShadow ? 'box-shadow:-18px 0 40px rgba(10,20,18,0.14);' : '');
++    target.style.position = 'absolute';
++    target.style.left = '0';
++    target.style.top = '0';
++    target.style.width = '100%';
++    target.style.height = '100%';
++    target.style.maxHeight = 'none';
++    target.style.margin = '0';
++    target.style.transform = 'none';
++    target.style.opacity = '1';
++    target.style.boxShadow = 'none';
++    target.style.pointerEvents = 'none';
++    card.appendChild(target);
++    var dim = document.createElement('div');
++    dim.className = 'yb155-dim';
++    dim.style.cssText = 'position:absolute;left:0;top:0;right:0;bottom:0;background:#0b1512;opacity:0;pointer-events:none;';
++    card.appendChild(dim);
++    layer.appendChild(card);
++    return { card: card, dim: dim, rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height } };
++  }
++
++  function animateParallaxPair(mode, snap, liveEl, dur, done) {
++    if (activePageCleanup) { try { activePageCleanup(); } catch (e) {} activePageCleanup = null; }
++    if (!snap || !snap.layer) { if (done) done(); return; }
++    try { pageAnimating = true; } catch (e) {}
++    setPageAnimatingClass();
++    var D = dur || PAGE_DUR || 400;
++    var isPush = mode !== 'pop';
++    var W = vwWidth();
++    var under = pageUnderColor();
++    var layer = prepareStageLayer(snap);
++    layer.querySelectorAll(':scope > .yb155-page-card').forEach(function (n) { try { n.remove(); } catch (e) {} });
++    layer.querySelectorAll(':scope > .m-page-snap, :scope > .m145-page-dim').forEach(function (n) { try { n.remove(); } catch (e) {} });
++
++    var rectA = snap.rect || snap.clone.getBoundingClientRect();
++    /* 新页若已渲染（pushIntoFolder / popToFolder 等传入的是新路由后的 liveEl）直接克隆；手势等场景传什么克隆什么 */
++    var newClone = liveEl ? liveEl.cloneNode(true) : document.createElement('div');
++    if (liveEl) syncCloneState(liveEl, newClone);
++    var rectB = liveEl ? liveEl.getBoundingClientRect() : rectA;
++    if (!rectB || rectB.width < 20) rectB = rectA;
++
++    var oldCardWrap, newCardWrap;
++    if (isPush) {
++      /* push：旧页在下层左移 28% 视差并压暗；新页在上层从屏幕右缘整页推入 */
++      oldCardWrap = wrapStageCard(layer, snap.clone, rectA, 1, under, false, null);
++      newCardWrap = wrapStageCard(layer, null, rectB, 2, under, true, liveEl || snap.clone);
++    } else {
++      /* pop：当前页（要离开）在上层向右滑出；上级页（新克隆）在下层从 -28% 回位并由暗转亮 */
++      newCardWrap = wrapStageCard(layer, null, rectB, 1, under, false, liveEl || snap.clone);
++      oldCardWrap = wrapStageCard(layer, snap.clone, rectA, 2, under, true, null);
++    }
++
++    var prevVis = liveEl ? liveEl.style.visibility : '';
++    if (liveEl) liveEl.style.visibility = 'hidden';
++
++    var cleanFinished = false;
++    var anims = [];
+     var timer = 0;
+-    var end = function () {
+-      if (finished) return;
+-      finished = true;
++    var cleanup = function (immediate) {
++      if (cleanFinished) return;
++      cleanFinished = true;
+       window.clearTimeout(timer);
+-      try { aLive.cancel(); } catch (e) {}
+-      try { aSnap.cancel(); } catch (e) {}
+-      cleanup();
++      for (var i = 0; i < anims.length; i++) { try { anims[i].cancel(); } catch (e) {} }
++      if (liveEl) liveEl.style.visibility = prevVis;
++      try { layer.remove(); } catch (e) {}
++      pageAnimating = false;
++      try { document.body.classList.remove('m-page-animating'); } catch (e) {}
++      activePageCleanup = null;
++      if (!immediate && done) { try { done(); } catch (e) {} }
+     };
+-    aLive.onfinish = function () { if (--pending <= 0) end(); };
+-    aSnap.onfinish = function () { if (--pending <= 0) end(); };
+-    aLive.oncancel = function () {};
+-    aSnap.oncancel = function () {};
+-    timer = window.setTimeout(end, dur + 160);
++    activePageCleanup = function () { cleanup(true); if (done) { try { done(); } catch (e) {} } };
++
++    var reduced = false;
++    try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
++    if (reduced || typeof oldCardWrap.card.animate !== 'function') {
++      cleanup(false);
++      return;
++    }
++
++    var enterFromX = Math.max(1, W - rectB.left);
++    var exitToX = Math.max(1, W - rectA.left + 16);
++    /* 注：1.47 旧 m147-in 内部阶梯淡入已停用，改由本层整页视差推入接管，避免多层动画叠加卡顿 */
++    if (isPush) {
++      anims.push(oldCardWrap.card.animate([
++        { transform: 'translate3d(0px,0,0)' },
++        { transform: 'translate3d(' + Math.round(-0.28 * W) + 'px,0,0)' }
++      ], { duration: D, easing: PAGE_EASE, fill: 'both' }));
++      anims.push(newCardWrap.card.animate([
++        { transform: 'translate3d(' + Math.round(enterFromX) + 'px,0,0)' },
++        { transform: 'translate3d(0px,0,0)' }
++      ], { duration: D, easing: PAGE_EASE, fill: 'both' }));
++      anims.push(oldCardWrap.dim.animate([
++        { opacity: 0 }, { opacity: 0.24 }
++      ], { duration: D, easing: PAGE_EASE, fill: 'both' }));
++    } else {
++      anims.push(oldCardWrap.card.animate([
++        { transform: 'translate3d(0px,0,0)' },
++        { transform: 'translate3d(' + Math.round(exitToX) + 'px,0,0)' }
++      ], { duration: D, easing: PAGE_EASE, fill: 'both' }));
++      anims.push(newCardWrap.card.animate([
++        { transform: 'translate3d(' + Math.round(-0.28 * W) + 'px,0,0)' },
++        { transform: 'translate3d(0px,0,0)' }
++      ], { duration: D, easing: PAGE_EASE, fill: 'both' }));
++      anims.push(newCardWrap.dim.animate([
++        { opacity: 0.24 }, { opacity: 0 }
++      ], { duration: D, easing: PAGE_EASE, fill: 'both' }));
++    }
++
++    var left = anims.length;
++    var onOneDone = function () { left -= 1; if (left <= 0) cleanup(false); };
++    anims.forEach(function (a) {
++      a.onfinish = function () { onOneDone(); };
++    });
++    timer = window.setTimeout(function () { cleanup(false); }, D + 140);
+   }
+ 
+diff --git a/mobile-src/src/mobile.js b/mobile-src/src/mobile.js
+index ea9c9de..e98c972 100644
+--- a/mobile-src/src/mobile.js
++++ b/mobile-src/src/mobile.js
+@@ -735,11 +823,19 @@
+       var boundary = Math.max(0, Math.min(w, t.clientX));
+       sw.boundary = boundary;
+-      /* 1.47：子层快照跟手右移；上级层 -24px→0 归位、由 0.35→1 浮现（不再压暗） */
+-      var progMove = Math.max(0, Math.min(1, boundary / Math.max(1, w)));
+-      sw.prep.snap.clone.style.transform = 'translate3d(' + boundary + 'px,0,0)';
++      /* 1.55：当前页快照跟手右移，上级页恒不透明从 -28% 视差归位，压暗层同步减淡 */
++      var moveX = Math.max(0, boundary - 18);
++      var w2 = sw.prep.w || vwWidth();
++      var progMove = Math.max(0, Math.min(1, moveX / Math.max(1, w2)));
++      sw.prep.lastMoveX = moveX;
++      if (sw.prep.topWrap) {
++        sw.prep.topWrap.card.style.transform = 'translate3d(' + moveX + 'px,0,0)';
++      } else {
++        sw.prep.snap.clone.style.transform = 'translate3d(' + moveX + 'px,0,0)';
++      }
+       if (sw.prep.liveEl) {
+-        sw.prep.liveEl.style.transform = 'translate3d(' + (-24 + 24 * progMove) + 'px,0,0)';
+-        sw.prep.liveEl.style.opacity = String(0.35 + 0.65 * progMove);
++        sw.prep.liveEl.style.transform = 'translate3d(' + Math.round(-0.28 * w2 * (1 - progMove)) + 'px,0,0)';
++        sw.prep.liveEl.style.opacity = '1';
+       }
++      if (sw.prep.dim) sw.prep.dim.style.opacity = String((0.24 * (1 - progMove)).toFixed(3));
+     }, { capture: true, passive: false });
+ 
+diff --git a/mobile-src/src/mobile.js b/mobile-src/src/mobile.js
+index ea9c9de..e98c972 100644
+--- a/mobile-src/src/mobile.js
++++ b/mobile-src/src/mobile.js
+@@ -747,6 +843,5 @@
+       var sw = edgeSwipe;
+       edgeSwipe = null;
+-      if (!sw) return;
+-      if (!sw.started || !sw.prep) return;
++      if (!sw || !sw.started || !sw.prep) return;
+       var prep = sw.prep;
+       var w = prep.w || vwWidth();
