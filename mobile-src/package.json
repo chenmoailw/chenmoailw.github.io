@@ -1,6 +1,6 @@
 {
   "name": "yibei-mobile",
-  "version": "1.56.0",
+  "version": "1.57.0",
   "private": true,
   "description": "医背 1.56 移动端：iPhone 17 视觉/转场/果冻惯性/帧率调节/抽背宽卡可达/挖空滑动手势/备忘录语音播放全面修复。",
   "scripts": {

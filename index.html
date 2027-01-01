@@ -2,74 +2,85 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="yb-web-build" content="210">
-<meta name="yb-min-shell-build" content="210">
+<meta name="yb-web-build" content="211">
+<meta name="yb-min-shell-build" content="211">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="医背 1.56 移动端 — 面向医学生的知识点备忘录、归纳夹、挖空、翻面、涂鸦板与抽背工具">
+<meta name="description" content="医背 1.57 移动端 — 面向医学生的知识点备忘录、归纳夹、挖空、翻面、涂鸦板与抽背工具">
 <!-- ============================================================
      AI_WORK_BRIEF ·  AI 修改前必读（用户不可见，勿删）
      每次改版先读本段，再读实际代码；改完同步更新版本与记录。
      ============================================================ -->
-<script type="text/plain" id="ai-work-brief" data-version="1.56" data-updated="2026-12-31" data-ai-only="true">
-医背 · AI 工作必读（基线 1.56 · PWA + iOS WebView / WKWebView）
-读取：#ai-work-brief 的 textContent（无 __YIBEI_AI_BRIEF__）；源：mobile-src/build/transform.js 的 BRIEF_SECTION。本文件与交付的外置《AI必读》txt 同源，改动时两处同步更新。
+<script type="text/plain" id="ai-work-brief" data-version="1.57" data-updated="2027-01-01" data-ai-only="true">
+医背 · AI 工作必读（基线 1.57 · PWA + iOS WKWebView）
 
-【目录】R1–R2 协作与发布纪律 ｜ M01–M10 模块速查 ｜ B1–B4 原生桥与热更 ｜ D1–D4 存储/键/主题 ｜ 版本沿革（1.56 → 1.51）
+【目录】R1–R2 纪律｜M01 基线｜M02 存储/媒体｜M03 抽背图片｜M04 备忘主体｜M05 语音/选取｜M06 档案入口｜M07 果冻/转场/返回｜M08 悬浮/命中｜M09 灵动岛｜M10 启动｜M11 体重药/剂量尺｜M12 光标/键盘｜B1–B4 原生桥/权限/热更/后台｜D1–D4 数据/调试/主题/键｜沿革。→ 为跨模块关联定位，改前先读指向段。
 
-【R1】需求澄清与协作规则
-1. 动手前先理解需求：复述目标与边界，指出歧义点与潜在风险；若是多项视觉/交互验收反馈，逐条对照确认现象（可先读源码与录屏定位根因）。
-2. 给出 2–4 个可选方案，写明每个方案的体验效果、代价与推荐项，交用户选定；只有用户明确选定（或明确授权你拍板）后才进入自主执行实施。若澄清问题暂未获回复，必须先向用户明确公告你准备采用的方案要点，得到认可或按已公告方案推进，不可悄悄替用户做关键取舍。
-3. 大改版（改布局、转场、导航动效、弹窗或核心交互）完成后，必须出与真机比例一致的完整真实 UI 截图（iPhone 17 用 402×874 CSS px、DPR 3，并注入安全区上 62 / 下 34 做双组对照），逐条对照验收项自查后再交付。
-4. 涉及数据删除、覆盖安装、清库、重置排期等高风险操作，必须先说明影响并取得确认；不得为了“跑通测试”删掉用户本机笔记、录音或复习记录。
+【R1】修改纪律：先理解需求并读对应模块源码；交互有多种取舍时列可选方案，用户选定后自主执行，已明确授权则直接推进。只改相关层；Bug 先实测坐标/DOM/计算样式复现根因，不扩需求。权威源在 mobile-src/src 与 build，禁只改生成的 index.html。构建 node build/transform.js，自检 node build/verify.js，并跑浏览器行为测试（模拟键盘须改 visualViewport 动态 height 并派发 resize，innerHeight 不自动缩）。base-1.33.html 仅用于 base 变换；优先新增 hook/theme。
 
-【R2】版本递增、IPA 交付与本机数据保护
-1. 每次正式业务版本更新号固定 +0.01（例如 1.55 → 1.56），同步：index 标题/VERSION/version-pill/SETTINGS/APP_VERSION、meta yb-web-build 与 yb-min-shell-build、hook152 的 V152、package.json（1.56.0）、manifest.json、sw.js 的 CACHE；iOS 壳 Info/project.yml 的 MARKETING_VERSION 与 CURRENT_PROJECT_VERSION 同步递增。每次必须升 build，否则 WKWebView 缓存与 LocalSchemeHandler 可能继续用旧包。
-2. IPA 升级一律用同一 Apple ID 覆盖安装；严禁删除手机里的应用数据（先卸载会清空 IndexedDB、本机备忘录与 FSRS 复习进度，用户数据不可恢复）。
-3. IPA 本地数据备份轮换：原生桥写新本地备份前先确认新备份落盘成功，再删上一份备份（绝不可在新备份落盘前先删除上一份备份（旧错误口诀即“先删除上一份备份”，已废止），顺序绝不能反；轮换是滚动保留最新可用份，不是把备份全删光）。
-4. 交付清单：可安装 IPA（及未签名包/构建产物说明）、更新后的本《AI必读》外置 txt、真实 UI 截图、变更摘要与测试结论。若当前环境无法直接操作用户 Windows 电脑上的 Sideloadly，如实说明并给出用同一 Apple ID 覆盖安装步骤，安装后提醒打开 App 完成一次备份轮换。
+【R2】版本与发布：正式版固定 +0.01，同步标题/APP_VERSION/yb-web-build/yb-min-shell-build、hook152 V152、package/manifest/sw、iOS MARKETING_VERSION/CURRENT_PROJECT_VERSION/__ybNativeShell。Web 远端 main 的 deploy.yml 从 mobile-src 构建并回写根目录产物供 Pages，改版本须同步升其门禁。先确认线上 Pages 为新版本，再 push iOS 触发 macos-15（勿用 macos-15-intel）。IPA 用同一 Apple ID 覆盖（Sideloadly 在真实桌面 Session 1），严禁删除手机里的应用数据。IPA 本地数据备份轮换须先确认新备份落盘；不得在新备份成功前先删除上一份备份。WKWebView 不用 import/export，不暂停后台驻留 JS，不设短 pageLoadTimeout。
 
-【M01】知识库三级归纳夹：最多三级（MAX_INDENT_LEVEL=2），排序/增删/移入移出在 base 与 mobile.js；三级夹角标右上小圆牌由 theme151/hook151 处理。
-【M02】知识点图标与未设题红字：hook152.js 提供 5 种自选图标（胶囊/书/脑/单/电脑，ICON_KEYS），编辑页标题旁入口打开 v152IconSheet；早期 24 枚随机徽章已删勿恢复。未设题标题红色（#c23a2b / #ff8f7d 昼夜两套）。
-【M03】抽背、模式与 FSRS：
-- FSRS 评分与排期在 hook148（__m148ScheduleAfterReview / __m148ScoreAttempt / __m148FSRS）；结算卡片（错误/全对旧大结算）已按现契约精简（#unitResult 隐藏）。
-- 普通抽背 / 快速抽背切换、翻面对话框规则、上一题/下一题原位替换（替换检查全部/结束本知识点）在 hook154.js：renderReviewBar154 / goPrevReview154 / goNextReview154 / advanceAfterCurrent154。普通模式按既有判分流程走，快速模式手动点下一题才推进（无自动连跳特效），复习过的知识点回看保持只读规则。
-- 1.56 布局：抽背会话中外层页面允许上下滚动，.session-shell 与 .recall-card 强制宽 100%（根因：纵向 flex 容器内 margin:0 auto 触发 shrink-to-fit 把短标题卡缩窄到 ~272px）；#reviewContent 不再单独内滚，整页自然滚动；#v154ReviewBar 改为 position:fixed 固定在底部导航上方常显（bottom = safe-b + 84px，左右 12px 与卡片对齐，按钮高 46px），样式集中在 theme156.css（specificity 高于 theme155）。fitReviewCard（mobile.js）在 v154-review-session 下不再写 --m-card-max；hook155.js 的 isLockedScope 只对 m-editor-open（编辑器）锁外层 window 滚动，绝不锁 v154-review-session。切题后回到顶部 window.scrollTo instant。
-【M04】我的信息、会员与到期清单：我的信息二级页（头像/昵称/签名/账号/等级/六档会员）在 hook152（键 yibei_v152_guest_profile，函数 levelParts152）；我的页到期清单只显示 3 条 + 「查看更多」弹窗 v152DueModalRoot（全部到期知识点）。
-【M05】备忘录与语音（重点防踩坑）：
-- 数据键 yibei_v2_memo_v1；统一经 window.__v148MemoApi154（get() 返回含 notes 的备忘录容器 m；save(true) 落盘）。媒体 Blob 存 IndexedDB（__ybMedia154.putImageBlob/getBlob），笔记里存 audios 数组（元素含 id、mediaId、duration、text）。
-- 1.56 血泪根因：activeNoteForVoice154() 返回的是“单条笔记对象 n”（含 n.audios），不是 m！旧版在播放/转写/删除按钮里写 (m.notes||[]).forEach 导致循环空数组、audioItem 恒为 null、三个按钮全部静默无响应。现在由 findAudioOwner154(chipId) 在当前笔记及全部笔记兜底查找，找不到也会明确提示绝不静默。
-- 事件与列表：语音条与录音/听写按钮走 document 捕获阶段 click（第三参 true）委托，e.preventDefault + stopPropagation 后直达 handleVoiceChipAction154 / handleVoiceTopAction154，避开备忘录编辑区冒泡拦截；renderVoiceList154 用原地增量 reconcile（不整棵 innerHTML 重写），点击过程中不替换按钮节点。
-- 播放：新壳支持原生播放（window.__ybNativeShell.audioActions 含 play 且 yibeiAudio 桥可用）时发 {action:'play', chipId, dataUrl} 给原生 AVAudioPlayer（AVAudioSession 切 .playback），回调 __ybNativeAudioEvent 的 audioPlay / audioStop；播放失败自动降级到常驻共享 <audio>（playsinline，复用同一元素提高 iOS 解锁率）；再点同一播放键暂停（发 stopPlay 或 pause）。旧壳不支持原生 play 时直接用常驻 <audio> blob: URL 播放（CSP 允许 media-src blob:）。删除按钮同时停止该条播放并保存列表。录音先停播放（原生侧同样先停 player 再开麦）。
-- 转写：yibeiSpeech {action:'transcribeAudio', mediaId, dataUrl} → 原生回调 __ybNativeSpeechEvent({event:'transcribe', ok, text, mediaId}) → 正文末尾插入识别文字（不强行 focus 弹键盘）并写对应 aa.text 更新语音条副标题。
-【M06】14 天图表与待办提醒：14 天数字与柱高滚动修复在 hook152（restartTicker152 / data-v152-clone）；待办提醒键 yibei_v149_todo_reminders_v1，设置页开关 m145-notify-switch。
-【M07】底部果冻导航、上下级转场与帧率（1.56 核心，勿回退）：
-- 果冻物理在 hook144.js（不是旧文档误写的 hook150）。对外测试/控制接口 window.__ybNavJelly156（version/getFps/setFps/getState），内部状态 __m144Nav（L/R/vL/vR/stretchCur/baseW/baseTop/raf/targetKey 等字段保留兼容 hook145 长按拖拽，targetKey='__m145drag__' 时主循环退出让拖拽 loop 独占渲染）。
-- 运动规则：位移用“45% easeOutCubic + 55% quintic”单调无过冲曲线，距离越远时长在 0.185–0.34s 内增加、峰值速度显著更高（按距离产生不同速度）；快速折返反向时进入 brake 阶段做线性减速到速度精确为 0 的惯性滑停（停点距刹车点约十几至四十几像素），刹车到停止那一刻才从停点测量到最新目标的距离并进入纯 quintic（起步加速度从 0 连续）move 阶段；刹车中再点新键只更新最终目标不打断减速。全程单 rAF（S.raf 非 0 不重复 start），静止后 S.raf=0 完全停止（不会越用越卡）；__m144NavSync(false)/Resync 在移动途中绝不 SnapTo 瞬移打断，只更新几何基准；移除旧版 kickUntil 78ms 假冲出逻辑。
-- 帧率：hook156.js 在设置页顶部挂载 #ybJellyFpsCard（两枚 radio 按钮 data-yb-jelly-fps="60"/"120"，仅 60 与 120 可选、无关闭项，默认 120，存 localStorage yibei_nav_jelly_fps_v1——纯界面偏好非业务数据）。renderSettings 只有 hook156 这一层新增包装（__ybRenderSettingsWrapDepth156=1）。iOS Info.plist 已加 CADisableMinimumFrameDurationOnPhone=true 解锁 ProMotion 120Hz。
-- 上下级/编辑进出/我的↔设置转场：mobile.js 的 runLiveSlide156，只对 live 容器（#view-library / #view-settings / #view-profile）做 transform:translate3d 位移动画（fill:'none'，播完无内联残留），绝不生成 .m-page-layer 快照、不隐藏真身、不碰 opacity（不会由无变有/闪白）、不改 #mFloatAdd（悬浮加号始终稳定留在原位且全程可点，z-index 62 上方再无任何快照层，theme156 也强制 .m-page-layer display:none）。不再有 pageAnimating 拦截、不再有 300ms pointer-events:none 锁（theme156 强制解除 m-page-animating/m-page-swiping 禁点），WAAPI 可随时 cancel 并从当前 getComputedStyle transform 位置接续，快速来回点不丢返回。pushIntoEditor 签名是 (action, focusTitle)（action 为函数，内部调 h.createUnit()/h.selectUnit(id)），不要改成别的参数；popToFolder 负责 commitCurrentUnit、suppressEditor=true、sync()、清草稿。
-- 严禁二次包装 switchView：只有 hook154 的一层包装（window.__ybSwitchViewWrapDepth154 必须为 1）。所有 .view / .m147-in 入场淡入上浮动画已在 theme156.css 关闭（切 tab 无由无变有）；底栏切 tab 保持原生即时切换 + 果冻胶囊运动，tab 切换不加整页淡入。
-【M08】编辑器与图片：挖空/翻面 chip 触摸在 mobile.js setupChipBubble——touchstart 为 passive 且绝不 preventDefault（否则系统直接取消滚动手势），位移 >8px 标记滑动并关气泡、touchend 不干预保留原生上下滚动，纯轻点才 preventDefault 并 openChipBubble；chip CSS touch-action:pan-y（theme156）。插图下一行回车与图片规范化在 hook149/hook155，点图不弹键盘/禁键盘删图在 hook155（wouldDeleteImage / insertImageBlockNoFocus155 / __ybHook155），图片选中悬浮组在 hook154（showImgBar154）。
-【M09】灵动岛、通知与键：1.54 方案中的灵动岛 T-5 过滤（到点前 5 分钟才显示临近到期待办，函数 dueTodoItems / pendingTodoItems152 与 liveOnly 桥标记）、离开窗口即关闭测试通知保留；桥名 yibeiLiveActivity / yibeiTodoNotify / yibeiNotify / yibeiOpenSettings 由 WebViewController 分发。知识点图标、未设题红字见 M02。
-【M10】启动与壳标识：storage154.js 在 </head> 前注入（idb 增量存储 yibei_main_154、媒体库令牌 yibei-media:），主 IIFE 末尾 __runBoot154 等 __ybStorage154.bootstrap() 完成后才 boot() 并写 APP_VER（现 1.56）；window.__ybNativeShell = {ver, build, bridges, audioActions} 在原生 atDocumentStart 注入。
+【M01】基线：base-1.33.html 主 IIFE 含 state/switchView/boot/renderStats/renderEditor/buildReviewContent/openFlipDialog/sanitizeHtml。hook157 由 transform.js 注入在 boot() 前、与之同词法作用域（可直接包装变量）；hook144–156 是独立 IIFE，外部只能用 window 导出。mobile.js 管 #mSelConfirm（仅 selMode.kind=cloze/flip 且选区非空时约 240ms 后显示）与布局锁。→ M03 抽背；M07 转场；M12 键盘。
 
-【B1】iOS 原生文件：Yibei/WebViewController.swift（WKWebView 配置、contentInsetAdjustmentBehavior=.never、桥注册分发、__ybNativeShell 注入）、MediaVoiceBridge154.swift（AudioBridge154 含录音+1.56 新增 AVAudioPlayer 播放、Speech/相机/存储媒体处理）、StorageBridge154.swift（IndexedDB 原生后备/备份轮换）、LocalSchemeHandler.swift（yibei://app 本地优先与热更比较）。
-【B2】原生回调总线：录音/播放回调 window.__ybNativeAudioEvent（recordStart / recordStop / audioPlay / audioStop），听写/转写回调 window.__ybNativeSpeechEvent（dictationStart / partial / dictationStop / transcribe（带 mediaId）/ speechAuth），原生侧 emit 在主线程执行，录音前 setCategory(.playAndRecord, defaultToSpeaker)，播放设 .playback 并激活会话。
-【B3】热更新防回退与旧壳保护：线上 Pages 网页由 LocalSchemeHandler 比较 yb-web-build 与原生 bundle build；yb-min-shell-build 设为 210，build<210 的旧壳不会强拉 1.56 网页（旧壳继续用其打包的兼容页，避免缺原生 audioActions play 等功能）。禁止恢复 PHPicker 强转 runOpenPanelWith 等已禁写法。
-【B4】权限与安全：麦克风/语音识别被拒时走 promptPermissionSettings155 引导去系统设置；权限申请由原生 requestMediaCapturePermissionFor 只放行 yibei://app 源；HTML 白名单清洗在 base sanitizeHtml 与 hook145 __m145Wrap。
+【M02】增量存储与媒体令牌：storage154.js 在 </head> 前注入；IndexedDB 主库 yibei_main_154（schema=3）+ 原生后备 YibeiStorageV154；localStorage 只兜底。图片 Blob 存 media 表，HTML 只写 yibei-media:<id>，经 __ybMedia154.urlForToken(token,'thumb'|'full') 换 blob（thumb≈440px、full 原图）。sanitizeHtml 对 yibei-media 留 data-media-id 但 src 换 1×1 透明 GIF，非 data:image 的 src（blob: 等）直接剥离。备份轮换见 R2；unit 新字段须过 hook152 normalizeUnit 白名单；禁全量写 localStorage。→ M03 抽背图不显示根因；M04 备忘；B2 媒体桥；D1 键。
 
-【D1】业务键与存储：主数据 yibei_main_154（__ybStorage154.save 增量入库），备忘录 yibei_v2_memo_v1，待办提醒 yibei_v149_todo_reminders_v1，访客资料 yibei_v152_guest_profile，外观 yibei_v147_style。备份导出用 __v154InlineForBackup 把媒体令牌还原 base64（__inlined154）。界面帧率偏好键 yibei_nav_jelly_fps_v1 不参与业务备份合并。
-【D2】测试与诊断句柄：__ybNavJelly156（果冻）、__ybV156（帧率卡挂载）、__yb142（navigateFolder/selectUnit/createUnit/switchView/activeFolderId/getFolder/commitCurrentUnit 等，无 parentOf/closeDrawer 方法）、__ybHook155、__ybMedia154、__v148MemoApi154、__ybSwitchViewWrapDepth154、__ybRenderSettingsWrapDepth156。
-【D3】主题：5 套配色 folio（静笺，6 强调色）/ qinglan（青岚）/ classic（经典）/ aurora（极光）/ paper（手账），各含 day / night；切主题键 yibei_v147_style = {theme, accent, mode}。新增强调色按钮/选中态文字颜色经 __ybFixContrast156 按实际背景亮度自动选白/深字，保证对比度。
-【D4】常用回归底线：MAX_INDENT_LEVEL=2、switchView 包装层数=1、录音前停播放、热更 min-shell-build 不降级、已删 24 随机徽章勿恢复。
+【M03】编辑器与抽背（含 1.57 图片链路）：FSRS 评分在 hook148（__m148ScheduleAfterReview/__m148ScoreAttempt/__m148FSRS）；图片悬浮组在 hook154/155，hook154 设 __yb154ImgCapture=true 关掉 hook151 的全局图片预览，却只接管 #editorContent img，故抽背图点击由 hook157 捕获监听 #flipDialogAnswer img 与 #reviewStage .review-flip-image：调 __ybV151.openImage(img,{editor:false}) 再用 urlForToken 把 #v151IvImg.src 升为 full 原图。普通/快速抽背与上下题在 hook154（快速仅手动下一题；普通保留动画/2 秒跳转）。编辑器仅 #editorContent 内滚、工具栏固定。
+- 1.57 抽背图：buildReviewContent 包装器从 unit.html 的 [data-flip-kind="image"] 提取令牌写回 .flip-wrap[data-flip-media-id] 与 .review-flip-image（缺 img 则补建），未翻面隐藏不泄露；renderReviewUnit 包装 + #reviewStage MutationObserver 水合。openFlipDialog 包装在 #flipDialogAnswer 按令牌生成原图节点（data-yb157-full-mid 防重复 innerHTML）并水合 fullUrl。行内用 thumb 省内存，弹窗/查看器用 full。
+- 查看器退出：hook151 在 #v151IvStage 调 setPointerCapture 使 click.target 变成 stage，按 e.target 判点图必失效；hook157 改在 pointerup 用释放坐标与 #v151IvImg 矩形相交且 elementFromPoint 非 button 时触发 #v151IvClose.click()；双指结束 viewerGesture157 记 500ms suppressUntil、位移 >10px（moved）豁免，防缩放误关与误触评分。→ 媒体根因 M02；指针捕获与穿透 M08。
 
-版本沿革：
-1.56 改了什么：① 移除归纳夹/进出编辑/抽背入口的整页克隆快照舞台（删除 makePanelSnapshot 等死函数），转场改 runLiveSlide156 纯 transform 可打断位移，关掉 .view/.m147-in 淡入上浮并解除 m-page-animating 禁点，#mFloatAdd 不再消失重现；② 编辑器 chip touchstart 不 preventDefault，挖空/翻面位置可上下滑动；③ 抽背恢复 100% 宽卡（修 margin:0 auto 收缩），放开 v154-review-session 外层滚动锁，上一题/下一题固定底栏上方常显可点；④ 修备忘录语音条播放/转写/删除全部无响应（activeNoteForVoice154 单笔记对象误当 m.notes 遍历 + 捕获阶段点击委托 + 原地 DOM reconcile + 原生 AVAudioPlayer 播放桥与共享 <audio> 降级）；⑤ 底部果冻重写为距离驱动速度 + 惯性刹车滑停再折返 + 单 rAF + 移动中不瞬移，设置新增仅 60/120 两档帧率调节器（默认 120）；⑥ 按 iPhone 17（402×874、安全区 62/34、连续曲率同心圆角）精修卡片/底栏/语音条/帧率卡圆角与尺寸，并做 5 主题×日夜对比度自适应。详见 M03/M05/M07。
-1.54 改了什么：普通抽背/快速抽背、上一题原位替换、强制图标门 v154IconGate、图片悬浮组、备忘录选取胶囊 v154MemoSelBar、IndexedDB 存储与媒体令牌库、原生相机/录音/语音识别桥、唯一 switchView 包装。1.54 方案：原生桥 yibeiAudio / yibeiSpeech / yibeiCamera 与 __ybNativeShell 标识契约沿用至今（1.56 在其上扩展了 audioActions play/stopPlay）。
-1.53 改了什么：知识点 5 种自选图标、未设题红字、我的信息二级页与等级会员、到期清单只显示 3 条 + 查看更多弹窗、14 天数字与柱高滚动修复。知识点图标相关历史命名见 M02。
-1.52 改了什么：到期待办灵动岛 T-5 规则、liveOnly 桥标记、访客档案键与退出登录保护（保留本机数据）。1.51 改了什么：三级上下级缩进上限、挖空与图片预览放大、图片查看层 v151-iv-backdrop 与本地通知排期基础。
+【M04】备忘录与待办：hook148 主体（#v2NoteMask/#v2NoteBody、note.audios、todoFilter 仅 unfinished/done，取消全部显示），业务键 yibei_v2_memo_v1，提醒键 yibei_v149_todo_reminders_v1。保存必须 __ybStorage154.saveMemo，禁直接全量写 yibei_v2_memo；语音列表原地 reconcile 防播放 DOM 替换。#v2NoteMask(.v2-mask,fixed inset:0) 由 updateNoteSheet157 把 top/height 对齐 visualViewport、sheet 限高 vp.height。→ M05 选取；M09 到期同源待办；M12 键盘避让。
+
+【M05】语音与备忘录选取键：语音在 hook154，原生播放 yibeiAudio{type:'play'/'stopPlay',base64,mime}，录音块 ≤256KB，浏览器识别 webkitSpeechRecognition（IPA 走原生桥）。activeNoteForVoice154 返回单条 note 非 memo 根。
+- 1.57 选取键（#v154MemoSelBar）竞争治理：hook154 在 click/keyup(10ms)/pointerup(25ms) 都会调 showMemoPickPill154 放光标上方；hook157 以捕获 keyup stopImmediatePropagation + input 时 __v154MemoBarHide() 阻断；单点延迟 32ms 判定（位移 >10px 视为滚动不弹），同位置（selectionStart 相同且 <1600ms）再点则隐藏清 lastPos，否则 positionMemoBar157 放光标下方。MutationObserver 监听 bar 的 style/hidden 即时纠偏。→ 坐标与避让 M12；穿透 M08。
+
+【M06】我的与复习档案：账号/备份/诊断在 hook152，访客档案键 yibei_v152_guest_profile；我的信息含会员与到期清单（3 条+查看更多），14 天滚动在 restartTicker152。renderStats 在 base，统计卡样式 theme152。1.57 hook157 包装 renderStats 并挂 __v154AfterView，在 #statsStage 顶部插入唯一 #yb157ToolsEntry，点击 openTools157 打开全屏 #yb157Tools（第一卡儿童体重计算、第二卡年龄／体重剂量尺）；离开 stats 自动 closeTools157。→ 公式与新页 M11。
+
+【M07】果冻导航、转场与返回键：hook156 的 __ybNavJelly156 单 rAF，60/120Hz 存 yibei_v156_jelly_fps。唯一 switchView 在 hook154，runLiveSlide156 纯 transform 可打断（禁整页快照克隆）。下钻 #unitList [data-folder-row]→pushIntoFolder、[data-unit-id]→pushIntoEditor；抽背锁导航，退出用 [data-action="exit-review"]。body.m-nav-back 显示 .m151-art-back：1.57 仅换色（日 #b85f49/夜 #e18a71），SVG path（M19.5 7l-9 9 9 9）与动画不动。→ M08 命中；theme157 只追加。
+
+【M08】悬浮按钮、层级与命中穿透：#mFloatAdd 在 hook153，日夜球在 hook150/theme150。查看器 #v151ImgViewer 层级最高（>6500），高于功能页、备忘录、选取条与确认键。教训：CSS pointer-events:none 会让真实手指点击穿透到其身下按钮（剂量尺静态圆点穿透误中线段）；不可点对象应 pointer-events:auto 并加标记在事件最前吞掉（见 M11）。同理 setPointerCapture 改变 click 目标（→ M03 查看器）。
+
+【M09】灵动岛与待办：Web 在 hook149/152（到点前 5 分钟提示）；原生 YibeiLiveWidget.swift、YibeiLiveAttributes.swift、LiveActivityController.swift。1.54 方案为 T-5 过滤：仅存在未完成待办且 now≥due−5min 显示，窗口至 due+30min；离开窗口即关闭并 endActivity。ContentState.todos=[text,done,dueAt]（秒）。1.57 原生：窗口仍 T−5 至到期后 30 分钟；now≥due 后锁屏/展开/紧凑感叹号/keylineTint/底条整体改红（YBWidgetStyle.alertRed/alertInk），到期前保持金黄/橙；去 fixedSize(horizontal:true) 改 minimumScaleFactor+截断，底条 maxHeight:76 并 .clipped() 防越界。改 Swift 须重编 IPA 覆盖安装，只发 Web 无效。→ 待办 M04；后台 B4；发布 R2。
+
+【M10】启动与标识：__runBoot154 等 __ybStorage154.bootstrap() 后 boot()；APP_VER=1.57、APP_VERSION='1.57'。__ybNativeShell 由 iOS atDocumentStart 注入 {ver:"1.57",build:211,bridges:[...]}；改壳版本只写真实存在的桥，不虚构桥能力。旧壳保护见 B3。
+
+【M11】医学功能区与剂量尺（hook157/theme157）：
+- 入口与页：#yb157ToolsEntry → #yb157Tools（#yb157ToolsMain 独立内滚，重绘前保存恢复 scrollTop）。动作 data-yb157-action（open-weight/open-scale/calc-weight/choose-drug/save-drug/scale-add/scale-remove/scale-pop-save 等）、data-yb157-close。
+- 儿童体重：#yb157DrugWeightDialog（嵌套 #yb157DrugDialog 选药弹窗，z3400>3300），单位切换 data-yb157-age-unit=month/year。公式：＜6 月=出生体重+月龄×0.7；7–12 月=6+月龄×0.25；1–6 岁=年龄×2+8；7–12 岁=(年龄×7−5)÷2。药物库字段 name/spec(mg，默认 250)/unit(包支瓶颗片)/low/high(mg/kg/日)/freq（每日次数）；每次剂量=体重×[low,high]÷freq，每次比例=每次剂量÷spec（例：每次 350mg、250mg/包 → 1.4 包/次），显示每日总量与「教学核对，不替代处方」。存独立键，重开可点选，不改主 state。
+- 剂量尺：#yb157ScaleStage，scaleStore157.age/weight 各自 points[{value,text}] + segments[text] + mode('point'|'segment')。点值严格递增（违例 toast157 不弹 alert）；点标签仅 `值+单位`（端点无范围符），线段标签 `值i–值i+1` 由 syncNodeLabelsDom157 原地更新相邻标签（不重建 input 保键盘焦点）。point 模式仅 [data-yb157-scale-point] 可点、segment 模式仅 [data-yb157-scale-segment] 可点；不可点者渲染为 span.is-static 带 data-yb157-scale-static="1" 且 pointer-events:auto，handleScaleClick157 最前吞掉。点值在 [data-yb157-node-value="i"] 改。
+- 轨道与提示窗：首尾各留 38px（left/width 用 calc(38px+calc(100% - 76px)*r)，track 禁 margin 叠 min-width:100% 否则末点出屏）；n>6 时 min-width=(n-1)*76px 由 .yb157-scale-scroll 内横滑。线段热区高 56px（.has-note 90px）使 tr.bottom 贴近标签底。#yb157ScalePopover（≤300 字）由 layoutScalePopover157 放线段下 tr.bottom+8 或上方 tr.top−popH−8，并滚 #yb157ToolsMain 使其落在 [vp.top+108, vp.bottom−12]；监听 visualViewport/window resize 与 focusin 多次补排防键盘晚弹遮挡。调试 __ybV157（calcWeight/calcDose/getScale/getDrugs 等）。→ 键盘避让 M12；键 D4；穿透 M08。
+
+【M12】光标与键盘几何（positionMemoBar157/keepMemoCaret157/applyEditorConfirm157）：可视底边=min(visualViewport.bottom−安全距, textarea.bottom−4)；光标坐标统一用 memoCaretPos157（镜像 div 测软换行）。
+- 普通输入 keepMemoCaret157：仅光标非选区且 caret.bottom+8>可见底边才按一行+溢出量滚 textarea；在键盘上方不动；选区态不干扰。
+- 选取键 positionMemoBar157：固定 caret.bottom+6，将越界则滚 textarea 并重测（光标按钮同上移，间距仍 ~6px），再 clamp。
+- #mSelConfirm applyEditorConfirm157：选区/触摸/键盘/visualViewport 变化后 rAF 调度，包装 __yb141UI.positionSelConfirm + MutationObserver(style/hidden/class) 拉回：rect.bottom+8+bh≤vp.bottom−10 放下方，否则放上方 rect.top−bh−8；theme157 强制深绿底 #1f6b53 白字（防米底浅黄字）。
+- updateModals157：.yb157-modal 设 box-sizing:border-box、top=vp.top、height=vp.height、padding 8px 12px，.yb157-dialog-card maxHeight=vp.height−16；须配 .yb157-dialog-body flex:1+min-height:0+overflow-y:auto，否则 min-height:auto 撑破 max-height 使按钮贴键盘。→ M03 确认键触发、M04 弹层、M05 竞争、M11 工具。
+
+【B1】iOS 文件：WebViewController（WKWebView/桥分发/__ybNativeShell）、MediaVoiceBridge154（录音/AVAudioPlayer/Speech/相机）、StorageBridge154（原生后备/备份）、LocalSchemeHandler（yibei://app 与热更 build 比较）。→ 原生岛 M09。
+
+【B2】权限与媒体：优先 WKScriptMessageHandler，浏览器回退 file/MediaRecorder/webkitSpeechRecognition。NSCameraUsageDescription、NSMicrophoneUsageDescription、NSSpeechRecognitionUsageDescription 必留；CSP 允许 blob: media-src。PHPicker 禁强转 runOpenPanelWith；拒权限给设置恢复入口。图片令牌 Blob 走 __ybMedia154（→ M02）。
+
+【B3】热更门禁：LocalSchemeHandler 比较 yb-web-build 与 bundle build；yb-min-shell-build=211，build<211 不强拉 1.57，旧壳继续内置兼容页。禁止只升网页版本忘记壳 build 或 __ybNativeShell。
+
+【B4】后台与性能：不以循环音视频/定位保活；灵动岛重开由 dueWindow 重算，通知与岛可关闭，不伪造倒计时。流畅性底线：hook157 无 setInterval，rAF 单次合并调度；MutationObserver 限定具体节点/属性，禁全树监听引起回流循环。
+
+【D1】主库 yibei_main_154；旧 yibei_save_v1 仅迁移；备份含版本/时间/units/folders/memos/媒体 manifest，校验 schema=3。unit 新字段必须过白名单，图片只写令牌（→ M02）。备忘录键 yibei_v2_memo_v1，待办提醒 yibei_v149_todo_reminders_v1，访客档案 yibei_v152_guest_profile。
+
+【D2】unit.html 与 htmlText 区分；草稿 __ybDraft145 优先；saveEditor 回写 unit.html；复习快照不混已答只读态。调试：__yb142、__ybV148Debug、__ybV149、__ybV151(openImage)、__ybV152、__ybNavJelly156、__ybV157(→M11)、__ybStorage154、__ybMedia154。
+
+【D3】theme148/150 管五主题日夜，保留 data-yb-mode/data-yb-theme/body.yb148/yb156；theme157 只追加，不重构色板。
+
+【D4】键：yibei_main_154、yibei_storage154_backup_*、yibei_v156_jelly_fps；1.57 独立小型偏好键 yibei_v157_med_library_v1（药物库）与 yibei_v157_dose_scale_v1（剂量尺，存 age/weight 两套），写失败保留内存并 toast。yibei_v2_memo 只兼容读取禁止直写；未经同意禁清站点数据。
+
+【版本沿革】
+1.57：① 抽背翻面原图水合、行内缩略图、查看器单击退出并保留双指缩放（→ M03）；② 备忘录选取键单点开关置光标下方、普通输入仅将入键盘才滚动（→ M05/M12）；③ 灵动岛边界收缩、到期红色（→ M09）；④ 复习档案功能区：儿童体重四公式、药物剂量比例与次数换算、年龄段/体重区间 n 点剂量尺（→ M11）；⑤ 编辑抽背确认键键盘避让且高对比可见（→ M12）；⑥ 知识库返回原图标只换陶红（→ M07）。
+1.56 改了什么：保留 hook155 图片/滚动修复；runLiveSlide156 纯位移转场（无快照克隆）；抽背宽卡内滚/固定上下题；修语音条（note 误当 memo 根）；hook156 果冻与 60/120 帧；iPhone 17 适配。定位 M03/M05/M07。
+1.55：编辑器正文独立滚动与固定工具栏；抽背上下题替换旧检查/结束按钮；日夜球底色与图标色对调。定位 M03/M08。
+1.54 改了什么：普通/快速抽背、图标门（无图标不进正文）、图片悬浮组、IndexedDB 令牌、原生相机/录音/识别、唯一 switchView；保留知识点图标、未设题红字、我的信息、到期清单与 14 天滚动；待办仅未完成/已完成。定位 M02/M03/M05/B2。
+1.53 改了什么：底部导航形变、快捷日夜球、未设题徽标、编辑器 tab/单元化。
+1.52 改了什么：档案与我的信息分离、灵动岛 T−5 同步（临近到期待办显示到灵动岛）。
+1.51 改了什么：全屏图片查看器（hook151 手势、双指缩放基础）、五主题日夜、安全区。
 </script>
 <!-- ===================== AI_WORK_BRIEF 结束 ===================== -->
-<title>医背 1.56 · 医学生的抽背备忘录（移动端）</title>
+<title>医背 1.57 · 医学生的抽背备忘录（移动端）</title>
 <!-- 1.33 纯图案应用图标（无文字）：记忆卡 + 金色标记 -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%2317423c'/%3E%3Cpath d='M20 13h13.5l9.5 9.5V49a3 3 0 0 1-3 3H20a3 3 0 0 1-3-3V16a3 3 0 0 1 3-3Z' fill='%23fbf6e9'/%3E%3Cpath d='M33.5 13v6.5a2 2 0 0 0 2 2H42' fill='%23dcc9a0'/%3E%3Crect x='24' y='29' width='14' height='3.6' rx='1.8' fill='%232b6a5f'/%3E%3Crect x='24' y='36.5' width='9.5' height='3.6' rx='1.8' fill='%23a8c0b6'/%3E%3Crect x='24' y='44' width='14' height='3.6' rx='1.8' fill='%23cbb891'/%3E%3Cpath d='M50 36.5l2.1 5.9 5.9 2.1-5.9 2.1-2.1 5.9-2.1-5.9-5.9-2.1 5.9-2.1Z' fill='%23d8b25f'/%3E%3C/svg%3E">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&amp;family=Noto+Serif+SC:wght@500;600;700;900&amp;display=swap">
@@ -12793,6 +12804,237 @@ html body #v154VoiceStatus {
   word-break: break-word !important;
 }
 
+/* ==========================================================================
+   医背 1.57 · 图片、键盘避让、医学功能区与剂量尺
+   ========================================================================== */
+
+/* ---------- 抽背图片：翻面前仍不泄露；翻面后图片完整可见 ---------- */
+body.yb148 #flipDialogAnswer.yb157-flip-image-ready img,
+body.yb148 #flipDialogAnswer img {
+  display:block!important;visibility:visible!important;opacity:1!important;
+  width:auto!important;height:auto!important;max-width:100%!important;max-height:230px!important;
+  margin:0 auto!important;object-fit:contain!important;border-radius:9px;cursor:zoom-in;
+}
+body.yb148 #flipDialogAnswer:has(img) {
+  display:flex!important;align-items:center;justify-content:center;
+  overflow:auto!important;min-height:0;padding:0!important;
+}
+body.yb148 .flip-dialog:has(#flipDialogAnswer img) .flip-scene {
+  height:min(340px,44dvh)!important;min-height:230px!important;
+}
+body.yb148 #flipDialogAnswer img { max-height:100%!important; }
+body.yb148 #reviewStage .flip-wrap.image-flip.rated .flip-answer {
+  display:block!important;width:min(100%,360px)!important;max-width:100%!important;
+  height:auto!important;min-height:0!important;padding:0!important;border:0!important;
+  background:transparent!important;box-shadow:none!important;
+}
+body.yb148 #reviewStage .flip-wrap.image-flip.rated .review-flip-image {
+  display:block!important;width:auto!important;height:auto!important;
+  max-width:100%!important;max-height:250px!important;margin:0 auto!important;
+  object-fit:contain!important;border-radius:10px;cursor:zoom-in;touch-action:manipulation;
+}
+#v151ImgViewer #v151IvImg { touch-action:none; }
+#v151IvClose { pointer-events:auto; }
+
+/* ---------- 备忘录与抽背确认：位置由 1.57 光标计算，禁用旧上下跳动 ---------- */
+#v154MemoSelBar.v154-memo-sel-bar {
+  position:fixed!important;z-index:3600!important;transform:none!important;
+  transition:none!important;max-width:calc(100vw - 16px);overflow:visible;
+  pointer-events:auto;touch-action:manipulation;
+}
+#v2NoteBody { scroll-behavior:auto!important;overscroll-behavior:contain; }
+#v2NoteMask .v2-note-sheet { transition:height .18s ease,transform .3s cubic-bezier(.22,.9,.26,1),opacity .22s ease; }
+#mSelConfirm {
+  position:fixed!important;z-index:3560!important;transform:none!important;
+  transition:none!important;pointer-events:auto;
+  background:#1f6b53!important;color:#fffdf7!important;
+  border:1px solid rgba(255,255,255,.55)!important;border-radius:999px!important;
+  box-shadow:0 8px 20px -6px rgba(15,50,40,.42),0 2px 6px rgba(0,0,0,.16)!important;
+  font-weight:700!important;padding:6px 14px!important;opacity:1!important;
+}
+#mSelConfirm svg, #mSelConfirm .icon { color:#fffdf7!important;stroke:#fffdf7!important; }
+
+/* ---------- 知识库返回图标：保留原 SVG 与动画，仅换陶红 ---------- */
+body.m-nav-back .main-nav .nav-btn[data-view="library"] .m151-art-back,
+body.m-nav-back .main-nav .nav-btn[data-view="library"] .m-jelly-back,
+body.m-nav-back .main-nav .nav-btn[data-view="library"] use[href="#i-arrow-left"] {
+  color:#b85f49!important;stroke:currentColor!important;
+}
+body.m-nav-back .main-nav .nav-btn[data-view="library"] .nav-icon-wrap > .icon,
+body.m-nav-back .main-nav .nav-btn[data-view="library"] .m151-nav-art {
+  color:#b85f49!important;
+}
+body.yb148[data-yb-mode="night"].m-nav-back .main-nav .nav-btn[data-view="library"] .m151-art-back,
+body.yb148[data-yb-mode="night"].m-nav-back .main-nav .nav-btn[data-view="library"] .m-jelly-back,
+body.yb148[data-yb-mode="night"].m-nav-back .main-nav .nav-btn[data-view="library"] use[href="#i-arrow-left"] {
+  color:#e18a71!important;
+}
+
+/* ---------- 复习档案入口 ---------- */
+#yb157ToolsEntry.yb157-tools-entry {
+  width:100%;min-height:76px;margin:0 0 18px;padding:15px 16px;
+  display:flex;align-items:center;gap:13px;text-align:left;
+  border:1px solid var(--line,rgba(31,48,46,.13));border-radius:18px;
+  color:var(--ink,#243b36);background:linear-gradient(135deg,rgba(193,152,69,.13),rgba(47,125,88,.08)),var(--surface,#fffdf7);
+  box-shadow:0 12px 30px -24px rgba(20,55,44,.6);cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+#yb157ToolsEntry:active { transform:scale(.992); }
+#yb157ToolsEntry .yb157-entry-mark {
+  flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:14px;
+  background:var(--accent,#2f7d58);color:#fffdf7;font-size:24px;font-weight:350;line-height:1;
+}
+#yb157ToolsEntry>span:nth-child(2) { flex:1;min-width:0;display:flex;flex-direction:column;gap:5px; }
+#yb157ToolsEntry strong { font-size:16px;letter-spacing:.02em; }
+#yb157ToolsEntry small { font-size:11px;line-height:1.45;color:var(--ink-3,#74827d); }
+#yb157ToolsEntry>b { flex:none;font-size:11px;color:var(--accent,#2f7d58); }
+
+/* ---------- 功能区新页 ---------- */
+.yb157-tools[hidden],.yb157-modal[hidden],.yb157-scale-popover[hidden] { display:none!important; }
+.yb157-tools {
+  position:fixed;inset:0;z-index:3200;display:flex;flex-direction:column;
+  color:var(--ink,#243b36);background:var(--bg,#f6f3ea);
+  padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);
+}
+.yb157-tools-header {
+  flex:none;height:72px;padding:10px 16px;display:grid;grid-template-columns:42px 1fr 42px;align-items:center;gap:10px;
+  border-bottom:1px solid var(--line,rgba(31,48,46,.12));background:color-mix(in srgb,var(--surface,#fffdf7) 92%,transparent);
+}
+.yb157-tools-header>div { text-align:center; }
+.yb157-tools-header span,.yb157-tool-subhead>span,.yb157-dialog-head span,.yb157-result-kicker {
+  font-size:9px;letter-spacing:.15em;color:var(--accent,#2f7d58);font-weight:750;
+}
+.yb157-tools-header h1 { margin:2px 0 0;font-size:20px;line-height:1.2;font-weight:760; }
+.yb157-icon-btn {
+  width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line,rgba(31,48,46,.12));border-radius:13px;
+  color:var(--ink,#243b36);background:var(--surface,#fffdf7);font-size:25px;line-height:1;cursor:pointer;
+}
+.yb157-tools-main {
+  flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  width:min(100%,720px);margin:0 auto;padding:22px 16px 44px;
+}
+.yb157-tools-open { overflow:hidden!important; }
+.yb157-tools-lead { margin:0 2px 20px;font-size:13px;line-height:1.8;color:var(--ink-2,#53635e); }
+.yb157-tool-card {
+  width:100%;min-height:112px;margin:0 0 13px;padding:18px 15px;display:flex;align-items:flex-start;gap:14px;text-align:left;
+  border:1px solid var(--line,rgba(31,48,46,.13));border-radius:20px;background:var(--surface,#fffdf7);color:var(--ink,#243b36);
+  box-shadow:0 16px 35px -30px rgba(20,55,44,.7);cursor:pointer;
+}
+.yb157-tool-card:active { transform:scale(.992); }
+.yb157-tool-no { flex:none;font-size:12px;font-weight:800;color:var(--gold,#a77c2e);padding-top:3px; }
+.yb157-tool-card>span:nth-child(2) { flex:1;min-width:0; }
+.yb157-tool-card strong { display:block;font-size:17px;margin-bottom:8px; }
+.yb157-tool-card small { display:block;font-size:12px;line-height:1.7;color:var(--ink-3,#74827d); }
+.yb157-tool-card>b { align-self:center;font-size:24px;font-weight:350;color:var(--accent,#2f7d58); }
+
+/* ---------- 弹窗与表单 ---------- */
+.yb157-modal { position:fixed;inset:0;z-index:3300;display:flex;align-items:flex-end;justify-content:center;padding:12px 12px 0; }
+.yb157-modal-nested { z-index:3400; }
+.yb157-modal-backdrop { position:absolute;inset:0;background:rgba(17,32,28,.45);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px); }
+.yb157-dialog-card {
+  position:relative;z-index:1;width:min(100%,560px);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;overflow:hidden;
+  border:1px solid var(--line,rgba(31,48,46,.14));border-radius:24px 24px 0 0;background:var(--surface,#fffdf7);color:var(--ink,#243b36);
+  box-shadow:0 -24px 70px -30px rgba(0,0,0,.5);
+}
+.yb157-dialog-head { flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 18px 10px; }
+.yb157-dialog-head h2 { margin:3px 0 0;font-size:21px;line-height:1.3; }
+.yb157-dialog-body { flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 18px calc(24px + env(safe-area-inset-bottom)); }
+.yb157-field { display:flex;flex-direction:column;gap:7px;margin:12px 0;min-width:0; }
+.yb157-field>span { font-size:11px;font-weight:700;color:var(--ink-2,#53635e); }
+.yb157-field input,.yb157-field select,.yb157-scale-popover textarea {
+  width:100%;min-height:46px;padding:11px 12px;border:1px solid var(--line,rgba(31,48,46,.18));border-radius:12px;
+  outline:none;background:var(--bg,#f8f5ed);color:var(--ink,#243b36);font:inherit;font-size:16px;box-sizing:border-box;
+}
+.yb157-field input:focus,.yb157-field select:focus,.yb157-scale-popover textarea:focus { border-color:var(--accent,#2f7d58);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#2f7d58) 12%,transparent); }
+.yb157-form-grid { display:grid;grid-template-columns:1fr 1fr;gap:10px; }
+.yb157-form-title { margin:20px 0 4px;padding-top:16px;border-top:1px solid var(--line,rgba(31,48,46,.12));font-size:14px;font-weight:750; }
+.yb157-primary,.yb157-secondary,.yb157-quiet {
+  min-height:46px;padding:11px 15px;border-radius:13px;font-size:14px;font-weight:750;cursor:pointer;
+}
+.yb157-primary { width:100%;border:0;background:var(--accent,#2f7d58);color:#fffdf7; }
+.yb157-secondary { width:100%;border:1px solid var(--accent,#2f7d58);background:transparent;color:var(--accent,#2f7d58);margin-top:12px; }
+.yb157-quiet { border:0;background:transparent;color:var(--ink-3,#74827d); }
+.yb157-quiet:disabled { opacity:.4; }
+.yb157-seg { display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:13px;background:color-mix(in srgb,var(--ink,#243b36) 7%,transparent);margin:8px 0 14px; }
+.yb157-seg button { min-height:38px;border:0;border-radius:10px;background:transparent;color:var(--ink-3,#74827d);font-size:13px;font-weight:700; }
+.yb157-seg button.is-on { background:var(--surface,#fffdf7);color:var(--accent,#2f7d58);box-shadow:0 3px 12px rgba(20,50,40,.08); }
+.yb157-weight-result { margin:16px 0;padding:17px;border-radius:17px;background:color-mix(in srgb,var(--accent,#2f7d58) 9%,var(--surface,#fffdf7));text-align:center; }
+.yb157-weight-result>span { display:block;font-size:11px;color:var(--ink-3,#74827d); }
+.yb157-weight-result>strong { display:block;margin:6px 0;font-size:32px;line-height:1.25;color:var(--accent,#2f7d58); }
+.yb157-weight-result>p,.yb157-dose-result p { margin:5px 0;font-size:11px;line-height:1.65;color:var(--ink-2,#53635e); }
+.yb157-dose-result { margin:14px 0;padding:15px;border:1px solid color-mix(in srgb,var(--gold,#a77c2e) 28%,transparent);border-radius:16px;background:color-mix(in srgb,var(--gold,#a77c2e) 8%,var(--surface,#fffdf7)); }
+.yb157-dose-result>strong { display:block;margin:7px 0 10px;font-size:25px;color:var(--gold,#9a7026); }
+.yb157-medical-note { margin:16px 0 0;font-size:10px;line-height:1.7;color:var(--ink-3,#74827d); }
+.yb157-error { color:#bd493b;font-size:12px;line-height:1.6; }
+.yb157-drug-list { display:flex;flex-direction:column;gap:8px;max-height:230px;overflow-y:auto; }
+.yb157-drug-option { width:100%;display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line,rgba(31,48,46,.14));border-radius:14px;background:var(--bg,#f8f5ed);color:var(--ink,#243b36);text-align:left; }
+.yb157-drug-option>span { flex:1;min-width:0; }
+.yb157-drug-option strong,.yb157-drug-option small { display:block; }
+.yb157-drug-option small { margin-top:5px;font-size:10px;line-height:1.5;color:var(--ink-3,#74827d); }
+.yb157-drug-option>b { flex:none;font-size:12px;color:var(--accent,#2f7d58); }
+.yb157-empty { padding:18px;text-align:center;font-size:12px;color:var(--ink-3,#74827d); }
+
+/* ---------- 年龄／体重剂量尺 ---------- */
+.yb157-tool-subhead { display:flex;align-items:center;justify-content:space-between;margin-bottom:15px; }
+.yb157-back-text { border:0;background:transparent;color:var(--accent,#2f7d58);font-size:13px;font-weight:750;padding:6px 0; }
+.yb157-scale-title { margin:0;font-size:25px;line-height:1.3; }
+.yb157-tool-desc { margin:9px 0 18px;font-size:12px;line-height:1.75;color:var(--ink-3,#74827d); }
+.yb157-kind-seg { margin-top:12px; }
+.yb157-scale-rule { margin:-3px 0 14px;font-size:11px;line-height:1.6;color:var(--accent,#2f7d58); }
+.yb157-scale-stage { position:relative;min-height:172px;margin:0 -4px 18px; }
+.yb157-scale-scroll { width:100%;overflow-x:auto;overflow-y:hidden;padding:0 0 6px;scrollbar-width:thin; }
+.yb157-scale-track { position:relative;height:150px;margin:0; }
+.yb157-scale-segment,.yb157-scale-point { position:absolute;box-sizing:border-box;border:0;background:transparent;color:var(--ink,#243b36);font:inherit; }
+.yb157-scale-segment { top:42px;height:56px;padding:0;z-index:1;cursor:pointer; }
+.yb157-scale-segment.has-note { height:90px; }
+.yb157-segment-line { position:absolute;left:0;right:0;top:16px;height:3px;border-radius:4px;background:var(--accent,#2f7d58); }
+.yb157-scale-segment:active .yb157-segment-line { background:var(--gold,#a77c2e);height:5px;top:15px; }
+.yb157-scale-segment>strong { position:absolute;top:35px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10px;font-weight:700;color:var(--ink-2,#53635e); }
+.yb157-scale-segment>small { position:absolute;top:57px;left:50%;transform:translateX(-50%);width:90%;max-height:32px;overflow:hidden;font-size:10px;line-height:1.45;color:var(--gold,#9a7026);text-align:center; }
+.yb157-scale-point { top:6px;width:86px;height:68px;margin-left:-43px;padding:0;z-index:3;display:flex;flex-direction:column;align-items:center;cursor:pointer; }
+.yb157-scale-point>i { position:absolute;top:43px;width:15px;height:15px;border:3px solid var(--surface,#fffdf7);border-radius:50%;background:var(--accent,#2f7d58);box-shadow:0 0 0 2px var(--accent,#2f7d58);box-sizing:border-box; }
+.yb157-scale-point>strong { position:absolute;top:5px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:800; }
+.yb157-scale-point>small { display:none; }
+.yb157-scale-point.is-static { cursor:default;pointer-events:auto; }
+.yb157-scale-segment.is-static { cursor:default;pointer-events:auto; }
+.yb157-scale-segment.is-static .yb157-segment-line { opacity:.55; }
+.yb157-scale-popover {
+  position:absolute;z-index:8;box-sizing:border-box;padding:12px;border:1px solid var(--line,rgba(31,48,46,.18));border-radius:15px;
+  background:var(--surface,#fffdf7);box-shadow:0 18px 45px -18px rgba(15,40,32,.55);
+}
+.yb157-pop-head { display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px; }
+.yb157-pop-head>strong { font-size:12px;color:var(--accent,#2f7d58); }
+.yb157-pop-head>button { width:28px;height:28px;border:0;background:transparent;color:var(--ink-3,#74827d);font-size:20px; }
+.yb157-scale-popover textarea { min-height:52px;resize:none;font-size:16px;line-height:1.45;margin-top:6px; }
+.yb157-scale-popover .yb157-primary { min-height:38px;margin-top:8px;padding:8px 12px;font-size:12px; }
+.yb157-node-head { display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0 8px; }
+.yb157-node-head>strong { font-size:14px; }
+.yb157-node-head>span { font-size:10px;color:var(--ink-3,#74827d); }
+.yb157-node-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
+.yb157-node-field { display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:7px;padding:8px 9px;border:1px solid var(--line,rgba(31,48,46,.13));border-radius:12px;background:var(--surface,#fffdf7); }
+.yb157-node-field>span { font-size:10px;color:var(--ink-3,#74827d); }
+.yb157-node-field>input { width:100%;min-width:0;border:0;border-bottom:1px solid var(--line,rgba(31,48,46,.2));outline:none;background:transparent;color:var(--ink,#243b36);font-size:16px;text-align:center; }
+.yb157-node-field>b { font-size:10px;color:var(--accent,#2f7d58); }
+.yb157-node-actions { display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center; }
+
+@media (min-width:680px) {
+  .yb157-modal { align-items:center;padding:8px 12px; }
+  .yb157-dialog-card { border-radius:24px;max-height:calc(100dvh - 40px); }
+}
+@media (max-width:370px) {
+  .yb157-tools-main { padding-left:12px;padding-right:12px; }
+  .yb157-form-grid { grid-template-columns:1fr;gap:0; }
+  .yb157-dialog-head { padding-left:14px;padding-right:14px; }
+  .yb157-dialog-body { padding-left:14px;padding-right:14px; }
+  .yb157-scale-track { margin:0; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #v2NoteMask .v2-note-sheet,.yb157-tool-card,#yb157ToolsEntry { transition:none!important;animation:none!important; }
+}
+
+body.yb148[data-yb-mode="night"].m-nav-back .main-nav .nav-btn[data-view="library"] .nav-icon-wrap > .icon,
+body.yb148[data-yb-mode="night"].m-nav-back .main-nav .nav-btn[data-view="library"] .m151-nav-art { color:#e18a71!important; }
+
 </style>
 </head>
 <body>
@@ -12864,7 +13106,7 @@ html body #v154VoiceStatus {
       </button>
       <div class="top-meta">
         <span class="top-date"><i class="date-dot"></i><span id="todayLabel"></span></span>
-        <span class="version-pill">V 1.56</span>
+        <span class="version-pill">V 1.57</span>
       </div>
     </div>
   </header>
@@ -13159,7 +13401,7 @@ html body #v154VoiceStatus {
   </main>
 
   <footer class="app-foot">
-    <span class="foot-brand"><i class="dot"></i>医背 1.56 · 为医学生而作</span>
+    <span class="foot-brand"><i class="dot"></i>医背 1.57 · 为医学生而作</span>
     <span class="foot-note">数据仅保存在本机浏览器 · 可在设置中导出备份</span>
   </footer>
 
@@ -13461,7 +13703,7 @@ html body #v154VoiceStatus {
 (() => {
   'use strict';
 
-  const APP_VERSION = '1.56';
+  const APP_VERSION = '1.57';
   const ACCOUNT_STORAGE_KEY = 'yibei_v131_users';
   const SESSION_STORAGE_KEY = 'yibei_v131_session';
   const MEMBERSHIP_STORAGE_KEY = 'yibei_v132_memberships';
@@ -18502,7 +18744,7 @@ html body #v154VoiceStatus {
       </div>
       <div class="stats-head">
         <div class="stats-head-copy">
-          <p class="eyebrow">SETTINGS · V 1.56</p>
+          <p class="eyebrow">SETTINGS · V 1.57</p>
           <h1 class="page-title">设置</h1>
           <p class="page-lead">复习规则都在这里。数据只保存在当前浏览器，不会上传服务器。</p>
         </div>
@@ -18623,7 +18865,7 @@ html body #v154VoiceStatus {
             <p class="eyebrow">ABOUT · 医背</p>
             <h2>把该记的，<br>慢慢记牢。</h2>
             <p>给医学生用的备忘录和抽背本。先写下知识点，再按错误安排下一次复习。</p>
-            <div class="about-meta"><span>VERSION 1.56</span><span>LOCAL-FIRST</span><span>${state.units.length} UNITS</span></div>
+            <div class="about-meta"><span>VERSION 1.57</span><span>LOCAL-FIRST</span><span>${state.units.length} UNITS</span></div>
           </section>
         </div>
       </div>`;
@@ -28765,7 +29007,7 @@ renderSettings = function () {
   window.__ybV152Booted = true;
   try { document.body.classList.add('yb152'); } catch (e) {}
 
-  var V152 = '1.56';
+  var V152 = '1.57';
   var MY_GUEST_KEY = 'yibei_v152_guest_profile';
   var MY_LEVEL = 1; /* 1.53 固定初始等级 Lv.1 = 1★；后续再接学习经验 */
   var REMIND_KEY = 'yibei_v149_todo_reminders_v1';
@@ -32398,13 +32640,1006 @@ renderSettings = function () {
   else mountJellyFps156();
 })();
 
+/* ==========================================================================
+   医背 1.57 · 抽背图片 / 备忘录光标与键盘 / 医学功能区 / 剂量分段尺
+   注入顺序：hook154 → hook155 → hook156 → hook157（主 IIFE 内、boot 之前）
+   ========================================================================== */
+(function __ybHook157Init() {
+  'use strict';
+  if (window.__ybV157Booted) return;
+  window.__ybV157Booted = true;
+
+  var DRUG_KEY = 'yibei_v157_med_library_v1';
+  var SCALE_KEY = 'yibei_v157_dose_scale_v1';
+  function byId(id) { return document.getElementById(id); }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function num(v, fallback) {
+    var n = Number(v);
+    return Number.isFinite(n) ? n : (fallback == null ? 0 : fallback);
+  }
+  function fmt(n, digits) {
+    var d = digits == null ? 2 : digits;
+    var s = Number(n).toFixed(d);
+    if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+    return s;
+  }
+  function toast157(text, type) {
+    try { if (typeof showToast === 'function') showToast(text, type || 'info', 2200); else if (typeof toast === 'function') toast(text, type || 'info', 2200); } catch (e) {}
+  }
+  function viewport157() {
+    var vv = window.visualViewport;
+    var top = vv ? vv.offsetTop : 0;
+    var height = vv ? vv.height : (window.innerHeight || document.documentElement.clientHeight || 874);
+    return { top: top, bottom: top + height, height: height };
+  }
+  function readJson157(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      var val = JSON.parse(raw);
+      return val == null ? fallback : val;
+    } catch (e) { return fallback; }
+  }
+  function writeJson157(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch (e) { toast157('设置已保留在本次页面，但浏览器未能持久保存', 'error'); return false; }
+  }
+
+  /* ======================================================================
+     1. 抽背图片：媒体令牌水合、翻面后显示、预览内单击退出 + 双指缩放
+     ====================================================================== */
+  function hydrateReviewImages157(root) {
+    var scope = root || byId('reviewStage');
+    if (!scope || !scope.querySelectorAll) return;
+    var imgs = scope.querySelectorAll('img');
+    for (var i = 0; i < imgs.length; i++) {
+      var img = imgs[i];
+      var src = img.getAttribute('src') || '';
+      if (!img.getAttribute('data-media-id') && src.indexOf('yibei-media:') === 0) {
+        img.setAttribute('data-media-id', src.slice(12));
+      }
+    }
+    try { if (window.__ybMedia154 && window.__ybMedia154.hydrate) window.__ybMedia154.hydrate(scope); } catch (e) {}
+  }
+
+  /* buildReviewContent 只复制 src（缩略图或临时 blob:），把源 unit 图片的 data-media-id 补回翻面节点 */
+  function tokenIdFromImg157(img) {
+    if (!img || !img.getAttribute) return '';
+    var id = img.getAttribute('data-media-id');
+    if (id) return id;
+    var src = img.getAttribute('src') || '';
+    return src.indexOf('yibei-media:') === 0 ? src.slice(12) : '';
+  }
+  if (typeof renderReviewUnit === 'function') {
+    var __baseRenderReviewUnit157 = renderReviewUnit;
+    renderReviewUnit = function () {
+      var r = __baseRenderReviewUnit157.apply(this, arguments);
+      try { hydrateReviewImages157(byId('reviewStage')); } catch (e) {}
+      return r;
+    };
+  }
+
+  if (typeof buildReviewContent === 'function') {
+    var __baseBuildReviewContent157 = buildReviewContent;
+    buildReviewContent = function (unit) {
+      var built = __baseBuildReviewContent157.apply(this, arguments);
+      try {
+        if (built && typeof built.html === 'string' && built.html.indexOf('image-flip') >= 0) {
+          var srcMids = [];
+          if (unit && unit.html) {
+            var st = document.createElement('template'); st.innerHTML = unit.html;
+            Array.from(st.content.querySelectorAll('[data-flip-kind="image"]')).forEach(function (chip) {
+              var im = chip.tagName === 'IMG' ? chip : chip.querySelector('img');
+              srcMids.push(tokenIdFromImg157(im));
+            });
+          }
+          var tpl = document.createElement('template'); tpl.innerHTML = built.html;
+          var imgWraps = Array.from(tpl.content.querySelectorAll('.flip-wrap.image-flip'));
+          imgWraps.forEach(function (wrap, k) {
+            var th = wrap.querySelector('.review-flip-image');
+            var mid = tokenIdFromImg157(th) || srcMids[k] || '';
+            if (mid) {
+              wrap.setAttribute('data-flip-media-id', mid);
+              var ansEl = wrap.querySelector('.flip-answer');
+              if (!th && ansEl) {
+                ansEl.textContent = '';
+                th = document.createElement('img');
+                th.className = 'review-flip-image';
+                th.alt = '知识点图片';
+                ansEl.appendChild(th);
+              }
+              if (th) { th.setAttribute('data-media-id', mid); th.setAttribute('src', 'yibei-media:' + mid); }
+            }
+          });
+          built.html = tpl.innerHTML;
+        }
+      } catch (e) {}
+      return built;
+    };
+  }
+
+  if (typeof openFlipDialog === 'function') {
+    var __baseOpenFlipDialog157 = openFlipDialog;
+    openFlipDialog = function (fid) {
+      var ret = __baseOpenFlipDialog157.apply(this, arguments);
+      var fillFull = function () {
+        var answer = byId('flipDialogAnswer');
+        hydrateReviewImages157(byId('reviewStage'));
+        if (answer) {
+          var wrap = document.querySelector('#reviewContent .flip-wrap[data-fid="' + (window.CSS && CSS.escape ? CSS.escape(String(fid)) : String(fid)) + '"]');
+          var mid = wrap ? (wrap.getAttribute('data-flip-media-id') || tokenIdFromImg157(wrap.querySelector('.review-flip-image'))) : '';
+          if (!mid) {
+            var existing = answer.querySelector('img');
+            mid = tokenIdFromImg157(existing);
+          }
+          if (mid && wrap) {
+            wrap.setAttribute('data-flip-media-id', mid);
+            if (!answer.getAttribute('data-yb157-full-mid') || answer.getAttribute('data-yb157-full-mid') !== mid) {
+              answer.setAttribute('data-yb157-full-mid', mid);
+              answer.innerHTML = '<img class="flip-dialog-image yb157-flip-full" data-media-id="' + esc(mid) + '" src="yibei-media:' + esc(mid) + '" alt="知识点图片">';
+            }
+          }
+          hydrateReviewImages157(answer);
+          answer.classList.add('yb157-flip-image-ready');
+        }
+      };
+      fillFull();
+      window.setTimeout(fillFull, 390);
+      window.setTimeout(fillFull, 860);
+      return ret;
+    };
+  }
+  try {
+    var reviewObserver157 = new MutationObserver(function () { hydrateReviewImages157(byId('reviewStage')); });
+    var reviewStage157 = byId('reviewStage');
+    if (reviewStage157) reviewObserver157.observe(reviewStage157, { childList: true, subtree: true });
+  } catch (e) {}
+
+  /* 1.51 已提供双指缩放与拖动。本层只补充“单击图片退出”，并排除双指手势后的合成 click。 */
+  var viewerGesture157 = { count: 0, multi: false, moved: false, x: 0, y: 0, suppressUntil: 0 };
+  document.addEventListener('pointerdown', function (e) {
+    var viewer = e.target && e.target.closest ? e.target.closest('#v151ImgViewer') : null;
+    if (!viewer) return;
+    viewerGesture157.count += 1;
+    if (viewerGesture157.count > 1) viewerGesture157.multi = true;
+    if (viewerGesture157.count === 1) {
+      viewerGesture157.x = e.clientX; viewerGesture157.y = e.clientY;
+      viewerGesture157.moved = false;
+    }
+  }, true);
+  document.addEventListener('pointermove', function (e) {
+    if (!viewerGesture157.count) return;
+    if (Math.abs(e.clientX - viewerGesture157.x) + Math.abs(e.clientY - viewerGesture157.y) > 10) viewerGesture157.moved = true;
+  }, true);
+  function endViewerPointer157() {
+    if (!viewerGesture157.count) return;
+    viewerGesture157.count = Math.max(0, viewerGesture157.count - 1);
+    if (!viewerGesture157.count && viewerGesture157.multi) {
+      viewerGesture157.suppressUntil = Date.now() + 500;
+      viewerGesture157.multi = false;
+    }
+  }
+  document.addEventListener('pointerup', endViewerPointer157, true);
+  document.addEventListener('pointercancel', endViewerPointer157, true);
+  /* 接管抽背区图片单击打开大图查看器（hook154 已让位且只接管编辑器图片） */
+  window.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var img = t.closest('#flipDialogAnswer img, #reviewStage .review-flip-image');
+    if (!img) return;
+    var curViewer = byId('v151ImgViewer');
+    if (curViewer && !curViewer.hidden) return;
+    e.preventDefault(); e.stopPropagation();
+    if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    if (!(window.__ybV151 && window.__ybV151.openImage)) return;
+    var wrap = img.closest('.flip-wrap');
+    var mid = img.getAttribute('data-media-id') || (wrap && wrap.getAttribute('data-flip-media-id')) || tokenIdFromImg157(img);
+    window.__ybV151.openImage(img, { editor: false });
+    var ivImg = byId('v151IvImg');
+    if (mid && ivImg && window.__ybMedia154 && window.__ybMedia154.urlForToken) {
+      window.__ybMedia154.urlForToken('yibei-media:' + mid, 'full').then(function (u) {
+        var v2 = byId('v151ImgViewer');
+        if (u && v2 && !v2.hidden) ivImg.setAttribute('src', u);
+      }).catch(function () {});
+    }
+  }, true);
+
+  /* hook151 对 #v151IvStage 做 setPointerCapture 后 click.target 会变成 stage；用 pointerup 坐标精确判定图片单点退出 */
+  var viewerClosedAt157 = 0;
+  function closeViewerIfImageTap157(x, y, btnHit) {
+    var viewer = byId('v151ImgViewer'), ivImg = byId('v151IvImg');
+    if (!viewer || viewer.hidden || !ivImg) return false;
+    if (Date.now() < viewerGesture157.suppressUntil || viewerGesture157.moved || viewerGesture157.multi) return false;
+    var r = ivImg.getBoundingClientRect();
+    if (!r.width || !r.height) return false;
+    if (x < r.left || x > r.right || y < r.top || y > r.bottom) return false;
+    if (btnHit) return false;
+    viewerClosedAt157 = Date.now();
+    var close = byId('v151IvClose');
+    if (close) close.click();
+    return true;
+  }
+  document.addEventListener('pointerup', function (e) {
+    var viewer = e.target && e.target.closest ? e.target.closest('#v151ImgViewer') : null;
+    if (!viewer || viewer.hidden) return;
+    /* endViewerPointer157 已在前面先注册执行；此处按抬起后的手势状态判断 */
+    if (viewerGesture157.count !== 0 && e.pointerType !== 'mouse') {
+      /* 多指尚未全部抬起时不关闭 */
+      return;
+    }
+    var hit = document.elementFromPoint(e.clientX, e.clientY);
+    var onBtn = !!(hit && hit.closest && hit.closest('button'));
+    closeViewerIfImageTap157(e.clientX, e.clientY, onBtn);
+  }, false);
+  document.addEventListener('click', function (e) {
+    if (Date.now() - viewerClosedAt157 < 400) return;
+    var viewer = e.target && e.target.closest ? e.target.closest('#v151ImgViewer') : null;
+    if (!viewer || viewer.hidden) return;
+    if (Date.now() < viewerGesture157.suppressUntil || viewerGesture157.moved) return;
+    var hit = e.target && e.target.closest && e.target.closest('button');
+    closeViewerIfImageTap157(e.clientX, e.clientY, !!hit);
+  }, true);
+  /* hook151 的查看器 window 捕获监听先注册先执行；本层随后把查看器图片升级为原图 */
+  window.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var img = t.closest('img');
+    if (!img || img.closest('#v151ImgViewer')) return;
+    if (!img.closest('#reviewStage') && !img.closest('#flipDialogAnswer')) return;
+    var viewer = byId('v151ImgViewer'), ivImg = byId('v151IvImg');
+    if (!viewer || viewer.hidden || !ivImg) return;
+    var wrap = img.closest('.flip-wrap');
+    var mid = (wrap && wrap.getAttribute('data-flip-media-id')) || tokenIdFromImg157(img);
+    if (!mid || !window.__ybMedia154 || !window.__ybMedia154.urlForToken) return;
+    window.__ybMedia154.urlForToken('yibei-media:' + mid, 'full').then(function (u) {
+      if (u && !viewer.hidden && document.querySelector('#v151IvImg') === ivImg) ivImg.setAttribute('src', u);
+    }).catch(function () {});
+  }, true);
+
+  /* ======================================================================
+     2–3. 备忘录：单点切换选取键；光标／按钮只在将被键盘遮挡时上移
+     ====================================================================== */
+  var memo157 = { raf: 0, lastPos: -1, lastTapAt: 0, adjusting: false, pDown: null, ignoreClick: false };
+  document.addEventListener('pointerdown', function (e) {
+    var t = e.target;
+    if (t && t.closest && t.closest('#v2NoteBody')) memo157.pDown = { x: e.clientX, y: e.clientY };
+    else memo157.pDown = null;
+  }, true);
+  document.addEventListener('pointerup', function (e) {
+    var t = e.target;
+    if (!memo157.pDown || !t || !t.closest || !t.closest('#v2NoteBody')) return;
+    var moved = Math.hypot(e.clientX - memo157.pDown.x, e.clientY - memo157.pDown.y);
+    memo157.pDown = null;
+    if (moved > 10) {
+      memo157.ignoreClick = true;
+      memo157.lastPos = -1;
+      if (window.__v154MemoBarHide) window.__v154MemoBarHide();
+      [35, 90].forEach(function (ms) {
+        window.setTimeout(function () { if (memo157.ignoreClick && window.__v154MemoBarHide) window.__v154MemoBarHide(); }, ms);
+      });
+      window.setTimeout(function () { memo157.ignoreClick = false; }, 180);
+    }
+  }, true);
+  function memoTa157() { return byId('v2NoteBody'); }
+  function memoOpen157() {
+    var mask = byId('v2NoteMask');
+    return !!(mask && !mask.hidden && mask.classList.contains('is-open'));
+  }
+  function memoCaretPos157(ta, pos) {
+    var cs = getComputedStyle(ta), rect = ta.getBoundingClientRect();
+    var mirror = document.createElement('div');
+    mirror.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;left:-9999px;top:0;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:break-word;box-sizing:border-box;';
+    mirror.style.width = (ta.clientWidth || rect.width) + 'px';
+    mirror.style.font = cs.font; mirror.style.fontSize = cs.fontSize; mirror.style.fontWeight = cs.fontWeight;
+    mirror.style.lineHeight = cs.lineHeight; mirror.style.letterSpacing = cs.letterSpacing;
+    mirror.style.padding = cs.padding; mirror.style.border = cs.border;
+    mirror.textContent = ta.value.slice(0, pos);
+    var marker = document.createElement('span'); marker.textContent = '\u200b|'; mirror.appendChild(marker);
+    document.body.appendChild(mirror);
+    var mr = marker.getBoundingClientRect(), base = mirror.getBoundingClientRect();
+    var dx = mr.left - base.left, dy = mr.top - base.top;
+    mirror.remove();
+    var lh = parseFloat(cs.lineHeight);
+    if (!Number.isFinite(lh) || lh <= 0) lh = (parseFloat(cs.fontSize) || 15) * 1.9;
+    return { x: rect.left + dx - ta.scrollLeft, top: rect.top + dy - ta.scrollTop, bottom: rect.top + dy - ta.scrollTop + lh, lineHeight: lh };
+  }
+  function memoBarVisible157() {
+    var bar = byId('v154MemoSelBar');
+    return !!(bar && !bar.hidden && memoOpen157());
+  }
+  var memoBarApplying157 = false;
+  function positionMemoBar157() {
+    var ta = memoTa157(), bar = byId('v154MemoSelBar');
+    if (!ta || !bar || bar.hidden || !memoOpen157()) return;
+    if (memoBarApplying157) return;
+    memoBarApplying157 = true;
+    try {
+      var selected = Math.max(0, (ta.selectionEnd || 0) - (ta.selectionStart || 0)) > 0;
+      var pos = selected ? ta.selectionStart : (ta.selectionStart || 0);
+      var p = memoCaretPos157(ta, pos);
+      var vp = viewport157(), bh = bar.offsetHeight || 38, bw = bar.offsetWidth || 120;
+      var maxTop = Math.min(vp.bottom - bh - 10, ta.getBoundingClientRect().bottom - bh - 4);
+      var visibleBottom = maxTop + bh;
+      var desiredBottom = p.bottom + 6 + bh + 8;
+      if (desiredBottom > visibleBottom) {
+        /* 只有按钮将落入键盘／遮挡区才滚动；本已可见时保持原位。 */
+        ta.scrollTop += Math.ceil(desiredBottom - visibleBottom);
+        p = memoCaretPos157(ta, pos);
+      }
+      var left = Math.max(8, Math.min(window.innerWidth - bw - 8, p.x - Math.min(26, bw * 0.22)));
+      var top = Math.min(p.bottom + 6, maxTop);
+      top = Math.max(vp.top + 8, top);
+      bar.style.left = Math.round(left) + 'px';
+      bar.style.top = Math.round(top) + 'px';
+    } finally { memoBarApplying157 = false; }
+  }
+  function keepMemoCaret157() {
+    var ta = memoTa157();
+    if (!ta || !memoOpen157() || document.activeElement !== ta) return;
+    if ((ta.selectionEnd || 0) !== (ta.selectionStart || 0)) { positionMemoBar157(); return; }
+    var p = memoCaretPos157(ta, ta.selectionStart || 0);
+    var vp = viewport157();
+    var visibleBottom = Math.min(vp.bottom - 14, ta.getBoundingClientRect().bottom - 4);
+    if (memoBarVisible157()) { positionMemoBar157(); return; }
+    if (p.bottom + 8 > visibleBottom) {
+      /* 触发条件仅为光标将沉进键盘：向上移一行，而非每次输入都滚动。 */
+      ta.scrollTop += Math.ceil(p.bottom + 8 - visibleBottom + p.lineHeight);
+    }
+  }
+  function scheduleMemo157() {
+    if (memo157.raf) return;
+    memo157.raf = requestAnimationFrame(function () {
+      memo157.raf = 0;
+      if (memoBarVisible157()) positionMemoBar157(); else keepMemoCaret157();
+    });
+  }
+  window.__v154MemoBarRefresh = scheduleMemo157;
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var barBtn = t.closest('#v154MemoSelBar [data-v154-sel-act]');
+    if (barBtn) {
+      if (barBtn.getAttribute('data-v154-sel-act') === 'done') memo157.lastPos = -1;
+      window.setTimeout(scheduleMemo157, 30);
+      return;
+    }
+    var ta = t.closest('#v2NoteBody');
+    if (!ta) {
+      if (memoBarVisible157()) memo157.lastPos = -1;
+      return;
+    }
+    if (memo157.ignoreClick) {
+      if (window.__v154MemoBarHide) window.__v154MemoBarHide();
+      return;
+    }
+    /* 允许 1.54 原 click 委托生成胶囊，本层随后只决定保留／切换位置／关闭。 */
+    window.setTimeout(function () {
+      if (!memoOpen157()) return;
+      var start = ta.selectionStart || 0, end = ta.selectionEnd || 0;
+      if (end > start) { memo157.lastPos = -1; positionMemoBar157(); return; }
+      var same = memo157.lastPos === start && Date.now() - memo157.lastTapAt < 1600;
+      if (same && memoBarVisible157()) {
+        if (window.__v154MemoBarHide) window.__v154MemoBarHide();
+        memo157.lastPos = -1;
+      } else {
+        memo157.lastPos = start;
+        memo157.lastTapAt = Date.now();
+        positionMemoBar157();
+      }
+      keepMemoCaret157();
+    }, 32);
+  }, true);
+  document.addEventListener('keyup', function (e) {
+    var ta = e.target && e.target.closest ? e.target.closest('#v2NoteBody') : null;
+    if (!ta) return;
+    /* 阻止旧 keyup 委托每次按键都自动弹出“选取”；输入仍走默认行为与保存逻辑。 */
+    e.stopImmediatePropagation();
+    scheduleMemo157();
+  }, true);
+  document.addEventListener('input', function (e) {
+    var ta = e.target && e.target.closest ? e.target.closest('#v2NoteBody') : null;
+    if (!ta) return;
+    if (memoBarVisible157() && window.__v154MemoBarHide) window.__v154MemoBarHide();
+    memo157.lastPos = -1;
+    scheduleMemo157();
+  }, true);
+  document.addEventListener('selectionchange', function () {
+    if (memoOpen157() && (memoBarVisible157() || document.activeElement === memoTa157())) scheduleMemo157();
+  }, { passive: true });
+
+  var maskApplying157 = false;
+  function updateNoteSheet157() {
+    var mask = byId('v2NoteMask');
+    if (!mask || mask.hidden || maskApplying157) return;
+    var sheet = mask.querySelector('.v2-note-sheet');
+    if (!sheet) return;
+    var vp = viewport157();
+    var h = Math.max(260, Math.min((window.innerHeight || 874) * 0.88, vp.height));
+    maskApplying157 = true;
+    try {
+      /* 关键：fixed 弹层默认 bottom:0 会落在 iOS 键盘后面，必须对齐 visualViewport */
+      mask.style.top = Math.round(vp.top) + 'px';
+      mask.style.bottom = 'auto';
+      mask.style.height = Math.round(vp.height) + 'px';
+      sheet.style.height = Math.round(h) + 'px';
+      sheet.style.maxHeight = Math.round(h) + 'px';
+    } finally { maskApplying157 = false; }
+    scheduleMemo157();
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', function () {
+      updateNoteSheet157();
+      updateModals157();
+      layoutScalePopover157();
+      window.setTimeout(layoutScalePopover157, 120);
+      window.setTimeout(layoutScalePopover157, 340);
+      scheduleEditorConfirm157();
+      window.setTimeout(scheduleEditorConfirm157, 60);
+    }, { passive: true });
+    window.visualViewport.addEventListener('scroll', function () {
+      if (memoBarVisible157()) scheduleMemo157();
+      scheduleEditorConfirm157();
+    }, { passive: true });
+  }
+  window.addEventListener('resize', function () {
+    updateNoteSheet157(); updateModals157(); layoutScalePopover157();
+    window.setTimeout(layoutScalePopover157, 300);
+  }, { passive: true });
+  document.addEventListener('focusin', function (e) {
+    if (e.target && (e.target.id === 'v2NoteBody' || e.target.id === 'v2NoteTitle')) {
+      updateNoteSheet157();
+      window.setTimeout(updateNoteSheet157, 120);
+      window.setTimeout(updateNoteSheet157, 340);
+    }
+    var field = e.target && e.target.closest ? e.target.closest('#yb157Tools input, #yb157Tools textarea, .yb157-modal input, .yb157-modal textarea, .yb157-modal select') : null;
+    if (field) {
+      [120, 340].forEach(function (delay) {
+        window.setTimeout(function () {
+          if (!field.isConnected) return;
+          var vp = viewport157(), r = field.getBoundingClientRect();
+          var scroller = field.closest('.yb157-dialog-body, .yb157-tools-main');
+          if (!scroller) return;
+          var targetBottom = r.bottom;
+          var pop = byId('yb157ScalePopover');
+          if (pop && !pop.hidden && field.id === 'yb157ScaleText') targetBottom = Math.max(targetBottom, pop.getBoundingClientRect().bottom);
+          if (targetBottom > vp.bottom - 18) scroller.scrollTop += Math.ceil(targetBottom - (vp.bottom - 18) + 14);
+          else if (r.top < vp.top + 76) scroller.scrollTop -= Math.ceil((vp.top + 76) - r.top);
+          layoutScalePopover157();
+        }, delay);
+      });
+    }
+  }, true);
+
+  /* ======================================================================
+     6. 编辑器抽背确认键：选区变化与键盘升降后始终收在键盘上方
+     ====================================================================== */
+  var editorConfirmRaf157 = 0, editorConfirmApplying157 = false;
+  function applyEditorConfirm157() {
+    var btn = byId('mSelConfirm');
+    if (!btn || btn.hidden || editorConfirmApplying157) return;
+    editorConfirmApplying157 = true;
+    try {
+      var vp = viewport157(), bh = btn.offsetHeight || 36, bw = btn.offsetWidth || 86;
+      var rect = null, sel = window.getSelection();
+      if (sel && sel.rangeCount && !sel.isCollapsed) {
+        var range = sel.getRangeAt(0);
+        if (range && range.toString()) {
+          var rects = range.getClientRects();
+          for (var i = rects.length - 1; i >= 0; i--) { if (rects[i].width > 0 && rects[i].height > 0) { rect = rects[i]; break; } }
+          if (!rect) { var b0 = range.getBoundingClientRect(); if (b0 && (b0.width || b0.height)) rect = b0; }
+        }
+      }
+      if (rect) {
+        var left = Math.max(8, Math.min(window.innerWidth - bw - 8, rect.left + (rect.width - bw) / 2));
+        var top = (rect.bottom + 8 + bh <= vp.bottom - 10) ? (rect.bottom + 8) : (rect.top - bh - 8);
+        top = Math.min(top, vp.bottom - bh - 10);
+        top = Math.max(vp.top + 8, top);
+        btn.style.position = 'fixed';
+        btn.style.left = Math.round(left) + 'px';
+        btn.style.top = Math.round(top) + 'px';
+        btn.style.bottom = 'auto';
+      } else {
+        /* 选区暂时读不到时，至少保证按钮不沉入键盘或屏幕底部 */
+        var cur = btn.getBoundingClientRect();
+        if (cur && cur.height) {
+          var top2 = Math.min(cur.top, vp.bottom - bh - 10);
+          top2 = Math.max(vp.top + 8, top2);
+          btn.style.top = Math.round(top2) + 'px';
+          btn.style.bottom = 'auto';
+        }
+      }
+    } finally { editorConfirmApplying157 = false; }
+  }
+  function scheduleEditorConfirm157() {
+    if (editorConfirmRaf157) return;
+    editorConfirmRaf157 = requestAnimationFrame(function () {
+      editorConfirmRaf157 = 0;
+      applyEditorConfirm157();
+    });
+  }
+  /* 旧 positionSelConfirm 用 window.innerHeight 定位，MutationObserver 即时把它拉回键盘上方 */
+  try {
+    var watchObs157 = new MutationObserver(function () { bindObservers157(); });
+    watchObs157.observe(document.body, { childList: true, subtree: true });
+    var barBound157 = false, confirmBound157 = false, maskBound157 = false;
+    var positionBound157 = false, memoBarBound157 = false;
+    function bindObservers157() {
+      var bar = byId('v154MemoSelBar');
+      if (bar && (!barBound157 || bar !== barBound157)) {
+        barBound157 = bar;
+        new MutationObserver(function () { positionMemoBar157(); }).observe(bar, { attributes: true, attributeFilter: ['style', 'hidden'] });
+      }
+      var btn = byId('mSelConfirm');
+      if (btn && (!confirmBound157 || btn !== confirmBound157)) {
+        confirmBound157 = btn;
+        new MutationObserver(function () { applyEditorConfirm157(); }).observe(btn, { attributes: true, attributeFilter: ['style', 'hidden', 'class'] });
+      }
+      var mask = byId('v2NoteMask');
+      if (mask && mask !== maskBound157) {
+        maskBound157 = mask;
+        new MutationObserver(function () { if (!mask.hidden) updateNoteSheet157(); }).observe(mask, { attributes: true, attributeFilter: ['hidden', 'class'] });
+      }
+    }
+    bindObservers157();
+  } catch (e) {}
+  try {
+    if (window.__yb141UI && typeof window.__yb141UI.positionSelConfirm === 'function' && !window.__yb141UI.__yb157Wrapped) {
+      var __origPSC157 = window.__yb141UI.positionSelConfirm;
+      window.__yb141UI.positionSelConfirm = function () { var r = __origPSC157.apply(this, arguments); applyEditorConfirm157(); return r; };
+      window.__yb141UI.__yb157Wrapped = true;
+    }
+  } catch (e) {}
+  document.addEventListener('selectionchange', function () {
+    scheduleEditorConfirm157();
+    window.setTimeout(scheduleEditorConfirm157, 275);
+  }, { passive: true });
+  ['pointerup', 'touchend', 'keyup'].forEach(function (ev) {
+    document.addEventListener(ev, function () {
+      scheduleEditorConfirm157();
+      window.setTimeout(scheduleEditorConfirm157, 285);
+    }, true);
+  });
+  window.addEventListener('resize', scheduleEditorConfirm157, { passive: true });
+
+  /* ======================================================================
+     5 + 7. 复习档案「功能区」：儿童体重 / 药物换算 / 年龄体重剂量尺
+     ====================================================================== */
+  var drugs157 = readJson157(DRUG_KEY, []);
+  if (!Array.isArray(drugs157)) drugs157 = [];
+  drugs157 = drugs157.filter(function (d) {
+    return d && d.id && d.name && num(d.spec) > 0 && num(d.low) > 0 && num(d.freq) > 0;
+  }).map(function (d) {
+    return { id: String(d.id), name: String(d.name).slice(0, 60), spec: num(d.spec), unit: String(d.unit || '包'), low: num(d.low), high: Math.max(num(d.low), num(d.high, num(d.low))), freq: Math.max(1, Math.round(num(d.freq, 1))) };
+  });
+
+  function calcWeight157(age, unit, birthWeight) {
+    var a = Number(age), birth = Number(birthWeight == null || birthWeight === '' ? 3 : birthWeight);
+    if (!Number.isFinite(a) || a < 0) return { ok: false, error: '请输入有效年龄' };
+    if (unit === 'month') {
+      if (a > 12) return { ok: false, error: '月龄模式支持 0–12 个月，超过请切换为岁' };
+      if (!Number.isFinite(birth) || birth <= 0) return { ok: false, error: '请输入有效出生体重' };
+      if (a <= 6) return { ok: true, kg: birth + a * 0.7, formula: fmt(birth) + '＋' + fmt(a) + '×0.7', ageText: fmt(a) + ' 个月' };
+      return { ok: true, kg: 6 + a * 0.25, formula: '6＋' + fmt(a) + '×0.25', ageText: fmt(a) + ' 个月' };
+    }
+    if (a < 1 || a > 12) return { ok: false, error: '岁数模式支持 1–12 岁；不足 1 岁请切换为月龄' };
+    if (a <= 6) return { ok: true, kg: a * 2 + 8, formula: fmt(a) + '×2＋8', ageText: fmt(a) + ' 岁' };
+    return { ok: true, kg: (a * 7 - 5) / 2, formula: '（' + fmt(a) + '×7－5）÷2', ageText: fmt(a) + ' 岁' };
+  }
+  function calcDose157(drug, kg) {
+    if (!drug || !(kg > 0)) return null;
+    var dailyLow = kg * drug.low, dailyHigh = kg * drug.high;
+    var eachLow = dailyLow / drug.freq, eachHigh = dailyHigh / drug.freq;
+    return {
+      dailyLow: dailyLow, dailyHigh: dailyHigh, eachLow: eachLow, eachHigh: eachHigh,
+      ratioLow: eachLow / drug.spec, ratioHigh: eachHigh / drug.spec
+    };
+  }
+
+  var weightUi157 = { unit: 'month', age: '6', birth: '3', result: null, drugId: '' };
+  function selectedDrug157() {
+    var id = weightUi157.drugId;
+    return drugs157.find(function (d) { return d.id === id; }) || null;
+  }
+  function doseResultHtml157() {
+    var result = weightUi157.result, drug = selectedDrug157();
+    if (!result || !result.ok || !drug) return '';
+    var d = calcDose157(drug, result.kg);
+    if (!d) return '';
+    return '<div class="yb157-dose-result">' +
+      '<div class="yb157-result-kicker">已选药物 · ' + esc(drug.name) + '</div>' +
+      '<strong>' + fmt(d.ratioLow) + (d.ratioHigh !== d.ratioLow ? '–' + fmt(d.ratioHigh) : '') + ' ' + esc(drug.unit) + '／次</strong>' +
+      '<p>儿童剂量 ' + fmt(drug.low) + (drug.high !== drug.low ? '–' + fmt(drug.high) : '') + ' mg/kg/日；每日 ' + drug.freq + ' 次。</p>' +
+      '<p>每日总量 ' + fmt(d.dailyLow) + (d.dailyHigh !== d.dailyLow ? '–' + fmt(d.dailyHigh) : '') + ' mg；每次 ' + fmt(d.eachLow) + (d.eachHigh !== d.eachLow ? '–' + fmt(d.eachHigh) : '') + ' mg。</p>' +
+      '<p>换算：每次剂量 ÷ 每' + esc(drug.unit) + ' ' + fmt(drug.spec) + ' mg。请同时核对说明书最大剂量、年龄限制与医嘱。</p></div>';
+  }
+  function weightDialogHtml157() {
+    var r = weightUi157.result;
+    return '<div class="yb157-dialog-head"><div><span>FUNCTION 01</span><h2>儿童体重计算</h2></div><button type="button" class="yb157-icon-btn" data-yb157-close="weight" aria-label="关闭">×</button></div>' +
+      '<div class="yb157-dialog-body">' +
+        '<div class="yb157-seg" role="group" aria-label="年龄单位"><button type="button" data-yb157-age-unit="month" class="' + (weightUi157.unit === 'month' ? 'is-on' : '') + '">月龄</button><button type="button" data-yb157-age-unit="year" class="' + (weightUi157.unit === 'year' ? 'is-on' : '') + '">岁</button></div>' +
+        '<label class="yb157-field"><span>儿童年龄</span><input id="yb157Age" type="number" inputmode="decimal" min="0" step="0.1" value="' + esc(weightUi157.age) + '" placeholder="输入数字"></label>' +
+        (weightUi157.unit === 'month' ? '<label class="yb157-field"><span>出生体重（kg）</span><input id="yb157BirthWeight" type="number" inputmode="decimal" min="0.1" step="0.1" value="' + esc(weightUi157.birth) + '"></label>' : '') +
+        '<button type="button" class="yb157-primary" data-yb157-action="calc-weight">计算标准体重</button>' +
+        (r && r.ok ? '<div class="yb157-weight-result" aria-live="polite"><span>' + esc(r.ageText) + ' · 估算标准体重</span><strong>' + fmt(r.kg) + ' kg</strong><p>体重(kg)＝' + esc(r.formula) + '</p></div>' : (r && r.error ? '<p class="yb157-error" role="alert">' + esc(r.error) + '</p>' : '')) +
+        '<button type="button" class="yb157-secondary" data-yb157-action="choose-drug">选择药物</button>' +
+        doseResultHtml157() +
+        '<p class="yb157-medical-note">仅用于教学与剂量换算核对，不替代处方。实际用药须遵医嘱并核对药品说明书。</p>' +
+      '</div>';
+  }
+  function ensureDialog157(id, extraClass) {
+    var root = byId(id);
+    if (root) return root;
+    root = document.createElement('div');
+    root.id = id; root.className = 'yb157-modal ' + (extraClass || ''); root.hidden = true;
+    root.innerHTML = '<div class="yb157-modal-backdrop" data-yb157-close="' + (id === 'yb157DrugDialog' ? 'drug' : 'weight') + '"></div><section class="yb157-dialog-card" role="dialog" aria-modal="true"></section>';
+    document.body.appendChild(root);
+    return root;
+  }
+  function renderWeightDialog157() {
+    var root = ensureDialog157('yb157DrugWeightDialog');
+    root.querySelector('.yb157-dialog-card').innerHTML = weightDialogHtml157();
+    root.hidden = false;
+    updateModals157();
+  }
+  function closeWeight157() { var r = byId('yb157DrugWeightDialog'); if (r) r.hidden = true; }
+  function drugDialogHtml157() {
+    var list = drugs157.length ? drugs157.map(function (d) {
+      return '<button type="button" class="yb157-drug-option" data-yb157-drug-select="' + esc(d.id) + '"><span><strong>' + esc(d.name) + '</strong><small>' + fmt(d.spec) + ' mg／' + esc(d.unit) + ' · ' + fmt(d.low) + (d.high !== d.low ? '–' + fmt(d.high) : '') + ' mg/kg/日 · 每日' + d.freq + '次</small></span><b>选用</b></button>';
+    }).join('') : '<p class="yb157-empty">还没有药物，请在下方录入第一种。</p>';
+    return '<div class="yb157-dialog-head"><div><span>MEDICINE LIBRARY</span><h2>选择药物</h2></div><button type="button" class="yb157-icon-btn" data-yb157-close="drug" aria-label="关闭">×</button></div>' +
+      '<div class="yb157-dialog-body"><div class="yb157-drug-list">' + list + '</div>' +
+      '<div class="yb157-form-title">手动录入药物</div>' +
+      '<label class="yb157-field"><span>药物名</span><input id="yb157DrugName" maxlength="60" placeholder="如：阿莫西林颗粒"></label>' +
+      '<div class="yb157-form-grid"><label class="yb157-field"><span>标准含量（mg）</span><input id="yb157DrugSpec" type="number" inputmode="decimal" min="0" step="any" placeholder="250"></label><label class="yb157-field"><span>每单位</span><select id="yb157DrugUnit"><option>包</option><option>支</option><option>瓶</option><option>颗</option><option>片</option></select></label></div>' +
+      '<div class="yb157-form-grid"><label class="yb157-field"><span>剂量下限 mg/kg/日</span><input id="yb157DrugLow" type="number" inputmode="decimal" min="0" step="any" placeholder="20"></label><label class="yb157-field"><span>剂量上限 mg/kg/日</span><input id="yb157DrugHigh" type="number" inputmode="decimal" min="0" step="any" placeholder="40"></label></div>' +
+      '<label class="yb157-field"><span>每日服用次数</span><input id="yb157DrugFreq" type="number" inputmode="numeric" min="1" max="12" step="1" value="3"></label>' +
+      '<button type="button" class="yb157-primary" data-yb157-action="save-drug">保存并选用</button>' +
+      '<p class="yb157-medical-note">剂量按“每日总量 ÷ 每日次数”计算每次量，再除以每单位标准含量得到每次服用比例。</p></div>';
+  }
+  function openDrugDialog157() {
+    var root = ensureDialog157('yb157DrugDialog', 'yb157-modal-nested');
+    root.querySelector('.yb157-dialog-card').innerHTML = drugDialogHtml157();
+    root.hidden = false;
+    updateModals157();
+  }
+  function closeDrug157() { var r = byId('yb157DrugDialog'); if (r) r.hidden = true; }
+  function saveDrug157() {
+    var name = (byId('yb157DrugName') || {}).value || '';
+    var spec = Number((byId('yb157DrugSpec') || {}).value);
+    var low = Number((byId('yb157DrugLow') || {}).value);
+    var highRaw = (byId('yb157DrugHigh') || {}).value;
+    var high = highRaw === '' ? low : Number(highRaw);
+    var freq = Number((byId('yb157DrugFreq') || {}).value);
+    if (!name.trim() || !(spec > 0) || !(low > 0) || !(high >= low) || !(freq >= 1)) {
+      toast157('请完整填写药名、标准含量、有效剂量范围与每日次数', 'error'); return;
+    }
+    var d = { id: 'drug_' + Date.now().toString(36), name: name.trim().slice(0, 60), spec: spec, unit: (byId('yb157DrugUnit') || {}).value || '包', low: low, high: high, freq: Math.min(12, Math.round(freq)) };
+    drugs157.push(d); writeJson157(DRUG_KEY, drugs157);
+    weightUi157.drugId = d.id;
+    closeDrug157(); renderWeightDialog157();
+    toast157('药物已保存并完成换算', 'success');
+  }
+
+  function defaultScale157(kind) {
+    var vals = kind === 'age' ? [0, 1, 6, 12] : [0, 10, 20, 40];
+    return { mode: 'segment', points: vals.map(function (v) { return { value: v, text: '' }; }), segments: vals.slice(1).map(function () { return ''; }) };
+  }
+  var scaleStore157 = readJson157(SCALE_KEY, null);
+  if (!scaleStore157 || typeof scaleStore157 !== 'object') scaleStore157 = { age: defaultScale157('age'), weight: defaultScale157('weight') };
+  ['age', 'weight'].forEach(function (kind) {
+    var s = scaleStore157[kind];
+    if (!s || !Array.isArray(s.points) || s.points.length < 2) scaleStore157[kind] = defaultScale157(kind);
+    else {
+      s.mode = s.mode === 'point' ? 'point' : 'segment';
+      s.points = s.points.map(function (p) { return { value: num(p && p.value), text: String(p && p.text || '').slice(0, 300) }; });
+      if (!Array.isArray(s.segments)) s.segments = [];
+      while (s.segments.length < s.points.length - 1) s.segments.push('');
+      s.segments = s.segments.slice(0, s.points.length - 1).map(function (x) { return String(x || '').slice(0, 300); });
+    }
+  });
+  var scaleUi157 = { kind: 'age', title: '', pop: null };
+  function currentScale157() { return scaleStore157[scaleUi157.kind]; }
+  function scaleUnit157() { return scaleUi157.kind === 'age' ? '岁' : 'kg'; }
+  function saveScale157() { writeJson157(SCALE_KEY, scaleStore157); }
+  function scalePointLabel157(p) { return fmt(p.value) + ' ' + scaleUnit157(); }
+  function scaleTrackHtml157() {
+    var s = currentScale157(), pts = s.points, n = pts.length;
+    var minW = n > 6 ? ((n - 1) * 76) + 'px' : '100%';
+    var pad = '38px', span = 'calc(100% - 76px)';
+    var pointsHtml = pts.map(function (p, i) {
+      var r = n <= 1 ? 0.5 : (i / (n - 1));
+      var leftCss = 'calc(' + pad + ' + ' + span + ' * ' + r.toFixed(5) + ')';
+      var inner = '<i></i><strong data-yb157-point-label="' + i + '">' + esc(scalePointLabel157(p)) + '</strong>' + (p.text ? '<small>' + esc(p.text) + '</small>' : '');
+      if (s.mode === 'point') return '<button type="button" class="yb157-scale-point" data-yb157-scale-point="' + i + '" style="left:' + leftCss + '" aria-label="编辑节点 ' + esc(scalePointLabel157(p)) + '">' + inner + '</button>';
+      return '<span class="yb157-scale-point is-static" data-yb157-scale-static="1" style="left:' + leftCss + '">' + inner + '</span>';
+    }).join('');
+    var segHtml = s.segments.map(function (text, i) {
+      var rL = i / (n - 1), wF = 1 / (n - 1);
+      var leftCss = 'calc(' + pad + ' + ' + span + ' * ' + rL.toFixed(5) + ')';
+      var widthCss = 'calc(' + span + ' * ' + wF.toFixed(5) + ')';
+      var label = scalePointLabel157(pts[i]) + '–' + scalePointLabel157(pts[i + 1]);
+      var inner = '<span class="yb157-segment-line"></span><strong data-yb157-seg-label="' + i + '">' + esc(label) + '</strong>' + (text ? '<small>' + esc(text) + '</small>' : '');
+      var cls = 'yb157-scale-segment' + (text ? ' has-note' : '') + (s.mode === 'segment' ? '' : ' is-static');
+      if (s.mode === 'segment') return '<button type="button" class="' + cls + '" data-yb157-scale-segment="' + i + '" style="left:' + leftCss + ';width:' + widthCss + '" aria-label="编辑区间 ' + esc(label) + '">' + inner + '</button>';
+      return '<span class="' + cls + '" data-yb157-scale-static="1" style="left:' + leftCss + ';width:' + widthCss + '">' + inner + '</span>';
+    }).join('');
+    return '<div class="yb157-scale-scroll"><div class="yb157-scale-track" style="min-width:' + minW + '">' + segHtml + pointsHtml + '</div></div>';
+  }
+  function scaleEditorHtml157() {
+    var s = currentScale157();
+    var nodes = s.points.map(function (p, i) {
+      return '<label class="yb157-node-field"><span>点 ' + (i + 1) + '</span><input type="number" inputmode="decimal" step="any" value="' + esc(p.value) + '" data-yb157-node-value="' + i + '" aria-label="节点 ' + (i + 1) + ' 数值"><b>' + scaleUnit157() + '</b></label>';
+    }).join('');
+    return '<div class="yb157-tool-subhead"><button type="button" class="yb157-back-text" data-yb157-action="tool-home">‹ 功能区</button><span>FUNCTION 02</span></div>' +
+      '<h2 class="yb157-scale-title">年龄／体重剂量尺</h2><p class="yb157-tool-desc">节点值决定区间；提示内容可按点或按线段记录。端点只显示具体值，不显示范围。</p>' +
+      '<label class="yb157-field"><span>标题／药物名（可选）</span><input id="yb157ScaleName" maxlength="60" value="' + esc(scaleUi157.title) + '" placeholder="如：某药儿童剂量"></label>' +
+      '<div class="yb157-seg yb157-kind-seg"><button type="button" data-yb157-scale-kind="age" class="' + (scaleUi157.kind === 'age' ? 'is-on' : '') + '">年龄段</button><button type="button" data-yb157-scale-kind="weight" class="' + (scaleUi157.kind === 'weight' ? 'is-on' : '') + '">体重区间</button></div>' +
+      '<div class="yb157-seg"><button type="button" data-yb157-scale-mode="point" class="' + (s.mode === 'point' ? 'is-on' : '') + '">按点提示</button><button type="button" data-yb157-scale-mode="segment" class="' + (s.mode === 'segment' ? 'is-on' : '') + '">按区间提示</button></div>' +
+      '<p class="yb157-scale-rule">' + (s.mode === 'point' ? '当前只能点击具体节点；线段用于展示自动范围。' : '当前只能点击点与点之间的线段；节点不可点击，数值在下方修改。') + '</p>' +
+      '<div class="yb157-scale-stage" id="yb157ScaleStage">' + scaleTrackHtml157() + '<div id="yb157ScalePopover" class="yb157-scale-popover" hidden></div></div>' +
+      '<div class="yb157-node-head"><strong>节点设置</strong><span>修改后自动生成相邻区间</span></div><div class="yb157-node-grid">' + nodes + '</div>' +
+      '<div class="yb157-node-actions"><button type="button" class="yb157-secondary" data-yb157-action="scale-add">添加节点</button><button type="button" class="yb157-quiet" data-yb157-action="scale-remove" ' + (s.points.length <= 2 ? 'disabled' : '') + '>减少末点</button></div>' +
+      '<p class="yb157-medical-note">这里只记录剂量提示，不自动给出医疗建议；填入的内容请与处方或说明书核对。</p>';
+  }
+  function ensureTools157() {
+    var root = byId('yb157Tools');
+    if (root) return root;
+    root = document.createElement('section'); root.id = 'yb157Tools'; root.className = 'yb157-tools'; root.hidden = true;
+    root.setAttribute('aria-label', '医背功能区');
+    root.innerHTML = '<header class="yb157-tools-header"><button type="button" class="yb157-icon-btn" data-yb157-action="close-tools" aria-label="返回复习档案">‹</button><div><span>YIBEI TOOLS</span><h1>功能区</h1></div><i></i></header><main class="yb157-tools-main" id="yb157ToolsMain"></main>';
+    document.body.appendChild(root);
+    return root;
+  }
+  function renderToolHome157() {
+    var main = byId('yb157ToolsMain'); if (!main) return;
+    main.innerHTML = '<p class="yb157-tools-lead">把常用换算与分段提示放在一处，少翻书，也少心算。</p>' +
+      '<button type="button" class="yb157-tool-card" data-yb157-action="open-weight"><span class="yb157-tool-no">01</span><span><strong>儿童体重计算</strong><small>按月龄或年龄估算标准体重，并继续换算已保存药物的每次用量。</small></span><b>›</b></button>' +
+      '<button type="button" class="yb157-tool-card" data-yb157-action="open-scale"><span class="yb157-tool-no">02</span><span><strong>年龄／体重剂量尺</strong><small>自由设置 n 个节点，按点或按区间记录不同剂量提示。</small></span><b>›</b></button>';
+  }
+  function renderScale157() {
+    var main = byId('yb157ToolsMain'); if (!main) return;
+    var st = main.scrollTop;
+    scaleUi157.pop = null;
+    main.innerHTML = scaleEditorHtml157();
+    main.scrollTop = st;
+  }
+  function renderWeightDialogPreserving157() {
+    renderWeightDialog157();
+    var card = document.querySelector('#yb157DrugWeightDialog .yb157-dialog-body');
+    updateModals157();
+    if (card) card.scrollTop = card.scrollTop;
+  }
+  function updateModals157() {
+    ['yb157DrugWeightDialog', 'yb157DrugDialog'].forEach(function (id) {
+      var m = byId(id);
+      if (!m || m.hidden) return;
+      var vp = viewport157();
+      m.style.top = Math.round(vp.top) + 'px';
+      m.style.bottom = 'auto';
+      m.style.boxSizing = 'border-box';
+      m.style.height = Math.round(vp.height) + 'px';
+      m.style.padding = '8px 12px';
+      m.style.alignItems = 'center';
+      var card = m.querySelector('.yb157-dialog-card');
+      if (card) { card.style.maxHeight = Math.max(220, Math.round(vp.height - 16)) + 'px'; }
+    });
+  }
+  function openTools157() {
+    var root = ensureTools157(); renderToolHome157(); root.hidden = false;
+    document.body.classList.add('yb157-tools-open');
+  }
+  function closeTools157() {
+    var root = byId('yb157Tools'); if (root) root.hidden = true;
+    document.body.classList.remove('yb157-tools-open');
+    closeWeight157(); closeDrug157();
+  }
+  function layoutScalePopover157() {
+    var pop = byId('yb157ScalePopover'), stg = byId('yb157ScaleStage'), main = byId('yb157ToolsMain');
+    if (!pop || pop.hidden || !stg || !main || !scaleUi157.pop) return;
+    var btnSel = scaleUi157.pop.type === 'point' ? '[data-yb157-scale-point="' + scaleUi157.pop.index + '"]' : '[data-yb157-scale-segment="' + scaleUi157.pop.index + '"]';
+    var target = stg.querySelector(btnSel);
+    if (!target) return;
+    var vp = viewport157(), sr = stg.getBoundingClientRect(), tr = target.getBoundingClientRect();
+    var pw = Math.min(256, stg.clientWidth - 16);
+    pop.style.width = pw + 'px';
+    var left = tr.left - sr.left + tr.width / 2 - pw / 2;
+    left = Math.max(8, Math.min(stg.clientWidth - pw - 8, left));
+    pop.style.left = Math.round(left) + 'px';
+    var popH = pop.offsetHeight || 170;
+    /* 优先放线段下方；若下方已被键盘或屏幕底边遮挡且上方放得下，则放线段上方，仍保持紧邻 */
+    var belowFits = tr.bottom + 8 + popH <= vp.bottom - 12;
+    var aboveFits = tr.top - popH - 8 >= vp.top + 108;
+    if (!belowFits && aboveFits) pop.style.top = Math.round(tr.top - sr.top - popH - 8) + 'px';
+    else pop.style.top = Math.round(tr.bottom - sr.top + 8) + 'px';
+    var pr = pop.getBoundingClientRect(), bottomLimit = vp.bottom - 12, topLimit = vp.top + 108;
+    if (pr.bottom > bottomLimit) main.scrollTop += Math.ceil(pr.bottom - bottomLimit);
+    pr = pop.getBoundingClientRect();
+    if (pr.top < topLimit) main.scrollTop -= Math.ceil(topLimit - pr.top);
+  }
+  function openScalePopover157(type, index, target) {
+    var pop = byId('yb157ScalePopover'), stage = byId('yb157ScaleStage');
+    if (!pop || !stage) return;
+    var s = currentScale157(), isPoint = type === 'point';
+    var label = isPoint ? scalePointLabel157(s.points[index]) : scalePointLabel157(s.points[index]) + '–' + scalePointLabel157(s.points[index + 1]);
+    var text = isPoint ? s.points[index].text : s.segments[index];
+    pop.innerHTML = '<div class="yb157-pop-head"><strong>' + esc(label) + '</strong><button type="button" data-yb157-action="scale-pop-close" aria-label="关闭提示">×</button></div><textarea id="yb157ScaleText" rows="2" maxlength="300" placeholder="输入该' + (isPoint ? '节点' : '区间') + '的剂量或提示">' + esc(text) + '</textarea><button type="button" class="yb157-primary" data-yb157-action="scale-pop-save">保存提示</button>';
+    pop.hidden = false; scaleUi157.pop = { type: type, index: index };
+    var sr = stage.getBoundingClientRect(), tr = target.getBoundingClientRect();
+    var pw = Math.min(256, stage.clientWidth - 16);
+    pop.style.width = pw + 'px';
+    var left = tr.left - sr.left + tr.width / 2 - pw / 2;
+    left = Math.max(8, Math.min(stage.clientWidth - pw - 8, left));
+    pop.style.left = Math.round(left) + 'px';
+    pop.style.top = Math.round(tr.bottom - sr.top + 8) + 'px';
+    requestAnimationFrame(layoutScalePopover157);
+    window.setTimeout(layoutScalePopover157, 120);
+    window.setTimeout(layoutScalePopover157, 360);
+  }
+  function closeScalePopover157() { var p = byId('yb157ScalePopover'); if (p) p.hidden = true; scaleUi157.pop = null; }
+  function saveScalePopover157() {
+    var pop = scaleUi157.pop, area = byId('yb157ScaleText');
+    if (!pop || !area) return;
+    var s = currentScale157(), text = area.value.trim().slice(0, 300);
+    if (pop.type === 'point') s.points[pop.index].text = text; else s.segments[pop.index] = text;
+    saveScale157(); scaleUi157.pop = null; renderScale157();
+  }
+
+  function mountStatsEntry157() {
+    var stage = byId('statsStage'); if (!stage) return;
+    var btn = byId('yb157ToolsEntry');
+    if (!btn) {
+      btn = document.createElement('button'); btn.type = 'button'; btn.id = 'yb157ToolsEntry'; btn.className = 'yb157-tools-entry';
+      btn.setAttribute('data-yb157-action', 'open-tools');
+      btn.innerHTML = '<span class="yb157-entry-mark">＋</span><span><strong>功能区</strong><small>儿童体重 · 药物换算 · 剂量分段尺</small></span><b>进入</b>';
+    }
+    if (stage.firstChild !== btn) stage.insertBefore(btn, stage.firstChild);
+  }
+  if (typeof renderStats === 'function') {
+    var __baseRenderStats157 = renderStats;
+    renderStats = function () {
+      var ret = __baseRenderStats157.apply(this, arguments);
+      try { mountStatsEntry157(); } catch (e) {}
+      return ret;
+    };
+  }
+  if (typeof __v154AfterView === 'function') {
+    __v154AfterView(function (prev, view) { if (view === 'stats') mountStatsEntry157(); else closeTools157(); });
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var ageUnit = t.closest('[data-yb157-age-unit]');
+    if (ageUnit) {
+      weightUi157.age = (byId('yb157Age') || {}).value || weightUi157.age;
+      weightUi157.birth = (byId('yb157BirthWeight') || {}).value || weightUi157.birth;
+      weightUi157.unit = ageUnit.getAttribute('data-yb157-age-unit');
+      weightUi157.result = null; renderWeightDialog157(); return;
+    }
+    var drugSelect = t.closest('[data-yb157-drug-select]');
+    if (drugSelect) {
+      weightUi157.drugId = drugSelect.getAttribute('data-yb157-drug-select');
+      closeDrug157(); renderWeightDialog157(); return;
+    }
+    var point = t.closest('[data-yb157-scale-point]');
+    if (point && currentScale157().mode === 'point') { openScalePopover157('point', Number(point.getAttribute('data-yb157-scale-point')), point); return; }
+    var segment = t.closest('[data-yb157-scale-segment]');
+    if (segment && currentScale157().mode === 'segment') { openScalePopover157('segment', Number(segment.getAttribute('data-yb157-scale-segment')), segment); return; }
+    var kind = t.closest('[data-yb157-scale-kind]');
+    if (kind) { scaleUi157.title = (byId('yb157ScaleName') || {}).value || ''; scaleUi157.kind = kind.getAttribute('data-yb157-scale-kind'); scaleUi157.pop = null; renderScale157(); return; }
+    var mode = t.closest('[data-yb157-scale-mode]');
+    if (mode) { scaleUi157.title = (byId('yb157ScaleName') || {}).value || ''; currentScale157().mode = mode.getAttribute('data-yb157-scale-mode'); saveScale157(); renderScale157(); return; }
+    var closer = t.closest('[data-yb157-close]');
+    if (closer) {
+      var what = closer.getAttribute('data-yb157-close');
+      if (what === 'drug') closeDrug157(); else closeWeight157();
+      return;
+    }
+    var actionEl = t.closest('[data-yb157-action]');
+    if (!actionEl) return;
+    var action = actionEl.getAttribute('data-yb157-action');
+    if (action === 'open-tools') openTools157();
+    else if (action === 'close-tools') closeTools157();
+    else if (action === 'tool-home') renderToolHome157();
+    else if (action === 'open-weight') renderWeightDialog157();
+    else if (action === 'open-scale') renderScale157();
+    else if (action === 'calc-weight') {
+      weightUi157.age = (byId('yb157Age') || {}).value || '';
+      weightUi157.birth = (byId('yb157BirthWeight') || {}).value || weightUi157.birth;
+      weightUi157.result = calcWeight157(weightUi157.age, weightUi157.unit, weightUi157.birth);
+      renderWeightDialog157();
+    }
+    else if (action === 'choose-drug') {
+      if (!weightUi157.result || !weightUi157.result.ok) { toast157('请先计算标准体重', 'info'); return; }
+      openDrugDialog157();
+    }
+    else if (action === 'save-drug') saveDrug157();
+    else if (action === 'scale-add') {
+      var s = currentScale157(), pts = s.points, last = pts[pts.length - 1].value;
+      scaleUi157.title = (byId('yb157ScaleName') || {}).value || '';
+      pts.push({ value: last + (scaleUi157.kind === 'age' ? 1 : 5), text: '' }); s.segments.push(''); saveScale157(); renderScale157();
+    }
+    else if (action === 'scale-remove') {
+      var sr = currentScale157();
+      if (sr.points.length > 2) { scaleUi157.title = (byId('yb157ScaleName') || {}).value || ''; sr.points.pop(); sr.segments.pop(); saveScale157(); renderScale157(); }
+    }
+    else if (action === 'scale-pop-close') closeScalePopover157();
+    else if (action === 'scale-pop-save') saveScalePopover157();
+  }, false);
+  function syncNodeLabelsDom157(i) {
+    var stg = byId('yb157ScaleStage'), s = currentScale157();
+    if (!stg) return;
+    var pl = stg.querySelector('[data-yb157-point-label="' + i + '"]');
+    if (pl) pl.textContent = scalePointLabel157(s.points[i]);
+    if (i - 1 >= 0) {
+      var sl = stg.querySelector('[data-yb157-seg-label="' + (i - 1) + '"]');
+      if (sl) sl.textContent = scalePointLabel157(s.points[i - 1]) + '–' + scalePointLabel157(s.points[i]);
+    }
+    if (i < s.points.length - 1) {
+      var sr = stg.querySelector('[data-yb157-seg-label="' + i + '"]');
+      if (sr) sr.textContent = scalePointLabel157(s.points[i]) + '–' + scalePointLabel157(s.points[i + 1]);
+    }
+  }
+  document.addEventListener('input', function (e) {
+    var input = e.target && e.target.closest ? e.target.closest('[data-yb157-node-value]') : null;
+    if (!input) return;
+    var raw = input.value;
+    if (!raw || /[.\-]$/.test(raw)) return;
+    var i = Number(input.getAttribute('data-yb157-node-value')), s = currentScale157(), val = Number(raw);
+    var prev = i > 0 ? s.points[i - 1].value : -Infinity, next = i < s.points.length - 1 ? s.points[i + 1].value : Infinity;
+    if (!Number.isFinite(val) || val <= prev || val >= next) return;
+    s.points[i].value = val; saveScale157(); syncNodeLabelsDom157(i);
+  }, false);
+  document.addEventListener('change', function (e) {
+    var input = e.target && e.target.closest ? e.target.closest('[data-yb157-node-value]') : null;
+    if (input) {
+      var i = Number(input.getAttribute('data-yb157-node-value')), s = currentScale157(), val = Number(input.value);
+      var prev = i > 0 ? s.points[i - 1].value : -Infinity, next = i < s.points.length - 1 ? s.points[i + 1].value : Infinity;
+      if (!Number.isFinite(val) || val <= prev || val >= next) { toast157('节点值需按从小到大排列', 'error'); renderScale157(); return; }
+      scaleUi157.title = (byId('yb157ScaleName') || {}).value || '';
+      s.points[i].value = val; saveScale157(); renderScale157(); return;
+    }
+    if (e.target && e.target.id === 'yb157ScaleName') scaleUi157.title = e.target.value;
+  }, false);
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (byId('yb157DrugDialog') && !byId('yb157DrugDialog').hidden) closeDrug157();
+    else if (byId('yb157DrugWeightDialog') && !byId('yb157DrugWeightDialog').hidden) closeWeight157();
+    else if (byId('yb157Tools') && !byId('yb157Tools').hidden) closeTools157();
+  });
+
+  window.__ybV157 = {
+    version: '1.57',
+    calcWeight: calcWeight157,
+    calcDose: calcDose157,
+    hydrateReviewImages: hydrateReviewImages157,
+    positionMemoBar: positionMemoBar157,
+    keepMemoCaret: keepMemoCaret157,
+    scheduleEditorConfirm: scheduleEditorConfirm157,
+    openTools: openTools157,
+    closeTools: closeTools157,
+    getDrugs: function () { return drugs157.slice(); },
+    getScale: function () { return JSON.parse(JSON.stringify(scaleStore157)); },
+    getWeightUi: function () { return JSON.parse(JSON.stringify(weightUi157)); },
+    memoCaretPos: memoCaretPos157,
+    applyEditorConfirm: applyEditorConfirm157,
+    startReviewUnitIds: function (ids) { try { startReviewSession({ unitIds: ids, label: '知识点抽背' }); } catch (e) {} }
+  };
+  mountStatsEntry157();
+})();
+
 
   /* 1.54 异步存储就绪后再 boot()，避免先渲染空壳再重绘 */
   var __boot154Done = false;
   var __runBoot154 = function () {
     if (__boot154Done) return;
     __boot154Done = true;
-    try { APP_VER = "1.56"; if (typeof bumpVersionText === "function") bumpVersionText(); } catch (e) {}
+    try { APP_VER = "1.57"; if (typeof bumpVersionText === "function") bumpVersionText(); } catch (e) {}
     boot();
     window.__ybCurrentStateRef154 = state;
     window.__ybBootDone154 = true;
