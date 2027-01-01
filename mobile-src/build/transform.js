@@ -33,21 +33,23 @@ const BRIEF_SECTION = fs.readFileSync(path.join(ROOT, 'build', 'brief157.html'),
 function injectBrief(html) {
   /* 壳网页构建门禁：供 LocalSchemeHandler 与 WebContent 比较版本 */
   if (!/name="yb-web-build"/.test(html)) {
-    html = html.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n<meta name="yb-web-build" content="211">\n<meta name="yb-min-shell-build" content="211">');
+    html = html.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n<meta name="yb-web-build" content="212">\n<meta name="yb-min-shell-build" content="212">');
   }
-  html = html.replace(/<title>医背 1\.\d+ · 医学生的抽背备忘录(?:（移动端）)?<\/title>/, '<title>医背 1.57 · 医学生的抽背备忘录（移动端）</title>');
-  html = html.replace(/医背 1\.\d+ (?:移动端 )?— 面向医学生的知识点备忘录/, '医背 1.57 移动端 — 面向医学生的知识点备忘录');
-  html = html.replace(/医背 1\.\d+ · 为医学生而作/, '医背 1.57 · 为医学生而作');
-  html = html.replace(/SETTINGS · V 1\.\d+/g, 'SETTINGS · V 1.57');
-  html = html.replace(/<span class="version-pill">V [\d.]+<\/span>/, '<span class="version-pill">V 1.57</span>');
-  html = html.replace(/<span>VERSION [\d.]+<\/span>/, '<span>VERSION 1.57</span>');
-  html = html.replace(/const APP_VERSION = '[^']*';/, "const APP_VERSION = '1.57';");
-  html = html.replace(/V 1\.\d+<\/span>/g, 'V 1.57</span>');
+  html = html.replace(/<meta name="yb-web-build" content="\d+"\s*\/?>/g, '<meta name="yb-web-build" content="212">');
+  html = html.replace(/<meta name="yb-min-shell-build" content="\d+"\s*\/?>/g, '<meta name="yb-min-shell-build" content="212">');
+  html = html.replace(/<title>医背 1\.\d+ · 医学生的抽背备忘录(?:（移动端）)?<\/title>/, '<title>医背 1.58 · 医学生的抽背备忘录（移动端）</title>');
+  html = html.replace(/医背 1\.\d+ (?:移动端 )?— 面向医学生的知识点备忘录/, '医背 1.58 移动端 — 面向医学生的知识点备忘录');
+  html = html.replace(/医背 1\.\d+ · 为医学生而作/, '医背 1.58 · 为医学生而作');
+  html = html.replace(/SETTINGS · V 1\.\d+/g, 'SETTINGS · V 1.58');
+  html = html.replace(/<span class="version-pill">V [\d.]+<\/span>/, '<span class="version-pill">V 1.58</span>');
+  html = html.replace(/<span>VERSION [\d.]+<\/span>/, '<span>VERSION 1.58</span>');
+  html = html.replace(/const APP_VERSION = '[^']*';/, "const APP_VERSION = '1.58';");
+  html = html.replace(/V 1\.\d+<\/span>/g, 'V 1.58</span>');
   const open = /<script type="text\/plain" id="ai-work-brief"[^>]*>/;
   const m = html.match(open);
   must(!!m, '找不到 AI 必读块');
   const head = m[0]
-    .replace(/data-version="[^"]*"/, 'data-version="1.57"')
+    .replace(/data-version="[^"]*"/, 'data-version="1.58"')
     .replace(/data-updated="[^"]*"/, 'data-updated="2027-01-01"');
   html = html.replace(m[0], head);
   const start = html.indexOf(head) + head.length;
@@ -1630,9 +1632,12 @@ function patchMobile(html) {
   const hook157Path = path.join(ROOT, 'src', 'hook157.js');
   must(fs.existsSync(hook157Path), '找不到 src/hook157.js');
   const hook157 = fs.readFileSync(hook157Path, 'utf8');
+  const hook158Path = path.join(ROOT, 'src', 'hook158.js');
+  must(fs.existsSync(hook158Path), '找不到 src/hook158.js');
+  const hook158 = fs.readFileSync(hook158Path, 'utf8');
   html = replaceOnce(html,
     '\n  boot();\n})();\n</script>',
-    '\n' + hook154 + '\n' + hook155 + '\n' + hook156 + '\n' + hook157 + '\n' + bootGate154,
+    '\n' + hook154 + '\n' + hook155 + '\n' + hook156 + '\n' + hook157 + '\n' + hook158 + '\n' + bootGate154,
     'hook-154-and-boot-gate');
 
   // 15) 1.47 记忆分排期：替换 finalizeCurrentUnit 旧公式，并把记忆分写入 sched / lastResult / history / 结果卡
@@ -1976,6 +1981,9 @@ async function main() {
   const theme157Path = path.join(ROOT, 'src', 'theme157.css');
   must(fs.existsSync(theme157Path), '找不到 src/theme157.css');
   css += '\n' + fs.readFileSync(theme157Path, 'utf8');
+  const theme158Path = path.join(ROOT, 'src', 'theme158.css');
+  must(fs.existsSync(theme158Path), '找不到 src/theme158.css');
+  css += '\n' + fs.readFileSync(theme158Path, 'utf8');
   let js = fs.readFileSync(path.join(ROOT, 'src', 'mobile.js'), 'utf8');
   const jsThemePath = path.join(ROOT, 'src', 'theme143.js');
   if (fs.existsSync(jsThemePath)) js += '\n' + fs.readFileSync(jsThemePath, 'utf8');

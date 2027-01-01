@@ -1,0 +1,752 @@
+
+.yb158-dose-tool-btn { flex: 0 0 auto !important; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+/* ==========================================================================
+   医背 1.58 视觉补充（在 theme157.css 之后注入）
+   墨绿主色 + 暖纸底 + 陶红点缀；严格对齐拍板版式与交互，避免遮挡与超宽。
+   ========================================================================== */
+
+/* ---------- 1. 抽背图片显示与限宽 ---------- */
+#reviewStage #reviewContent img.yb158-plain-img,
+#reviewStage #reviewContent img[data-yb158-plain-img="1"] {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: 380px !important;
+  margin: 10px auto !important;
+  padding: 0 !important;
+  object-fit: contain !important;
+  border-radius: 10px !important;
+  background: #fff;
+  cursor: zoom-in;
+  box-shadow: 0 2px 10px rgba(30, 66, 54, 0.08);
+}
+
+#reviewStage .flip-wrap.image-flip.rated .flip-answer,
+body.yb148 #reviewStage .flip-wrap.image-flip.rated .flip-answer,
+#reviewStage .flip-wrap.yb158-has-img.rated .flip-answer {
+  display: block !important;
+  width: min(100%, 340px) !important;
+  max-width: 100% !important;
+  padding: 4px 0 !important;
+  line-height: normal !important;
+}
+#reviewStage #reviewContent .flip-answer img.review-flip-image.yb158-review-img {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: 250px !important;
+  margin: 4px auto !important;
+  object-fit: contain !important;
+  border-radius: 8px !important;
+  cursor: zoom-in !important;
+  background: #fff;
+}
+.yb158-flip-caption-text {
+  display: block;
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 600;
+  color: inherit;
+  text-align: center;
+}
+
+/* 翻面弹窗原图：保持清晰比例、不超出卡片、支持下方文字答案 */
+body.yb148 #flipModal #flipDialogAnswer.yb158-flip-ready,
+#flipDialogAnswer.yb158-flip-ready {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+  min-height: 210px !important;
+  padding: 6px 4px !important;
+  overflow-y: auto !important;
+}
+body.yb148 #flipDialogAnswer img.flip-dialog-image.yb158-flip-full,
+#flipDialogAnswer img.flip-dialog-image.yb158-flip-full {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: 300px !important;
+  flex: 0 1 auto !important;
+  object-fit: contain !important;
+  margin: 0 auto !important;
+  border-radius: 10px !important;
+  cursor: zoom-in !important;
+  background: #fff;
+}
+#flipDialogAnswer .yb158-flip-dialog-caption {
+  flex: 0 0 auto;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--ink, #213b32);
+  text-align: center;
+  max-width: 100%;
+}
+
+/* 图片查看器层级始终高于 1.58 所有弹窗 */
+#v151ImgViewer { z-index: 6500 !important; }
+
+/* ---------- 2. 编辑器内剂量尺占位卡片 ---------- */
+.yb158-ds-keep { display: none !important; }
+#editorContent div[data-yb-dose-scale],
+#reviewStage #reviewContent div[data-yb-dose-scale] {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 12px 0 !important;
+  line-height: 1.45 !important;
+  font-size: 14px !important;
+  font-weight: normal !important;
+  text-align: left !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#reviewStage #reviewContent div[data-yb-dose-scale] { user-select: text; -webkit-user-select: text; }
+#editorContent div[data-yb-dose-scale][contenteditable="false"] { cursor: pointer; }
+
+.yb158-dsc-card {
+  border: 1.5px solid rgba(47, 111, 94, 0.34);
+  border-left: 4px solid #2f6f5e;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #f5faf6 0%, #fcfbf5 100%);
+  padding: 10px 12px 9px;
+  box-shadow: 0 3px 10px rgba(34, 78, 63, 0.06);
+  color: #1f3f35;
+}
+.yb158-dsc-card.is-review { background: #fbf9f1; }
+.yb158-dsc-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+.yb158-dsc-badge {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #fff;
+  background: #2f6f5e;
+  border-radius: 6px;
+  padding: 2px 6px;
+  letter-spacing: 0.5px;
+}
+.yb158-dsc-head strong { font-size: 15px; color: #17382d; font-weight: 700; word-break: break-word; }
+.yb158-dsc-meta { font-size: 11.5px; color: #5b7269; margin-left: auto; }
+.yb158-dsc-edit { flex: 0 0 auto; font-size: 11.5px; font-weight: 700; color: #b4553d; margin-left: 2px; }
+.yb158-dsc-pts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 5px;
+  margin-top: 7px;
+}
+.yb158-dsc-chip {
+  font-size: 11px;
+  font-weight: 700;
+  background: #e5f0e9;
+  color: #245d4d;
+  border-radius: 6px;
+  padding: 1px 7px;
+}
+.yb158-dsc-arrow { font-size: 11px; color: #7a8f87; }
+.yb158-dsc-list {
+  margin-top: 7px;
+  border-top: 1px dashed rgba(47, 111, 94, 0.24);
+  padding-top: 4px;
+}
+.yb158-dsc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 3px 0;
+  font-size: 12.5px;
+}
+.yb158-dsc-range { color: #446158; font-weight: 600; flex: 0 0 auto; }
+.yb158-dsc-val { color: #17382d; font-weight: 700; text-align: right; word-break: break-word; }
+.yb158-dsc-empty { font-size: 12px; color: #8a6a58; padding: 2px 0; }
+
+/* 工具栏按钮防折行 */
+#yb158DoseToolBtn { flex: 0 0 auto !important; white-space: nowrap; }
+#yb158DoseToolBtn svg { width: 17px; height: 17px; }
+
+/* ---------- 3. 剂量尺弹窗（头部固定按钮，键盘弹出仍可见） ---------- */
+.yb158-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 4600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 12px calc(14px + var(--yb158-kb, 0px));
+  background: rgba(19, 42, 34, 0.48);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  box-sizing: border-box;
+}
+.yb158-modal[hidden] { display: none !important; }
+#yb158WeightModal { z-index: 4600; }
+#yb158CalcModal { z-index: 4600; }
+#yb158PickerModal { z-index: 4700; }
+#yb158DrugEditModal { z-index: 4750; }
+#yb158DoseModal { z-index: 4650; }
+
+.yb158-mcard {
+  width: 100%;
+  max-width: 430px;
+  max-height: calc(100dvh - 28px - var(--yb158-kb, 0px));
+  background: #fbf9f2;
+  color: #1e3a31;
+  border-radius: 20px;
+  box-shadow: 0 22px 60px rgba(12, 34, 26, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.yb158-mhead {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: #214f43;
+  color: #fbf8ee;
+}
+.yb158-mhead-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.yb158-mhead-t strong { font-size: 16px; font-weight: 800; letter-spacing: 0.2px; }
+.yb158-mhead-t small { font-size: 11px; color: rgba(251, 248, 238, 0.78); }
+.yb158-mclose {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.yb158-mclose[aria-label="返回"] { font-size: 24px; }
+.yb158-head-tag { font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, 0.82); background: rgba(255, 255, 255, 0.12); padding: 3px 8px; border-radius: 8px; flex: 0 0 auto; }
+
+.yb158-mbody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px 14px 18px;
+  box-sizing: border-box;
+}
+
+.yb158-primary-sm {
+  flex: 0 0 auto;
+  border: 0;
+  background: #d69b52;
+  color: #1b3329;
+  font-weight: 800;
+  font-size: 13px;
+  padding: 8px 12px;
+  border-radius: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.yb158-primary-btn {
+  border: 0;
+  background: #2f6f5e;
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  padding: 13px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  width: 100%;
+}
+.yb158-ghost-btn {
+  border: 1.5px solid rgba(47, 111, 94, 0.32);
+  background: #fffdf8;
+  color: #285c4d;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  cursor: pointer;
+}
+.yb158-ghost-btn.sm { padding: 6px 10px; font-size: 12px; }
+.yb158-danger-btn {
+  border: 1.5px solid rgba(180, 85, 61, 0.4);
+  background: #fff5f1;
+  color: #b4553d;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  cursor: pointer;
+}
+.yb158-danger-btn.tall { padding: 13px 14px; }
+.yb158-danger-link {
+  border: 0;
+  background: transparent;
+  color: #b4553d;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 4px;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.yb158-mfoot { flex: 0 0 auto; padding: 10px 14px 12px; border-top: 1px solid rgba(47, 111, 94, 0.14); background: #fffdf8; }
+.yb158-btn-row2 { display: flex; gap: 10px; margin-top: 12px; }
+.yb158-btn-row2 .yb158-primary-btn { flex: 1; }
+
+/* 字段控件 */
+.yb158-field-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 10px;
+}
+.yb158-field-grid .yb158-fld:first-child:nth-last-child(3),
+.yb158-field-grid .yb158-fld.wide { grid-column: span 1; }
+.yb158-fld { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.yb158-fld.wide, .yb158-fld.full { grid-column: 1 / -1; }
+.yb158-fld > span { font-size: 12px; font-weight: 700; color: #446158; }
+.yb158-fld input, .yb158-lib-load-row select, .yb158-addpt-row input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1.5px solid rgba(47, 111, 94, 0.26);
+  background: #fff;
+  color: #17382d;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 11px;
+  padding: 10px 10px;
+  min-height: 42px;
+  outline: none;
+}
+.yb158-fld input:focus, .yb158-pop-input:focus, .yb158-addpt-row input:focus {
+  border-color: #2f6f5e;
+  box-shadow: 0 0 0 3px rgba(47, 111, 94, 0.13);
+}
+
+.yb158-seg-ctl {
+  display: inline-flex;
+  background: #e9efe9;
+  border-radius: 11px;
+  padding: 3px;
+  gap: 3px;
+}
+.yb158-seg-ctl.full { display: flex; width: 100%; box-sizing: border-box; }
+.yb158-seg-ctl button {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: #49655c;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 7px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.yb158-seg-ctl button.is-on { background: #2f6f5e; color: #fff; box-shadow: 0 2px 5px rgba(47, 111, 94, 0.25); }
+.yb158-seg-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.yb158-row-lab { font-size: 13px; font-weight: 700; color: #2a4c40; }
+.yb158-scale-type-row .yb158-seg-ctl { flex: 0 0 auto; }
+
+/* 尺子画布 */
+.yb158-ruler-panel {
+  margin-top: 12px;
+  border-radius: 14px;
+  background: #f2f6f0;
+  border: 1px solid rgba(47, 111, 94, 0.18);
+  padding: 10px 10px 11px;
+}
+.yb158-ruler-tip { font-size: 11.5px; color: #526d63; line-height: 1.45; }
+.yb158-ruler-tip b { color: #214f43; }
+.yb158-ruler-canvas { position: relative; height: 92px; margin-top: 4px; }
+.yb158-ruler-empty { font-size: 12px; color: #7a8f87; text-align: center; padding: 28px 6px 0; }
+.yb158-rl-base {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: 24px;
+  height: 5px;
+  border-radius: 3px;
+  background: #c5d7cb;
+}
+.yb158-seg-hit {
+  position: absolute;
+  top: 0;
+  height: 52px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  z-index: 2;
+}
+.yb158-seg-bar {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 23px;
+  height: 7px;
+  border-radius: 4px;
+  background: #2f6f5e;
+  box-shadow: 0 1px 3px rgba(47, 111, 94, 0.3);
+}
+.yb158-seg-hit:active .yb158-seg-bar { background: #1c5243; }
+.yb158-seg-cap {
+  position: absolute;
+  left: 50%;
+  top: 34px;
+  transform: translateX(-50%);
+  max-width: 96%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 10px;
+  font-weight: 700;
+  color: #7b8f87;
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+.yb158-seg-cap.has-val { color: #1f5949; background: rgba(229, 240, 233, 0.9); }
+.yb158-dot-hit {
+  position: absolute;
+  top: 10px;
+  width: 32px;
+  height: 32px;
+  margin-left: -16px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 3;
+}
+.yb158-dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #fffdf7;
+  border: 3.5px solid #b4553d;
+  box-shadow: 0 1px 4px rgba(120, 60, 40, 0.24);
+  box-sizing: border-box;
+}
+.yb158-dot-lbl {
+  position: absolute;
+  top: 56px;
+  transform: translateX(-50%);
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #1d4337;
+  white-space: nowrap;
+  pointer-events: none;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 1;
+}
+.yb158-addpt-row { display: flex; gap: 8px; margin-top: 4px; }
+.yb158-addpt-row input { flex: 1 1 auto; min-width: 0; }
+.yb158-addpt-row button {
+  flex: 0 0 auto;
+  border: 0;
+  background: #2f6f5e;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 0 13px;
+  border-radius: 11px;
+  cursor: pointer;
+}
+.yb158-lib-load-row { display: flex; gap: 8px; align-items: center; }
+.yb158-lib-load-row select { flex: 1 1 auto; min-width: 0; font-size: 13px; padding: 8px 8px; min-height: 38px; }
+.yb158-lib-load-row .yb158-ghost-btn { flex: 0 0 auto; }
+.yb158-dose-foot-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 11px; }
+.yb158-unit-note { font-size: 11px; color: #637b71; line-height: 1.45; }
+
+/* 线段/点紧邻提示小窗（fixed 定位，JS 动态计算避开键盘） */
+.yb158-scale-pop {
+  position: fixed;
+  z-index: 4800;
+  background: #fffdf8;
+  border: 1.5px solid rgba(47, 111, 94, 0.36);
+  border-radius: 15px;
+  box-shadow: 0 14px 38px rgba(17, 46, 36, 0.26);
+  padding: 11px 12px 12px;
+  box-sizing: border-box;
+}
+.yb158-scale-pop[hidden] { display: none !important; }
+.yb158-pop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.yb158-pop-head strong { font-size: 14px; font-weight: 800; color: #17382d; }
+.yb158-pop-x { border: 0; background: #eef2ee; color: #3d5b51; width: 25px; height: 25px; border-radius: 50%; font-size: 16px; line-height: 1; cursor: pointer; }
+.yb158-pop-sub { font-size: 11.5px; color: #5d766c; margin-top: 3px; }
+.yb158-pop-input {
+  margin-top: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1.5px solid rgba(47, 111, 94, 0.34);
+  background: #fff;
+  border-radius: 10px;
+  padding: 10px 11px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #17382d;
+  min-height: 44px;
+  outline: none;
+}
+.yb158-pop-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 9px; }
+.yb158-pop-actions.three { justify-content: space-between; }
+
+/* ---------- 4. 功能区页面（复习档案进入的新页面） ---------- */
+.yb158-tools-page {
+  position: fixed;
+  inset: 0;
+  z-index: 3220;
+  background: #fbf6e8;
+  color: #1e3a31;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+.yb158-tools-page[hidden] { display: none !important; }
+.yb158-tools-topbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+  background: rgba(251, 246, 232, 0.95);
+  border-bottom: 1px solid rgba(47, 111, 94, 0.14);
+}
+.yb158-tools-back {
+  border: 0;
+  background: #2f6f5e;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 8px 13px 8px 10px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.yb158-tools-back span { font-size: 20px; vertical-align: -2px; margin-right: 2px; }
+.yb158-tools-tb-t { flex: 1; display: flex; flex-direction: column; }
+.yb158-tools-tb-t strong { font-size: 16px; }
+.yb158-tools-tb-t small { font-size: 11px; color: #667d74; }
+.yb158-tools-ver { font-size: 11px; font-weight: 800; color: #2f6f5e; background: #e3efe8; padding: 3px 8px; border-radius: 8px; }
+.yb158-tools-scroll { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 18px 16px calc(32px + env(safe-area-inset-bottom, 0px)); }
+.yb158-tools-kicker { margin: 0; font-size: 11px; font-weight: 800; letter-spacing: 2px; color: #b4553d; }
+.yb158-tools-h1 { margin: 4px 0 6px; font-size: 28px; font-weight: 900; letter-spacing: 0.5px; color: #17382d; }
+.yb158-tools-sub { margin: 0 0 16px; font-size: 12.5px; line-height: 1.6; color: #546e63; }
+.yb158-tools-cards { display: flex; flex-direction: column; gap: 12px; }
+.yb158-tool-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  border: 1px solid rgba(47, 111, 94, 0.2);
+  background: #fffdf8;
+  border-radius: 18px;
+  padding: 16px 14px;
+  box-shadow: 0 4px 14px rgba(28, 62, 50, 0.06);
+  cursor: pointer;
+}
+.yb158-tc-num {
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: #2f6f5e;
+  color: #fff;
+  font-weight: 900;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.yb158-tc-num.alt { background: #b4553d; }
+.yb158-tc-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.yb158-tc-body strong { font-size: 16px; font-weight: 800; color: #17382d; }
+.yb158-tc-body small { font-size: 12px; color: #5c756b; line-height: 1.45; }
+.yb158-tc-arrow { font-size: 24px; color: #8ba196; font-weight: 400; flex: 0 0 auto; }
+.yb158-tools-lib-card { margin-top: 16px; background: #f1f5ec; border-radius: 16px; padding: 13px 14px; border: 1px dashed rgba(47, 111, 94, 0.3); }
+.yb158-lib-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.yb158-lib-card-head strong { display: block; font-size: 14px; color: #214f43; }
+.yb158-lib-card-head small { display: block; font-size: 11.5px; color: #5d766c; margin-top: 2px; }
+.yb158-lib-tip { margin: 8px 0 0; font-size: 11.5px; color: #637c72; line-height: 1.55; }
+
+/* 体重计算与选药结果卡 */
+.yb158-w-out {
+  margin-top: 12px;
+  background: #214f43;
+  color: #fbf8ee;
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.yb158-w-out small { font-size: 12px; color: rgba(251, 248, 238, 0.8); }
+.yb158-w-out strong { font-size: 32px; font-weight: 900; line-height: 1.15; }
+.yb158-w-out strong em { font-size: 16px; font-style: normal; font-weight: 700; }
+.yb158-w-out span { font-size: 12px; color: #d8ebdf; }
+.yb158-w-err { margin-top: 10px; font-size: 13px; color: #b4553d; font-weight: 700; }
+.yb158-calc-hint { font-size: 11.5px; color: #5f786e; line-height: 1.55; margin: 9px 0 0; }
+
+.yb158-pick-drug-btn {
+  margin-top: 14px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1.5px dashed rgba(47, 111, 94, 0.45);
+  background: #eef5ef;
+  color: #214f43;
+  font-size: 14px;
+  font-weight: 800;
+  padding: 13px 14px;
+  border-radius: 13px;
+  cursor: pointer;
+  text-align: left;
+}
+.yb158-pick-drug-btn span { flex: 1; min-width: 0; word-break: break-word; }
+.yb158-pick-drug-btn b { font-size: 22px; color: #2f6f5e; flex: 0 0 auto; }
+
+.yb158-res-card {
+  margin-top: 12px;
+  background: #fffdf8;
+  border: 1.5px solid rgba(47, 111, 94, 0.28);
+  border-radius: 15px;
+  padding: 12px 13px;
+  box-shadow: 0 3px 10px rgba(34, 78, 63, 0.06);
+}
+.yb158-res-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 16px; font-weight: 800; color: #17382d; margin-bottom: 6px; }
+.yb158-res-title span { font-size: 11px; font-weight: 700; color: #2f6f5e; background: #e6f1ea; padding: 2px 7px; border-radius: 6px; flex: 0 0 auto; }
+.yb158-res-meta2 { font-size: 12px; color: #4d685e; line-height: 1.5; }
+.yb158-res-meta2 b { color: #1d4337; }
+.yb158-res-meta2 small { display: block; font-size: 11px; color: #6c8379; margin-top: 2px; }
+.yb158-res-seg { margin-top: 7px; font-size: 12.5px; color: #2b4f42; background: #f2f6ef; border-radius: 8px; padding: 6px 9px; }
+.yb158-out-tag { display: inline-block; margin-left: 6px; font-size: 10.5px; color: #b4553d; font-weight: 700; }
+.yb158-res-line { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 7px 0 2px; font-size: 12.5px; color: #4c675d; }
+.yb158-res-line b { color: #17382d; font-size: 14px; text-align: right; word-break: break-word; }
+.yb158-res-trace { font-size: 11.5px; color: #687f75; margin-top: 2px; }
+.yb158-res-subline { font-size: 11.5px; color: #5a7469; margin-top: 4px; line-height: 1.5; }
+.yb158-res-hero {
+  margin-top: 10px;
+  background: linear-gradient(135deg, #2f6f5e 0%, #214f43 100%);
+  color: #fff;
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.yb158-res-hero small { font-size: 11px; color: rgba(255, 255, 255, 0.84); }
+.yb158-res-hero strong { font-size: 22px; font-weight: 900; letter-spacing: 0.3px; }
+.yb158-res-disclaimer { margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(47, 111, 94, 0.2); font-size: 10.5px; color: #7d8f88; line-height: 1.45; }
+.yb158-res-placeholder, .yb158-res-empty, .yb158-res-warn {
+  margin-top: 12px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.yb158-res-placeholder { background: #f2f3ec; color: #657b71; border: 1px dashed rgba(47, 111, 94, 0.24); }
+.yb158-res-empty { background: #fff7ea; color: #8a5b24; }
+.yb158-res-warn { background: #fff1eb; color: #a54833; font-weight: 600; }
+
+/* 选药弹窗列表 */
+.yb158-pick-actions { display: flex; gap: 8px; }
+.yb158-pa-btn {
+  flex: 1;
+  border: 1.5px solid rgba(47, 111, 94, 0.32);
+  background: #fff;
+  color: #245d4d;
+  font-weight: 800;
+  font-size: 13px;
+  padding: 11px 8px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.yb158-pa-btn.primary { background: #2f6f5e; border-color: #2f6f5e; color: #fff; }
+.yb158-sync-row {
+  margin-top: 9px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #2f6f5e;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-align: left;
+  padding: 5px 2px;
+  cursor: pointer;
+}
+.yb158-pick-sec-t { font-size: 12.5px; font-weight: 800; color: #446158; margin: 14px 0 8px; }
+.yb158-pick-empty { font-size: 12px; color: #768d83; background: #f2f3ec; border-radius: 11px; padding: 11px 12px; line-height: 1.5; }
+.yb158-pick-item {
+  position: relative;
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid rgba(47, 111, 94, 0.2);
+  border-radius: 13px;
+  padding: 11px 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  text-align: left;
+}
+.yb158-pick-item.has-edit { padding-right: 58px; }
+.yb158-pi-main { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.yb158-pi-main strong { font-size: 14.5px; font-weight: 800; color: #17382d; word-break: break-word; }
+.yb158-pi-tag { font-size: 10px; font-weight: 700; color: #fff; background: #2f6f5e; padding: 2px 6px; border-radius: 5px; }
+.yb158-pi-tag.soft { background: #8aa397; }
+.yb158-pick-item small { display: block; font-size: 12px; color: #4d685e; margin-top: 4px; font-weight: 600; word-break: break-word; }
+.yb158-pick-item em { display: block; font-style: normal; font-size: 11px; color: #6d847a; margin-top: 3px; word-break: break-word; }
+.yb158-pi-edit {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 1px solid rgba(47, 111, 94, 0.28);
+  background: #f2f7f3;
+  color: #285c4d;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* 分尺方式单行不折行 */
+#yb158DoseModal .yb158-seg-ctl { flex-wrap: nowrap !important; flex: 1 1 auto; min-width: 0; }
+#yb158DoseModal .yb158-seg-ctl button { white-space: nowrap !important; font-size: 12.5px !important; padding: 8px 10px !important; flex: 1 1 0; min-width: 0; }
+#yb158DoseModal .yb158-row-lab { white-space: nowrap; flex: 0 0 auto; }
