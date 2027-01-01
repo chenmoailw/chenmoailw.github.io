@@ -11,26 +11,32 @@
      每次改版先读本段，再读实际代码；改完同步更新版本与记录。
      ============================================================ -->
 <script type="text/plain" id="ai-work-brief" data-version="1.57" data-updated="2027-01-01" data-ai-only="true">
+【R0 · 最高铁律 · 优先级高于一切规则】工作前必须先讨论方案，用户拍板前严禁动手改代码/构建/发布/装机！
+1. 凡新功能、优化、交互调整或 Bug 修复，开工前必须先向用户讲清并停下等拍板：①需求理解；②具体方案（入口位置、触发条件、交互流程、界面效果）；③可选方案及利弊取舍。
+2. 必须等用户对具体方案明确回复“同意/拍定/按此方案做”后才可执行。拍板前只准只读查看、分析与讨论，严禁改项目文件或发布产物；严禁把用户沉默、超时未回当作同意。
+3. “继续 / 按默认 / 默认开工 / 直接推进 / 你自己看着办”只代表继续讨论和出方案，不等于授权跳过方案确认直接实现！未经拍板做出的成果无效、必返工。
+4. 方案经拍定后，本次执行阶段一口气做完并自检交付，不再无故打断；若中途需偏离已拍定的入口、交互或范围，立即停下重新征得用户同意。
+
 医背 · AI 工作必读（基线 1.57 · PWA + iOS WKWebView）
 
-【目录】R1–R2 纪律｜M01 基线｜M02 存储/媒体｜M03 抽背图片｜M04 备忘主体｜M05 语音/选取｜M06 档案入口｜M07 果冻/转场/返回｜M08 悬浮/命中｜M09 灵动岛｜M10 启动｜M11 体重药/剂量尺｜M12 光标/键盘｜B1–B4 原生桥/权限/热更/后台｜D1–D4 数据/调试/主题/键｜沿革。→ 为跨模块关联定位，改前先读指向段。
+【目录】R0 最高铁律（先讨论后动手）｜R1–R2 纪律｜M01 基线｜M02 存储/媒体｜M03 抽背图片｜M04 备忘主体｜M05 语音/选取｜M06 档案入口｜M07 果冻/转场/返回｜M08 悬浮/命中｜M09 灵动岛｜M10 启动｜M11 体重药/剂量尺｜M12 光标/键盘｜B1–B4 原生桥/权限/热更/后台｜D1–D4 数据/调试/主题/键｜沿革。→ 为跨模块关联定位，改前先读指向段。
 
-【R1】修改纪律：先理解需求并读对应模块源码；交互有多种取舍时列可选方案，用户选定后自主执行，已明确授权则直接推进。只改相关层；Bug 先实测坐标/DOM/计算样式复现根因，不扩需求。权威源在 mobile-src/src 与 build，禁只改生成的 index.html。构建 node build/transform.js，自检 node build/verify.js，并跑浏览器行为测试（模拟键盘须改 visualViewport 动态 height 并派发 resize，innerHeight 不自动缩）。base-1.33.html 仅用于 base 变换；优先新增 hook/theme。
+【R1】修改纪律：开工先守【R0】门禁（→文首R0）。先理解需求并读对应模块源码，列可选方案供用户选定后自主执行，未拍板禁动手。只改相关层；Bug 先实测坐标/DOM/计算样式复现根因，不扩需求。权威源在 mobile-src/src 与 build，禁只改生成的 index.html。构建 node build/transform.js，自检 node build/verify.js，并跑浏览器行为测试（模拟键盘须改 visualViewport 动态 height 并派发 resize，innerHeight 不自动缩）。base-1.33.html 仅用于 base 变换；优先新增 hook/theme。
 
-【R2】版本与发布：正式版固定 +0.01，同步标题/APP_VERSION/yb-web-build/yb-min-shell-build、hook152 V152、package/manifest/sw、iOS MARKETING_VERSION/CURRENT_PROJECT_VERSION/__ybNativeShell。Web 远端 main 的 deploy.yml 从 mobile-src 构建并回写根目录产物供 Pages，改版本须同步升其门禁。先确认线上 Pages 为新版本，再 push iOS 触发 macos-15（勿用 macos-15-intel）。IPA 用同一 Apple ID 覆盖（Sideloadly 在真实桌面 Session 1），严禁删除手机里的应用数据。IPA 本地数据备份轮换须先确认新备份落盘；不得在新备份成功前先删除上一份备份。WKWebView 不用 import/export，不暂停后台驻留 JS，不设短 pageLoadTimeout。
+【R2】版本与发布：正式版固定 +0.01，同步标题/APP_VERSION/yb-web-build/yb-min-shell-build、hook152 V152、package/manifest/sw、iOS MARKETING_VERSION/CURRENT_PROJECT_VERSION/__ybNativeShell。Web 远端 main 的 deploy.yml 从 mobile-src 构建并回写根目录产物供 Pages，改版本须同步升其门禁。先确认线上 Pages 为新版本，再 push iOS 触发 macos-15（勿用 macos-15-intel）。IPA 用同一 Apple ID 覆盖（Sideloadly 在真实桌面 Session 1），严禁删除手机里的应用数据。IPA 本地数据备份轮换须确认新备份已落盘，不得先删除上一份备份。WKWebView 不用 import/export，不暂停后台驻留 JS，不设短 pageLoadTimeout。
 
 【M01】基线：base-1.33.html 主 IIFE 含 state/switchView/boot/renderStats/renderEditor/buildReviewContent/openFlipDialog/sanitizeHtml。hook157 由 transform.js 注入在 boot() 前、与之同词法作用域（可直接包装变量）；hook144–156 是独立 IIFE，外部只能用 window 导出。mobile.js 管 #mSelConfirm（仅 selMode.kind=cloze/flip 且选区非空时约 240ms 后显示）与布局锁。→ M03 抽背；M07 转场；M12 键盘。
 
 【M02】增量存储与媒体令牌：storage154.js 在 </head> 前注入；IndexedDB 主库 yibei_main_154（schema=3）+ 原生后备 YibeiStorageV154；localStorage 只兜底。图片 Blob 存 media 表，HTML 只写 yibei-media:<id>，经 __ybMedia154.urlForToken(token,'thumb'|'full') 换 blob（thumb≈440px、full 原图）。sanitizeHtml 对 yibei-media 留 data-media-id 但 src 换 1×1 透明 GIF，非 data:image 的 src（blob: 等）直接剥离。备份轮换见 R2；unit 新字段须过 hook152 normalizeUnit 白名单；禁全量写 localStorage。→ M03 抽背图不显示根因；M04 备忘；B2 媒体桥；D1 键。
 
 【M03】编辑器与抽背（含 1.57 图片链路）：FSRS 评分在 hook148（__m148ScheduleAfterReview/__m148ScoreAttempt/__m148FSRS）；图片悬浮组在 hook154/155，hook154 设 __yb154ImgCapture=true 关掉 hook151 的全局图片预览，却只接管 #editorContent img，故抽背图点击由 hook157 捕获监听 #flipDialogAnswer img 与 #reviewStage .review-flip-image：调 __ybV151.openImage(img,{editor:false}) 再用 urlForToken 把 #v151IvImg.src 升为 full 原图。普通/快速抽背与上下题在 hook154（快速仅手动下一题；普通保留动画/2 秒跳转）。编辑器仅 #editorContent 内滚、工具栏固定。
-- 1.57 抽背图：buildReviewContent 包装器从 unit.html 的 [data-flip-kind="image"] 提取令牌写回 .flip-wrap[data-flip-media-id] 与 .review-flip-image（缺 img 则补建），未翻面隐藏不泄露；renderReviewUnit 包装 + #reviewStage MutationObserver 水合。openFlipDialog 包装在 #flipDialogAnswer 按令牌生成原图节点（data-yb157-full-mid 防重复 innerHTML）并水合 fullUrl。行内用 thumb 省内存，弹窗/查看器用 full。
-- 查看器退出：hook151 在 #v151IvStage 调 setPointerCapture 使 click.target 变成 stage，按 e.target 判点图必失效；hook157 改在 pointerup 用释放坐标与 #v151IvImg 矩形相交且 elementFromPoint 非 button 时触发 #v151IvClose.click()；双指结束 viewerGesture157 记 500ms suppressUntil、位移 >10px（moved）豁免，防缩放误关与误触评分。→ 媒体根因 M02；指针捕获与穿透 M08。
+- 1.57 抽背图：buildReviewContent 包装从 unit.html 的 [data-flip-kind="image"] 提令牌写回 .flip-wrap[data-flip-media-id] 与 .review-flip-image（缺 img 补建），未翻面隐藏；renderReviewUnit 包装+#reviewStage MutationObserver 水合。openFlipDialog 包装在 #flipDialogAnswer 按令牌建原图节点（data-yb157-full-mid 防重 innerHTML）水合 fullUrl。行内用 thumb，弹窗/查看器用 full。
+- 查看器退出：hook151 在 #v151IvStage setPointerCapture 使 click.target 变 stage，按 e.target 判点图必失效；hook157 改在 pointerup 按释放坐标与 #v151IvImg 矩形相交且 elementFromPoint 非 button 触发 #v151IvClose.click()；双指结束 viewerGesture157 记 500ms suppressUntil（位移>10px 豁免），防误关与误评分。→ M02/M08。
 
 【M04】备忘录与待办：hook148 主体（#v2NoteMask/#v2NoteBody、note.audios、todoFilter 仅 unfinished/done，取消全部显示），业务键 yibei_v2_memo_v1，提醒键 yibei_v149_todo_reminders_v1。保存必须 __ybStorage154.saveMemo，禁直接全量写 yibei_v2_memo；语音列表原地 reconcile 防播放 DOM 替换。#v2NoteMask(.v2-mask,fixed inset:0) 由 updateNoteSheet157 把 top/height 对齐 visualViewport、sheet 限高 vp.height。→ M05 选取；M09 到期同源待办；M12 键盘避让。
 
 【M05】语音与备忘录选取键：语音在 hook154，原生播放 yibeiAudio{type:'play'/'stopPlay',base64,mime}，录音块 ≤256KB，浏览器识别 webkitSpeechRecognition（IPA 走原生桥）。activeNoteForVoice154 返回单条 note 非 memo 根。
-- 1.57 选取键（#v154MemoSelBar）竞争治理：hook154 在 click/keyup(10ms)/pointerup(25ms) 都会调 showMemoPickPill154 放光标上方；hook157 以捕获 keyup stopImmediatePropagation + input 时 __v154MemoBarHide() 阻断；单点延迟 32ms 判定（位移 >10px 视为滚动不弹），同位置（selectionStart 相同且 <1600ms）再点则隐藏清 lastPos，否则 positionMemoBar157 放光标下方。MutationObserver 监听 bar 的 style/hidden 即时纠偏。→ 坐标与避让 M12；穿透 M08。
+- 1.57 选取键（#v154MemoSelBar）竞争治理：hook154 在 click/keyup(10ms)/pointerup(25ms) 都会调 showMemoPickPill154 放光标上方；hook157 以捕获 keyup stopImmediatePropagation + input 时 __v154MemoBarHide() 阻断；单点延迟 32ms 判定（位移 >10px 视为滚动不弹），同位置（selectionStart 相同且 <1600ms）再点则隐藏清 lastPos，否则 positionMemoBar157 放光标下方。MutationObserver 监听 bar 的 style/hidden 即时纠偏。→ 避让 M12；穿透 M08。
 
 【M06】我的与复习档案：账号/备份/诊断在 hook152，访客档案键 yibei_v152_guest_profile；我的信息含会员与到期清单（3 条+查看更多），14 天滚动在 restartTicker152。renderStats 在 base，统计卡样式 theme152。1.57 hook157 包装 renderStats 并挂 __v154AfterView，在 #statsStage 顶部插入唯一 #yb157ToolsEntry，点击 openTools157 打开全屏 #yb157Tools（第一卡儿童体重计算、第二卡年龄／体重剂量尺）；离开 stats 自动 closeTools157。→ 公式与新页 M11。
 
@@ -40,19 +46,19 @@
 
 【M09】灵动岛与待办：Web 在 hook149/152（到点前 5 分钟提示）；原生 YibeiLiveWidget.swift、YibeiLiveAttributes.swift、LiveActivityController.swift。1.54 方案为 T-5 过滤：仅存在未完成待办且 now≥due−5min 显示，窗口至 due+30min；离开窗口即关闭并 endActivity。ContentState.todos=[text,done,dueAt]（秒）。1.57 原生：窗口仍 T−5 至到期后 30 分钟；now≥due 后锁屏/展开/紧凑感叹号/keylineTint/底条整体改红（YBWidgetStyle.alertRed/alertInk），到期前保持金黄/橙；去 fixedSize(horizontal:true) 改 minimumScaleFactor+截断，底条 maxHeight:76 并 .clipped() 防越界。改 Swift 须重编 IPA 覆盖安装，只发 Web 无效。→ 待办 M04；后台 B4；发布 R2。
 
-【M10】启动与标识：__runBoot154 等 __ybStorage154.bootstrap() 后 boot()；APP_VER=1.57、APP_VERSION='1.57'。__ybNativeShell 由 iOS atDocumentStart 注入 {ver:"1.57",build:211,bridges:[...]}；改壳版本只写真实存在的桥，不虚构桥能力。旧壳保护见 B3。
+【M10】启动：__runBoot154 等 __ybStorage154.bootstrap() 后 boot()；APP_VER=1.57、APP_VERSION='1.57'。__ybNativeShell 由 iOS atDocumentStart 注入 {ver:"1.57",build:211,bridges:[...]}；改壳版本只写真实存在的桥，不虚构桥能力。旧壳保护见 B3。
 
 【M11】医学功能区与剂量尺（hook157/theme157）：
 - 入口与页：#yb157ToolsEntry → #yb157Tools（#yb157ToolsMain 独立内滚，重绘前保存恢复 scrollTop）。动作 data-yb157-action（open-weight/open-scale/calc-weight/choose-drug/save-drug/scale-add/scale-remove/scale-pop-save 等）、data-yb157-close。
-- 儿童体重：#yb157DrugWeightDialog（嵌套 #yb157DrugDialog 选药弹窗，z3400>3300），单位切换 data-yb157-age-unit=month/year。公式：＜6 月=出生体重+月龄×0.7；7–12 月=6+月龄×0.25；1–6 岁=年龄×2+8；7–12 岁=(年龄×7−5)÷2。药物库字段 name/spec(mg，默认 250)/unit(包支瓶颗片)/low/high(mg/kg/日)/freq（每日次数）；每次剂量=体重×[low,high]÷freq，每次比例=每次剂量÷spec（例：每次 350mg、250mg/包 → 1.4 包/次），显示每日总量与「教学核对，不替代处方」。存独立键，重开可点选，不改主 state。
+- 儿童体重：#yb157DrugWeightDialog（嵌套 #yb157DrugDialog 选药弹窗，z3400>3300），单位切换 data-yb157-age-unit=month/year。公式：＜6 月=出生体重+月龄×0.7；7–12 月=6+月龄×0.25；1–6 岁=年龄×2+8；7–12 岁=(年龄×7−5)÷2。药物库字段 name/spec(mg默认250)/unit(包支瓶颗片)/low/high(mg/kg/日)/freq(每日次数)；每次剂量=体重×[low,high]÷freq，每次比例=每次剂量÷spec（如 350mg÷250mg/包=1.4 包/次），显示每日总量与「教学核对不替代处方」。独立键持久化可点选，不改主 state。
 - 剂量尺：#yb157ScaleStage，scaleStore157.age/weight 各自 points[{value,text}] + segments[text] + mode('point'|'segment')。点值严格递增（违例 toast157 不弹 alert）；点标签仅 `值+单位`（端点无范围符），线段标签 `值i–值i+1` 由 syncNodeLabelsDom157 原地更新相邻标签（不重建 input 保键盘焦点）。point 模式仅 [data-yb157-scale-point] 可点、segment 模式仅 [data-yb157-scale-segment] 可点；不可点者渲染为 span.is-static 带 data-yb157-scale-static="1" 且 pointer-events:auto，handleScaleClick157 最前吞掉。点值在 [data-yb157-node-value="i"] 改。
-- 轨道与提示窗：首尾各留 38px（left/width 用 calc(38px+calc(100% - 76px)*r)，track 禁 margin 叠 min-width:100% 否则末点出屏）；n>6 时 min-width=(n-1)*76px 由 .yb157-scale-scroll 内横滑。线段热区高 56px（.has-note 90px）使 tr.bottom 贴近标签底。#yb157ScalePopover（≤300 字）由 layoutScalePopover157 放线段下 tr.bottom+8 或上方 tr.top−popH−8，并滚 #yb157ToolsMain 使其落在 [vp.top+108, vp.bottom−12]；监听 visualViewport/window resize 与 focusin 多次补排防键盘晚弹遮挡。调试 __ybV157（calcWeight/calcDose/getScale/getDrugs 等）。→ 键盘避让 M12；键 D4；穿透 M08。
+- 轨道与提示窗：首尾留 38px（left/width=calc(38px+calc(100% - 76px)*r)，track 禁 margin 叠 min-width:100% 防末点出屏）；n>6 时 min-width=(n-1)*76px 由 .yb157-scale-scroll 横滑。线段热区高 56px(.has-note 90px)使 tr.bottom 贴标签底。#yb157ScalePopover(≤300字)由 layoutScalePopover157 置线段下 tr.bottom+8 或上方 tr.top−popH−8，滚 #yb157ToolsMain 落入 [vp.top+108,vp.bottom−12]；监听 visualViewport/window resize 与 focusin 补排防键盘遮挡。__ybV157(calcWeight/calcDose/getScale/getDrugs)。→ M12/D4/M08。
 
 【M12】光标与键盘几何（positionMemoBar157/keepMemoCaret157/applyEditorConfirm157）：可视底边=min(visualViewport.bottom−安全距, textarea.bottom−4)；光标坐标统一用 memoCaretPos157（镜像 div 测软换行）。
 - 普通输入 keepMemoCaret157：仅光标非选区且 caret.bottom+8>可见底边才按一行+溢出量滚 textarea；在键盘上方不动；选区态不干扰。
 - 选取键 positionMemoBar157：固定 caret.bottom+6，将越界则滚 textarea 并重测（光标按钮同上移，间距仍 ~6px），再 clamp。
 - #mSelConfirm applyEditorConfirm157：选区/触摸/键盘/visualViewport 变化后 rAF 调度，包装 __yb141UI.positionSelConfirm + MutationObserver(style/hidden/class) 拉回：rect.bottom+8+bh≤vp.bottom−10 放下方，否则放上方 rect.top−bh−8；theme157 强制深绿底 #1f6b53 白字（防米底浅黄字）。
-- updateModals157：.yb157-modal 设 box-sizing:border-box、top=vp.top、height=vp.height、padding 8px 12px，.yb157-dialog-card maxHeight=vp.height−16；须配 .yb157-dialog-body flex:1+min-height:0+overflow-y:auto，否则 min-height:auto 撑破 max-height 使按钮贴键盘。→ M03 确认键触发、M04 弹层、M05 竞争、M11 工具。
+- updateModals157：.yb157-modal 设 box-sizing:border-box、top=vp.top、height=vp.height、padding 8px 12px，.yb157-dialog-card maxHeight=vp.height−16；须配 .yb157-dialog-body flex:1+min-height:0+overflow-y:auto，否则 min-height:auto 撑破 max-height 使按钮贴键盘。→ M03/M04/M05/M11。
 
 【B1】iOS 文件：WebViewController（WKWebView/桥分发/__ybNativeShell）、MediaVoiceBridge154（录音/AVAudioPlayer/Speech/相机）、StorageBridge154（原生后备/备份）、LocalSchemeHandler（yibei://app 与热更 build 比较）。→ 原生岛 M09。
 
@@ -60,9 +66,9 @@
 
 【B3】热更门禁：LocalSchemeHandler 比较 yb-web-build 与 bundle build；yb-min-shell-build=211，build<211 不强拉 1.57，旧壳继续内置兼容页。禁止只升网页版本忘记壳 build 或 __ybNativeShell。
 
-【B4】后台与性能：不以循环音视频/定位保活；灵动岛重开由 dueWindow 重算，通知与岛可关闭，不伪造倒计时。流畅性底线：hook157 无 setInterval，rAF 单次合并调度；MutationObserver 限定具体节点/属性，禁全树监听引起回流循环。
+【B4】后台与性能：不以循环音视频/定位保活；灵动岛重开由 dueWindow 重算，通知与岛可关闭，不伪造倒计时。流畅性底线：hook157 无 setInterval，rAF 单次合并；MutationObserver 限具体节点/属性，禁全树监听防回流。
 
-【D1】主库 yibei_main_154；旧 yibei_save_v1 仅迁移；备份含版本/时间/units/folders/memos/媒体 manifest，校验 schema=3。unit 新字段必须过白名单，图片只写令牌（→ M02）。备忘录键 yibei_v2_memo_v1，待办提醒 yibei_v149_todo_reminders_v1，访客档案 yibei_v152_guest_profile。
+【D1】主库 yibei_main_154；旧 yibei_save_v1 仅迁移；备份含版本/时间/units/folders/memos/媒体 manifest，校验 schema=3。unit 新字段必须过白名单，图片只写令牌（→ M02）；业务键统一见 M04/M06（→D4）。
 
 【D2】unit.html 与 htmlText 区分；草稿 __ybDraft145 优先；saveEditor 回写 unit.html；复习快照不混已答只读态。调试：__yb142、__ybV148Debug、__ybV149、__ybV151(openImage)、__ybV152、__ybNavJelly156、__ybV157(→M11)、__ybStorage154、__ybMedia154。
 
@@ -71,10 +77,10 @@
 【D4】键：yibei_main_154、yibei_storage154_backup_*、yibei_v156_jelly_fps；1.57 独立小型偏好键 yibei_v157_med_library_v1（药物库）与 yibei_v157_dose_scale_v1（剂量尺，存 age/weight 两套），写失败保留内存并 toast。yibei_v2_memo 只兼容读取禁止直写；未经同意禁清站点数据。
 
 【版本沿革】
-1.57：① 抽背翻面原图水合、行内缩略图、查看器单击退出并保留双指缩放（→ M03）；② 备忘录选取键单点开关置光标下方、普通输入仅将入键盘才滚动（→ M05/M12）；③ 灵动岛边界收缩、到期红色（→ M09）；④ 复习档案功能区：儿童体重四公式、药物剂量比例与次数换算、年龄段/体重区间 n 点剂量尺（→ M11）；⑤ 编辑抽背确认键键盘避让且高对比可见（→ M12）；⑥ 知识库返回原图标只换陶红（→ M07）。
-1.56 改了什么：保留 hook155 图片/滚动修复；runLiveSlide156 纯位移转场（无快照克隆）；抽背宽卡内滚/固定上下题；修语音条（note 误当 memo 根）；hook156 果冻与 60/120 帧；iPhone 17 适配。定位 M03/M05/M07。
+1.57 索引：抽背原图与查看器缩放退出→M03；备忘录选取开关与光标/确认键键盘避让→M05/M12；灵动岛收缩与到期红→M09；功能区体重四公式/药物比例次数/剂量尺→M06/M11；返回键换色→M07。
+1.56 改了什么：保留 hook155 图片/滚动修复、runLiveSlide156 纯位移转场；抽背宽卡内滚与固定上下题；修语音条 note 误当 memo 根；hook156 果冻与 __ybNavJelly156 帧率；iPhone17 适配→M03/M05/M07。
 1.55：编辑器正文独立滚动与固定工具栏；抽背上下题替换旧检查/结束按钮；日夜球底色与图标色对调。定位 M03/M08。
-1.54 改了什么：普通/快速抽背、图标门（无图标不进正文）、图片悬浮组、IndexedDB 令牌、原生相机/录音/识别、唯一 switchView；保留知识点图标、未设题红字、我的信息、到期清单与 14 天滚动；待办仅未完成/已完成。定位 M02/M03/M05/B2。
+1.54 改了什么：普通/快速抽背、图标必选门、图片悬浮组、IndexedDB 令牌、原生相机/录音/识别、唯一 switchView；保留知识点图标、未设题红字、我的信息、到期清单 3 条与 14 天滚动；待办仅未完成/已完成→M02/M03/M05/B2。
 1.53 改了什么：底部导航形变、快捷日夜球、未设题徽标、编辑器 tab/单元化。
 1.52 改了什么：档案与我的信息分离、灵动岛 T−5 同步（临近到期待办显示到灵动岛）。
 1.51 改了什么：全屏图片查看器（hook151 手势、双指缩放基础）、五主题日夜、安全区。
