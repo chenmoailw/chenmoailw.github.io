@@ -27,7 +27,7 @@
 
 【M06】我的与复习档案：账号/备份/诊断在 hook152，访客档案键 yibei_v152_guest_profile；我的信息含会员与到期清单（3 条+查看更多），14 天滚动在 restartTicker152。renderStats 在 base，统计卡样式 theme152。1.57 hook157 包装 renderStats 并挂 __v154AfterView，在 #statsStage 顶部插入唯一 #yb157ToolsEntry，点击 openTools157 打开全屏 #yb157Tools（第一卡儿童体重计算、第二卡年龄／体重剂量尺）；离开 stats 自动 closeTools157。→ 公式与新页 M11。
 
-【M07】果冻导航、转场与返回键：hook156 的 __ybNavJelly156 单 rAF，60/120Hz 存 yibei_v156_jelly_fps。唯一 switchView 在 hook154，runLiveSlide156 纯 transform 可打断（禁整页快照克隆）。下钻 #unitList [data-folder-row]→pushIntoFolder、[data-unit-id]→pushIntoEditor；抽背锁导航，退出用 [data-action="exit-review"] 。body.m-nav-back 显示 .m151-art-back：1.57 仅换色（日 #b85f49/夜 #e18a71），SVG path（M19.5 7l-9 9 9 9）与动画不动。→ M08 命中；theme157 只追加。
+【M07】果冻导航、转场与返回键：hook156 的 __ybNavJelly156 单 rAF，60/120Hz 存 yibei_v156_jelly_fps。唯一 switchView 在 hook154，runLiveSlide156 纯 transform 可打断（禁整页快照克隆）。下钻 #unitList [data-folder-row]→pushIntoFolder、[data-unit-id]→pushIntoEditor；抽背锁导航，退出用 [data-action="exit-review"]。body.m-nav-back 显示 .m151-art-back：1.57 仅换色（日 #b85f49/夜 #e18a71），SVG path（M19.5 7l-9 9 9 9）与动画不动。→ M08 命中；theme157 只追加。
 
 【M08】悬浮按钮、层级与命中穿透：#mFloatAdd 在 hook153，日夜球在 hook150/theme150。查看器 #v151ImgViewer 层级最高（>6500），高于功能页、备忘录、选取条与确认键。教训：CSS pointer-events:none 会让真实手指点击穿透到其身下按钮（剂量尺静态圆点穿透误中线段）；不可点对象应 pointer-events:auto 并加标记在事件最前吞掉（见 M11）。同理 setPointerCapture 改变 click 目标（→ M03 查看器）。
 
